@@ -14,8 +14,13 @@ Overlay {
         Panel {
             id: window
 
-            property string page: "personalization"
+            property string page: "themes"
             readonly property var pages: [
+                {
+                    key: "themes",
+                    name: "Themes",
+                    icon: "style"
+                },
                 {
                     key: "personalization",
                     name: "Personalization",
@@ -225,6 +230,356 @@ Overlay {
 
                         Column {
                             width: parent.width
+                            spacing: 10
+                            visible: window.page === "themes"
+
+                            Label {
+                                text: "Desktop layout"
+                                font.pixelSize: Theme.font.title
+                                font.weight: Font.DemiBold
+                            }
+
+                            Flow {
+                                width: parent.width
+                                spacing: 12
+
+                                Preview {
+                                    title: "Taskbar"
+                                    detail: "Windows 11 style, everything at the bottom"
+                                    chosen: Settings.layout === "taskbar"
+                                    onPicked: Settings.layout = "taskbar"
+
+                                    Rectangle {
+                                        anchors.bottom: parent.bottom
+                                        width: parent.width
+                                        height: 14
+                                        color: Theme.alpha(Theme.c.surfaceContainer, 0.95)
+
+                                        Row {
+                                            anchors.centerIn: parent
+                                            spacing: 4
+
+                                            Repeater {
+                                                model: 6
+
+                                                Rectangle {
+                                                    width: 8
+                                                    height: 8
+                                                    radius: 2
+                                                    color: index === 0 ? Theme.c.primary : Theme.c.onSurfaceVariant
+                                                }
+                                            }
+                                        }
+
+                                        Row {
+                                            anchors.left: parent.left
+                                            anchors.leftMargin: 4
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            spacing: 3
+
+                                            Repeater {
+                                                model: 3
+
+                                                Rectangle {
+                                                    width: 14
+                                                    height: 8
+                                                    radius: 2
+                                                    color: Theme.alpha(Theme.c.onSurface, 0.15)
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        anchors.bottom: parent.bottom
+                                        anchors.bottomMargin: 18
+                                        width: 90
+                                        height: 70
+                                        radius: 5
+                                        color: Theme.alpha(Theme.c.surfaceContainer, 0.95)
+                                        border.width: 1
+                                        border.color: Theme.alpha(Theme.c.outlineVariant, 0.8)
+                                        opacity: 0.9
+                                    }
+                                }
+
+                                Preview {
+                                    title: "Dock"
+                                    detail: "Thin top bar and a floating dock"
+                                    chosen: Settings.layout === "dock"
+                                    onPicked: Settings.layout = "dock"
+
+                                    Rectangle {
+                                        width: parent.width
+                                        height: 9
+                                        color: Theme.alpha(Theme.c.surfaceContainer, 0.95)
+
+                                        Rectangle {
+                                            x: 4
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 6
+                                            height: 5
+                                            radius: 2
+                                            color: Theme.c.primary
+                                        }
+
+                                        Row {
+                                            anchors.right: parent.right
+                                            anchors.rightMargin: 4
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            spacing: 3
+
+                                            Repeater {
+                                                model: 5
+
+                                                Rectangle {
+                                                    width: 4
+                                                    height: 4
+                                                    radius: 2
+                                                    color: Theme.c.onSurfaceVariant
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        anchors.bottom: parent.bottom
+                                        anchors.bottomMargin: 6
+                                        width: dockIcons.width + 10
+                                        height: 16
+                                        radius: 6
+                                        color: Theme.alpha(Theme.c.surfaceContainer, 0.9)
+                                        border.width: 1
+                                        border.color: Theme.alpha(Theme.c.outlineVariant, 0.8)
+
+                                        Row {
+                                            id: dockIcons
+
+                                            anchors.centerIn: parent
+                                            spacing: 4
+
+                                            Repeater {
+                                                model: 7
+
+                                                Rectangle {
+                                                    width: 9
+                                                    height: 9
+                                                    radius: 3
+                                                    color: [Theme.c.primary, Theme.c.tertiary, Theme.c.secondary][index % 3]
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Entry {
+                                visible: Settings.layout === "taskbar"
+                                width: parent.width
+                                card: true
+                                icon: "vertical_align_bottom"
+                                title: "Taskbar at the bottom"
+                                detail: "Off puts it at the top"
+                                interactive: false
+
+                                Switch {
+                                    checked: Settings.barBottom
+                                    onToggled: value => Settings.barBottom = value
+                                }
+                            }
+
+                            Label {
+                                text: "Start menu"
+                                font.pixelSize: Theme.font.title
+                                font.weight: Font.DemiBold
+                                topPadding: 8
+                            }
+
+                            Flow {
+                                width: parent.width
+                                spacing: 12
+
+                                Repeater {
+                                    model: [
+                                        {
+                                            key: "fluent",
+                                            title: "Fluent",
+                                            detail: "Pinned apps and Recommended files"
+                                        },
+                                        {
+                                            key: "igris",
+                                            title: "Compact",
+                                            detail: "Pinned apps and a quick footer"
+                                        }
+                                    ]
+
+                                    Preview {
+                                        id: startCard
+
+                                        required property var modelData
+
+                                        title: modelData.title
+                                        detail: modelData.detail
+                                        chosen: Settings.startStyle === modelData.key
+                                        onPicked: Settings.startStyle = modelData.key
+
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: startCard.modelData.key === "fluent" ? 130 : 110
+                                            height: 112
+                                            radius: startCard.modelData.key === "fluent" ? 4 : 10
+                                            color: Theme.alpha(Theme.c.surfaceContainer, 0.96)
+                                            border.width: 1
+                                            border.color: Theme.alpha(Theme.c.outlineVariant, 0.8)
+
+                                            Rectangle {
+                                                x: 8
+                                                y: 7
+                                                width: parent.width - 16
+                                                height: 9
+                                                radius: 4
+                                                color: Theme.alpha(Theme.c.onSurface, 0.1)
+                                            }
+
+                                            Grid {
+                                                x: 10
+                                                y: 24
+                                                columns: 6
+                                                spacing: 5
+
+                                                Repeater {
+                                                    model: 12
+
+                                                    Rectangle {
+                                                        width: startCard.modelData.key === "fluent" ? 14 : 11
+                                                        height: width
+                                                        radius: 3
+                                                        color: [Theme.c.primary, Theme.c.tertiary, Theme.c.secondary, Theme.c.error][index % 4]
+                                                        opacity: 0.85
+                                                    }
+                                                }
+                                            }
+
+                                            Column {
+                                                visible: startCard.modelData.key === "fluent"
+                                                x: 10
+                                                y: 68
+                                                spacing: 4
+
+                                                Repeater {
+                                                    model: 3
+
+                                                    Rectangle {
+                                                        width: 70 - index * 12
+                                                        height: 5
+                                                        radius: 2
+                                                        color: Theme.alpha(Theme.c.onSurface, 0.18)
+                                                    }
+                                                }
+                                            }
+
+                                            Rectangle {
+                                                anchors.bottom: parent.bottom
+                                                width: parent.width
+                                                height: 16
+                                                radius: parent.radius
+                                                color: Theme.alpha(Theme.c.onSurface, 0.06)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Label {
+                                text: "Colors"
+                                font.pixelSize: Theme.font.title
+                                font.weight: Font.DemiBold
+                                topPadding: 8
+                            }
+
+                            Flow {
+                                width: parent.width
+                                spacing: 12
+
+                                Repeater {
+                                    model: [
+                                        {
+                                            key: "dark",
+                                            title: "Dark",
+                                            detail: "Easy on the eyes at night",
+                                            back: "#16181d",
+                                            front: "#262a33",
+                                            ink: "#e6e8ee"
+                                        },
+                                        {
+                                            key: "light",
+                                            title: "Light",
+                                            detail: "Bright and clean",
+                                            back: "#eef0f4",
+                                            front: "#ffffff",
+                                            ink: "#1b1d22"
+                                        }
+                                    ]
+
+                                    Preview {
+                                        id: modeCard
+
+                                        required property var modelData
+
+                                        title: modelData.title
+                                        detail: modelData.detail
+                                        chosen: Theme.mode === modelData.key
+                                        onPicked: Quickshell.execDetached(["igris", "mode", modelData.key])
+
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            color: modeCard.modelData.back
+
+                                            Rectangle {
+                                                anchors.centerIn: parent
+                                                width: 140
+                                                height: 80
+                                                radius: 8
+                                                color: modeCard.modelData.front
+
+                                                Column {
+                                                    x: 12
+                                                    y: 14
+                                                    spacing: 7
+
+                                                    Rectangle {
+                                                        width: 80
+                                                        height: 7
+                                                        radius: 3
+                                                        color: modeCard.modelData.ink
+                                                    }
+
+                                                    Rectangle {
+                                                        width: 110
+                                                        height: 5
+                                                        radius: 2
+                                                        color: modeCard.modelData.ink
+                                                        opacity: 0.4
+                                                    }
+
+                                                    Rectangle {
+                                                        width: 40
+                                                        height: 14
+                                                        radius: 7
+                                                        color: Theme.c.primary
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Column {
+                            width: parent.width
                             spacing: 6
                             visible: window.page === "personalization"
 
@@ -297,45 +652,6 @@ Overlay {
                                 Switch {
                                     checked: Settings.animations
                                     onToggled: value => Settings.animations = value
-                                }
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "vertical_align_bottom"
-                                title: "Bar at the bottom"
-                                detail: "Panels open above it, like a taskbar"
-                                interactive: false
-
-                                Switch {
-                                    checked: Settings.barBottom
-                                    onToggled: value => Settings.barBottom = value
-                                }
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "dashboard_customize"
-                                title: "Start menu style"
-                                detail: "Fluent adds Recommended files and apps"
-                                interactive: false
-
-                                Row {
-                                    spacing: 4
-
-                                    Repeater {
-                                        model: [["fluent", "Fluent"], ["igris", "Compact"]]
-
-                                        Button {
-                                            required property var modelData
-
-                                            text: modelData[1]
-                                            active: Settings.startStyle === modelData[0]
-                                            onClicked: Settings.startStyle = modelData[0]
-                                        }
-                                    }
                                 }
                             }
 
