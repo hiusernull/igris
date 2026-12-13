@@ -16,7 +16,7 @@ Overlay {
             id: panel
 
             readonly property var apps: DesktopEntries.applications.values.filter(a => !a.noDisplay)
-            readonly property string mode: input.text.startsWith(">") ? "run" : input.text.startsWith("?") ? "web" : input.text.startsWith(":") ? "actions" : "apps"
+            readonly property string mode: input.text.startsWith(">") ? "run" : input.text.startsWith("?") ? "web" : input.text.startsWith(":") ? "actions" : input.text.startsWith(".") ? "emoji" : "apps"
             readonly property string rest: input.text.slice(1).trim()
             readonly property var actions: [
                 { name: "Lock", comment: "Lock the session", glyph: "lock", run: () => Panels.locked = true },
@@ -41,13 +41,21 @@ Overlay {
                 { name: "Shortcuts", comment: "Every key binding", glyph: "keyboard", panel: "keys" },
                 { name: "Power", comment: "Suspend, log out, restart or shut down", glyph: "power_settings_new", panel: "session" }
             ]
-            readonly property var results: mode === "apps" ? Fuzzy.rank(input.text, apps, Settings.launcherResults, Launches.counts) : mode === "actions" ? Fuzzy.rank(rest, actions, Settings.launcherResults, null) : []
+            readonly property var results: mode === "apps" ? Fuzzy.rank(input.text, apps, Settings.launcherResults, Launches.counts) : mode === "actions" ? Fuzzy.rank(rest, actions, Settings.launcherResults, null) : mode === "emoji" ? Fuzzy.rank(rest, Emoji.list, Settings.launcherResults, null) : []
             readonly property string answer: mode === "apps" ? Fuzzy.calc(input.text) ?? "" : ""
             property int index: 0
+
+            onModeChanged: if (mode === "emoji")
+                Emoji.wanted = true
 
             function launch(entry) {
                 if (!entry)
                     return;
+                if (entry.emoji) {
+                    Emoji.copy(entry);
+                    Panels.close();
+                    return;
+                }
                 if (entry.glyph) {
                     if (entry.panel) {
                         Panels.toggle(entry.panel);
@@ -102,7 +110,7 @@ Overlay {
                         anchors.left: parent.left
                         anchors.leftMargin: 16
                         anchors.verticalCenter: parent.verticalCenter
-                        text: panel.mode === "run" ? "terminal" : panel.mode === "web" ? "travel_explore" : panel.mode === "actions" ? "bolt" : panel.answer ? "calculate" : "search"
+                        text: panel.mode === "run" ? "terminal" : panel.mode === "web" ? "travel_explore" : panel.mode === "actions" ? "bolt" : panel.mode === "emoji" ? "mood" : panel.answer ? "calculate" : "search"
                         size: 20
                         color: Theme.c.onSurfaceVariant
                     }
@@ -123,6 +131,10 @@ Overlay {
                         font.pixelSize: Theme.font.title
                         clip: true
                         onTextChanged: panel.index = 0
+                        Component.onCompleted: {
+                            text = Panels.query;
+                            Panels.query = "";
+                        }
                         Keys.onDownPressed: panel.index = Math.min(panel.results.length - 1, panel.index + 1)
                         Keys.onUpPressed: panel.index = Math.max(0, panel.index - 1)
                         Keys.onTabPressed: panel.index = (panel.index + 1) % Math.max(1, panel.results.length)
@@ -131,7 +143,7 @@ Overlay {
 
                         Label {
                             visible: !input.text
-                            text: "Search apps, math, > run, ? web, : actions"
+                            text: "Search apps, math, > run, ? web, : actions, . emoji"
                             color: Theme.c.onSurfaceVariant
                             font.pixelSize: Theme.font.title
                             anchors.verticalCenter: parent.verticalCenter

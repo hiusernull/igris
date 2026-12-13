@@ -9,6 +9,7 @@ Singleton {
 
     property string open: ""
     property bool locked: false
+    property string query: ""
 
     function toggle(name) {
         if (locked)
@@ -29,6 +30,13 @@ Singleton {
 
         function close(): void {
             root.close();
+        }
+
+        function search(text: string): void {
+            if (root.locked)
+                return;
+            root.query = text;
+            root.open = "launcher";
         }
     }
 }

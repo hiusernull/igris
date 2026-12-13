@@ -31,18 +31,27 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         implicitSize: 32
         asynchronous: true
-        visible: !root.entry?.glyph
-        source: root.entry?.glyph ? "" : Quickshell.iconPath(root.entry?.icon ?? "", "application-x-executable")
+        visible: !root.entry?.glyph && !root.entry?.emoji
+        source: root.entry?.glyph || root.entry?.emoji ? "" : Quickshell.iconPath(root.entry?.icon ?? "", "application-x-executable")
     }
 
     Rectangle {
         anchors.fill: icon
-        visible: !!root.entry?.glyph
+        visible: !!root.entry?.glyph || !!root.entry?.emoji
         radius: Theme.size.round
         color: root.selected ? Theme.c.secondary : Theme.c.surfaceContainerHighest
 
+        Text {
+            anchors.centerIn: parent
+            visible: !!root.entry?.emoji
+            text: root.entry?.emoji ?? ""
+            font.family: "Noto Color Emoji"
+            font.pixelSize: 20
+        }
+
         Icon {
             anchors.centerIn: parent
+            visible: !!root.entry?.glyph
             text: root.entry?.glyph ?? ""
             size: 18
             color: root.selected ? Theme.c.onSecondary : Theme.c.onSurfaceVariant

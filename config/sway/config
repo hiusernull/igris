@@ -51,6 +51,7 @@ exec sh -c 'export PATH="$HOME/.local/bin:$PATH" XDG_CURRENT_DESKTOP=sway && dbu
 bindsym $mod+Return exec $term
 bindsym $mod+d exec $qs panel toggle launcher
 bindsym $mod+space exec $qs panel toggle launcher
+bindsym $mod+period exec $qs panel search .
 bindsym $mod+a exec $qs panel toggle dashboard
 bindsym $mod+w exec $qs panel toggle walls
 bindsym $mod+Escape exec $qs panel toggle session

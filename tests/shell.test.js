@@ -10,6 +10,7 @@ function load(name, exports) {
 
 const fuzzy = load("fuzzy.js", ["rank", "calc", "score"]);
 const keys = load("keys.js", ["parse", "key"]);
+const emoji = load("emoji.js", ["parse"]);
 let failed = 0;
 
 function test(name, body) {
@@ -62,6 +63,7 @@ const config = `set $mod Mod4
 set $qs qs -c igris ipc call
 bindsym $mod+Return exec foot
 bindsym $mod+d exec $qs panel toggle launcher
+bindsym $mod+period exec $qs panel search .
 bindsym --locked XF86AudioMute exec $qs audio mute
 bindsym $mod+1 workspace number 1
 bindsym $mod+2 workspace number 2
@@ -86,6 +88,7 @@ test("keys collapses numbered workspaces and skips modes", () => {
     assert.strictEqual(binds.find(b => b.text === "Go to workspace").keys, "Super + 1…0");
     assert.ok(!binds.some(b => b.text.startsWith("Resize shrink")));
     assert.ok(binds.some(b => b.text === "Resize mode"));
+    assert.ok(binds.some(b => b.text === "Emoji"));
 });
 
 test("sway exec lines keep shell separators quoted", () => {
@@ -105,6 +108,23 @@ test("sway exec lines keep shell separators quoted", () => {
             }
         }
     }
+});
+
+test("emoji keeps qualified emoji without skin tones or components", () => {
+    const text = [
+        "# group: Smileys & Emotion",
+        "1F600                                                  ; fully-qualified     # 😀 E1.0 grinning face",
+        "263A                                                   ; unqualified         # ☺ E0.6 smiling face",
+        "# group: People & Body",
+        "1F44B 1F3FB                                            ; fully-qualified     # 👋🏻 E1.0 waving hand: light skin tone",
+        "# group: Component",
+        "1F3FB                                                  ; fully-qualified     # 🏻 E1.0 light skin tone"
+    ].join("\n");
+    const list = emoji.parse(text);
+    assert.strictEqual(list.length, 1);
+    assert.deepStrictEqual(list[0], { id: "😀", emoji: "😀", name: "grinning face", comment: "Smileys & Emotion" });
+    const all = emoji.parse(fs.readFileSync("/usr/share/unicode/emoji/emoji-test.txt", "utf8"));
+    assert.ok(all.length > 1500 && all.some(e => e.name === "red heart"));
 });
 
 process.exit(failed ? 1 : 0);

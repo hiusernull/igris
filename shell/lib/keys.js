@@ -68,6 +68,8 @@ function words(text) {
 function describe(cmd) {
     let m = cmd.match(/^exec qs -c igris ipc call (\S+) (\S+)(?: (\S+))?/);
     if (m) {
+        if (m[1] === "panel" && m[2] === "search")
+            return { group: "Shell", text: m[3] === "." ? "Emoji" : "Search" };
         if (m[1] === "panel")
             return { group: "Shell", text: words(m[3] ?? m[2]) };
         return { group: "Shell", text: words(m[1] + " " + m[2]) };

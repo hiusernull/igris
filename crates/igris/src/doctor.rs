@@ -31,7 +31,12 @@ const TOOLS: [(&str, &str, bool); 18] = [
     ),
 ];
 
-const FONTS: [&str; 3] = ["Inter", "JetBrains Mono", "Material Symbols Rounded"];
+const FONTS: [&str; 4] = [
+    "Inter",
+    "JetBrains Mono",
+    "Material Symbols Rounded",
+    "Noto Color Emoji",
+];
 
 fn found(name: &str) -> bool {
     if name.starts_with('/') {
