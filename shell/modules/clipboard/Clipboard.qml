@@ -17,6 +17,11 @@ Overlay {
                 const q = search.text.trim().toLowerCase();
                 return q ? Clips.entries.filter(e => e.text.toLowerCase().includes(q)) : Clips.entries;
             }
+            readonly property var current: shown[list.currentIndex] ?? null
+            readonly property bool picture: (current?.image ?? false) && Clips.shown === current.id
+            property bool armed: false
+
+            onCurrentChanged: Clips.show(current)
 
             function pick(entry) {
                 if (!entry)
@@ -28,7 +33,7 @@ Overlay {
             anchors.horizontalCenter: parent.horizontalCenter
             y: parent.height * 0.08
             width: 600
-            height: Math.min(parent.height * 0.8, 120 + list.contentHeight)
+            height: Math.min(parent.height * 0.8, 120 + list.contentHeight + (picture ? 196 : 0))
             focus: true
             Component.onCompleted: Clips.refresh()
 
@@ -93,7 +98,24 @@ Overlay {
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     icon: "delete_sweep"
-                    onClicked: Clips.wipe()
+                    text: panel.armed ? "Clear all?" : ""
+                    active: panel.armed
+                    onClicked: {
+                        if (panel.armed) {
+                            panel.armed = false;
+                            Clips.wipe();
+                        } else {
+                            panel.armed = true;
+                            disarm.restart();
+                        }
+                    }
+
+                    Timer {
+                        id: disarm
+
+                        interval: 3000
+                        onTriggered: panel.armed = false
+                    }
                 }
             }
 
@@ -101,7 +123,7 @@ Overlay {
                 id: list
 
                 anchors.top: bar.bottom
-                anchors.bottom: parent.bottom
+                anchors.bottom: preview.top
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.margins: Theme.size.pad
@@ -139,6 +161,29 @@ Overlay {
                     visible: panel.shown.length === 0
                     text: Clips.entries.length ? "No matches" : "Clipboard history is empty"
                     color: Theme.c.onSurfaceVariant
+                }
+            }
+
+            Rectangle {
+                id: preview
+
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.margins: panel.picture ? Theme.size.pad : 0
+                height: panel.picture ? 180 : 0
+                visible: panel.picture
+                radius: Theme.size.radius
+                color: Theme.c.surfaceContainerHigh
+
+                Image {
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    source: panel.picture ? Clips.preview : ""
+                    sourceSize: Qt.size(560, 180)
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                    cache: false
                 }
             }
         }

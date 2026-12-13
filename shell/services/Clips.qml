@@ -8,6 +8,22 @@ Singleton {
     id: root
 
     property var entries: []
+    property string shown: ""
+    property int stamp: 0
+    readonly property string file: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/igris-clip"
+    readonly property string preview: shown ? "file://" + file + "?" + stamp : ""
+
+    function show(entry) {
+        if (!entry?.image) {
+            shown = "";
+            return;
+        }
+        if (entry.id === shown || decode.running)
+            return;
+        decode.target = entry.id;
+        decode.command = ["sh", "-c", "cliphist decode \"$1\" > \"$2\"", "sh", entry.id, file];
+        decode.running = true;
+    }
 
     function refresh() {
         list.running = true;
@@ -36,6 +52,20 @@ Singleton {
     function wipe() {
         Quickshell.execDetached(["cliphist", "wipe"]);
         entries = [];
+        shown = "";
+    }
+
+    Process {
+        id: decode
+
+        property string target: ""
+
+        onExited: code => {
+            if (code === 0) {
+                root.shown = target;
+                root.stamp++;
+            }
+        }
     }
 
     Process {
