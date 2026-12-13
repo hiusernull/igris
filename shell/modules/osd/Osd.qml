@@ -51,16 +51,80 @@ Scope {
         PanelWindow {
             screen: Quickshell.screens.find(s => s.name === I3.focusedMonitor?.name) ?? Quickshell.screens[0]
             anchors.bottom: true
-            margins.bottom: 64
-            implicitWidth: 300
-            implicitHeight: 56
+            margins.bottom: Theme.fluent ? (Theme.bottom ? Theme.size.bar + 16 : 24) : 64
+            implicitWidth: Theme.fluent ? 216 : 300
+            implicitHeight: Theme.fluent ? 64 : 56
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "igris-osd"
             mask: Region {}
 
+            Rectangle {
+                visible: Theme.fluent
+                anchors.fill: parent
+                anchors.margins: 8
+                radius: Theme.size.overlay
+                color: Theme.acrylic
+                border.width: 1
+                border.color: Theme.stroke
+
+                Shade {
+                    radius: parent.radius
+                    depth: 8
+                }
+
+                Icon {
+                    id: glyph
+
+                    x: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.kind === "mic" ? (Audio.micMuted ? "mic_off" : "mic") : root.kind === "audio" ? Audio.icon : "brightness_6"
+                    size: 18
+                }
+
+                Rectangle {
+                    id: track
+
+                    readonly property real level: root.kind === "mic" ? (Audio.micMuted ? 0 : 1) : root.kind === "audio" ? (Audio.muted ? 0 : Audio.volume) : Brightness.value
+
+                    anchors.left: glyph.right
+                    anchors.leftMargin: 14
+                    anchors.right: number.left
+                    anchors.rightMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: 4
+                    radius: 2
+                    color: Theme.alpha(Theme.c.onSurface, 0.3)
+
+                    Rectangle {
+                        width: parent.width * Math.max(0, Math.min(1, track.level))
+                        height: parent.height
+                        radius: 2
+                        color: Theme.c.primary
+
+                        Behavior on width {
+                            NumberAnimation {
+                                duration: 90
+                            }
+                        }
+                    }
+                }
+
+                Label {
+                    id: number
+
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 24
+                    horizontalAlignment: Text.AlignRight
+                    text: root.kind === "mic" ? "" : Math.round((root.kind === "audio" ? Audio.volume : Brightness.value) * 100)
+                }
+            }
+
             Island {
+                visible: !Theme.fluent
                 anchors.fill: parent
                 radius: Theme.size.round
                 color: Theme.c.surfaceContainerHigh

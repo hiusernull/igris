@@ -25,8 +25,50 @@ Island {
             expired();
     }
 
-    implicitHeight: body.implicitHeight + Theme.size.pad * 2
-    color: critical ? Theme.c.errorContainer : popup ? Theme.c.surfaceContainer : Theme.c.surfaceContainerHigh
+    implicitHeight: body.implicitHeight + Theme.size.pad * 2 + (Theme.fluent ? 30 : 0)
+    color: critical ? Theme.c.errorContainer : Theme.fluent ? (popup ? Theme.acrylic : Theme.alpha(Theme.c.onSurface, 0.04)) : popup ? Theme.c.surfaceContainer : Theme.c.surfaceContainerHigh
+    radius: Theme.fluent ? Theme.size.overlay : Theme.size.radius
+    border.width: Theme.fluent ? 1 : 0
+    border.color: Theme.stroke
+
+    Shade {
+        visible: Theme.fluent && root.popup
+        radius: root.radius
+        depth: 10
+    }
+
+    Row {
+        visible: Theme.fluent
+        x: Theme.size.pad
+        y: 10
+        spacing: 8
+
+        IconImage {
+            anchors.verticalCenter: parent.verticalCenter
+            implicitSize: 16
+            asynchronous: true
+            source: appIcon.source
+        }
+
+        Label {
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.notification?.appName ?? ""
+            font.pixelSize: Theme.font.small
+            color: root.critical ? Theme.c.onErrorContainer : Theme.c.onSurfaceVariant
+        }
+    }
+
+    Button {
+        visible: Theme.fluent
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: 6
+        icon: "close"
+        iconSize: 14
+        implicitWidth: 28
+        implicitHeight: 24
+        onClicked: root.notification.dismiss()
+    }
 
     Timer {
         running: root.popup && !root.critical && !area.containsMouse && !reply.activeFocus && reply.text === ""
@@ -58,6 +100,7 @@ Island {
 
         anchors.fill: parent
         anchors.margins: Theme.size.pad
+        anchors.topMargin: Theme.size.pad + (Theme.fluent ? 30 : 0)
         spacing: Theme.size.pad
 
         Item {
@@ -75,7 +118,7 @@ Island {
                     id: image
 
                     anchors.fill: parent
-                    source: root.notification?.image ?? ""
+                    source: String(root.notification?.image ?? "").startsWith("image://icon/") ? "" : root.notification?.image ?? ""
                     sourceSize: Qt.size(80, 80)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
@@ -91,7 +134,13 @@ Island {
                 asynchronous: true
                 source: {
                     const name = root.notification?.appIcon ?? "";
-                    return name === "" ? "" : name.startsWith("/") || name.includes("://") ? name : Quickshell.iconPath(name, true);
+                    const found = name === "" ? "" : name.startsWith("/") || name.includes("://") ? name : Quickshell.iconPath(name, true);
+                    if (found !== "")
+                        return found;
+                    if (String(root.notification?.image ?? "").startsWith("image://icon/"))
+                        return root.notification.image;
+                    const entry = DesktopEntries.heuristicLookup(root.notification?.desktopEntry || root.notification?.appName || "");
+                    return entry ? Quickshell.iconPath(entry.icon, true) : "";
                 }
             }
         }
@@ -101,6 +150,7 @@ Island {
             spacing: 4
 
             Row {
+                visible: !Theme.fluent
                 width: parent.width
                 spacing: 6
 
@@ -146,8 +196,9 @@ Island {
                     Button {
                         required property NotificationAction modelData
 
+                        width: Theme.fluent ? (parent.width - (actions.count - 1) * 6) / actions.count : implicitWidth
                         text: modelData.text
-                        color: Theme.c.secondaryContainer
+                        color: Theme.fluent ? Theme.alpha(Theme.c.onSurface, 0.08) : Theme.c.secondaryContainer
                         onClicked: modelData.invoke()
                     }
                 }
@@ -208,6 +259,8 @@ Island {
         Button {
             id: close
 
+            visible: !Theme.fluent
+            width: visible ? implicitWidth : 0
             icon: "close"
             iconSize: 16
             implicitWidth: 24

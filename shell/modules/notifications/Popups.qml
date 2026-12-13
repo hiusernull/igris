@@ -18,7 +18,7 @@ LazyLoader {
         margins.top: Theme.size.gap
         margins.bottom: Theme.size.gap
         margins.right: Theme.size.gap
-        implicitWidth: 380
+        implicitWidth: Theme.fluent ? 364 : 380
         implicitHeight: stack.implicitHeight
         color: "transparent"
         exclusionMode: ExclusionMode.Normal
