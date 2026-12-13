@@ -59,14 +59,33 @@ Row {
     }
 
     Slot {
+        visible: Theme.fluent ? Keyboard.known && Keyboard.names.length > 1 : true
         open: Panels.open === "layouts"
         onClicked: Panels.toggle("layouts")
         onRightClicked: Keyboard.next()
 
         Label {
+            visible: !Theme.fluent
             anchors.verticalCenter: parent.verticalCenter
             text: Keyboard.short
             font.weight: Font.Medium
+        }
+
+        Column {
+            visible: Theme.fluent
+            anchors.verticalCenter: parent.verticalCenter
+
+            Label {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: Keyboard.language
+                font.pixelSize: 11
+            }
+
+            Label {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: Keyboard.region
+                font.pixelSize: 11
+            }
         }
     }
 

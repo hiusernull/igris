@@ -16,6 +16,17 @@ Singleton {
         return known[word] ?? word.slice(0, 2).toUpperCase();
     }
 
+    readonly property bool known: layout !== "Unknown" && layout !== "…"
+    readonly property string language: {
+        const codes = { Turkish: "TUR", English: "ENG", German: "DEU", French: "FRA", Russian: "RUS", Spanish: "SPA", Italian: "ITA", Arabic: "ARA", Azerbaijani: "AZE", Portuguese: "POR", Polish: "POL", Ukrainian: "UKR", Dutch: "NLD", Greek: "ELL", Japanese: "JPN", Korean: "KOR", Chinese: "ZHO" };
+        const word = layout.split(/[ (]/)[0];
+        return codes[word] ?? word.slice(0, 3).toUpperCase();
+    }
+    readonly property string region: {
+        const inside = layout.match(/\(([^)]+)\)/);
+        return inside && inside[1].length <= 3 ? inside[1].toUpperCase() : short;
+    }
+
     function refresh() {
         query.running = true;
     }
