@@ -138,7 +138,15 @@ impl State {
                 "set",
                 "org.gnome.desktop.interface",
                 "gtk-theme",
-                if dark { "Adwaita-dark" } else { "Adwaita" },
+                match (
+                    dark,
+                    std::path::Path::new("/usr/share/themes/adw-gtk3").is_dir(),
+                ) {
+                    (true, true) => "adw-gtk3-dark",
+                    (false, true) => "adw-gtk3",
+                    (true, false) => "Adwaita-dark",
+                    (false, false) => "Adwaita",
+                },
             ],
         );
         let icons = if dark {
