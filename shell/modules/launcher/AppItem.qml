@@ -15,8 +15,8 @@ Rectangle {
     signal pinned
 
     height: 52
-    radius: Theme.size.radius
-    color: selected ? Theme.c.secondaryContainer : "transparent"
+    radius: Theme.fluent ? Theme.size.control : Theme.size.radius
+    color: selected ? (Theme.fluent ? Theme.alpha(Theme.c.onSurface, 0.08) : Theme.c.secondaryContainer) : "transparent"
 
     Behavior on color {
         ColorAnimation {
@@ -69,7 +69,7 @@ Rectangle {
         Label {
             width: parent.width
             text: root.entry?.name ?? ""
-            color: root.selected ? Theme.c.onSecondaryContainer : Theme.c.onSurface
+            color: root.selected && !Theme.fluent ? Theme.c.onSecondaryContainer : Theme.c.onSurface
             font.weight: Font.Medium
         }
 
@@ -77,7 +77,7 @@ Rectangle {
             width: parent.width
             visible: text !== ""
             text: root.entry?.comment || root.entry?.genericName || ""
-            color: root.selected ? Theme.c.onSecondaryContainer : Theme.c.onSurfaceVariant
+            color: root.selected && !Theme.fluent ? Theme.c.onSecondaryContainer : Theme.c.onSurfaceVariant
             font.pixelSize: Theme.font.small
         }
     }

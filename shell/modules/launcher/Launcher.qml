@@ -239,7 +239,33 @@ Overlay {
                         font.weight: Font.DemiBold
                     }
 
+                    Row {
+                        visible: panel.fluent && panel.all
+                        anchors.right: back.left
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+
+                        Repeater {
+                            model: [["category", "Category"], ["grid", "Grid"], ["list", "List"]]
+
+                            Button {
+                                required property var modelData
+
+                                text: modelData[1]
+                                implicitHeight: 28
+                                active: Settings.startView === modelData[0]
+                                onClicked: {
+                                    Settings.startView = modelData[0];
+                                    panel.index = 0;
+                                }
+                            }
+                        }
+                    }
+
                     Button {
+                        id: back
+
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         text: panel.all ? "Back" : "All apps"
@@ -279,7 +305,7 @@ Overlay {
                             }
 
                             Icon {
-                                visible: Settings.pinned.includes(tile.modelData.id)
+                                visible: !panel.fluent && Settings.pinned.includes(tile.modelData.id)
                                 anchors.right: parent.right
                                 anchors.top: parent.top
                                 anchors.margins: 6
@@ -316,10 +342,74 @@ Overlay {
                     }
                 }
 
+                Folders {
+                    visible: panel.fluent && panel.start && panel.all && Settings.startView === "category"
+                    width: parent.width
+                    height: implicitHeight
+                    apps: panel.everything
+                    onLaunched: entry => panel.launch(entry)
+                }
+
+                GridView {
+                    id: appGrid
+
+                    visible: panel.fluent && panel.start && panel.all && Settings.startView === "grid"
+                    width: parent.width
+                    height: Math.min(440, contentHeight)
+                    cellWidth: width / 6
+                    cellHeight: 88
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: visible ? panel.results : []
+                    currentIndex: panel.index
+                    onCurrentIndexChanged: positionViewAtIndex(currentIndex, GridView.Contain)
+
+                    delegate: Rectangle {
+                        id: gridTile
+
+                        required property var modelData
+                        required property int index
+
+                        width: appGrid.cellWidth
+                        height: appGrid.cellHeight
+                        radius: Theme.size.control
+                        color: index === panel.index ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+
+                        IconImage {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 14
+                            implicitSize: 36
+                            asynchronous: true
+                            source: Quickshell.iconPath(gridTile.modelData.icon ?? "", "application-x-executable")
+                        }
+
+                        Label {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            anchors.margins: 6
+                            anchors.bottomMargin: 10
+                            horizontalAlignment: Text.AlignHCenter
+                            text: gridTile.modelData.name
+                            elide: Text.ElideRight
+                            font.pixelSize: Theme.font.small
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onEntered: panel.index = gridTile.index
+                            onClicked: mouse => mouse.button === Qt.RightButton ? panel.pin(gridTile.modelData) : panel.launch(gridTile.modelData)
+                        }
+                    }
+                }
+
                 ListView {
                     id: everyApp
 
-                    visible: panel.start && panel.all
+                    visible: panel.start && panel.all && (!panel.fluent || Settings.startView === "list")
                     width: parent.width
                     height: Math.min(440, contentHeight)
                     clip: true
