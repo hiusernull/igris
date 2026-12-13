@@ -17,7 +17,7 @@ Overlay {
             readonly property var nodes: Pipewire.nodes.values.filter(n => n.audio)
             readonly property var outputs: nodes.filter(n => n.isSink && !n.isStream)
             readonly property var inputs: nodes.filter(n => !n.isSink && !n.isStream)
-            readonly property var apps: nodes.filter(n => n.isStream && !n.isSink)
+            readonly property var apps: nodes.filter(n => n.isStream && n.isSink)
 
             function label(node) {
                 return node.description || node.nickname || node.name;

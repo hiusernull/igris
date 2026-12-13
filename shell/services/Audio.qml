@@ -17,9 +17,9 @@ Singleton {
 
     readonly property string icon: muted || volume <= 0 ? "volume_off" : volume < 0.34 ? "volume_mute" : volume < 0.67 ? "volume_down" : "volume_up"
 
-    readonly property bool listening: Pipewire.nodes.values.some(n => n.isStream && !n.isSink && n.audio && !(n.properties["stream.monitor"] === "true"))
+    readonly property bool listening: Pipewire.nodes.values.some(n => n.type === PwNodeType.AudioInStream)
 
-    readonly property bool sharing: Pipewire.nodes.values.some(n => n.properties["media.class"] === "Video/Source" && String(n.name).startsWith("xdpw"))
+    readonly property bool sharing: Pipewire.nodes.values.some(n => n.type === PwNodeType.VideoSource && n.name.startsWith("xdpw"))
 
     signal changed
     signal micToggled
