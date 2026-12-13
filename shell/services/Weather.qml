@@ -17,12 +17,16 @@ Singleton {
     property string place: ""
 
     property bool night: false
+    property var days: []
+    property var hours: []
+    property int humidity: 0
+    property int wind: 0
 
-    readonly property string icon: {
+    function iconFor(code, dark) {
         if (code === 113)
-            return night ? "clear_night" : "clear_day";
+            return dark ? "clear_night" : "clear_day";
         if (code === 116)
-            return night ? "partly_cloudy_night" : "partly_cloudy_day";
+            return dark ? "partly_cloudy_night" : "partly_cloudy_day";
         if (code === 119 || code === 122)
             return "cloud";
         if ([143, 248, 260].includes(code))
@@ -33,6 +37,8 @@ Singleton {
             return "weather_snowy";
         return "rainy";
     }
+
+    readonly property string icon: iconFor(code, night)
 
     function refresh() {
         if (!Settings.weather || fetch.running || Date.now() - fetched < 1800000)
@@ -56,6 +62,22 @@ Singleton {
                     root.place = Settings.weatherLocation.trim() || (data.nearest_area?.[0]?.areaName?.[0]?.value ?? "");
                     const hour = new Date().getHours();
                     root.night = hour < 6 || hour >= 20;
+                    root.humidity = Number(now.humidity);
+                    root.wind = Number(now.windspeedKmph);
+                    root.days = (data.weather ?? []).map(d => ({
+                                date: d.date,
+                                high: Number(d.maxtempC),
+                                low: Number(d.mintempC),
+                                code: Number(d.hourly?.[4]?.weatherCode ?? 113),
+                                rain: Math.max(...(d.hourly ?? []).map(h => Number(h.chanceofrain)))
+                            }));
+                    const slots = [].concat(...(data.weather ?? []).map(d => (d.hourly ?? []).map(h => ({
+                                    at: new Date(d.date + "T00:00:00").getTime() + Number(h.time) / 100 * 3600000,
+                                    temp: Number(h.tempC),
+                                    code: Number(h.weatherCode),
+                                    rain: Number(h.chanceofrain)
+                                }))));
+                    root.hours = slots.filter(h => h.at > Date.now() - 5400000).slice(0, 8);
                     root.fetched = Date.now();
                     root.ready = true;
                 } catch (e) {

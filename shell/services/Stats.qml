@@ -16,6 +16,13 @@ Singleton {
     property real temperature: 0
 
     property var last: [0, 0]
+    property var cpuHistory: []
+    property var memoryHistory: []
+    property var temperatureHistory: []
+
+    function push(list, value) {
+        return list.concat([value]).slice(-40);
+    }
 
     Timer {
         interval: root.watchers > 0 ? 2000 : 5000
@@ -38,8 +45,10 @@ Singleton {
             const idle = fields[3] + (fields[4] || 0);
             const total = fields.reduce((a, b) => a + b, 0);
             const dt = total - root.last[0];
-            if (root.last[0] > 0 && dt > 0)
+            if (root.last[0] > 0 && dt > 0) {
                 root.cpu = 1 - (idle - root.last[1]) / dt;
+                root.cpuHistory = root.push(root.cpuHistory, root.cpu);
+            }
             root.last = [total, idle];
         }
     }
@@ -56,6 +65,7 @@ Singleton {
             root.memoryTotal = total * 1024;
             root.memoryUsed = (total - available) * 1024;
             root.memory = total > 0 ? 1 - available / total : 0;
+            root.memoryHistory = root.push(root.memoryHistory, root.memory);
         }
     }
 
@@ -64,6 +74,9 @@ Singleton {
 
         path: "/sys/class/thermal/thermal_zone0/temp"
         printErrors: false
-        onLoaded: root.temperature = parseInt(text()) / 1000
+        onLoaded: {
+            root.temperature = parseInt(text()) / 1000;
+            root.temperatureHistory = root.push(root.temperatureHistory, root.temperature / 100);
+        }
     }
 }
