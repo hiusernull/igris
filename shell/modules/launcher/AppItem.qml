@@ -12,6 +12,7 @@ Rectangle {
 
     signal hovered
     signal activated
+    signal pinned
 
     height: 52
     radius: Theme.size.radius
@@ -86,6 +87,7 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onEntered: root.hovered()
-        onClicked: root.activated()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: mouse => mouse.button === Qt.RightButton ? root.pinned() : root.activated()
     }
 }

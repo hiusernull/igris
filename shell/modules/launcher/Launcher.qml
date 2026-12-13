@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Widgets
 import qs.theme
 import qs.components
 import qs.services
@@ -41,9 +42,27 @@ Overlay {
                 { name: "Shortcuts", comment: "Every key binding", glyph: "keyboard", panel: "keys" },
                 { name: "Power", comment: "Suspend, log out, restart or shut down", glyph: "power_settings_new", panel: "session" }
             ]
-            readonly property var results: mode === "apps" ? Fuzzy.rank(input.text, apps, Settings.launcherResults, Launches.counts) : mode === "actions" ? Fuzzy.rank(rest, actions, Settings.launcherResults, null) : mode === "emoji" ? Fuzzy.rank(rest, Emoji.list, Settings.launcherResults, null) : []
+            readonly property bool start: mode === "apps" && input.text === ""
+            property bool all: false
+            readonly property var everything: apps.slice().sort((a, b) => a.name.localeCompare(b.name))
+            readonly property var pinned: {
+                const chosen = Settings.pinned.map(id => apps.find(a => a.id === id)).filter(a => a);
+                const rest = Fuzzy.rank("", apps.filter(a => !Settings.pinned.includes(a.id)), 18, Launches.counts);
+                return chosen.concat(rest).slice(0, 18);
+            }
+            readonly property var results: start ? (all ? everything : pinned) : mode === "apps" ? Fuzzy.rank(input.text, apps, Settings.launcherResults, Launches.counts) : mode === "actions" ? Fuzzy.rank(rest, actions, Settings.launcherResults, null) : mode === "emoji" ? Fuzzy.rank(rest, Emoji.list, Settings.launcherResults, null) : []
             readonly property string answer: mode === "apps" ? Fuzzy.calc(input.text) ?? "" : ""
             property int index: 0
+
+            function pin(entry) {
+                const list = Array.from(Settings.pinned);
+                const at = list.indexOf(entry.id);
+                if (at >= 0)
+                    list.splice(at, 1);
+                else
+                    list.push(entry.id);
+                Settings.pinned = list;
+            }
 
             onModeChanged: if (mode === "emoji")
                 Emoji.wanted = true
@@ -86,8 +105,9 @@ Overlay {
             }
 
             anchors.horizontalCenter: parent.horizontalCenter
-            y: parent.height * 0.12
-            width: 560
+            anchors.bottom: Settings.barBottom ? parent.bottom : undefined
+            y: Settings.barBottom ? 0 : parent.height * 0.12
+            width: 600
             height: column.implicitHeight + Theme.size.pad * 2
             focus: true
 
@@ -135,8 +155,20 @@ Overlay {
                             text = Panels.query;
                             Panels.query = "";
                         }
-                        Keys.onDownPressed: panel.index = Math.min(panel.results.length - 1, panel.index + 1)
-                        Keys.onUpPressed: panel.index = Math.max(0, panel.index - 1)
+                        Keys.onDownPressed: panel.index = Math.min(panel.results.length - 1, panel.index + (panel.start && !panel.all ? 6 : 1))
+                        Keys.onUpPressed: panel.index = Math.max(0, panel.index - (panel.start && !panel.all ? 6 : 1))
+                        Keys.onLeftPressed: event => {
+                            if (panel.start && !panel.all)
+                                panel.index = Math.max(0, panel.index - 1);
+                            else
+                                event.accepted = false;
+                        }
+                        Keys.onRightPressed: event => {
+                            if (panel.start && !panel.all)
+                                panel.index = Math.min(panel.results.length - 1, panel.index + 1);
+                            else
+                                event.accepted = false;
+                        }
                         Keys.onTabPressed: panel.index = (panel.index + 1) % Math.max(1, panel.results.length)
                         Keys.onReturnPressed: panel.accept()
                         Keys.onEnterPressed: panel.accept()
@@ -208,8 +240,125 @@ Overlay {
                     }
                 }
 
+                Item {
+                    visible: panel.start
+                    width: parent.width
+                    height: 28
+
+                    Label {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: panel.all ? "All apps" : "Pinned"
+                        font.weight: Font.DemiBold
+                    }
+
+                    Button {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: panel.all ? "Back" : "All apps"
+                        icon: panel.all ? "chevron_left" : "chevron_right"
+                        onClicked: {
+                            panel.all = !panel.all;
+                            panel.index = 0;
+                        }
+                    }
+                }
+
+                Grid {
+                    visible: panel.start && !panel.all
+                    columns: 6
+                    width: parent.width
+
+                    Repeater {
+                        model: panel.start && !panel.all ? panel.results : []
+
+                        Rectangle {
+                            id: tile
+
+                            required property var modelData
+                            required property int index
+
+                            width: column.width / 6
+                            height: 88
+                            radius: Theme.size.radius
+                            color: index === panel.index ? Theme.c.secondaryContainer : tileArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.06) : "transparent"
+
+                            IconImage {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: 14
+                                implicitSize: 36
+                                asynchronous: true
+                                source: Quickshell.iconPath(tile.modelData.icon ?? "", "application-x-executable")
+                            }
+
+                            Icon {
+                                visible: Settings.pinned.includes(tile.modelData.id)
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.margins: 6
+                                text: "push_pin"
+                                size: 14
+                                fill: 1
+                                color: Theme.c.primary
+                            }
+
+                            Label {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.bottom: parent.bottom
+                                anchors.margins: 6
+                                anchors.bottomMargin: 10
+                                horizontalAlignment: Text.AlignHCenter
+                                text: tile.modelData.name
+                                elide: Text.ElideRight
+                                font.pixelSize: Theme.font.small
+                                color: tile.index === panel.index ? Theme.c.onSecondaryContainer : Theme.c.onSurface
+                            }
+
+                            MouseArea {
+                                id: tileArea
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onEntered: panel.index = tile.index
+                                onClicked: mouse => mouse.button === Qt.RightButton ? panel.pin(tile.modelData) : panel.launch(tile.modelData)
+                            }
+                        }
+                    }
+                }
+
+                ListView {
+                    id: everyApp
+
+                    visible: panel.start && panel.all
+                    width: parent.width
+                    height: Math.min(440, contentHeight)
+                    clip: true
+                    model: panel.start && panel.all ? panel.results : []
+                    currentIndex: panel.index
+                    highlightFollowsCurrentItem: false
+                    onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    delegate: AppItem {
+                        required property var modelData
+                        required property int index
+
+                        width: everyApp.width
+                        entry: modelData
+                        selected: index === panel.index
+                        onHovered: panel.index = index
+                        onActivated: panel.launch(modelData)
+                        onPinned: if (!modelData.glyph && !modelData.emoji)
+                            panel.pin(modelData)
+                    }
+                }
+
                 Repeater {
-                    model: panel.answer ? [] : panel.results
+                    model: panel.answer || panel.start ? [] : panel.results
 
                     AppItem {
                         required property var modelData
@@ -220,6 +369,80 @@ Overlay {
                         selected: index === panel.index
                         onHovered: panel.index = index
                         onActivated: panel.launch(modelData)
+                        onPinned: if (!modelData.glyph && !modelData.emoji)
+                            panel.pin(modelData)
+                    }
+                }
+
+                Rectangle {
+                    visible: Settings.barBottom
+                    width: parent.width
+                    height: 1
+                    color: Theme.c.outlineVariant
+                }
+
+                Item {
+                    visible: Settings.barBottom
+                    width: parent.width
+                    height: 36
+
+                    Row {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 10
+
+                        Rectangle {
+                            width: 30
+                            height: 30
+                            radius: 15
+                            color: Theme.c.primaryContainer
+
+                            Icon {
+                                anchors.centerIn: parent
+                                text: "person"
+                                fill: 1
+                                color: Theme.c.onPrimaryContainer
+                            }
+                        }
+
+                        Label {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: Quickshell.env("USER") ?? ""
+                            font.weight: Font.Medium
+                        }
+                    }
+
+                    Row {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+
+                        Button {
+                            icon: "settings"
+                            onClicked: Panels.toggle("preferences")
+                        }
+
+                        Button {
+                            icon: "lock"
+                            onClicked: {
+                                Panels.close();
+                                Panels.locked = true;
+                            }
+                        }
+
+                        Button {
+                            icon: "bedtime"
+                            onClicked: {
+                                Panels.close();
+                                Quickshell.execDetached(["systemctl", "suspend"]);
+                            }
+                        }
+
+                        Button {
+                            icon: "power_settings_new"
+                            onClicked: Panels.toggle("session")
+                        }
                     }
                 }
             }
