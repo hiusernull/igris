@@ -10,6 +10,7 @@ Singleton {
     id: root
 
     property var list: []
+    property var urgent: []
     property var recent: []
     property int users: 0
     property int pick: 0
@@ -39,6 +40,31 @@ Singleton {
                 });
         }
         return list;
+    }
+
+    function calling(item) {
+        return urgent.length > 0 && group(item).some(t => urgent.includes(t.appId));
+    }
+
+    I3IpcListener {
+        subscriptions: ["window"]
+        onIpcEvent: event => {
+            let data;
+            try {
+                data = JSON.parse(event.data);
+            } catch (e) {
+                return;
+            }
+            const app = data.container?.app_id || data.container?.window_properties?.class || "";
+            if (!app)
+                return;
+            const rest = root.urgent.filter(a => a !== app);
+            if (data.change === "urgent" && data.container.urgent && !data.container.focused)
+                root.urgent = rest.concat([app]);
+            else if (data.change === "focus" || data.change === "close" || data.change === "urgent")
+                if (rest.length !== root.urgent.length)
+                    root.urgent = rest;
+        }
     }
 
     function group(item) {

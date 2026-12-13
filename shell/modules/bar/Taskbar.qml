@@ -44,17 +44,38 @@ Row {
             required property var modelData
             readonly property var list: Windows.group(modelData)
             readonly property bool active: list.some(t => t.activated)
+            readonly property bool calling: Windows.calling(modelData)
+            property bool blink: false
 
             anchors.verticalCenter: parent.verticalCenter
             width: 44
             height: 40
             radius: Theme.size.control
-            color: area.pressed ? Theme.alpha(Theme.c.onSurface, 0.05) : active || area.containsMouse ? Theme.alpha(Theme.c.onSurface, active && area.containsMouse ? 0.12 : 0.08) : "transparent"
+            color: calling ? Theme.alpha("#f7630c", blink ? 0.45 : 0.25) : area.pressed ? Theme.alpha(Theme.c.onSurface, 0.05) : active || area.containsMouse ? Theme.alpha(Theme.c.onSurface, active && area.containsMouse ? 0.12 : 0.08) : "transparent"
 
             Behavior on color {
                 ColorAnimation {
                     duration: Theme.anim.fast
                 }
+            }
+
+            Timer {
+                id: flash
+
+                property int count: 0
+
+                running: task.calling && count < 14
+                repeat: true
+                interval: 500
+                onTriggered: {
+                    count++;
+                    task.blink = !task.blink;
+                }
+            }
+
+            onCallingChanged: {
+                flash.count = 0;
+                blink = false;
             }
 
             IconImage {
@@ -77,10 +98,10 @@ Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 2
-                width: task.active ? 16 : 6
+                width: task.active || task.calling ? 16 : 6
                 height: 3
                 radius: 2
-                color: task.active ? Theme.c.primary : Theme.c.onSurfaceVariant
+                color: task.calling ? "#f7630c" : task.active ? Theme.c.primary : Theme.c.onSurfaceVariant
 
                 Behavior on width {
                     NumberAnimation {
