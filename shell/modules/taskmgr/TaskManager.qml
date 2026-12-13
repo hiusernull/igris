@@ -15,6 +15,7 @@ Overlay {
         Panel {
             id: window
 
+            objectName: "host"
             property string page: "processes"
             property bool max: false
             property string query: ""

@@ -14,6 +14,7 @@ Overlay {
         Panel {
             id: window
 
+            objectName: "host"
             property string page: Theme.fluent ? "home" : "themes"
 
             function follow() {
@@ -844,6 +845,11 @@ Overlay {
                                 }
                             }
                         }
+                        Screens {
+                            width: parent.width
+                            visible: window.page === "display"
+                        }
+
                         Column {
                             width: parent.width
                             spacing: 6
