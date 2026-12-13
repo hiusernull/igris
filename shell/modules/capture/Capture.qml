@@ -12,6 +12,14 @@ Overlay {
         id: root
 
         property int index: 0
+        property bool video: false
+
+        function go(kind) {
+            if (video)
+                Record.start(kind === "region" ? "region" : "screen");
+            else
+                Shot.take(kind);
+        }
         readonly property var modes: [
             {
                 icon: "crop",
@@ -33,9 +41,141 @@ Overlay {
         focus: true
         Keys.onLeftPressed: index = (index + 2) % 3
         Keys.onRightPressed: index = (index + 1) % 3
-        Keys.onReturnPressed: Shot.take(modes[index].kind)
+        Keys.onReturnPressed: go(modes[index].kind)
 
         Panel {
+            visible: Theme.fluent
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Theme.bottom ? 8 : 0
+            width: bar.implicitWidth + 16
+            height: 48
+
+            Row {
+                id: bar
+
+                anchors.centerIn: parent
+                spacing: 4
+
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 76
+                    height: 32
+                    radius: Theme.size.control
+                    color: Theme.alpha(Theme.c.onSurface, 0.06)
+
+                    Rectangle {
+                        x: root.video ? 38 : 2
+                        y: 2
+                        width: 36
+                        height: 28
+                        radius: Theme.size.control
+                        color: Theme.c.primary
+
+                        Behavior on x {
+                            NumberAnimation {
+                                duration: Theme.anim.fast
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+                    }
+
+                    Repeater {
+                        model: [["photo_camera", false], ["videocam", true]]
+
+                        Item {
+                            required property var modelData
+                            required property int index
+
+                            x: 2 + index * 36
+                            y: 2
+                            width: 36
+                            height: 28
+
+                            Icon {
+                                anchors.centerIn: parent
+                                text: parent.modelData[0]
+                                size: 18
+                                color: root.video === parent.modelData[1] ? Theme.c.onPrimary : Theme.c.onSurface
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.video = parent.modelData[1]
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: 24
+                    color: Theme.stroke
+                }
+
+                Repeater {
+                    model: root.modes
+
+                    Button {
+                        required property var modelData
+                        required property int index
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: !root.video || modelData.kind !== "window"
+                        icon: modelData.icon
+                        active: root.index === index
+                        onHoveredChanged: if (hovered)
+                            root.index = index
+                        onClicked: root.go(modelData.kind)
+                    }
+                }
+
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: 24
+                    color: Theme.stroke
+                }
+
+                Button {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !root.video
+                    icon: "timer"
+                    text: Shot.delay === 0 ? "No delay" : Shot.delay + "s"
+                    onClicked: Shot.delay = Shot.delay === 0 ? 3 : Shot.delay === 3 ? 5 : Shot.delay === 5 ? 10 : 0
+                }
+
+                Button {
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: "edit"
+                    enabled: Shot.last !== ""
+                    opacity: enabled ? 1 : 0.4
+                    onClicked: {
+                        Panels.close();
+                        Shot.edit();
+                    }
+                }
+
+                Button {
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: "folder_open"
+                    onClicked: {
+                        Panels.close();
+                        Quickshell.execDetached(["xdg-open", root.video ? Settings.videos : Settings.screenshots]);
+                    }
+                }
+
+                Button {
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: "close"
+                    onClicked: Panels.close()
+                }
+            }
+        }
+
+        Panel {
+            visible: !Theme.fluent
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 40
