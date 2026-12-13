@@ -92,7 +92,7 @@ Island {
                 width: tiles.cell
                 icon: "nightlight"
                 title: "Night light"
-                detail: Settings.night ? Settings.nightTemperature + " K" : "Off"
+                detail: !Settings.night ? "Off" : Settings.nightScheduled ? "19:30 to 07:00" : Settings.nightTemperature + " K"
                 active: Settings.night
                 more: "preferences"
                 onClicked: Settings.night = !Settings.night
