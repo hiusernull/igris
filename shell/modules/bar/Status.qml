@@ -19,6 +19,13 @@ Rectangle {
         spacing: 10
 
         Icon {
+            visible: Audio.sharing
+            text: "screen_share"
+            fill: 1
+            color: Theme.c.error
+        }
+
+        Icon {
             visible: Audio.listening
             text: Audio.micMuted ? "mic_off" : "mic"
             fill: 1
