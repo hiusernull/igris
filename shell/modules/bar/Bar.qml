@@ -12,7 +12,8 @@ PanelWindow {
 
     screen: modelData
     anchors {
-        top: true
+        top: !Settings.barBottom
+        bottom: Settings.barBottom
         left: true
         right: true
     }
@@ -27,29 +28,45 @@ PanelWindow {
         enabled: Display.awake && root.modelData === Quickshell.screens[0]
     }
 
+    Component.onCompleted: Keyboard.users++
+    Component.onDestruction: Keyboard.users--
+
     Item {
         anchors.fill: parent
-        anchors.topMargin: Theme.size.gap
+        anchors.topMargin: Settings.barBottom ? 0 : Theme.size.gap
+        anchors.bottomMargin: Settings.barBottom ? Theme.size.gap : 0
         anchors.leftMargin: Theme.size.gap
         anchors.rightMargin: Theme.size.gap
 
         Island {
-            id: left
-
             anchors.left: parent.left
             height: Theme.size.bar
-            width: leftRow.implicitWidth + 8
+            width: glance.implicitWidth + 8
+            radius: Theme.size.round
+            visible: root.width > 900
+
+            Glance {
+                id: glance
+
+                anchors.centerIn: parent
+            }
+        }
+
+        Island {
+            anchors.centerIn: parent
+            height: Theme.size.bar
+            width: center.implicitWidth + 8
             radius: Theme.size.round
 
             Row {
-                id: leftRow
+                id: center
 
                 anchors.centerIn: parent
                 spacing: 4
 
                 Button {
-                    icon: "blur_on"
-                    iconSize: 20
+                    icon: "apps"
+                    iconSize: 22
                     active: Panels.open === "launcher"
                     onClicked: Panels.toggle("launcher")
                     anchors.verticalCenter: parent.verticalCenter
@@ -60,23 +77,19 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
-                Title {
-                    allowed: Settings.windowTitle && root.width > 1200
+                Rectangle {
+                    visible: tasks.implicitWidth > 0
+                    width: 1
+                    height: 18
+                    color: Theme.c.outlineVariant
                     anchors.verticalCenter: parent.verticalCenter
                 }
-            }
-        }
 
-        Island {
-            anchors.centerIn: parent
-            height: Theme.size.bar
-            width: center.implicitWidth + 8
-            radius: Theme.size.round
+                Tasks {
+                    id: tasks
 
-            Clock {
-                id: center
-
-                anchors.centerIn: parent
+                    anchors.verticalCenter: parent.verticalCenter
+                }
             }
         }
 
@@ -101,12 +114,46 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
+                Button {
+                    visible: Media.player !== null && Media.playing
+                    icon: "music_note"
+                    onClicked: Media.player.togglePlaying()
+                    onRightClicked: Panels.toggle("dashboard")
+                    onScrolled: delta => delta > 0 ? Media.player.previous() : Media.player.next()
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
                 Tray {
                     window: root
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
+                Button {
+                    icon: "screenshot_region"
+                    active: Panels.open === "capture"
+                    onClicked: Panels.toggle("capture")
+                    onRightClicked: Shot.take("region")
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                Button {
+                    icon: "content_paste"
+                    active: Panels.open === "clipboard"
+                    onClicked: Panels.toggle("clipboard")
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                Button {
+                    text: Keyboard.short
+                    onClicked: Keyboard.next()
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
                 Status {
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                Clock {
                     anchors.verticalCenter: parent.verticalCenter
                 }
 

@@ -4,10 +4,13 @@ import qs.theme
 import qs.components
 import qs.services
 
-Row {
+Rectangle {
     id: root
 
-    spacing: 4
+    implicitWidth: row.implicitWidth + 20
+    implicitHeight: 32
+    radius: Theme.size.round
+    color: Panels.open === "dashboard" ? Theme.alpha(Theme.c.onSurface, 0.12) : area.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
 
     SystemClock {
         id: clock
@@ -15,44 +18,74 @@ Row {
         precision: SystemClock.Minutes
     }
 
-    Button {
-        text: Qt.formatDateTime(clock.date, (Settings.showDate ? "ddd d MMM  " : "") + (Settings.clock24 ? "HH:mm" : "h:mm AP"))
-        active: Panels.open === "dashboard"
-        onClicked: Panels.toggle("dashboard")
-        anchors.verticalCenter: parent.verticalCenter
-    }
+    Row {
+        id: row
 
-    Button {
-        visible: Media.player !== null && Media.playing
-        icon: "graphic_eq"
-        onClicked: Media.player.togglePlaying()
-        onScrolled: delta => delta > 0 ? Media.player.previous() : Media.player.next()
-        anchors.verticalCenter: parent.verticalCenter
-    }
+        anchors.centerIn: parent
+        spacing: 10
 
-    Rectangle {
-        visible: Notifs.unread > 0 && !Settings.dnd
-        width: 18
-        height: 18
-        radius: 9
-        color: Theme.c.primary
-        anchors.verticalCenter: parent.verticalCenter
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
 
-        Text {
-            anchors.centerIn: parent
-            text: Math.min(Notifs.unread, 9)
-            color: Theme.c.onPrimary
-            font.family: Theme.font.mono
-            font.pixelSize: 10
-            font.bold: true
+            Label {
+                anchors.right: parent.right
+                text: Qt.formatDateTime(clock.date, Settings.clock24 ? "HH:mm" : "h:mm AP")
+                font.pixelSize: Settings.showDate ? Theme.font.small : Theme.font.body
+                font.weight: Font.Medium
+            }
+
+            Label {
+                visible: Settings.showDate
+                anchors.right: parent.right
+                text: Qt.formatDateTime(clock.date, "dd.MM.yyyy")
+                font.pixelSize: Theme.font.small - 1
+                color: Theme.c.onSurfaceVariant
+            }
+        }
+
+        Item {
+            width: 20
+            height: 20
+            anchors.verticalCenter: parent.verticalCenter
+
+            Icon {
+                anchors.centerIn: parent
+                text: Settings.dnd ? "notifications_off" : Notifs.unread > 0 ? "notifications_unread" : "notifications"
+                size: 18
+                fill: Notifs.unread > 0 ? 1 : 0
+                color: Settings.dnd ? Theme.c.tertiary : Notifs.unread > 0 ? Theme.c.primary : Theme.c.onSurface
+            }
+
+            Rectangle {
+                visible: Notifs.unread > 0 && !Settings.dnd
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.rightMargin: -5
+                anchors.topMargin: -4
+                width: 14
+                height: 14
+                radius: 7
+                color: Theme.c.error
+
+                Text {
+                    anchors.centerIn: parent
+                    text: Math.min(Notifs.unread, 9)
+                    color: Theme.c.onError
+                    font.family: Theme.font.mono
+                    font.pixelSize: 9
+                    font.bold: true
+                }
+            }
         }
     }
 
-    Icon {
-        visible: Settings.dnd
-        text: "do_not_disturb_on"
-        color: Theme.c.tertiary
-        anchors.verticalCenter: parent.verticalCenter
-        rightPadding: 6
+    MouseArea {
+        id: area
+
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+        onClicked: mouse => mouse.button === Qt.MiddleButton ? Settings.dnd = !Settings.dnd : Panels.toggle("dashboard")
     }
 }

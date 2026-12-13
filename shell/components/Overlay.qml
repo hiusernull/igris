@@ -74,12 +74,13 @@ Scope {
                 property bool shown: false
 
                 anchors.fill: parent
-                anchors.topMargin: Theme.size.bar + Theme.size.gap * 2
                 anchors.margins: Theme.size.gap
+                anchors.topMargin: Settings.barBottom ? Theme.size.gap : Theme.size.bar + Theme.size.gap * 2
+                anchors.bottomMargin: Settings.barBottom ? Theme.size.bar + Theme.size.gap * 2 : Theme.size.gap
                 focus: true
                 opacity: shown && root.open ? 1 : 0
                 transform: Translate {
-                    y: stage.shown && root.open ? 0 : -14
+                    y: stage.shown && root.open ? 0 : Settings.barBottom ? 14 : -14
 
                     Behavior on y {
                         NumberAnimation {

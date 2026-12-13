@@ -11,6 +11,7 @@ Singleton {
     readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || home + "/.config") + "/igris"
 
     property alias clock24: data.clock24
+    property alias barBottom: data.barBottom
     property alias showDate: data.showDate
     property alias lockMinutes: data.lockMinutes
     property alias screenOffMinutes: data.screenOffMinutes
@@ -58,6 +59,7 @@ Singleton {
             id: data
 
             property bool clock24: true
+            property bool barBottom: true
             property bool showDate: true
             property int lockMinutes: 5
             property int screenOffMinutes: 10
