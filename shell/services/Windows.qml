@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.I3
 import Quickshell.Io
+import Quickshell.Wayland
 
 Singleton {
     id: root
@@ -20,6 +21,56 @@ Singleton {
         return list.slice().sort((a, b) => rank(a.id) - rank(b.id));
     }
 
+    readonly property var running: ToplevelManager.toplevels.values
+    readonly property var items: {
+        const apps = DesktopEntries.applications.values;
+        const list = Settings.taskbar.map(id => apps.find(a => a.id === id)).filter(e => e).map(entry => ({
+                    entry,
+                    appId: "",
+                    pinned: true
+                }));
+        for (const t of running) {
+            const entry = DesktopEntries.heuristicLookup(t.appId);
+            if (!list.some(i => (i.entry && entry && i.entry.id === entry.id) || (!i.entry && i.appId === t.appId)))
+                list.push({
+                    entry,
+                    appId: t.appId,
+                    pinned: false
+                });
+        }
+        return list;
+    }
+
+    function group(item) {
+        return running.filter(t => {
+            const entry = DesktopEntries.heuristicLookup(t.appId);
+            return item.entry && entry ? entry.id === item.entry.id : t.appId === item.appId;
+        });
+    }
+
+    function open(item) {
+        const list = group(item);
+        if (list.length === 0) {
+            if (item.entry) {
+                Launches.record(item.entry.id);
+                item.entry.execute();
+            }
+            return;
+        }
+        const active = list.findIndex(t => t.activated);
+        if (active >= 0 && list.length === 1) {
+            I3.dispatch("move scratchpad");
+            return;
+        }
+        raise(list[(active + 1) % list.length]);
+    }
+
+    function raise(toplevel) {
+        raiser.target = toplevel;
+        raiser.command = ["igris", "raise", toplevel.appId, toplevel.title];
+        raiser.running = true;
+    }
+
     function refresh() {
         tree.running = true;
     }
@@ -29,7 +80,8 @@ Singleton {
     }
 
     function focus(id) {
-        I3.dispatch(`[con_id=${id}] focus`);
+        const window = list.find(w => w.id === id);
+        I3.dispatch(window && window.minimized ? `[con_id=${id}] scratchpad show, floating disable, focus` : `[con_id=${id}] focus`);
     }
 
     function close(id) {
@@ -82,6 +134,17 @@ Singleton {
         }
     }
 
+    Process {
+        id: raiser
+
+        property var target: null
+
+        onExited: code => {
+            if (code !== 0 && target)
+                target.activate();
+        }
+    }
+
     Timer {
         id: settle
 
@@ -100,6 +163,16 @@ Singleton {
                 root.recent = root.recent.filter(r => r !== id);
             if (root.users > 0 || Panels.open === "switcher")
                 settle.restart();
+        }
+    }
+
+    IpcHandler {
+        target: "taskbar"
+
+        function open(n: int): void {
+            const item = root.items[n - 1];
+            if (item)
+                root.open(item);
         }
     }
 

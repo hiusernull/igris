@@ -10,45 +10,9 @@ Row {
     id: root
 
     required property var window
-    readonly property var running: ToplevelManager.toplevels.values
-    readonly property var items: {
-        const apps = DesktopEntries.applications.values;
-        const list = Settings.taskbar.map(id => apps.find(a => a.id === id)).filter(e => e).map(entry => ({
-                    entry,
-                    appId: "",
-                    pinned: true
-                }));
-        for (const t of running) {
-            const entry = DesktopEntries.heuristicLookup(t.appId);
-            if (!list.some(i => (i.entry && entry && i.entry.id === entry.id) || (!i.entry && i.appId === t.appId)))
-                list.push({
-                    entry,
-                    appId: t.appId,
-                    pinned: false
-                });
-        }
-        return list;
-    }
+    readonly property var items: Windows.items
     property var peek: null
     property real peekAt: 0
-
-    function windows(item) {
-        return running.filter(t => {
-            const entry = DesktopEntries.heuristicLookup(t.appId);
-            return item.entry && entry ? entry.id === item.entry.id : t.appId === item.appId;
-        });
-    }
-
-    function open(item) {
-        const list = windows(item);
-        if (list.length === 0) {
-            Launches.record(item.entry.id);
-            item.entry.execute();
-            return;
-        }
-        const active = list.findIndex(t => t.activated);
-        list[(active + 1) % list.length].activate();
-    }
 
     spacing: 2
 
@@ -78,7 +42,7 @@ Row {
             id: task
 
             required property var modelData
-            readonly property var list: root.windows(modelData)
+            readonly property var list: Windows.group(modelData)
             readonly property bool active: list.some(t => t.activated)
 
             anchors.verticalCenter: parent.verticalCenter
@@ -160,7 +124,7 @@ Row {
                             task.modelData.entry.execute();
                         }
                     } else {
-                        root.open(task.modelData);
+                        Windows.open(task.modelData);
                     }
                 }
             }
@@ -205,7 +169,7 @@ Row {
                 spacing: 6
 
                 Repeater {
-                    model: root.peek ? root.windows(root.peek) : []
+                    model: root.peek ? Windows.group(root.peek) : []
 
                     Rectangle {
                         id: thumb
@@ -267,7 +231,7 @@ Row {
                                     return;
                                 }
                                 root.peek = null;
-                                thumb.modelData.activate();
+                                Windows.raise(thumb.modelData);
                             }
                         }
 
