@@ -18,7 +18,7 @@ igris/
 │   │                    preferences, session, lock, wallpaper
 │   ├── lib/             fuzzy.js
 │   └── shaders/         frost.frag, used by the lock screen in GPU mode
-├── config/              sway, foot, nvim (Lua), fastfetch, btop, systemd
+├── config/              sway, foot, nvim (Lua), fastfetch, btop, systemd, environment.d
 ├── sddm/                login screen theme (QML)
 └── templates/           sway, foot.ini, gtk.css, nvim.lua, btop.theme, sddm.conf
 ```
@@ -60,6 +60,10 @@ igris mode [dark|light]           toggle or set the mode
 The seed color is the most chromatic hue cluster of the image, measured in OKLab. Every role (primary, surfaces, containers, terminal colors) is built in OKLCH and mapped into sRGB, so contrast stays stable for any wallpaper. Output goes to `~/.local/state/igris`: `scheme.json` for the shell, and rendered templates in `generated/`. The shell reloads instantly, sway borders change over IPC, open Neovim instances repaint on `SIGUSR1`, and new foot windows pick up the colors.
 
 Add a template by dropping a file into `templates/`. Use `{{name}}` for `#rrggbb`, `{{name.strip}}` for `rrggbb` and `{{name.rgb}}` for `r, g, b`. `{{mode}}` and `{{wallpaper}}` are also available.
+
+## Session environment
+
+`config/environment/igris.conf` is linked into `~/.config/environment.d`. It makes Electron apps and Qt apps run natively on Wayland, and sets `_JAVA_AWT_WM_NONREPARENTING` so Java tools such as Burp Suite draw their windows under sway.
 
 ## Login screen
 
