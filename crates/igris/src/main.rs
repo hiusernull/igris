@@ -1,4 +1,5 @@
 mod account;
+mod airplane;
 mod capture;
 mod clip;
 mod clock;
@@ -73,6 +74,7 @@ helpers the shell calls:
   outputs project <mode>  show on pc, extend or second display only
   defaults [set <kind> <app>]
                           show or choose default apps (browser, mail, music, video, photos, text, files)
+  airplane [on|off|toggle] show or switch every radio off
   clock [zones | zone <name> | sync on|off]
                           show or change the time zone and time sync
   layouts [set <codes>]   show or choose keyboard layouts, such as tr,us
@@ -158,6 +160,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "procs" => procs::run(rest(1)),
         "files" => files::run(rest(1)),
         "clock" => clock::run(rest(1)),
+        "airplane" => airplane::run(rest(1)),
         _ => return None,
     })
 }
