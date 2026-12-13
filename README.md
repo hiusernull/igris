@@ -41,13 +41,14 @@ cargo run --release -- install
 igris wall ~/Pictures/Wallpapers/some.jpg
 ```
 
-`install` writes the first theme, compiles the shaders, links `config/*` and `shell` into `~/.config`, and copies the binary to `~/.local/bin/igris`. Anything it would overwrite is renamed to `*.backup-<time>` first. Reload sway with `Super+Shift+C`, then remove `swaybar`, `swaybg`, `mako`, `swayidle` and `swaylock` if they still run.
+`install` writes the first theme, compiles the shaders, links `config/*` and `shell` into `~/.config`, and copies the binary to `~/.local/bin/igris`. Without a wallpaper it paints one from the scheme. Anything it would overwrite is renamed to `*.backup-<time>` first. Reload sway with `Super+Shift+C`, then remove `swaybar`, `swaybg`, `mako`, `swayidle` and `swaylock` if they still run.
 
 ## Theme
 
 ```
 igris wall <image> [dark|light]   derive the scheme from a wallpaper
 igris wall next|prev|random       step through the wallpaper folder
+igris gradient [dark|light]       paint a dithered wallpaper from the current scheme
 igris color <hex> [dark|light]    derive the scheme from one color
 igris mode [dark|light]           toggle or set the mode
 ```

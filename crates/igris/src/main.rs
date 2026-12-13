@@ -1,4 +1,5 @@
 mod color;
+mod gradient;
 mod install;
 mod palette;
 mod paths;
@@ -20,6 +21,7 @@ commands:
   wall <image> [mode]     set wallpaper and derive the theme from it
   wall next|prev|random   step through the wallpaper folder
   color <hex> [mode]      derive the theme from a single color
+  gradient [mode]         paint a wallpaper from the current scheme
   mode [dark|light]       switch or toggle the theme mode
   restore                 show the saved wallpaper, used at login
   scheme                  print the current scheme path";
@@ -31,11 +33,30 @@ fn mode(arg: Option<&String>, current: Mode) -> Result<Mode, String> {
     }
 }
 
+fn paint(paths: &Paths, state: &mut State) -> Result<(), String> {
+    let file = paths.state.join("gradient.png");
+    std::fs::create_dir_all(&paths.state).map_err(|e| e.to_string())?;
+    gradient::write(state.seed, state.mode, &file)?;
+    state.wallpaper = file.to_string_lossy().into_owned();
+    state.apply(paths)?;
+    wallpaper::show(&state.wallpaper)
+}
+
+fn painted(paths: &Paths, state: &State) -> bool {
+    state.wallpaper == paths.state.join("gradient.png").to_string_lossy()
+}
+
 fn execute(args: &[String]) -> Result<(), String> {
     let paths = Paths::detect()?;
     let mut state = State::load(&paths);
     match args.first().map(String::as_str) {
-        Some("install") => install::run(&paths),
+        Some("install") => {
+            install::run(&paths)?;
+            if state.wallpaper.is_empty() {
+                paint(&paths, &mut state)?;
+            }
+            Ok(())
+        }
         Some("wall") => {
             let arg = args.get(1).ok_or(USAGE)?;
             let image = if ["next", "prev", "random"].contains(&arg.as_str()) {
@@ -65,13 +86,23 @@ fn execute(args: &[String]) -> Result<(), String> {
             let rgb = Rgb::parse(text).ok_or_else(|| format!("not a hex color: {text}"))?;
             state.seed = Oklch::from_lab(color::oklab(rgb));
             state.mode = mode(args.get(2), state.mode)?;
+            if painted(&paths, &state) {
+                return paint(&paths, &mut state);
+            }
             state.apply(&paths)
+        }
+        Some("gradient") => {
+            state.mode = mode(args.get(1), state.mode)?;
+            paint(&paths, &mut state)
         }
         Some("mode") => {
             state.mode = match args.get(1) {
                 Some(_) => mode(args.get(1), state.mode)?,
                 None => state.mode.flip(),
             };
+            if painted(&paths, &state) {
+                return paint(&paths, &mut state);
+            }
             state.apply(&paths)
         }
         Some("scheme") => {
