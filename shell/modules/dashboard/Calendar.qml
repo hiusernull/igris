@@ -21,6 +21,11 @@ Island {
 
     color: Theme.c.surfaceContainer
 
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: event => root.shift += event.angleDelta.y > 0 ? -1 : 1
+    }
+
     Column {
         anchors.fill: parent
         anchors.margins: Theme.size.pad
@@ -40,6 +45,14 @@ Island {
             Row {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
+
+                Button {
+                    visible: root.shift !== 0
+                    icon: "today"
+                    implicitWidth: 24
+                    implicitHeight: 24
+                    onClicked: root.shift = 0
+                }
 
                 Button {
                     icon: "chevron_left"
