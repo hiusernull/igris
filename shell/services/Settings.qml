@@ -12,6 +12,8 @@ Singleton {
 
     property alias clock24: data.clock24
     property alias barBottom: data.barBottom
+    property alias layout: data.layout
+    readonly property bool bottom: data.layout === "taskbar" && data.barBottom
     property alias pinned: data.pinned
     property alias startStyle: data.startStyle
     property alias showDate: data.showDate
@@ -61,6 +63,7 @@ Singleton {
 
             property bool clock24: true
             property bool barBottom: true
+            property string layout: "taskbar"
             property string startStyle: "fluent"
             property list<string> pinned: ["brave-browser", "google-chrome", "org.telegram.desktop", "discord", "foot", "pcmanfm-qt", "org.neovim.nvim", "btop"]
             property bool showDate: true

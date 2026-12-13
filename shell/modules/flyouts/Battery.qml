@@ -12,7 +12,7 @@ Overlay {
 
         Panel {
             anchors.right: parent.right
-            anchors.bottom: Settings.barBottom ? parent.bottom : undefined
+            anchors.bottom: Settings.bottom ? parent.bottom : undefined
             width: 360
             height: column.implicitHeight + Theme.size.pad * 2
 

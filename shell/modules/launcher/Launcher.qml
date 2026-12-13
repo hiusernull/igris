@@ -114,8 +114,8 @@ Overlay {
             }
 
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: Settings.barBottom ? parent.bottom : undefined
-            y: Settings.barBottom ? 0 : parent.height * 0.12
+            anchors.bottom: Settings.bottom ? parent.bottom : undefined
+            y: Settings.bottom ? 0 : parent.height * 0.12
             width: fluent ? 660 : 600
             height: column.implicitHeight + Theme.size.pad * 2
             focus: true
@@ -473,14 +473,14 @@ Overlay {
                 }
 
                 Rectangle {
-                    visible: Settings.barBottom
+                    visible: Settings.bottom
                     width: parent.width
                     height: 1
                     color: Theme.c.outlineVariant
                 }
 
                 Item {
-                    visible: Settings.barBottom
+                    visible: Settings.bottom
                     width: parent.width
                     height: 36
 
