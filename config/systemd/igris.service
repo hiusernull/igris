@@ -11,3 +11,6 @@ RestartSec=1
 MemoryHigh=300M
 MemoryMax=450M
 Nice=-2
+
+[Install]
+WantedBy=sway-session.target

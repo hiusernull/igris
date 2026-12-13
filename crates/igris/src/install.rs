@@ -167,6 +167,10 @@ fn backup(target: &Path) -> Option<PathBuf> {
 }
 
 pub fn remove(paths: &Paths) -> Result<(), String> {
+    let _ = Command::new("systemctl")
+        .args(["--user", "disable", "igris.service"])
+        .stderr(std::process::Stdio::null())
+        .status();
     for (source, target) in links(paths) {
         if fs::read_link(&target).ok().as_deref() != Some(source.as_path()) {
             continue;
@@ -223,7 +227,7 @@ pub fn run(paths: &Paths) -> Result<(), String> {
         .args(["--user", "daemon-reload"])
         .status();
     let _ = Command::new("systemctl")
-        .args(["--user", "enable", "foot-server.socket"])
+        .args(["--user", "enable", "foot-server.socket", "igris.service"])
         .stderr(std::process::Stdio::null())
         .status();
     println!("done    reload sway with super+shift+c");
