@@ -167,6 +167,7 @@ fn backup(target: &Path) -> Option<PathBuf> {
 }
 
 pub fn remove(paths: &Paths) -> Result<(), String> {
+    crate::hide::remove(&paths.home.join(".local/share/applications"));
     let _ = Command::new("systemctl")
         .args(["--user", "disable", "igris.service"])
         .stderr(std::process::Stdio::null())
@@ -211,6 +212,7 @@ pub fn run(paths: &Paths) -> Result<(), String> {
     binary(paths)?;
     bashrc(&paths.home)?;
     crate::defaults::fill(&paths.config);
+    crate::hide::apply(&paths.home.join(".local/share/applications"));
     for (key, value) in [
         ("font-name", "Inter 11"),
         ("document-font-name", "Inter 11"),

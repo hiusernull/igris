@@ -1,6 +1,7 @@
 mod color;
 mod defaults;
 mod doctor;
+mod hide;
 mod gradient;
 mod install;
 mod palette;
