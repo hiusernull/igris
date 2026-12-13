@@ -1,0 +1,107 @@
+use crate::paths::Paths;
+use crate::theme::State;
+use std::env;
+use std::fs;
+use std::os::unix::fs::symlink;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+fn link(source: &Path, target: &Path) -> Result<(), String> {
+    if let Ok(current) = fs::read_link(target) {
+        if current == source {
+            return Ok(());
+        }
+        fs::remove_file(target).map_err(|e| format!("cannot replace {}: {e}", target.display()))?;
+    } else if target.exists() {
+        let stamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let backup = PathBuf::from(format!("{}.backup-{stamp}", target.display()));
+        fs::rename(target, &backup)
+            .map_err(|e| format!("cannot back up {}: {e}", target.display()))?;
+        println!("backup  {}", backup.display());
+    }
+    if let Some(parent) = target.parent() {
+        fs::create_dir_all(parent).map_err(|e| format!("cannot create {}: {e}", parent.display()))?;
+    }
+    symlink(source, target).map_err(|e| format!("cannot link {}: {e}", target.display()))?;
+    println!("link    {} -> {}", target.display(), source.display());
+    Ok(())
+}
+
+fn qsb() -> String {
+    let bundled = "/usr/lib/qt6/bin/qsb";
+    if Path::new(bundled).exists() {
+        bundled.into()
+    } else {
+        "qsb".into()
+    }
+}
+
+fn shaders(root: &Path) -> Result<(), String> {
+    let dir = root.join("shell/shaders");
+    let Ok(entries) = fs::read_dir(&dir) else {
+        return Ok(());
+    };
+    let tool = qsb();
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+        if ext != "frag" && ext != "vert" {
+            continue;
+        }
+        let out = PathBuf::from(format!("{}.qsb", path.display()));
+        let status = Command::new(&tool)
+            .args(["--qt6", "-o"])
+            .arg(&out)
+            .arg(&path)
+            .status()
+            .map_err(|e| format!("cannot run {tool}: {e}"))?;
+        if !status.success() {
+            return Err(format!("shader failed: {}", path.display()));
+        }
+        println!("shader  {}", out.display());
+    }
+    Ok(())
+}
+
+fn binary(paths: &Paths) -> Result<(), String> {
+    let exe = env::current_exe().map_err(|e| e.to_string())?;
+    let target = paths.home.join(".local/bin/igris");
+    if exe == target {
+        return Ok(());
+    }
+    if let Some(parent) = target.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    let _ = fs::remove_file(&target);
+    fs::copy(&exe, &target).map_err(|e| format!("cannot copy binary: {e}"))?;
+    println!("binary  {}", target.display());
+    Ok(())
+}
+
+pub fn run(paths: &Paths) -> Result<(), String> {
+    State::load(paths).apply(paths)?;
+    shaders(&paths.root)?;
+    let root = &paths.root;
+    let config = &paths.config;
+    let links = [
+        (root.join("config/sway"), config.join("sway")),
+        (root.join("config/foot"), config.join("foot")),
+        (root.join("config/nvim"), config.join("nvim")),
+        (root.join("config/fastfetch"), config.join("fastfetch")),
+        (root.join("shell"), config.join("quickshell/igris")),
+        (root.join("config/systemd/igris.service"), config.join("systemd/user/igris.service")),
+        (paths.generated.join("gtk.css"), config.join("gtk-3.0/gtk.css")),
+        (paths.generated.join("gtk.css"), config.join("gtk-4.0/gtk.css")),
+    ];
+    for (source, target) in &links {
+        link(source, target)?;
+    }
+    binary(paths)?;
+    let _ = Command::new("systemctl").args(["--user", "daemon-reload"]).status();
+    println!("done    reload sway with super+shift+c");
+    Ok(())
+}

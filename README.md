@@ -1,0 +1,109 @@
+# igris
+
+A light, fast desktop for sway. One Quickshell process draws the bar, launcher, notifications, OSD, dashboard, Wi-Fi and Bluetooth panels, clipboard history, screenshot tool, settings, wallpaper picker, session menu and lock screen. The wallpaper itself is shown by swaybg, which costs about 12 MB instead of the 70 MB two full screen Qt surfaces would. A small Rust tool derives a full color scheme from the wallpaper and applies it everywhere.
+
+Nothing polls in the background. Every widget is driven by events from sway IPC, PipeWire, UPower, NetworkManager, BlueZ and MPRIS. Panels are created when they open and destroyed when they close. System stats are read only while the dashboard is visible.
+
+## Layout
+
+```
+igris/
+├── crates/igris/       Rust: palette, templates, sway IPC, installer
+├── shell/               Quickshell (QML, JS, GLSL)
+│   ├── shell.qml
+│   ├── theme/           Theme singleton, reads scheme.json live
+│   ├── services/        Audio, Net, Power, Media, Notifs, Stats, Brightness, Clips, Shot, Settings, Panels
+│   ├── components/      Icon, Label, Button, Slider, Switch, Stepper, Entry, Header, Island, Panel, Overlay
+│   ├── modules/         bar, launcher, notifications, osd, dashboard, connect, clipboard, capture,
+│   │                    preferences, session, lock, wallpaper
+│   ├── lib/             fuzzy.js
+│   └── shaders/         frost.frag, used by the lock screen in GPU mode
+├── config/              sway, foot, nvim (Lua), fastfetch, systemd
+└── templates/           sway, foot.ini, gtk.css, nvim.lua
+```
+
+## Requirements
+
+```
+sudo pacman -S --needed sway swaybg quickshell qt6-declarative qt6-shadertools qt6-svg \
+  foot neovim fastfetch brightnessctl grim slurp wl-clipboard cliphist swappy \
+  network-manager-applet libnotify ripgrep \
+  inter-font ttf-jetbrains-mono ttf-material-symbols-variable rustup
+rustup default stable
+```
+
+## Install
+
+```
+git clone <this repo> ~/igris
+cd ~/igris
+cargo run --release -- install
+igris wall ~/Pictures/Wallpapers/some.jpg
+```
+
+`install` writes the first theme, compiles the shaders, links `config/*` and `shell` into `~/.config`, and copies the binary to `~/.local/bin/igris`. Anything it would overwrite is renamed to `*.backup-<time>` first. Reload sway with `Super+Shift+C`, then remove `swaybar`, `swaybg`, `mako`, `swayidle` and `swaylock` if they still run.
+
+## Theme
+
+```
+igris wall <image> [dark|light]   derive the scheme from a wallpaper
+igris color <hex> [dark|light]    derive the scheme from one color
+igris mode [dark|light]           toggle or set the mode
+```
+
+The seed color is the most chromatic hue cluster of the image, measured in OKLab. Every role (primary, surfaces, containers, terminal colors) is built in OKLCH and mapped into sRGB, so contrast stays stable for any wallpaper. Output goes to `~/.local/state/igris`: `scheme.json` for the shell, and rendered templates in `generated/`. The shell reloads instantly, sway borders change over IPC, open Neovim instances repaint on `SIGUSR1`, and new foot windows pick up the colors.
+
+Add a template by dropping a file into `templates/`. Use `{{name}}` for `#rrggbb`, `{{name.strip}}` for `rrggbb` and `{{name.rgb}}` for `r, g, b`. `{{mode}}` and `{{wallpaper}}` are also available.
+
+## Keys
+
+| Key | Action |
+| --- | --- |
+| `Super+D`, `Super+Space` | launcher, also a calculator |
+| `Super+A` | dashboard |
+| `Super+W` | wallpaper picker (`~/Pictures/Wallpapers` or `$IGRIS_WALLPAPERS`) |
+| `Super+Escape` | session menu |
+| `Super+Ctrl+L` | lock |
+| `Super+,` | settings |
+| `Super+Shift+V` | clipboard history |
+| `Super+Shift+S` | screenshot panel |
+| `Super+Shift+W` / `Super+Shift+B` | Wi-Fi / Bluetooth |
+| `Super+N` / `Super+Shift+N` | do not disturb / clear notifications |
+| `Super+Shift+T` | dark or light |
+| `Print` / `Ctrl+Print` / `Shift+Print` | region / window / output screenshot, saved and copied |
+
+## IPC
+
+Everything the keys do is available from scripts:
+
+```
+qs -c igris ipc call panel toggle launcher|dashboard|walls|session|wifi|bluetooth|clipboard|capture|preferences
+qs -c igris ipc call shot region|window|screen|edit
+qs -c igris ipc call audio up|down|mute|mic
+qs -c igris ipc call brightness up|down
+qs -c igris ipc call media toggle|next|previous
+qs -c igris ipc call notifications clear|dnd
+qs -c igris ipc call lock lock
+```
+
+## Settings
+
+`Super+,` opens the settings panel. Values live in `~/.config/igris/settings.json` and apply instantly, including when the file is edited by hand: dark mode, animations, clock format, date in bar, lock and screen off delays, do not disturb, popup time, launcher results, wallpaper and screenshot folders.
+
+## Panels
+
+Wi-Fi lists networks while open and stops scanning when closed. Click a network to join it, a saved or open one connects directly, a secured one asks for the password and shows the failure reason if it does not work. Click the connected network to disconnect or forget it. Bluetooth scans on demand, pairs, trusts and connects new devices in one click, and shows battery levels. Right click the Network or Bluetooth tile in the dashboard, or use its arrow, to open these panels.
+
+Clipboard history is recorded by `cliphist`, two `wl-paste --watch` processes of about 2 MB each. The panel reads it only when opened. Screenshots go to `~/Pictures/Screenshots`, are copied to the clipboard, and can be opened in swappy with Edit last.
+
+## Rendering
+
+The shell renders in software by default (`//@ pragma Env QT_QUICK_BACKEND=software` in `shell/shell.qml`). On this kind of UI that is cheaper than the GPU path: no GL driver in the process, roughly half the memory, and no render thread waking up. Remove that line to use the GPU; the lock screen then uses the `frost.frag` shader instead of the plain fallback.
+
+## Robustness
+
+The shell runs as the `igris.service` systemd user unit with `Restart=on-failure` and a 450 MB memory ceiling. The lock state is written to `~/.local/state/igris/locked`, so if the shell dies while the session is locked, the restarted shell locks again and the password prompt comes back instead of a dead screen. The marker is cleared at login by `igris restore`.
+
+## Idle
+
+The shell locks after 5 minutes and turns outputs off after 10, honoring idle inhibitors such as video players. Suspend from the session menu locks first.

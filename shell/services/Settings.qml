@@ -1,0 +1,62 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+Singleton {
+    id: root
+
+    readonly property string home: Quickshell.env("HOME")
+    readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || home + "/.config") + "/igris"
+
+    property alias clock24: data.clock24
+    property alias showDate: data.showDate
+    property alias lockMinutes: data.lockMinutes
+    property alias screenOffMinutes: data.screenOffMinutes
+    property alias notificationSeconds: data.notificationSeconds
+    property alias dnd: data.dnd
+    property alias launcherResults: data.launcherResults
+    property alias animations: data.animations
+    property alias wallpaperDir: data.wallpaperDir
+    property alias screenshotDir: data.screenshotDir
+
+    readonly property string wallpapers: data.wallpaperDir || Quickshell.env("IGRIS_WALLPAPERS") || home + "/Pictures/Wallpapers"
+    readonly property string screenshots: data.screenshotDir || home + "/Pictures/Screenshots"
+
+    Process {
+        id: mkdir
+
+        command: ["mkdir", "-p", root.dir]
+        onExited: file.writeAdapter()
+    }
+
+    FileView {
+        id: file
+
+        path: root.dir + "/settings.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+        onLoadFailed: error => {
+            if (error === FileViewError.FileNotFound)
+                mkdir.running = true;
+        }
+
+        JsonAdapter {
+            id: data
+
+            property bool clock24: true
+            property bool showDate: true
+            property int lockMinutes: 5
+            property int screenOffMinutes: 10
+            property int notificationSeconds: 5
+            property bool dnd: false
+            property int launcherResults: 8
+            property bool animations: true
+            property string wallpaperDir: ""
+            property string screenshotDir: ""
+        }
+    }
+}

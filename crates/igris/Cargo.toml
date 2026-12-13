@@ -1,0 +1,9 @@
+[package]
+name = "igris"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Theme engine and installer for the igris sway desktop"
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }

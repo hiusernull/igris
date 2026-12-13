@@ -1,0 +1,123 @@
+use crate::color::Oklch;
+use crate::palette::{self, Mode};
+use crate::paths::Paths;
+use crate::render;
+use crate::sway;
+use std::collections::HashMap;
+use std::fs;
+use std::path::Path;
+use std::process::{Command, Stdio};
+
+pub struct State {
+    pub seed: Oklch,
+    pub mode: Mode,
+    pub wallpaper: String,
+}
+
+fn read(path: &Path) -> Option<String> {
+    fs::read_to_string(path).ok().map(|s| s.trim().to_string())
+}
+
+fn write(path: &Path, text: &str) -> Result<(), String> {
+    let temp = path.with_extension("tmp");
+    fs::write(&temp, text).map_err(|e| format!("cannot write {}: {e}", temp.display()))?;
+    fs::rename(&temp, path).map_err(|e| format!("cannot write {}: {e}", path.display()))
+}
+
+fn quote(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('"');
+    for ch in text.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+impl State {
+    pub fn load(paths: &Paths) -> Self {
+        let seed = read(&paths.state.join("seed"))
+            .and_then(|text| {
+                let parts: Vec<f32> = text.split_whitespace().filter_map(|v| v.parse().ok()).collect();
+                (parts.len() == 3).then(|| Oklch::new(parts[0], parts[1], parts[2]))
+            })
+            .unwrap_or(palette::FALLBACK);
+        let mode = read(&paths.state.join("mode"))
+            .and_then(|m| Mode::parse(&m))
+            .unwrap_or(Mode::Dark);
+        let wallpaper = read(&paths.state.join("wallpaper")).unwrap_or_default();
+        Self {
+            seed,
+            mode,
+            wallpaper,
+        }
+    }
+
+    pub fn apply(&self, paths: &Paths) -> Result<(), String> {
+        fs::create_dir_all(&paths.generated)
+            .map_err(|e| format!("cannot create {}: {e}", paths.generated.display()))?;
+        let colors = palette::build(self.seed, self.mode);
+
+        let mut vars = HashMap::new();
+        vars.insert("mode".to_string(), self.mode.name().to_string());
+        vars.insert("wallpaper".to_string(), self.wallpaper.clone());
+        let mut json = Vec::with_capacity(colors.len());
+        for (name, rgb) in &colors {
+            let hex = rgb.hex();
+            json.push(format!("    {}: {}", quote(name), quote(&hex)));
+            vars.insert(format!("{name}.strip"), hex[1..].to_string());
+            vars.insert(format!("{name}.rgb"), format!("{}, {}, {}", rgb.0, rgb.1, rgb.2));
+            vars.insert(name.clone(), hex);
+        }
+
+        let templates = paths.root.join("templates");
+        let entries = fs::read_dir(&templates)
+            .map_err(|e| format!("cannot read {}: {e}", templates.display()))?;
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !path.is_file() {
+                continue;
+            }
+            let Some(name) = path.file_name() else { continue };
+            let text = fs::read_to_string(&path)
+                .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+            write(&paths.generated.join(name), &render::fill(&text, &vars))?;
+        }
+
+        let scheme = format!(
+            "{{\n  \"mode\": {},\n  \"wallpaper\": {},\n  \"colors\": {{\n{}\n  }}\n}}\n",
+            quote(self.mode.name()),
+            quote(&self.wallpaper),
+            json.join(",\n")
+        );
+        write(&paths.state.join("scheme.json"), &scheme)?;
+        write(
+            &paths.state.join("seed"),
+            &format!("{} {} {}", self.seed.l, self.seed.c, self.seed.h),
+        )?;
+        write(&paths.state.join("mode"), self.mode.name())?;
+        write(&paths.state.join("wallpaper"), &self.wallpaper)?;
+
+        if let Ok(text) = fs::read_to_string(paths.generated.join("sway")) {
+            let commands: Vec<&str> = text
+                .lines()
+                .map(str::trim)
+                .filter(|l| l.starts_with("client."))
+                .collect();
+            if !commands.is_empty() {
+                let _ = sway::run(&commands.join("; "));
+            }
+        }
+        let _ = Command::new("pkill")
+            .args(["-USR1", "-x", "nvim"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+        Ok(())
+    }
+}

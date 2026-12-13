@@ -1,0 +1,109 @@
+import QtQuick
+import Quickshell
+import Quickshell.I3
+import Quickshell.Wayland
+import qs.theme
+import qs.services
+
+Scope {
+    id: root
+
+    required property string name
+    property Component content
+    property int keyboard: WlrKeyboardFocus.Exclusive
+    property bool dim: false
+    readonly property bool open: Panels.open === name
+    property bool loaded: false
+
+    onOpenChanged: {
+        if (open) {
+            unload.stop();
+            loaded = true;
+        } else {
+            unload.restart();
+        }
+    }
+
+    Timer {
+        id: unload
+
+        interval: Theme.anim.slow
+        onTriggered: {
+            root.loaded = false;
+            Qt.callLater(gc);
+        }
+    }
+
+    LazyLoader {
+        active: root.loaded
+
+        PanelWindow {
+            screen: Quickshell.screens.find(s => s.name === I3.focusedMonitor?.name) ?? Quickshell.screens[0]
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "igris-" + root.name
+            WlrLayershell.keyboardFocus: root.keyboard
+
+            Rectangle {
+                anchors.fill: parent
+                color: Theme.c.scrim
+                opacity: root.dim && stage.shown ? 0.45 : 0
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theme.anim.normal
+                    }
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: Panels.close()
+            }
+
+            FocusScope {
+                id: stage
+
+                property bool shown: false
+
+                anchors.fill: parent
+                anchors.topMargin: Theme.size.bar + Theme.size.gap * 2
+                anchors.margins: Theme.size.gap
+                focus: true
+                opacity: shown && root.open ? 1 : 0
+                transform: Translate {
+                    y: stage.shown && root.open ? 0 : -14
+
+                    Behavior on y {
+                        NumberAnimation {
+                            duration: Theme.anim.normal
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+                Component.onCompleted: shown = true
+                Keys.onEscapePressed: Panels.close()
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theme.anim.normal
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    focus: true
+                    sourceComponent: root.content
+                }
+            }
+        }
+    }
+}

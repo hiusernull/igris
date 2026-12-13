@@ -1,0 +1,203 @@
+import QtQuick
+import Quickshell
+import qs.theme
+import qs.components
+import qs.services
+
+Overlay {
+    name: "preferences"
+    dim: true
+
+    content: FocusScope {
+        focus: true
+
+        Panel {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 560
+            height: Math.min(parent.height, column.implicitHeight + Theme.size.pad * 2)
+            focus: true
+
+            Flickable {
+                anchors.fill: parent
+                anchors.margins: Theme.size.pad
+                contentHeight: column.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+
+                Column {
+                    id: column
+
+                    width: parent.width
+                    spacing: 2
+
+                    Header {
+                        width: parent.width
+                        title: "Settings"
+                        detail: Settings.dir + "/settings.json"
+                    }
+
+                    Section {
+                        text: "Appearance"
+                    }
+
+                    Entry {
+                        width: parent.width
+                        icon: "dark_mode"
+                        title: "Dark mode"
+                        interactive: false
+
+                        Switch {
+                            checked: Theme.mode === "dark"
+                            onToggled: value => Quickshell.execDetached(["igris", "mode", value ? "dark" : "light"])
+                        }
+                    }
+
+                    Entry {
+                        width: parent.width
+                        icon: "animation"
+                        title: "Animations"
+                        detail: "Turning them off saves a little CPU"
+                        interactive: false
+
+                        Switch {
+                            checked: Settings.animations
+                            onToggled: value => Settings.animations = value
+                        }
+                    }
+
+                    Entry {
+                        width: parent.width
+                        icon: "schedule"
+                        title: "24-hour clock"
+                        interactive: false
+
+                        Switch {
+                            checked: Settings.clock24
+                            onToggled: value => Settings.clock24 = value
+                        }
+                    }
+
+                    Entry {
+                        width: parent.width
+                        icon: "calendar_today"
+                        title: "Date in bar"
+                        interactive: false
+
+                        Switch {
+                            checked: Settings.showDate
+                            onToggled: value => Settings.showDate = value
+                        }
+                    }
+
+                    Section {
+                        text: "Power"
+                    }
+
+                    Entry {
+                        width: parent.width
+                        icon: "lock_clock"
+                        title: "Lock after"
+                        interactive: false
+
+                        Stepper {
+                            value: Settings.lockMinutes
+                            from: 0
+                            to: 120
+                            suffix: " min"
+                            zero: "Never"
+                            onMoved: v => Settings.lockMinutes = v
+                        }
+                    }
+
+                    Entry {
+                        width: parent.width
+                        icon: "desktop_access_disabled"
+                        title: "Screen off after"
+                        interactive: false
+
+                        Stepper {
+                            value: Settings.screenOffMinutes
+                            from: 0
+                            to: 120
+                            suffix: " min"
+                            zero: "Never"
+                            onMoved: v => Settings.screenOffMinutes = v
+                        }
+                    }
+
+                    Section {
+                        text: "Notifications"
+                    }
+
+                    Entry {
+                        width: parent.width
+                        icon: "do_not_disturb_on"
+                        title: "Do not disturb"
+                        detail: "Critical notifications still show"
+                        interactive: false
+
+                        Switch {
+                            checked: Settings.dnd
+                            onToggled: value => Settings.dnd = value
+                        }
+                    }
+
+                    Entry {
+                        width: parent.width
+                        icon: "timer"
+                        title: "Popup time"
+                        interactive: false
+
+                        Stepper {
+                            value: Settings.notificationSeconds
+                            from: 1
+                            to: 30
+                            suffix: " s"
+                            onMoved: v => Settings.notificationSeconds = v
+                        }
+                    }
+
+                    Section {
+                        text: "Launcher"
+                    }
+
+                    Entry {
+                        width: parent.width
+                        icon: "format_list_numbered"
+                        title: "Results"
+                        interactive: false
+
+                        Stepper {
+                            value: Settings.launcherResults
+                            from: 3
+                            to: 15
+                            onMoved: v => Settings.launcherResults = v
+                        }
+                    }
+
+                    Section {
+                        text: "Folders"
+                    }
+
+                    Folder {
+                        width: parent.width
+                        icon: "wallpaper"
+                        title: "Wallpapers"
+                        value: Settings.wallpaperDir
+                        fallback: Settings.wallpapers
+                        onSaved: text => Settings.wallpaperDir = text
+                    }
+
+                    Folder {
+                        width: parent.width
+                        icon: "screenshot_monitor"
+                        title: "Screenshots"
+                        value: Settings.screenshotDir
+                        fallback: Settings.screenshots
+                        onSaved: text => Settings.screenshotDir = text
+                    }
+                }
+            }
+        }
+    }
+}

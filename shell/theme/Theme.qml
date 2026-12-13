@@ -1,0 +1,98 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.services
+
+Singleton {
+    id: root
+
+    readonly property string state: Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"
+    readonly property string schemePath: state + "/igris/scheme.json"
+
+    property string mode: "dark"
+    property string wallpaper: ""
+    property var c: ({
+        primary: "#a8c7fa",
+        onPrimary: "#0b305f",
+        primaryContainer: "#284777",
+        onPrimaryContainer: "#d6e3ff",
+        secondary: "#bec6dc",
+        onSecondary: "#283141",
+        secondaryContainer: "#3e4759",
+        onSecondaryContainer: "#dae2f9",
+        tertiary: "#ddbce0",
+        onTertiary: "#3f2844",
+        tertiaryContainer: "#573e5c",
+        onTertiaryContainer: "#fad8fd",
+        error: "#ffb4ab",
+        onError: "#690005",
+        errorContainer: "#93000a",
+        onErrorContainer: "#ffdad6",
+        background: "#111318",
+        onBackground: "#e2e2e9",
+        surface: "#111318",
+        surfaceDim: "#0e1015",
+        surfaceBright: "#37393e",
+        surfaceContainerLowest: "#0c0e13",
+        surfaceContainerLow: "#191c20",
+        surfaceContainer: "#1d2024",
+        surfaceContainerHigh: "#282a2f",
+        surfaceContainerHighest: "#33353a",
+        onSurface: "#e2e2e9",
+        onSurfaceVariant: "#c4c6d0",
+        outline: "#8e9099",
+        outlineVariant: "#44474f",
+        inverseSurface: "#e2e2e9",
+        inverseOnSurface: "#2e3036",
+        inversePrimary: "#415f91",
+        shadow: "#000000",
+        scrim: "#000000"
+    })
+
+    readonly property QtObject font: QtObject {
+        readonly property string sans: "Inter"
+        readonly property string mono: "JetBrains Mono"
+        readonly property string icon: "Material Symbols Rounded"
+        readonly property int small: 11
+        readonly property int body: 13
+        readonly property int title: 16
+        readonly property int display: 44
+    }
+
+    readonly property QtObject size: QtObject {
+        readonly property int bar: 38
+        readonly property int gap: 8
+        readonly property int pad: 12
+        readonly property int radius: 16
+        readonly property int round: 999
+        readonly property int border: 1
+    }
+
+    readonly property QtObject anim: QtObject {
+        readonly property int fast: Settings.animations ? 120 : 0
+        readonly property int normal: Settings.animations ? 200 : 0
+        readonly property int slow: Settings.animations ? 320 : 0
+    }
+
+    function alpha(color, value) {
+        return Qt.alpha(color, value);
+    }
+
+    FileView {
+        path: root.schemePath
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                const data = JSON.parse(text());
+                root.mode = data.mode;
+                root.wallpaper = data.wallpaper;
+                root.c = Object.assign({}, root.c, data.colors);
+            } catch (e) {
+                console.warn("igris: invalid scheme", e);
+            }
+        }
+    }
+}

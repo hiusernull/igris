@@ -1,0 +1,67 @@
+import QtQuick
+import Quickshell
+import Quickshell.Widgets
+import qs.theme
+import qs.components
+
+Rectangle {
+    id: root
+
+    property var entry
+    property bool selected: false
+
+    signal hovered
+    signal activated
+
+    height: 52
+    radius: Theme.size.radius
+    color: selected ? Theme.c.secondaryContainer : "transparent"
+
+    Behavior on color {
+        ColorAnimation {
+            duration: Theme.anim.fast
+        }
+    }
+
+    IconImage {
+        id: icon
+
+        anchors.left: parent.left
+        anchors.leftMargin: 12
+        anchors.verticalCenter: parent.verticalCenter
+        implicitSize: 32
+        asynchronous: true
+        source: Quickshell.iconPath(root.entry?.icon ?? "", "application-x-executable")
+    }
+
+    Column {
+        anchors.left: icon.right
+        anchors.right: parent.right
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
+        anchors.verticalCenter: parent.verticalCenter
+
+        Label {
+            width: parent.width
+            text: root.entry?.name ?? ""
+            color: root.selected ? Theme.c.onSecondaryContainer : Theme.c.onSurface
+            font.weight: Font.Medium
+        }
+
+        Label {
+            width: parent.width
+            visible: text !== ""
+            text: root.entry?.comment || root.entry?.genericName || ""
+            color: root.selected ? Theme.c.onSecondaryContainer : Theme.c.onSurfaceVariant
+            font.pixelSize: Theme.font.small
+        }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onEntered: root.hovered()
+        onClicked: root.activated()
+    }
+}

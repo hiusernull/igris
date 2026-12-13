@@ -1,0 +1,44 @@
+//@ pragma UseQApplication
+//@ pragma Env QT_QUICK_BACKEND=software
+//@ pragma Env QS_NO_RELOAD_POPUP=1
+
+import QtQuick
+import Quickshell
+import qs.modules.bar
+import qs.modules.wallpaper
+import qs.modules.launcher
+import qs.modules.notifications
+import qs.modules.osd
+import qs.modules.dashboard
+import qs.modules.session
+import qs.modules.lock
+import qs.modules.connect
+import qs.modules.preferences
+import qs.modules.clipboard
+import qs.modules.capture
+import qs.services
+
+ShellRoot {
+    readonly property var eager: [Shot, Settings]
+
+    settings.watchFiles: false
+
+    Variants {
+        model: Quickshell.screens
+
+        Bar {}
+    }
+
+    Popups {}
+    Osd {}
+    Launcher {}
+    Dashboard {}
+    Picker {}
+    Session {}
+    Wifi {}
+    Devices {}
+    Preferences {}
+    Clipboard {}
+    Capture {}
+    Lock {}
+}
