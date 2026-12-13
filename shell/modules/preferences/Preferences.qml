@@ -1125,6 +1125,36 @@ Overlay {
                                     onMoved: v => Settings.notificationSeconds = v
                                 }
                             }
+
+                            Label {
+                                visible: Settings.senders.length > 0
+                                topPadding: 8
+                                bottomPadding: 4
+                                text: "Notifications from apps and other senders"
+                                font.weight: Font.DemiBold
+                            }
+
+                            Repeater {
+                                model: Settings.senders.slice().sort((a, b) => a.localeCompare(b))
+
+                                Entry {
+                                    id: sender
+
+                                    required property string modelData
+
+                                    width: parent.width
+                                    card: true
+                                    icon: "notifications"
+                                    title: modelData
+                                    detail: Settings.muted.includes(modelData) ? "Off" : "On: banners, sounds"
+                                    interactive: false
+
+                                    Switch {
+                                        checked: !Settings.muted.includes(sender.modelData)
+                                        onToggled: value => Settings.muted = value ? Settings.muted.filter(a => a !== sender.modelData) : Settings.muted.concat([sender.modelData])
+                                    }
+                                }
+                            }
                         }
                         Accounts {
                             width: parent.width

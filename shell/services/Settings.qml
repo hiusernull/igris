@@ -23,6 +23,8 @@ Singleton {
     property alias quickTiles: data.quickTiles
     property alias textSize: data.textSize
     property alias desktopIcons: data.desktopIcons
+    property alias senders: data.senders
+    property alias muted: data.muted
     property alias desktopIconSize: data.desktopIconSize
     property alias showDate: data.showDate
     property alias lockMinutes: data.lockMinutes
@@ -104,6 +106,8 @@ Singleton {
             property list<string> startFolders: ["settings", "explorer"]
             property int textSize: 100
             property bool desktopIcons: true
+            property list<string> senders: []
+            property list<string> muted: []
             property int desktopIconSize: 1
             property list<string> quickTiles: ["wifi", "bluetooth", "airplane", "energy", "night", "dnd", "mic", "dark", "keyboard"]
         }

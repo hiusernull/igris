@@ -56,6 +56,13 @@ Singleton {
         persistenceSupported: true
 
         onNotification: notification => {
+            const app = notification.appName || "";
+            if (app && !Settings.senders.includes(app))
+                Settings.senders = Settings.senders.concat([app]).slice(-40);
+            if (Settings.muted.includes(app)) {
+                notification.dismiss();
+                return;
+            }
             notification.tracked = true;
             if (!notification.transient && Panels.open !== "dashboard")
                 root.unread++;
