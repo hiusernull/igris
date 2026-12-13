@@ -18,8 +18,14 @@ Scope {
             return;
         busy = true;
         message = "";
-        pam.start();
+        answered = false;
+        if (!pam.start()) {
+            busy = false;
+            message = "Authentication unavailable";
+        }
     }
+
+    property bool answered: false
 
     Connections {
         target: Panels
@@ -51,19 +57,27 @@ Scope {
         id: pam
 
         config: "login"
-        onResponseRequiredChanged: {
-            if (responseRequired) {
-                respond(String(root.input));
-                root.input = "";
+        onPamMessage: {
+            if (!responseRequired)
+                return;
+            if (root.answered) {
+                root.message = message || "Unsupported prompt";
+                abort();
+                root.busy = false;
+                return;
             }
+            root.answered = true;
+            respond(String(root.input));
+            root.input = "";
         }
         onCompleted: result => {
             root.busy = false;
-            if (result === PamResult.Success) {
+            if (result === PamResult.Success)
                 Panels.locked = false;
-            } else {
+            else if (result === PamResult.Failed)
                 root.message = "Wrong password";
-            }
+            else if (!root.message)
+                root.message = "Authentication error";
         }
         onError: () => {
             root.busy = false;
