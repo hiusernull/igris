@@ -7,6 +7,7 @@ import QtQuick
 import Quickshell
 import qs.modules.bar
 import qs.modules.polkit
+import qs.modules.keys
 import qs.modules.wallpaper
 import qs.modules.launcher
 import qs.modules.notifications
@@ -41,6 +42,7 @@ ShellRoot {
     Devices {}
     Mixer {}
     Polkit {}
+    Keys {}
     Preferences {}
     Clipboard {}
     Capture {}
