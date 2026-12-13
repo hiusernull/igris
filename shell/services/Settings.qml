@@ -20,6 +20,8 @@ Singleton {
     property alias dnd: data.dnd
     property alias launcherResults: data.launcherResults
     property alias animations: data.animations
+    property alias transparency: data.transparency
+    property alias opacity: data.opacity
     property alias wallpaperDir: data.wallpaperDir
     property alias screenshotDir: data.screenshotDir
     property alias night: data.night
@@ -68,6 +70,8 @@ Singleton {
             property bool dnd: false
             property int launcherResults: 8
             property bool animations: true
+            property bool transparency: true
+            property int opacity: 94
             property string wallpaperDir: ""
             property string screenshotDir: ""
             property bool night: false

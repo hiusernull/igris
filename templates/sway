@@ -36,7 +36,7 @@ layer_effects "igris-polkit" "blur enable; blur_ignore_transparent enable"
 blur enable
 blur_passes 2
 blur_radius 6
-client.focused          {{primary}} {{primary}} {{onPrimary}} {{tertiary}} {{primary}}
+client.focused          {{outline}} {{surfaceContainerHighest}} {{onSurface}} {{primary}} {{outline}}
 client.focused_inactive {{surfaceContainerHigh}} {{surfaceContainerHigh}} {{onSurface}} {{outline}} {{outlineVariant}}
 client.focused_tab_title {{surfaceContainerHighest}} {{surfaceContainerHighest}} {{onSurface}}
 client.unfocused        {{surfaceContainer}} {{surfaceContainer}} {{onSurfaceVariant}} {{outlineVariant}} {{outlineVariant}}

@@ -111,7 +111,7 @@ Singleton {
 
     readonly property bool fluent: style === "windows"
     readonly property color stroke: mode === "light" ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.09)
-    readonly property color acrylic: fluent ? alpha(c.surfaceContainer, mode === "light" ? 0.88 : 0.84) : c.surfaceContainerLow
+    readonly property color acrylic: alpha(fluent ? c.surfaceContainer : c.surfaceContainerLow, Settings.transparency ? Math.max(0.5, Math.min(1, Settings.opacity / 100)) : 1)
 
     function alpha(color, value) {
         return Qt.alpha(color, value);

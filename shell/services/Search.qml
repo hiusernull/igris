@@ -32,7 +32,7 @@ Singleton {
         { name: "Power", comment: "Suspend, log out, restart or shut down", glyph: "power_settings_new", panel: "session" }
     ]
     readonly property var builtin: [
-        { id: "igris-settings", name: "Settings", genericName: "Ayarlar", keywords: "settings preferences ayarlar tercihler themes temalar tasarım design control panel", comment: "Themes, display, power, apps and more", glyph: "settings", panel: "preferences" },
+        { id: "igris-settings", name: "Settings", genericName: "Ayarlar", keywords: "settings preferences ayarlar tercihler themes temalar tasarım design control panel transparency saydamlık opacity", comment: "Themes, display, power, apps and more", glyph: "settings", panel: "preferences" },
         { id: "igris-themes", name: "Themes", genericName: "Temalar", keywords: "theme tema windows mac macos gnome kde design tasarım dark light karanlık aydınlık", comment: "Design style and colors", glyph: "style", panel: "preferences" }
     ]
 

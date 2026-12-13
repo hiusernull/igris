@@ -650,6 +650,39 @@ Overlay {
                                 }
                             }
 
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "blur_on"
+                                title: "Transparency effects"
+                                detail: "Panels and menus show the desktop behind them"
+                                interactive: false
+
+                                Switch {
+                                    checked: Settings.transparency
+                                    onToggled: value => Settings.transparency = value
+                                }
+                            }
+
+                            Entry {
+                                visible: Settings.transparency
+                                width: parent.width
+                                card: true
+                                icon: "opacity"
+                                title: "Panel opacity"
+                                detail: "Higher is more solid"
+                                interactive: false
+
+                                Stepper {
+                                    value: Settings.opacity
+                                    from: 50
+                                    to: 100
+                                    step: 2
+                                    suffix: "%"
+                                    onMoved: v => Settings.opacity = v
+                                }
+                            }
+
                             Folder {
                                 width: parent.width
                                 icon: "wallpaper"
