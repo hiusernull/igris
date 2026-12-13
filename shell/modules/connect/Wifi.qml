@@ -68,6 +68,7 @@ Overlay {
                 Header {
                     width: parent.width
                     title: "Wi-Fi"
+                    back: "dashboard"
                     detail: Net.wired ? "Ethernet connected" : Net.active ? "Connected to " + Net.active.name : Networking.wifiEnabled ? "Not connected" : "Off"
 
                     Switch {
@@ -123,8 +124,8 @@ Overlay {
                         Rectangle {
                             visible: item.open && !item.modelData.connected
                             width: parent.width
-                            height: 44
-                            radius: Theme.size.round
+                            height: Theme.fluent ? 36 : 44
+                            radius: Theme.fluent ? Theme.size.control : Theme.size.round
                             color: Theme.c.surfaceContainerHigh
                             border.width: 1
                             border.color: panel.failure ? Theme.c.error : Theme.c.primary
@@ -195,8 +196,8 @@ Overlay {
                 }
 
                 Button {
-                    icon: "settings_ethernet"
-                    text: "Advanced"
+                    icon: Theme.fluent ? "" : "settings_ethernet"
+                    text: Theme.fluent ? "More Wi-Fi settings" : "Advanced"
                     onClicked: {
                         Panels.close();
                         Quickshell.execDetached(["nm-connection-editor"]);

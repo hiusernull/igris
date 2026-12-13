@@ -73,6 +73,7 @@ Overlay {
                 Header {
                     width: parent.width
                     title: "Bluetooth"
+                    back: "dashboard"
                     detail: !panel.adapter ? "No adapter" : !panel.on ? "Off" : panel.adapter.discovering ? "Searching" : panel.adapter.name
 
                     Button {

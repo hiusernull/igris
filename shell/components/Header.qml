@@ -1,17 +1,29 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 Item {
     id: root
 
     property string title: ""
     property string detail: ""
+    property string back: ""
     default property alias trailing: tail.data
 
     implicitHeight: 44
 
-    Column {
+    Button {
+        id: arrow
+
+        visible: Theme.fluent && root.back !== ""
         anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        icon: "arrow_back"
+        onClicked: Panels.toggle(root.back)
+    }
+
+    Column {
+        anchors.left: arrow.visible ? arrow.right : parent.left
         anchors.right: tail.left
         anchors.leftMargin: 6
         anchors.rightMargin: 8

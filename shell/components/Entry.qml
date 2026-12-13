@@ -15,8 +15,23 @@ Rectangle {
     signal clicked
 
     implicitHeight: Math.max(card ? 64 : 52, column.implicitHeight + 16)
-    radius: card ? 8 : Theme.size.radius
-    color: highlight ? Theme.c.secondaryContainer : interactive && area.containsMouse ? Theme.c.surfaceContainerHigh : card ? Theme.c.surfaceContainer : "transparent"
+    readonly property bool flat: Theme.fluent
+    readonly property color ink: highlight && !flat ? Theme.c.onSecondaryContainer : Theme.c.onSurface
+
+    radius: flat ? Theme.size.control : card ? 8 : Theme.size.radius
+    color: flat ? (interactive && area.containsMouse ? Theme.alpha(Theme.c.onSurface, card ? 0.08 : 0.06) : highlight ? Theme.alpha(Theme.c.onSurface, 0.05) : card ? Theme.alpha(Theme.c.onSurface, 0.04) : "transparent") : highlight ? Theme.c.secondaryContainer : interactive && area.containsMouse ? Theme.c.surfaceContainerHigh : card ? Theme.c.surfaceContainer : "transparent"
+    border.width: flat && card ? 1 : 0
+    border.color: Theme.stroke
+
+    Rectangle {
+        visible: root.flat && root.highlight
+        anchors.verticalCenter: parent.verticalCenter
+        x: 0
+        width: 3
+        height: 16
+        radius: 2
+        color: Theme.c.primary
+    }
 
     Behavior on color {
         ColorAnimation {
@@ -44,7 +59,7 @@ Rectangle {
         text: root.icon
         size: root.card ? 22 : 20
         fill: root.highlight ? 1 : 0
-        color: root.highlight ? Theme.c.onSecondaryContainer : Theme.c.onSurfaceVariant
+        color: root.flat ? Theme.c.onSurface : root.highlight ? Theme.c.onSecondaryContainer : Theme.c.onSurfaceVariant
     }
 
     Column {
@@ -59,15 +74,15 @@ Rectangle {
         Label {
             width: parent.width
             text: root.title
-            color: root.highlight ? Theme.c.onSecondaryContainer : Theme.c.onSurface
-            font.weight: Font.Medium
+            color: root.ink
+            font.weight: root.flat ? Font.Normal : Font.Medium
         }
 
         Label {
             width: parent.width
             visible: text !== ""
             text: root.detail
-            color: root.highlight ? Theme.c.onSecondaryContainer : Theme.c.onSurfaceVariant
+            color: root.highlight && !root.flat ? Theme.c.onSecondaryContainer : Theme.c.onSurfaceVariant
             font.pixelSize: Theme.font.small
         }
     }

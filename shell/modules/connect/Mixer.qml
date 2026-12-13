@@ -54,6 +54,7 @@ Overlay {
                     Header {
                         width: parent.width
                         title: "Sound"
+                        back: "dashboard"
                         detail: Audio.sink ? panel.label(Audio.sink) : "No output"
 
                         Button {
