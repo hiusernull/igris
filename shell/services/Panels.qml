@@ -11,6 +11,8 @@ Singleton {
     property bool locked: false
 
     function toggle(name) {
+        if (locked)
+            return;
         open = open === name ? "" : name;
     }
 
