@@ -183,6 +183,18 @@ Overlay {
                         }
                     }
 
+                    Entry {
+                        width: parent.width
+                        icon: "title"
+                        title: "Window title in the bar"
+                        interactive: false
+
+                        Switch {
+                            checked: Settings.windowTitle
+                            onToggled: value => Settings.windowTitle = value
+                        }
+                    }
+
                     Section {
                         text: "Notifications"
                     }

@@ -59,6 +59,11 @@ PanelWindow {
                     screen: root.modelData
                     anchors.verticalCenter: parent.verticalCenter
                 }
+
+                Title {
+                    allowed: Settings.windowTitle && root.width > 1200
+                    anchors.verticalCenter: parent.verticalCenter
+                }
             }
         }
 
