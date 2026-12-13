@@ -1,4 +1,5 @@
 use crate::json::{self, Value};
+use crate::snap::Rect;
 use crate::sway;
 
 pub struct Window {
@@ -10,6 +11,8 @@ pub struct Window {
     pub output: String,
     pub focused: bool,
     pub floating: bool,
+    pub minimized: bool,
+    pub rect: Rect,
 }
 
 pub fn run() -> Result<(), String> {
@@ -19,7 +22,7 @@ pub fn run() -> Result<(), String> {
         .iter()
         .map(|w| {
             format!(
-                "{{\"id\":{},\"app\":{},\"title\":{},\"workspace\":{},\"number\":{},\"output\":{},\"focused\":{},\"floating\":{}}}",
+                "{{\"id\":{},\"app\":{},\"title\":{},\"workspace\":{},\"number\":{},\"output\":{},\"focused\":{},\"floating\":{},\"minimized\":{}}}",
                 w.id,
                 json::quote(&w.app),
                 json::quote(&w.title),
@@ -27,7 +30,8 @@ pub fn run() -> Result<(), String> {
                 w.number,
                 json::quote(&w.output),
                 w.focused,
-                w.floating
+                w.floating,
+                w.minimized
             )
         })
         .collect();
@@ -39,9 +43,7 @@ pub fn collect(tree: &Value) -> Vec<Window> {
     let mut out = Vec::new();
     for output in tree.list("nodes") {
         let name = output.str("name");
-        if name == "__i3" {
-            continue;
-        }
+        let hidden = name == "__i3";
         for space in output.list("nodes") {
             if space.str("type") != "workspace" {
                 continue;
@@ -64,6 +66,21 @@ pub fn collect(tree: &Value) -> Vec<Window> {
                         output: name.to_string(),
                         focused: leaf.flag("focused"),
                         floating,
+                        minimized: hidden,
+                        rect: leaf
+                            .get("rect")
+                            .map(|r| Rect {
+                                x: r.num("x") as i64,
+                                y: r.num("y") as i64,
+                                width: r.num("width") as i64,
+                                height: r.num("height") as i64,
+                            })
+                            .unwrap_or(Rect {
+                                x: 0,
+                                y: 0,
+                                width: 0,
+                                height: 0,
+                            }),
                     });
                 });
             };
@@ -119,10 +136,88 @@ mod tests {
         .unwrap();
         let list = collect(&tree);
         assert_eq!(list.len(), 3);
+        assert!(list.iter().all(|w| !w.minimized));
         assert_eq!(list[0].app, "foot");
         assert!(list[0].focused);
         assert_eq!(list[1].app, "Burp");
         assert_eq!(list[2].workspace, "2");
         assert!(list[2].floating);
     }
+}
+
+pub fn desktop(args: &[String]) -> Result<(), String> {
+    let spaces = json::parse(&sway::workspaces()?).ok_or("sway: unreadable workspaces")?;
+    let Value::Arr(spaces) = spaces else {
+        return Err("sway: unreadable workspaces".into());
+    };
+    let focused = spaces.iter().find(|w| w.flag("focused"));
+    let command = match args.first().map(String::as_str) {
+        Some("show") => {
+            if focused.is_some_and(|w| w.str("name") == "desktop") {
+                "workspace back_and_forth".to_string()
+            } else {
+                "workspace desktop".to_string()
+            }
+        }
+        Some("new") => {
+            let next = spaces
+                .iter()
+                .map(|w| w.num("num") as i64)
+                .max()
+                .unwrap_or(0)
+                .max(0)
+                + 1;
+            format!("workspace number {next}")
+        }
+        Some("close") => {
+            "[workspace=__focused__] move container to workspace prev_on_output; workspace prev_on_output".to_string()
+        }
+        Some("restore") => return restore(),
+        _ => return Err("usage: igris desktop show|new|close|restore".into()),
+    };
+    sway::run(&command).map(|_| ())
+}
+
+pub fn list() -> Result<Vec<Window>, String> {
+    let tree = json::parse(&sway::tree()?).ok_or("sway: unreadable tree")?;
+    Ok(collect(&tree))
+}
+
+pub fn raise(args: &[String]) -> Result<(), String> {
+    let [app, title] = args else {
+        return Err("usage: igris raise <app id> <title>".into());
+    };
+    let all = list()?;
+    let mut matches: Vec<&Window> = all
+        .iter()
+        .filter(|w| &w.app == app && &w.title == title)
+        .collect();
+    if matches.is_empty() {
+        matches = all.iter().filter(|w| &w.app == app).collect();
+    }
+    let after = matches.iter().position(|w| w.focused).map_or(0, |i| i + 1);
+    let found = matches
+        .get(after % matches.len().max(1))
+        .ok_or("no such window")?;
+    let command = if found.minimized {
+        format!(
+            "[con_id={}] scratchpad show, floating disable, focus",
+            found.id
+        )
+    } else {
+        format!("[con_id={}] focus", found.id)
+    };
+    sway::run(&command).map(|_| ())
+}
+
+pub fn restore() -> Result<(), String> {
+    let commands: Vec<String> = list()?
+        .iter()
+        .filter(|w| w.minimized)
+        .map(|w| format!("[con_id={}] scratchpad show, floating disable", w.id))
+        .collect();
+    if commands.is_empty() {
+        return Ok(());
+    }
+    sway::run(&commands.join("; ")).map(|_| ())
 }

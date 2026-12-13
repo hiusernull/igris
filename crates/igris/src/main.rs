@@ -54,7 +54,10 @@ helpers the shell calls:
   term <command...>       run in a held terminal
   reveal <dir>            create and open a folder
   snap <x> <y> <w> <h>    float the focused window into a screen zone (fractions), or snap tile
-  windows                 list windows as JSON";
+  windows                 list windows as JSON
+  desktop show|new|close|restore
+                          show the desktop, add or close a desktop, restore minimized windows
+  raise <app> <title>     focus a window, restoring it when minimized";
 
 fn mode(arg: Option<&String>, current: Mode) -> Result<Mode, String> {
     match arg {
@@ -124,6 +127,8 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "reveal" => failed(launch::reveal(arg(1))),
         "snap" => snap::run(rest(1)),
         "windows" => windows::run(),
+        "desktop" => windows::desktop(rest(1)),
+        "raise" => windows::raise(rest(1)),
         _ => return None,
     })
 }
