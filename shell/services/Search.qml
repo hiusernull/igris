@@ -117,6 +117,12 @@ Singleton {
             icon: "folder"
         },
         {
+            key: "access",
+            words: "accessibility text size pointer cursor animation transparency contrast erişilebilirlik metin boyutu imleç",
+            name: "Accessibility",
+            icon: "accessibility"
+        },
+        {
             key: "update",
             words: "update upgrade packages pacman güncelleme paket",
             name: "System update",

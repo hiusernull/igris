@@ -126,6 +126,7 @@ const glyphs = {
     "more_horiz": [59429, 59443],
     "more_vert": [62807, 62817],
     "mouse": [58436, 58448],
+    "opacity": [58769, 58781],
     "movie": [62810, 62820],
     "music_note": [59477, 59491],
     "network_wifi": [63661, 63685],

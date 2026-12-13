@@ -1107,6 +1107,11 @@ Overlay {
                             visible: window.page === "accounts"
                         }
 
+                        Access {
+                            width: parent.width
+                            visible: window.page === "access"
+                        }
+
                         Updates {
                             width: parent.width
                             visible: window.page === "update"

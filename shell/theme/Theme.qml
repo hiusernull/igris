@@ -73,9 +73,10 @@ Singleton {
             })[root.style] ?? "Inter"
         readonly property string mono: "JetBrains Mono"
         readonly property string icon: "Material Symbols Rounded"
-        readonly property int small: 11
-        readonly property int body: 13
-        readonly property int title: 16
+        readonly property real zoom: Settings.textSize / 100
+        readonly property int small: Math.round(11 * zoom)
+        readonly property int body: Math.round(13 * zoom)
+        readonly property int title: Math.round(16 * zoom)
         readonly property int display: 44
     }
 
