@@ -16,10 +16,7 @@ Singleton {
     property string condition: ""
     property string place: ""
 
-    readonly property bool night: {
-        const hour = new Date().getHours();
-        return hour < 6 || hour >= 20;
-    }
+    property bool night: false
 
     readonly property string icon: {
         if (code === 113)
@@ -57,6 +54,8 @@ Singleton {
                     root.code = Number(now.weatherCode);
                     root.condition = now.weatherDesc?.[0]?.value?.trim() ?? "";
                     root.place = Settings.weatherLocation.trim() || (data.nearest_area?.[0]?.areaName?.[0]?.value ?? "");
+                    const hour = new Date().getHours();
+                    root.night = hour < 6 || hour >= 20;
                     root.fetched = Date.now();
                     root.ready = true;
                 } catch (e) {
