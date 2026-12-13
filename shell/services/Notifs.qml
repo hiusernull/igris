@@ -29,6 +29,7 @@ Singleton {
 
         keepOnReload: true
         actionsSupported: true
+        inlineReplySupported: true
         bodyMarkupSupported: true
         bodyHyperlinksSupported: true
         imageSupported: true

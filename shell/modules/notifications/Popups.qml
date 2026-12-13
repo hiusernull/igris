@@ -22,6 +22,7 @@ LazyLoader {
         exclusionMode: ExclusionMode.Normal
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "igris-notifications"
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
         Column {
             id: stack

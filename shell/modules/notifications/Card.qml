@@ -15,11 +15,21 @@ Island {
 
     signal expired
 
+    function send() {
+        const text = reply.text.trim();
+        if (text === "" || !notification)
+            return;
+        notification.sendInlineReply(text);
+        reply.text = "";
+        if (popup)
+            expired();
+    }
+
     implicitHeight: body.implicitHeight + Theme.size.pad * 2
     color: critical ? Theme.c.errorContainer : popup ? Theme.c.surfaceContainer : Theme.c.surfaceContainerHigh
 
     Timer {
-        running: root.popup && !root.critical && !area.containsMouse
+        running: root.popup && !root.critical && !area.containsMouse && !reply.activeFocus && reply.text === ""
         interval: root.notification?.expireTimeout > 0 ? root.notification.expireTimeout : Settings.notificationSeconds * 1000
         onTriggered: root.expired()
     }
@@ -140,6 +150,57 @@ Island {
                         color: Theme.c.secondaryContainer
                         onClicked: modelData.invoke()
                     }
+                }
+            }
+
+            Rectangle {
+                width: parent.width
+                height: 32
+                radius: Theme.size.radius - 6
+                visible: root.notification?.hasInlineReply ?? false
+                color: Theme.c.surfaceContainerHighest
+                border.width: reply.activeFocus ? 1 : 0
+                border.color: Theme.c.primary
+
+                TextInput {
+                    id: reply
+
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 34
+                    verticalAlignment: TextInput.AlignVCenter
+                    color: Theme.c.onSurface
+                    selectionColor: Theme.c.primary
+                    selectedTextColor: Theme.c.onPrimary
+                    font.family: Theme.font.sans
+                    font.pixelSize: Theme.font.small
+                    clip: true
+                    Keys.onReturnPressed: root.send()
+                    Keys.onEnterPressed: root.send()
+                    Keys.onEscapePressed: {
+                        text = "";
+                        focus = false;
+                    }
+
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: reply.text === ""
+                        text: root.notification?.inlineReplyPlaceholder || "Reply"
+                        color: Theme.c.onSurfaceVariant
+                        font.pixelSize: Theme.font.small
+                    }
+                }
+
+                Button {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.rightMargin: 4
+                    icon: "send"
+                    iconSize: 16
+                    implicitWidth: 26
+                    implicitHeight: 26
+                    enabled: reply.text.trim() !== ""
+                    onClicked: root.send()
                 }
             }
         }
