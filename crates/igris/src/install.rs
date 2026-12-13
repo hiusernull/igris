@@ -111,6 +111,10 @@ pub fn run(paths: &Paths) -> Result<(), String> {
             config.join("systemd/user/igris.service"),
         ),
         (
+            root.join("config/systemd/sway-session.target"),
+            config.join("systemd/user/sway-session.target"),
+        ),
+        (
             paths.generated.join("gtk.css"),
             config.join("gtk-3.0/gtk.css"),
         ),
@@ -137,6 +141,10 @@ pub fn run(paths: &Paths) -> Result<(), String> {
     }
     let _ = Command::new("systemctl")
         .args(["--user", "daemon-reload"])
+        .status();
+    let _ = Command::new("systemctl")
+        .args(["--user", "enable", "foot-server.socket"])
+        .stderr(std::process::Stdio::null())
         .status();
     println!("done    reload sway with super+shift+c");
     Ok(())

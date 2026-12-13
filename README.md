@@ -61,6 +61,10 @@ The seed color is the most chromatic hue cluster of the image, measured in OKLab
 
 Add a template by dropping a file into `templates/`. Use `{{name}}` for `#rrggbb`, `{{name.strip}}` for `rrggbb` and `{{name.rgb}}` for `r, g, b`. `{{mode}}` and `{{wallpaper}}` are also available.
 
+## Session
+
+sway starts `sway-session.target`, which binds `graphical-session.target`, so user units tied to the graphical session follow sway. Terminals are `footclient` windows of one socket activated foot server: the server starts with the first terminal, and every further window costs a few MB instead of a whole process. If the server is unavailable, plain `foot` opens instead.
+
 ## Session environment
 
 `config/environment/igris.conf` is linked into `~/.config/environment.d`. It makes Electron apps and Qt apps run natively on Wayland, and sets `_JAVA_AWT_WM_NONREPARENTING` so Java tools such as Burp Suite draw their windows under sway.
