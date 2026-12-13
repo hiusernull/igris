@@ -103,6 +103,11 @@ fn execute(args: &[String]) -> Result<(), String> {
         }
         Some("restore") => {
             let _ = std::fs::remove_file(paths.state.join("locked"));
+            let missing =
+                state.wallpaper.is_empty() || !std::path::Path::new(&state.wallpaper).is_file();
+            if missing || !paths.state.join("scheme.json").is_file() {
+                return paint(&paths, &mut state);
+            }
             wallpaper::show(&state.wallpaper)
         }
         Some("color") => {
