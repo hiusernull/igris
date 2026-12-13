@@ -24,3 +24,36 @@ pub fn fill(template: &str, vars: &HashMap<String, String>) -> String {
     out.push_str(rest);
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn vars() -> HashMap<String, String> {
+        HashMap::from([
+            ("primary".to_string(), "#ff0000".to_string()),
+            ("primary.strip".to_string(), "ff0000".to_string()),
+        ])
+    }
+
+    #[test]
+    fn replaces_known_keys() {
+        assert_eq!(
+            fill("a {{primary}} b {{ primary.strip }}", &vars()),
+            "a #ff0000 b ff0000"
+        );
+    }
+
+    #[test]
+    fn keeps_unknown_keys() {
+        assert_eq!(
+            fill("{{missing}} {{primary}}", &vars()),
+            "{{missing}} #ff0000"
+        );
+    }
+
+    #[test]
+    fn keeps_unterminated_text() {
+        assert_eq!(fill("x {{primary", &vars()), "x {{primary");
+    }
+}
