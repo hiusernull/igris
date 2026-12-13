@@ -83,6 +83,28 @@ fn binary(paths: &Paths) -> Result<(), String> {
     Ok(())
 }
 
+const SOURCE: &str = "[ -f ~/.config/igris/igris.bash ] && . ~/.config/igris/igris.bash";
+
+fn bashrc(home: &Path) -> Result<(), String> {
+    let file = home.join(".bashrc");
+    let text = fs::read_to_string(&file).unwrap_or_default();
+    if text.contains(SOURCE) {
+        return Ok(());
+    }
+    let mut next = text;
+    if !next.is_empty() && !next.ends_with('\n') {
+        next.push('\n');
+    }
+    next.push_str(SOURCE);
+    next.push('\n');
+    fs::write(&file, next).map_err(|e| format!("cannot update {}: {e}", file.display()))?;
+    println!(
+        "source  ~/.config/igris/igris.bash from {}",
+        file.display()
+    );
+    Ok(())
+}
+
 pub fn run(paths: &Paths) -> Result<(), String> {
     State::load(paths).apply(paths)?;
     shaders(&paths.root)?;
@@ -94,6 +116,10 @@ pub fn run(paths: &Paths) -> Result<(), String> {
         (root.join("config/nvim"), config.join("nvim")),
         (root.join("config/fastfetch"), config.join("fastfetch")),
         (root.join("config/mpv"), config.join("mpv")),
+        (
+            root.join("config/bash/igris.bash"),
+            config.join("igris/igris.bash"),
+        ),
         (paths.generated.join("imv"), config.join("imv/config")),
         (
             root.join("config/xdg-desktop-portal-wlr"),
@@ -133,6 +159,7 @@ pub fn run(paths: &Paths) -> Result<(), String> {
         link(source, target)?;
     }
     binary(paths)?;
+    bashrc(&paths.home)?;
     crate::defaults::fill(&paths.config);
     for (key, value) in [
         ("font-name", "Inter 11"),

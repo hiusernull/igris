@@ -20,7 +20,7 @@ igris/
 │   │                    preferences, session, lock, wallpaper, keys, polkit
 │   ├── lib/             fuzzy.js, keys.js
 │   └── shaders/         frost.frag, used by the lock screen in GPU mode
-├── config/              sway, foot, nvim (Lua), fastfetch, btop, mpv, systemd, environment.d,
+├── config/              sway, foot, nvim (Lua), bash, fastfetch, btop, mpv, systemd, environment.d,
 │                        xdg-desktop-portal-wlr
 ├── sddm/                login screen theme (QML)
 ├── tests/               tests for the shell's JavaScript
@@ -47,6 +47,8 @@ igris wall ~/Pictures/Wallpapers/some.jpg
 ```
 
 Run `igris doctor` to see which tools and fonts are still missing. `install` also picks Thunar for folders, imv for images, mpv for audio and video and Neovim for text, but only for types you have not chosen an app for in `~/.config/mimeapps.list`.
+
+`install` adds one line to `~/.bashrc` that sources `config/bash/igris.bash`: a short prompt with the git branch and a red marker after failures, shared history and a few aliases. Everything else in your `.bashrc` stays as it is.
 
 `install` writes the first theme, compiles the shaders, links `config/*` and `shell` into `~/.config`, and copies the binary to `~/.local/bin/igris`. Without a wallpaper it paints one from the scheme. Anything it would overwrite is renamed to `*.backup-<time>` first. Reload sway with `Super+Shift+C`, then remove `swaybar`, `swaybg`, `mako`, `swayidle` and `swaylock` if they still run.
 
