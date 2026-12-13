@@ -16,15 +16,33 @@ Overlay {
             id: panel
 
             readonly property var apps: DesktopEntries.applications.values.filter(a => !a.noDisplay)
-            readonly property var results: Fuzzy.rank(input.text, apps, Settings.launcherResults)
-            readonly property string answer: Fuzzy.calc(input.text) ?? ""
+            readonly property string mode: input.text.startsWith(">") ? "run" : input.text.startsWith("?") ? "web" : "apps"
+            readonly property string rest: input.text.slice(1).trim()
+            readonly property var results: mode === "apps" ? Fuzzy.rank(input.text, apps, Settings.launcherResults, Launches.counts) : []
+            readonly property string answer: mode === "apps" ? Fuzzy.calc(input.text) ?? "" : ""
             property int index: 0
 
             function launch(entry) {
                 if (!entry)
                     return;
+                Launches.record(entry.id);
                 entry.execute();
                 Panels.close();
+            }
+
+            function accept() {
+                if (mode === "run" && rest) {
+                    Quickshell.execDetached(["sh", "-c", rest]);
+                    Panels.close();
+                } else if (mode === "web" && rest) {
+                    Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(rest));
+                    Panels.close();
+                } else if (answer) {
+                    Quickshell.clipboardText = answer;
+                    Panels.close();
+                } else {
+                    launch(results[index]);
+                }
             }
 
             anchors.horizontalCenter: parent.horizontalCenter
@@ -52,7 +70,7 @@ Overlay {
                         anchors.left: parent.left
                         anchors.leftMargin: 16
                         anchors.verticalCenter: parent.verticalCenter
-                        text: panel.answer ? "calculate" : "search"
+                        text: panel.mode === "run" ? "terminal" : panel.mode === "web" ? "travel_explore" : panel.answer ? "calculate" : "search"
                         size: 20
                         color: Theme.c.onSurfaceVariant
                     }
@@ -76,18 +94,12 @@ Overlay {
                         Keys.onDownPressed: panel.index = Math.min(panel.results.length - 1, panel.index + 1)
                         Keys.onUpPressed: panel.index = Math.max(0, panel.index - 1)
                         Keys.onTabPressed: panel.index = (panel.index + 1) % Math.max(1, panel.results.length)
-                        Keys.onReturnPressed: {
-                            if (panel.answer) {
-                                Quickshell.clipboardText = panel.answer;
-                                Panels.close();
-                            } else {
-                                panel.launch(panel.results[panel.index]);
-                            }
-                        }
+                        Keys.onReturnPressed: panel.accept()
+                        Keys.onEnterPressed: panel.accept()
 
                         Label {
                             visible: !input.text
-                            text: "Search apps or type math"
+                            text: "Search apps, math, > command, ? web"
                             color: Theme.c.onSurfaceVariant
                             font.pixelSize: Theme.font.title
                             anchors.verticalCenter: parent.verticalCenter
@@ -117,6 +129,37 @@ Overlay {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Enter to copy"
                         color: Theme.c.onPrimaryContainer
+                        font.pixelSize: Theme.font.small
+                    }
+                }
+
+                Rectangle {
+                    visible: panel.mode !== "apps"
+                    width: parent.width
+                    height: 52
+                    radius: Theme.size.radius
+                    color: Theme.c.surfaceContainerHigh
+
+                    Label {
+                        anchors.left: parent.left
+                        anchors.right: hint.left
+                        anchors.leftMargin: 16
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: panel.rest || (panel.mode === "run" ? "Type a shell command" : "Type a web search")
+                        color: panel.rest ? Theme.c.onSurface : Theme.c.onSurfaceVariant
+                        font.family: panel.mode === "run" ? Theme.font.mono : Theme.font.sans
+                        elide: Text.ElideRight
+                    }
+
+                    Label {
+                        id: hint
+
+                        anchors.right: parent.right
+                        anchors.rightMargin: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: panel.mode === "run" ? "Enter to run" : "Enter to search"
+                        color: Theme.c.onSurfaceVariant
                         font.pixelSize: Theme.font.small
                     }
                 }
