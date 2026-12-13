@@ -69,6 +69,8 @@ igris pick [theme]                copy a screen color, or use it as the seed
 igris gradient [dark|light]       paint a dithered wallpaper from the current scheme
 igris color <hex> [dark|light]    derive the scheme from one color
 igris mode [dark|light]           toggle or set the mode
+igris style windows|macos|gnome|kde   switch the design
+igris snap <x> <y> <w> <h> | tile  float the focused window into a screen zone, or tile it again
 ```
 
 The seed color is the most chromatic hue cluster of the image, measured in OKLab. Every role (primary, surfaces, containers, terminal colors) is built in OKLCH and mapped into sRGB, so contrast stays stable for any wallpaper. Output goes to `~/.local/state/igris`: `scheme.json` for the shell, and rendered templates in `generated/`. The shell reloads instantly, sway borders change over IPC, open Neovim instances repaint on `SIGUSR1`, and new foot windows pick up the colors.
@@ -105,6 +107,7 @@ sway starts `sway-session.target`, which binds `graphical-session.target`, so us
 | `Super+Ctrl+L` | lock |
 | `Super+,` | settings |
 | `Super+Shift+V` | clipboard history |
+| `Super+Z` | snap layouts for the focused window |
 | `Super+Shift+S` | screenshot panel |
 | `Super+Shift+W` / `Super+Shift+B` / `Super+Shift+A` | Wi-Fi / Bluetooth / sound |
 | `Super+Shift+R` / `Super+Ctrl+R` | record a region / the output, again to stop |
@@ -122,7 +125,7 @@ sway starts `sway-session.target`, which binds `graphical-session.target`, so us
 Everything the keys do is available from scripts:
 
 ```
-qs -c igris ipc call panel toggle launcher|dashboard|walls|session|wifi|bluetooth|audio|clipboard|capture|preferences|keys
+qs -c igris ipc call panel toggle launcher|dashboard|walls|session|wifi|bluetooth|audio|clipboard|capture|preferences|keys|snap|tray|weather
 qs -c igris ipc call shot region|window|screen|edit
 qs -c igris ipc call record region|screen|stop
 qs -c igris ipc call display awake|night
@@ -152,6 +155,10 @@ The dashboard shows the weather from wttr.in, fetched only while it is open and 
 The shell is also the polkit agent, so apps that need administrator rights ask for the password in a themed dialog instead of failing silently.
 
 The dashboard holds Awake, which keeps the session from idling, Night light, which runs wlsunset at the temperature set in preferences only while it is on, and the keyboard layout, which switches on click.
+
+## Windows design
+
+`igris style windows` follows Windows 11 Fluent rules: 8 px corners on windows and flyouts, 4 px on controls, a one pixel stroke and a soft shadow on every flyout, and an acrylic tint whose strength is set by Transparency effects and Panel opacity in Personalization (off makes every panel opaque). The taskbar centers the start button, search and tasks, groups network, sound and battery into one button for quick settings, and hides tray icons behind a chevron. Quick settings has the nine Windows tiles with split arrows into the Wi-Fi, Bluetooth and sound pages, brightness and volume sliders and a footer with battery, capture, clipboard and settings. The clock opens notifications above a calendar. Start shows pinned apps, Recommended and All, where All switches between category folders, a grid and a list. The weather button opens the widgets board on the left, `Super+Z` the six snap layouts, and `Super+Shift+V` the clipboard flyout. Settings is a three column window with caption buttons, a Find a setting box, the page and a column with the account, connections and usage.
 
 ## Rendering
 
