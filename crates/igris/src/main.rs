@@ -6,6 +6,7 @@ mod doctor;
 mod gradient;
 mod hide;
 mod install;
+mod json;
 mod launch;
 mod palette;
 mod paths;
@@ -18,6 +19,7 @@ mod style;
 mod sway;
 mod theme;
 mod wallpaper;
+mod windows;
 
 use color::{Oklch, Rgb};
 use palette::Mode;
@@ -51,7 +53,8 @@ helpers the shell calls:
   focus <app_id> <command...>  focus a window or start the app
   term <command...>       run in a held terminal
   reveal <dir>            create and open a folder
-  snap <x> <y> <w> <h>    float the focused window into a screen zone (fractions), or snap tile";
+  snap <x> <y> <w> <h>    float the focused window into a screen zone (fractions), or snap tile
+  windows                 list windows as JSON";
 
 fn mode(arg: Option<&String>, current: Mode) -> Result<Mode, String> {
     match arg {
@@ -120,6 +123,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "term" => failed(launch::term(rest(1))),
         "reveal" => failed(launch::reveal(arg(1))),
         "snap" => snap::run(rest(1)),
+        "windows" => windows::run(),
         _ => return None,
     })
 }

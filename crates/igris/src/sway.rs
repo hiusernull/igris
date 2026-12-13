@@ -8,6 +8,10 @@ pub fn run(command: &str) -> Result<String, String> {
     request(0, command)
 }
 
+pub fn tree() -> Result<String, String> {
+    request(4, "")
+}
+
 pub fn workspaces() -> Result<String, String> {
     request(1, "")
 }
