@@ -1,22 +1,24 @@
 # igris
 
-A light, fast desktop for sway. One Quickshell process draws the bar, launcher, notifications, OSD, dashboard, Wi-Fi and Bluetooth panels, clipboard history, screenshot tool, settings, wallpaper picker, session menu and lock screen. The wallpaper itself is shown by swaybg, which costs about 12 MB instead of the 70 MB two full screen Qt surfaces would. A small Rust tool derives a full color scheme from the wallpaper and applies it everywhere.
+A light, fast desktop for sway. One Quickshell process draws the bar, launcher, notifications, OSD, dashboard, Wi-Fi, Bluetooth and sound panels, clipboard history, screenshot and recording tools, settings, wallpaper picker, shortcut sheet, session menu, polkit dialog and lock screen. The wallpaper itself is shown by swaybg, which costs about 12 MB instead of the 70 MB two full screen Qt surfaces would. A small Rust tool derives a full color scheme from the wallpaper and applies it everywhere.
 
-Nothing polls in the background. Every widget is driven by events from sway IPC, PipeWire, UPower, NetworkManager, BlueZ and MPRIS. Panels are created when they open and destroyed when they close. System stats are read only while the dashboard is visible.
+Nothing polls in the background. Every widget is driven by events from sway IPC, PipeWire, UPower, NetworkManager, BlueZ, MPRIS and logind. Panels are created when they open and destroyed when they close. System stats, track position and the weather are read only while the dashboard is visible.
 
 ## Layout
 
 ```
 igris/
-├── crates/igris/       Rust: palette, templates, sway IPC, installer
+├── crates/igris/       Rust: palette, templates, sway IPC, wallpapers, gradients, color picker,
+│                        installer, doctor, login theme staging
 ├── shell/               Quickshell (QML, JS, GLSL)
 │   ├── shell.qml
 │   ├── theme/           Theme singleton, reads scheme.json live
-│   ├── services/        Audio, Net, Power, Media, Notifs, Stats, Brightness, Clips, Shot, Settings, Panels
+│   ├── services/        Audio, Net, Power, Media, Notifs, Stats, Brightness, Clips, Shot, Record,
+│   │                    Display, Keyboard, Launches, Weather, Settings, Panels
 │   ├── components/      Icon, Label, Button, Slider, Switch, Stepper, Entry, Header, Island, Panel, Overlay
 │   ├── modules/         bar, launcher, notifications, osd, dashboard, connect, clipboard, capture,
-│   │                    preferences, session, lock, wallpaper
-│   ├── lib/             fuzzy.js
+│   │                    preferences, session, lock, wallpaper, keys, polkit
+│   ├── lib/             fuzzy.js, keys.js
 │   └── shaders/         frost.frag, used by the lock screen in GPU mode
 ├── config/              sway, foot, nvim (Lua), fastfetch, btop, systemd, environment.d
 ├── sddm/                login screen theme (QML)
