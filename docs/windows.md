@@ -66,11 +66,11 @@ Kronolojik sırayla, hepsi yerel commit (push yok):
 | --- | --- | --- |
 | Canlı oturum eski sway'de | **Yeniden giriş gerekli** | swayfx 22:54'te kuruldu, oturum 21:17'de başladı. Bulanıklık, köşe, gölge ve yeni kısayollar yeniden girişten sonra gelir. |
 | Pencere küçük resimleri (önizleme) | Yok | sway 1.12 toplevel yakalamayı destekliyor ama Quickshell 0.3.2'de `ScreencopyView` pencereyi "yakalanamaz" sayıyor. Quickshell güncellemesi beklenecek ya da Rust ile `ext-image-copy-capture` istemcisi yazılacak. |
-| Küçült (minimize) | Yok | sway'de küçültme yok. Karar: küçült = scratchpad'e gönder. Görev çubuğundan geri getirme `[con_id] scratchpad show` ile yapılır. |
+| Küçült (minimize) | Var | Küçült = scratchpad. Görev çubuğu ve `igris raise` geri getiriyor. |
 | Pencere başlık çubuğu düğmeleri | Yok | sway başlık çubuğuna düğme koymuyor. Seçenekler: başlıkları gizleyip uygulamaların kendi başlığına (CSD) izin vermek, ya da pencere üstünde açılan kendi başlık katmanımız. |
-| Klavye düzeni "UN" görünüyor | Hata | Düzen adı okunamayınca "Unknown" kalıyor. Windows "TR / ENG" gibi iki satır gösteriyor. |
+| Klavye düzeni göstergesi | Düzeltildi | Windows gibi iki satır; tek düzende gizli. |
 | Yazı tipi | Kısmi | Segoe UI Variable lisanslı, Selawik depolarda yok. Inter kullanılıyor. |
-| İkonlar | Kısmi | Material Symbols kullanılıyor. Windows ikonları farklı; kendi ikon setimiz mi, açık lisanslı bir set mi, karar bekliyor. |
+| İkonlar | Var | Fluent System Icons (MIT) Windows tasarımında; karşılığı olmayanlar Material'e düşüyor. |
 | Bellek | Yüksek | Yazılımla çizimde ~212 MB. Kapalı panellerin bellekten atılması ve resim önbellekleri incelenmeli. |
 | Test güvenliği | Düzeltildi | Test betiği artık yalnızca gizli ekranda çalışıyor. Ses ve tema gibi sistem ayarına dokunan testler ayrı ortamda yapılmalı. |
 
@@ -83,22 +83,22 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Özellik | Durum | Öncelik | Not |
 | --- | --- | --- | --- |
 | Ortalanmış Başlat, Arama, Görev Görünümü, uygulamalar | Var | | |
-| Sola hizalama seçeneği | Yok | P1 | Ayarlar → Taskbar behaviors |
+| Sola hizalama seçeneği | Var | | Personalization › Taskbar |
 | Uygulama gruplama, çalışma/etkin göstergesi | Var | | |
 | Sabitlenenleri sürükleyerek sıralama | Yok | P1 | |
 | Üzerine gelince canlı önizleme | Engel | P1 | Şu an simge ve başlık var (§3) |
 | Atlama listesi (son dosyalar, sabitlenen öğeler) | Kısmi | P1 | Son dosyalar uygulamaya göre listelenebilir |
 | Simge üzerinde rozet (okunmamış sayısı) | Yok | P2 | Bildirim sayısı uygulamaya göre |
-| Simge üzerinde ilerleme ve dikkat (turuncu yanıp sönme) | Kısmi | P1 | sway `urgent` bilgisi kullanılabilir |
-| `Win+1..9` ile sabitlenen uygulamayı açma | Yok | P0 | |
-| Görev çubuğu sağ tık → Görev çubuğu ayarları, Görev Yöneticisi | Yok | P1 | |
+| Simge üzerinde ilerleme ve dikkat (turuncu yanıp sönme) | Kısmi | P1 | Dikkat var (sway `urgent`); ilerleme yok |
+| `Win+1..9` ile sabitlenen uygulamayı açma | Var | | |
+| Görev çubuğu sağ tık → Görev çubuğu ayarları, Görev Yöneticisi | Var | | Arama, Görev Görünümü, widget ve köşe seçenekleri |
 | Otomatik gizleme | Yok | P2 | |
 | Küçük görev çubuğu, birden çok ekranda görev çubuğu seçenekleri | Kısmi | P2 | Her ekranda çubuk var, seçenek yok |
 | Tepsi taşma paneli | Var | | Sürükleyerek tepsiye alma yok (P2) |
 | Hızlı ayarlar düğmesi (ağ, ses, pil) | Var | | |
 | Saat ve tarih iki satır, bildirim zili | Var | | |
-| Klavye düzeni göstergesi | Kısmi | P0 | "UN" hatası, Windows biçimi |
-| Masaüstünü göster | Var | | `Win+D` eşlemesi yok |
+| Klavye düzeni göstergesi | Var | | |
+| Masaüstünü göster | Var | | |
 | Sistem göstergeleri (CPU, RAM, sıcaklık) | Ek | | Windows'ta yok, Ayarlar'dan kapatılabilir |
 
 ### 4.2 Başlat menüsü
@@ -107,20 +107,20 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | --- | --- | --- | --- |
 | Sabitlenenler ızgarası | Var | | Sayfalama ve klasör yok (P1) |
 | Sabitlenenleri sürükleyerek sıralama, klasör oluşturma | Yok | P1 | |
-| Uygulama sağ tık: Pin to Start, Pin to taskbar, App settings, Uninstall, Open file location | Kısmi | P0 | Şu an sağ tık sabitliyor, menü yok |
+| Uygulama sağ tık: Pin to Start, Pin to taskbar, App settings, Uninstall, Open file location | Var | | App settings yok |
 | Önerilenler (son dosyalar, yeni yüklenen uygulamalar) | Kısmi | P1 | Yalnızca son dosyalar |
 | All: Kategori, Izgara, Liste | Var | | |
-| Hesap menüsü, güç menüsü | Var | | Profil resmi yok (P1) |
-| Güç düğmesi yanındaki klasör kısayolları (Belgeler, İndirilenler, Ayarlar…) | Yok | P1 | Ayarlar → Start → Folders |
+| Hesap menüsü, güç menüsü | Var | | Profil resmi `~/.face` |
+| Güç düğmesi yanındaki klasör kısayolları (Belgeler, İndirilenler, Ayarlar…) | Var | | Personalization › Start › Folders |
 | Başlat'ta yazınca arama | Var | | |
 
 ### 4.3 Arama
 
 | Özellik | Durum | Öncelik | Not |
 | --- | --- | --- | --- |
-| Uygulama, ayar, dosya, web, hesap makinesi | Kısmi | P0 | Hepsi tek listede |
-| Sekmeler (All, Apps, Documents, Settings, Folders, Web) | Yok | P0 | |
-| En iyi eşleşme paneli (önizleme ve eylemler: Aç, Yönetici olarak çalıştır, Dosya konumu) | Yok | P0 | |
+| Uygulama, ayar, dosya, web, hesap makinesi | Var | | |
+| Sekmeler (All, Apps, Documents, Settings, Folders, Web) | Var | | |
+| En iyi eşleşme paneli (önizleme ve eylemler: Aç, Yönetici olarak çalıştır, Dosya konumu) | Var | | Yönetici olarak çalıştır yok |
 | Son aramalar, en çok kullanılanlar | Kısmi | P1 | Sıralama kullanım sıklığına göre |
 | Tek tek Ayarlar seçeneklerinde arama | Kısmi | P1 | Şu an sayfa düzeyinde |
 
@@ -129,10 +129,10 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Özellik | Durum | Öncelik | Not |
 | --- | --- | --- | --- |
 | Hızlı ayar kutuları ve alt sayfalar | Var | | |
-| Kutuları düzenleme (kalem: ekle, kaldır, sırala) | Yok | P1 | |
-| Uçak modu, VPN, mobil erişim noktası, yayınlama, erişilebilirlik kutuları | Yok | P1 | NetworkManager üzerinden |
+| Kutuları düzenleme (kalem: ekle, kaldır, sırala) | Kısmi | P2 | Ekle ve kaldır var, sıralama yok |
+| Uçak modu, VPN, mobil erişim noktası, yayınlama, erişilebilirlik kutuları | Kısmi | P1 | Uçak modu var (rfkill) |
 | Ses çıkışı seçimi, uygulama başına ses | Var | | Ses sayfasında |
-| Bildirimleri uygulamaya göre gruplama | Yok | P0 | |
+| Bildirimleri uygulamaya göre gruplama | Var | | |
 | Uygulama başına bildirim ayarları | Yok | P1 | |
 | Odaklanma oturumu (zamanlayıcı) | Yok | P2 | Takvimin altında |
 | Takvimde etkinlikler | Yok | P2 | Takvim kaynağı yok |
@@ -143,14 +143,14 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Özellik | Durum | Öncelik | Not |
 | --- | --- | --- | --- |
 | Snap düzenleri (`Win+Z`) | Var | | |
-| `Win+Ok` ile yarıya ya da çeyreğe yaslama, büyütme | Yok | P0 | Şu an odak taşıyor; Windows profilinde değişmeli |
+| `Win+Ok` ile yarıya ya da çeyreğe yaslama, büyütme | Var | | `igris snap` |
 | Kenara sürükleyince yaslama ve üstte snap çubuğu | Yok | P1 | sway'de sürükleme olayı sınırlı |
 | Snap Assist (boş yarıya pencere önerisi) | Yok | P1 | Snap sonrası pencere seçici |
 | Snap grupları | Yok | P2 | |
 | Görev Görünümü, masaüstleri | Var | | Masaüstü adlandırma ve sıralama yok (P1) |
-| `Win+Ctrl+D`, `Win+Ctrl+Sol/Sağ`, `Win+Ctrl+F4` | Yok | P0 | |
+| `Win+Ctrl+D`, `Win+Ctrl+Sol/Sağ`, `Win+Ctrl+F4` | Var | | |
 | Alt+Tab | Var | | Önizleme yok (§3) |
-| Küçült ve geri getir | Engel | P0 | Scratchpad ile çözülecek |
+| Küçült ve geri getir | Var | | `Win+M`, `Win+Shift+M`, görev çubuğu |
 | Başlık çubuğu düğmeleri, `Alt+Space` pencere menüsü | Engel / Yok | P1 | §3 |
 | Pencere açılma ve kapanma animasyonları | Kısmi | P2 | swayfx ile |
 
@@ -159,13 +159,13 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Özellik | Durum | Öncelik | Not |
 | --- | --- | --- | --- |
 | Kilit ekranı | Var | | Hava durumu widget'ı, bildirim sayısı, PIN ve parmak izi yok (P1) |
-| Giriş ekranı (SDDM) Windows görünümünde | Yok | P0 | `sddm/` QML temasına Windows varyantı |
+| Giriş ekranı (SDDM) Windows görünümünde | Var | | `sddm/Fluent.qml`; `igris sddm` ile kurulur |
 | Kullanıcı Hesabı Denetimi | Var | | |
 | Kapat iletişim kutusu | Var | | `Alt+F4` masaüstünde bunu açmalı (P1) |
-| `Win+X` hızlı bağlantı menüsü | Yok | P0 | |
-| `Win+R` Çalıştır kutusu | Yok | P1 | Başlatıcıdaki `>` var |
-| Görev Yöneticisi (`Ctrl+Shift+Esc`) | Yok | P0 | btop açılıyor; Rust ile süreç listesi ve QML pencere |
-| `Win+P` ekran yansıtma seçimi | Yok | P1 | Rust ile sway çıkış ayarları |
+| `Win+X` hızlı bağlantı menüsü | Var | | |
+| `Win+R` Çalıştır kutusu | Kısmi | P2 | `Win+R` aramayı `>` ile açıyor |
+| Görev Yöneticisi (`Ctrl+Shift+Esc`) | Var | | İşlemler ve Performans; Uygulama geçmişi, Başlangıç, Hizmetler yok (P1) |
+| `Win+P` ekran yansıtma seçimi | Var | | Çoğaltma sway'de yok |
 | Ekran alıntısı aracı | Var | | Serbest çizim, metin tanıma ve düzenleyici yok (P2) |
 | Emoji paneli | Var | | Kaomoji, semboller, imlece doğrudan yazma yok (P1) |
 | Pano geçmişi | Var | | Sabitleme ve doğrudan yapıştırma yok (P1) |
@@ -179,7 +179,7 @@ Windows'un sol menüsü: Home, System, Bluetooth & devices, Network & internet, 
 | Windows sayfası | igris karşılığı | Durum | Eksik |
 | --- | --- | --- | --- |
 | Home | Home | Var | Hesap kartı, bulut kartları gereksiz |
-| System → Display | Display | Kısmi | Çözünürlük, ölçek, yenileme hızı, ekran yerleşimi, HDR (P0, Rust ile sway çıkışları) |
+| System → Display | Display | Var | HDR yok (P2) |
 | System → Sound | Sound | Var | Aygıt seçimi sayfa içinde (P1) |
 | System → Notifications | Notifications | Kısmi | Uygulama başına ayar |
 | System → Power & battery | Power & lock | Var | |
@@ -189,14 +189,14 @@ Windows'un sol menüsü: Home, System, Bluetooth & devices, Network & internet, 
 | System → About | About | Var | Cihaz özellikleri ayrıntısı (P2) |
 | Bluetooth & devices | Var | Kısmi | Fare, dokunmatik yüzey, klavye, yazıcı sayfaları (P1) |
 | Network & internet | Var | Kısmi | VPN, proxy, veri kullanımı, gelişmiş ayarlar (P1) |
-| Personalization | Themes + Personalization | Kısmi | Arka plan, vurgu rengi seçici, kilit ekranı, Start, Taskbar, yazı tipleri sayfaları (P0: Taskbar ve Start) |
-| Apps | Apps | Kısmi | Yüklü uygulamalar ve kaldırma, varsayılan uygulamalar, başlangıç uygulamaları (P0) |
-| Accounts | Yok | Yok | Profil resmi, şifre değiştirme (P1) |
-| Time & language | Time & clock | Kısmi | Saat dilimi, bölge, klavye düzenleri ekleme (P0) |
+| Personalization | Themes + Personalization | Kısmi | Taskbar ve Start var; kilit ekranı ve yazı tipleri sayfaları yok (P1) |
+| Apps | Apps | Var | Yüklü uygulamalar, varsayılan uygulamalar, başlangıç |
+| Accounts | Accounts | Kısmi | Profil resmi var; şifre değiştirme yok (P1) |
+| Time & language | Time & language | Var | Bölge biçimleri yok (P2) |
 | Gaming | Yok | Yok | Gerek yok, ya da oyun modu (P2) |
 | Accessibility | Yok | Yok | Metin boyutu, kontrast, animasyonlar, imleç boyutu (P1) |
 | Privacy & security | Yok | Yok | Kamera ve mikrofon kullanan uygulamalar (P1) |
-| Windows Update | Yok | Yok | "System update": pacman/AUR güncellemeleri, Rust ile (P0) |
+| Windows Update | System update | Var | AUR yok |
 
 Bunlara ek olarak her sayfada Windows'taki gibi üstte yol (breadcrumb) ve alt sayfa gezintisi gerekli (P0).
 
