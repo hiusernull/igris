@@ -19,10 +19,17 @@ Island {
         anchors.margins: Theme.size.pad
         spacing: Theme.size.gap
 
-        Row {
+        Grid {
+            id: tiles
+
+            readonly property real cell: (width - spacing * (columns - 1)) / columns
+
+            width: parent.width
+            columns: 4
             spacing: Theme.size.gap
 
             Tile {
+                width: tiles.cell
                 icon: Net.icon
                 title: "Network"
                 detail: Net.label
@@ -45,6 +52,7 @@ Island {
             }
 
             Tile {
+                width: tiles.cell
                 icon: Settings.dnd ? "do_not_disturb_on" : "notifications"
                 title: "Silence"
                 detail: Settings.dnd ? "On" : "Off"
@@ -53,6 +61,7 @@ Island {
             }
 
             Tile {
+                width: tiles.cell
                 icon: Theme.mode === "dark" ? "dark_mode" : "light_mode"
                 title: "Theme"
                 detail: Theme.mode === "dark" ? "Dark" : "Light"
@@ -61,11 +70,41 @@ Island {
             }
 
             Tile {
+                width: tiles.cell
                 icon: "speed"
                 title: "Power"
                 detail: Power.profile
                 active: Power.profile !== "Balanced"
                 onClicked: Power.cycleProfile()
+            }
+
+            Tile {
+                width: tiles.cell
+                icon: Display.awake ? "coffee" : "bedtime"
+                title: "Awake"
+                detail: Display.awake ? "Never idle" : "Idle allowed"
+                active: Display.awake
+                onClicked: Display.awake = !Display.awake
+            }
+
+            Tile {
+                width: tiles.cell
+                icon: "nightlight"
+                title: "Night light"
+                detail: Settings.night ? Settings.nightTemperature + " K" : "Off"
+                active: Settings.night
+                more: "preferences"
+                onClicked: Settings.night = !Settings.night
+            }
+
+            Tile {
+                width: tiles.cell
+                icon: "keyboard"
+                title: "Layout"
+                detail: Keyboard.layout
+                active: false
+                onClicked: Keyboard.next()
+                Component.onCompleted: Keyboard.refresh()
             }
         }
 
@@ -74,7 +113,7 @@ Island {
             spacing: Theme.size.gap
 
             Slider {
-                width: (parent.width - Theme.size.gap * 5 - 32 * 4) / (Brightness.available ? 2 : 1)
+                width: (parent.width - Theme.size.gap * (Brightness.available ? 6 : 5) - 32 * 5) / (Brightness.available ? 2 : 1)
                 icon: Audio.icon
                 value: Audio.muted ? 0 : Audio.volume
                 onMoved: v => Audio.setVolume(v)
@@ -82,7 +121,7 @@ Island {
 
             Slider {
                 visible: Brightness.available
-                width: (parent.width - Theme.size.gap * 5 - 32 * 4) / 2
+                width: (parent.width - Theme.size.gap * 6 - 32 * 5) / 2
                 icon: "brightness_6"
                 value: Brightness.value
                 onMoved: v => Brightness.step(v - Brightness.value)
