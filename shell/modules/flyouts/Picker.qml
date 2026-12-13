@@ -90,7 +90,7 @@ Overlay {
 
                     x: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "search"
+                    name: "search"
                     size: 16
                     color: Theme.c.onSurfaceVariant
                 }
@@ -212,7 +212,7 @@ Overlay {
 
                             Icon {
                                 anchors.centerIn: parent
-                                text: parent.modelData[0]
+                                name: parent.modelData[0]
                                 size: 18
                                 color: scope.group === parent.modelData[1] && find.text === "" ? Theme.c.primary : Theme.c.onSurfaceVariant
                             }

@@ -56,7 +56,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.leftMargin: root.card ? 20 : 14
         anchors.verticalCenter: parent.verticalCenter
-        text: root.icon
+        name: root.icon
         size: root.card ? 22 : 20
         fill: root.highlight ? 1 : 0
         color: root.flat ? Theme.c.onSurface : root.highlight ? Theme.c.onSecondaryContainer : Theme.c.onSurfaceVariant

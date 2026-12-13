@@ -106,7 +106,7 @@ Overlay {
                         anchors.left: parent.left
                         anchors.leftMargin: 16
                         anchors.verticalCenter: parent.verticalCenter
-                        text: panel.mode === "run" ? "terminal" : panel.mode === "web" ? "travel_explore" : panel.mode === "actions" ? "bolt" : panel.mode === "emoji" ? "mood" : panel.answer ? "calculate" : "search"
+                        name: panel.mode === "run" ? "terminal" : panel.mode === "web" ? "travel_explore" : panel.mode === "actions" ? "bolt" : panel.mode === "emoji" ? "mood" : panel.answer ? "calculate" : "search"
                         size: 20
                         color: Theme.c.onSurfaceVariant
                     }
@@ -310,7 +310,7 @@ Overlay {
                                 anchors.right: parent.right
                                 anchors.top: parent.top
                                 anchors.margins: 6
-                                text: "push_pin"
+                                name: "push_pin"
                                 size: 14
                                 fill: 1
                                 color: Theme.c.primary
@@ -561,7 +561,7 @@ Overlay {
 
                             Icon {
                                 anchors.centerIn: parent
-                                text: "person"
+                                name: "person"
                                 fill: 1
                                 color: Theme.c.onPrimaryContainer
                             }
@@ -668,7 +668,7 @@ Overlay {
                             Icon {
                                 x: 10
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: parent.modelData[0]
+                                name: parent.modelData[0]
                                 size: 18
                             }
 

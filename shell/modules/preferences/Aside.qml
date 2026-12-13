@@ -63,7 +63,7 @@ Rectangle {
 
                 Icon {
                     anchors.centerIn: parent
-                    text: "person"
+                    name: "person"
                     size: 44
                     fill: 1
                     color: Theme.c.onPrimaryContainer

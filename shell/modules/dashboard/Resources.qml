@@ -52,7 +52,7 @@ Island {
                         spacing: 6
 
                         Icon {
-                            text: modelData.icon
+                            name: modelData.icon
                             size: 16
                             color: Theme.c.primary
                         }
@@ -106,7 +106,7 @@ Island {
 
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: Weather.icon
+            name: Weather.icon
             size: 28
             fill: 1
             color: Theme.c.tertiary

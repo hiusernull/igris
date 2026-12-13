@@ -27,7 +27,7 @@ Overlay {
                     spacing: 14
 
                     Icon {
-                        text: Power.present ? Power.icon : "power"
+                        name: Power.present ? Power.icon : "power"
                         size: 44
                         fill: 1
                         rotation: Power.present ? 90 : 0
@@ -108,7 +108,7 @@ Overlay {
 
                                     Icon {
                                         anchors.horizontalCenter: parent.horizontalCenter
-                                        text: mode.modelData.icon
+                                        name: mode.modelData.icon
                                         fill: mode.chosen ? 1 : 0
                                         color: mode.chosen ? Theme.c.onPrimary : Theme.c.onSurface
                                     }

@@ -59,6 +59,13 @@ Singleton {
         scrim: "#000000"
     })
 
+    readonly property FontLoader fluentLine: FontLoader {
+        source: root.fluent ? Qt.resolvedUrl("../assets/fonts/FluentSystemIcons-Regular.ttf") : ""
+    }
+    readonly property FontLoader fluentSolid: FontLoader {
+        source: root.fluent ? Qt.resolvedUrl("../assets/fonts/FluentSystemIcons-Filled.ttf") : ""
+    }
+
     readonly property QtObject font: QtObject {
         readonly property string sans: ({
                 gnome: "Adwaita Sans",

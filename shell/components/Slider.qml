@@ -40,7 +40,7 @@ Item {
             anchors.left: parent.left
             anchors.leftMargin: 10
             anchors.verticalCenter: parent.verticalCenter
-            text: root.icon
+            name: root.icon
             fill: 1
             color: Theme.c.onPrimary
         }
@@ -51,7 +51,7 @@ Item {
 
         visible: Theme.fluent && root.icon !== ""
         anchors.verticalCenter: parent.verticalCenter
-        text: root.icon
+        name: root.icon
         size: 18
         color: Theme.c.onSurface
     }

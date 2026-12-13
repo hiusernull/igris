@@ -87,7 +87,7 @@ PanelWindow {
 
                 Icon {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Weather.icon
+                    name: Weather.icon
                     size: 26
                     fill: 1
                     color: Theme.c.tertiary
@@ -162,7 +162,7 @@ PanelWindow {
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "cloud"
+                name: "cloud"
                 size: 26
                 fill: 1
                 color: Theme.c.primary
@@ -180,7 +180,7 @@ PanelWindow {
 
                 Icon {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "search"
+                    name: "search"
                     size: 20
                 }
 

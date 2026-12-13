@@ -283,7 +283,7 @@ Row {
 
                             Icon {
                                 anchors.centerIn: parent
-                                text: "close"
+                                name: "close"
                                 size: 14
                                 color: closeHit.containsMouse ? "#ffffff" : Theme.c.onSurface
                             }

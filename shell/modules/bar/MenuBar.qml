@@ -53,7 +53,7 @@ PanelWindow {
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "cloud"
+                name: "cloud"
                 size: 18
                 fill: 1
             }
@@ -92,7 +92,7 @@ PanelWindow {
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "toggle_on"
+                name: "toggle_on"
                 size: 20
             }
         }

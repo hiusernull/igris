@@ -48,7 +48,7 @@ Overlay {
                 anchors.left: parent.left
                 anchors.leftMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
-                text: "search"
+                name: "search"
                 size: 18
                 color: Theme.c.onSurfaceVariant
             }

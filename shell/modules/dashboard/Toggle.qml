@@ -35,7 +35,7 @@ Item {
         Icon {
             anchors.verticalCenter: parent.verticalCenter
             x: (root.more ? split.x : parent.width) / 2 - width / 2
-            text: root.icon
+            name: root.icon
             size: 18
             fill: root.active ? 1 : 0
             color: root.active ? Theme.c.onPrimary : Theme.c.onSurface
@@ -70,7 +70,7 @@ Item {
 
             Icon {
                 anchors.centerIn: parent
-                text: "chevron_right"
+                name: "chevron_right"
                 size: 16
                 color: root.active ? Theme.c.onPrimary : Theme.c.onSurface
             }

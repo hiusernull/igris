@@ -114,7 +114,7 @@ Scope {
 
                             Icon {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: "admin_panel_settings"
+                                name: "admin_panel_settings"
                                 size: 32
                                 color: Theme.c.primary
                             }
@@ -152,7 +152,7 @@ Scope {
 
                             Icon {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: "shield_person"
+                                name: "shield_person"
                                 size: 28
                                 fill: 1
                                 color: Theme.c.primary

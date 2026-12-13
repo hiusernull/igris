@@ -53,7 +53,7 @@ Rectangle {
         Icon {
             anchors.centerIn: parent
             visible: !!root.entry?.glyph
-            text: root.entry?.glyph ?? ""
+            name: root.entry?.glyph ?? ""
             size: 18
             color: root.selected ? Theme.c.onSecondary : Theme.c.onSurfaceVariant
         }

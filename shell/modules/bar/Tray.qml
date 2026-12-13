@@ -33,7 +33,7 @@ Row {
 
         Icon {
             anchors.centerIn: parent
-            text: Theme.bottom ? "keyboard_arrow_up" : "keyboard_arrow_down"
+            name: Theme.bottom ? "keyboard_arrow_up" : "keyboard_arrow_down"
             size: 18
         }
 

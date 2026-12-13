@@ -33,7 +33,7 @@ Overlay {
                     spacing: 8
 
                     Icon {
-                        text: "music_note"
+                        name: "music_note"
                         size: 14
                         color: Theme.c.onSurfaceVariant
                     }

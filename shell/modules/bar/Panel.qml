@@ -58,7 +58,7 @@ PanelWindow {
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "cloud"
+                name: "cloud"
                 size: 26
                 fill: 1
                 color: Theme.c.primary

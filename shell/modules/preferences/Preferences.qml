@@ -126,7 +126,7 @@ Overlay {
 
                     Icon {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "settings"
+                        name: "settings"
                         size: 16
                         color: Theme.c.primary
                     }
@@ -186,7 +186,7 @@ Overlay {
 
                             Icon {
                                 anchors.centerIn: parent
-                                text: control.modelData[0]
+                                name: control.modelData[0]
                                 size: 16
                                 color: hit.containsMouse && control.modelData[0] === "close" && Theme.style !== "gnome" ? "#ffffff" : Theme.c.onSurface
                             }
@@ -232,7 +232,7 @@ Overlay {
 
                         x: 12
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "music_note"
+                        name: "music_note"
                         color: Theme.c.primary
                     }
 
@@ -298,7 +298,7 @@ Overlay {
 
                             Icon {
                                 anchors.centerIn: parent
-                                text: "person"
+                                name: "person"
                                 size: 26
                                 fill: 1
                                 color: Theme.c.onPrimaryContainer
@@ -370,7 +370,7 @@ Overlay {
                             anchors.right: parent.right
                             anchors.rightMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "search"
+                            name: "search"
                             size: 16
                             color: Theme.c.onSurfaceVariant
                         }
@@ -417,7 +417,7 @@ Overlay {
                                 spacing: 14
 
                                 Icon {
-                                    text: item.modelData.icon
+                                    name: item.modelData.icon
                                     size: 20
                                     fill: item.chosen ? 1 : 0
                                     color: item.chosen ? Theme.c.primary : Theme.c.onSurface
@@ -1275,7 +1275,7 @@ Overlay {
                                 onClicked: Panels.toggle("keys")
 
                                 Icon {
-                                    text: "chevron_right"
+                                    name: "chevron_right"
                                 }
                             }
 
@@ -1288,7 +1288,7 @@ Overlay {
                                 onClicked: Quickshell.execDetached(["igris", "term", "igris", "doctor"])
 
                                 Icon {
-                                    text: "chevron_right"
+                                    name: "chevron_right"
                                 }
                             }
                         }

@@ -190,7 +190,7 @@ WlSessionLockSurface {
 
             Icon {
                 anchors.centerIn: parent
-                text: "person"
+                name: "person"
                 size: 96
                 fill: 1
                 color: Theme.c.onSurfaceVariant
@@ -240,7 +240,7 @@ WlSessionLockSurface {
 
             Icon {
                 anchors.centerIn: parent
-                text: "arrow_forward"
+                name: "arrow_forward"
                 size: 18
             }
 
@@ -260,7 +260,7 @@ WlSessionLockSurface {
             anchors.left: parent.left
             anchors.leftMargin: 18
             anchors.verticalCenter: parent.verticalCenter
-            text: root.lock.busy ? "hourglass_top" : "lock"
+            name: root.lock.busy ? "hourglass_top" : "lock"
             color: Theme.c.onSurfaceVariant
         }
 
@@ -320,7 +320,7 @@ WlSessionLockSurface {
             Icon {
                 required property string modelData
 
-                text: modelData
+                name: modelData
                 size: 22
                 color: "#ffffff"
             }
@@ -391,7 +391,7 @@ WlSessionLockSurface {
 
                 Icon {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Power.icon
+                    name: Power.icon
                     size: 18
                     color: Power.low ? Theme.c.error : Theme.c.onSurfaceVariant
                 }

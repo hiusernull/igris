@@ -98,7 +98,7 @@ Overlay {
 
                     Icon {
                         anchors.centerIn: parent
-                        text: "person"
+                        name: "person"
                         fill: 1
                         color: Theme.c.onPrimaryContainer
                     }
@@ -126,7 +126,7 @@ Overlay {
                         anchors.left: parent.left
                         anchors.leftMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "search"
+                        name: "search"
                         size: 18
                         color: Theme.c.onSurfaceVariant
                     }
@@ -203,7 +203,7 @@ Overlay {
 
                             Icon {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: item.modelData.icon
+                                name: item.modelData.icon
                                 size: 18
                                 color: menu.group === item.modelData.key ? Theme.c.primary : Theme.c.onSurfaceVariant
                             }

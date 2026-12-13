@@ -78,7 +78,7 @@ Overlay {
 
                     Icon {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.info.icon
+                        name: root.info.icon
                         size: 28
                         color: Theme.c.primary
                     }

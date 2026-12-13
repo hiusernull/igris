@@ -31,7 +31,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.leftMargin: 12
         anchors.verticalCenter: parent.verticalCenter
-        text: root.icon
+        name: root.icon
         size: 22
         fill: root.active ? 1 : 0
         color: root.active ? Theme.c.onPrimaryContainer : Theme.c.onSurfaceVariant

@@ -95,7 +95,7 @@ Column {
 
                         Icon {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: modelData[0]
+                            name: modelData[0]
                             size: 24
                             color: Theme.c.primary
                         }
@@ -195,7 +195,7 @@ Column {
                 onClicked: root.go(modelData[3])
 
                 Icon {
-                    text: "chevron_right"
+                    name: "chevron_right"
                     size: 18
                     color: Theme.c.onSurfaceVariant
                 }
@@ -240,7 +240,7 @@ Column {
             onClicked: Panels.toggle("wifi")
 
             Icon {
-                text: "chevron_right"
+                name: "chevron_right"
                 size: 18
                 color: Theme.c.onSurfaceVariant
             }
@@ -298,7 +298,7 @@ Column {
             onClicked: Panels.toggle("bluetooth")
 
             Icon {
-                text: "chevron_right"
+                name: "chevron_right"
                 size: 18
                 color: Theme.c.onSurfaceVariant
             }
@@ -383,7 +383,7 @@ Column {
             onClicked: Panels.toggle("audio")
 
             Icon {
-                text: "chevron_right"
+                name: "chevron_right"
                 size: 18
                 color: Theme.c.onSurfaceVariant
             }

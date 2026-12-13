@@ -93,7 +93,7 @@ Overlay {
 
                             Icon {
                                 anchors.centerIn: parent
-                                text: parent.modelData[0]
+                                name: parent.modelData[0]
                                 size: 18
                                 color: root.video === parent.modelData[1] ? Theme.c.onPrimary : Theme.c.onSurface
                             }
@@ -212,7 +212,7 @@ Overlay {
 
                                 Icon {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    text: card.modelData.icon
+                                    name: card.modelData.icon
                                     size: 28
                                     fill: card.selected ? 1 : 0
                                     color: card.selected ? Theme.c.onPrimaryContainer : Theme.c.onSurface

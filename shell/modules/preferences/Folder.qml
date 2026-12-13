@@ -21,7 +21,7 @@ Rectangle {
 
         x: 20
         y: 16
-        text: root.icon
+        name: root.icon
         size: 20
         color: Theme.c.onSurfaceVariant
     }

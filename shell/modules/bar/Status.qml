@@ -27,7 +27,7 @@ Row {
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "stop_circle"
+                name: "stop_circle"
                 fill: 1
                 color: Theme.c.error
             }
@@ -48,7 +48,7 @@ Row {
 
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: "music_note"
+            name: "music_note"
             color: Theme.c.primary
         }
     }
@@ -80,14 +80,14 @@ Row {
 
             Icon {
                 visible: Audio.sharing
-                text: "screen_share"
+                name: "screen_share"
                 fill: 1
                 color: Theme.c.error
             }
 
             Icon {
                 visible: Audio.listening
-                text: Audio.micMuted ? "mic_off" : "mic"
+                name: Audio.micMuted ? "mic_off" : "mic"
                 fill: 1
                 color: Audio.micMuted ? Theme.c.onSurfaceVariant : Theme.c.error
             }
@@ -106,14 +106,14 @@ Row {
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: Net.icon
+                name: Net.icon
                 fill: Net.online ? 1 : 0
                 color: Net.online ? Theme.c.onSurface : Theme.c.onSurfaceVariant
             }
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: Audio.icon
+                name: Audio.icon
                 fill: 1
                 color: Audio.muted ? Theme.c.onSurfaceVariant : Theme.c.onSurface
             }
@@ -121,7 +121,7 @@ Row {
             Icon {
                 visible: Power.present
                 anchors.verticalCenter: parent.verticalCenter
-                text: Power.icon
+                name: Power.icon
                 rotation: 90
                 fill: 1
                 color: Power.low ? Theme.c.error : Theme.c.onSurface
@@ -137,7 +137,7 @@ Row {
 
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: Net.icon
+            name: Net.icon
             fill: Net.online ? 1 : 0
             color: Net.online ? Theme.c.onSurface : Theme.c.onSurfaceVariant
         }
@@ -152,7 +152,7 @@ Row {
 
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: !(Bluetooth.defaultAdapter?.enabled ?? false) ? "bluetooth_disabled" : Bluetooth.devices.values.some(d => d.connected) ? "bluetooth_connected" : "bluetooth"
+            name: !(Bluetooth.defaultAdapter?.enabled ?? false) ? "bluetooth_disabled" : Bluetooth.devices.values.some(d => d.connected) ? "bluetooth_connected" : "bluetooth"
             color: Bluetooth.defaultAdapter?.enabled ? Theme.c.onSurface : Theme.c.onSurfaceVariant
         }
     }
@@ -171,7 +171,7 @@ Row {
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: Audio.icon
+                name: Audio.icon
                 fill: 1
                 color: Audio.muted ? Theme.c.onSurfaceVariant : Theme.c.onSurface
             }
@@ -198,7 +198,7 @@ Row {
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: !Power.present ? (Power.profile === "Saver" ? "energy_savings_leaf" : Power.profile === "Performance" ? "bolt" : "balance") : Power.icon
+                name: !Power.present ? (Power.profile === "Saver" ? "energy_savings_leaf" : Power.profile === "Performance" ? "bolt" : "balance") : Power.icon
                 rotation: Power.present ? 90 : 0
                 fill: 1
                 color: Power.low ? Theme.c.error : Power.charging ? Theme.c.primary : Theme.c.onSurface
@@ -222,7 +222,7 @@ Row {
 
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: "screenshot_region"
+            name: "screenshot_region"
         }
     }
 
@@ -233,7 +233,7 @@ Row {
 
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: "content_paste"
+            name: "content_paste"
         }
     }
 
@@ -249,7 +249,7 @@ Row {
 
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: "power_settings_new"
+            name: "power_settings_new"
             color: Theme.c.error
         }
     }

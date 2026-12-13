@@ -58,7 +58,7 @@ Overlay {
                     visible: parent.title !== ""
 
                     Icon {
-                        text: parent.parent.glyph
+                        name: parent.parent.glyph
                         size: 16
                         color: Theme.c.primary
                     }
@@ -121,7 +121,7 @@ Overlay {
 
                                 Icon {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: Weather.icon
+                                    name: Weather.icon
                                     size: 48
                                     fill: 1
                                     color: Theme.c.tertiary
@@ -170,7 +170,7 @@ Overlay {
 
                                         Icon {
                                             anchors.horizontalCenter: parent.horizontalCenter
-                                            text: Weather.iconFor(modelData.code, new Date(modelData.at).getHours() < 6 || new Date(modelData.at).getHours() >= 20)
+                                            name: Weather.iconFor(modelData.code, new Date(modelData.at).getHours() < 6 || new Date(modelData.at).getHours() >= 20)
                                             size: 20
                                             fill: 1
                                             color: Theme.c.tertiary
@@ -294,7 +294,7 @@ Overlay {
                                     Icon {
                                         x: parent.width * 0.5
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: Weather.iconFor(modelData.code, false)
+                                        name: Weather.iconFor(modelData.code, false)
                                         size: 20
                                         fill: 1
                                         color: Theme.c.tertiary

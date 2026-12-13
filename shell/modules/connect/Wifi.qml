@@ -114,7 +114,7 @@ Overlay {
 
                             Icon {
                                 visible: panel.secured(item.modelData)
-                                text: "lock"
+                                name: "lock"
                                 size: 16
                                 color: Theme.c.onSurfaceVariant
                                 anchors.verticalCenter: parent.verticalCenter

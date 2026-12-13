@@ -50,7 +50,7 @@ Rectangle {
 
             Icon {
                 anchors.centerIn: parent
-                text: Settings.dnd ? "notifications_off" : Notifs.unread > 0 ? "notifications_unread" : "notifications"
+                name: Settings.dnd ? "notifications_off" : Notifs.unread > 0 ? "notifications_unread" : "notifications"
                 size: 18
                 fill: Notifs.unread > 0 ? 1 : 0
                 color: Settings.dnd ? Theme.c.tertiary : Notifs.unread > 0 ? Theme.c.primary : Theme.c.onSurface

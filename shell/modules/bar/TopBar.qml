@@ -156,7 +156,7 @@ PanelWindow {
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "stop_circle"
+                name: "stop_circle"
                 size: 18
                 fill: 1
                 color: Theme.c.error
@@ -179,7 +179,7 @@ PanelWindow {
                         required property int index
 
                         anchors.verticalCenter: parent.verticalCenter
-                        text: modelData
+                        name: modelData
                         size: 17
                         fill: 1
                         rotation: index === 2 && Power.present ? 90 : 0

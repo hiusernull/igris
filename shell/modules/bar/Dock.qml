@@ -162,7 +162,7 @@ PanelWindow {
 
                 Icon {
                     anchors.centerIn: parent
-                    text: "apps"
+                    name: "apps"
                     size: 28
                     color: Panels.open === "launcher" ? Theme.c.onPrimary : Theme.c.onSurface
                 }

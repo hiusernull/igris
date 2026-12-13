@@ -33,7 +33,7 @@ Rectangle {
 
         Icon {
             visible: root.icon !== ""
-            text: root.icon
+            name: root.icon
             size: root.iconSize
             fill: root.active ? 1 : 0
             color: root.active ? Theme.c.onPrimary : Theme.c.onSurface

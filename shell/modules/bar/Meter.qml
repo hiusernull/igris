@@ -18,7 +18,7 @@ Column {
 
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.icon
+            name: root.icon
             size: 14
             color: root.value > 0.85 ? Theme.c.error : Theme.c.primary
         }

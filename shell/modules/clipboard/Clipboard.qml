@@ -108,7 +108,7 @@ Overlay {
                     anchors.left: parent.left
                     anchors.leftMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "content_paste_search"
+                    name: "content_paste_search"
                     size: 20
                     color: Theme.c.onSurfaceVariant
                 }

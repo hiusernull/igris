@@ -150,7 +150,7 @@ Overlay {
                         Icon {
                             x: 42
                             anchors.verticalCenter: parent.verticalCenter
-                            text: choice.modelData.icon
+                            name: choice.modelData.icon
                             size: 18
                         }
 
@@ -251,7 +251,7 @@ Overlay {
 
                             Icon {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: action.modelData.icon
+                                name: action.modelData.icon
                                 size: 32
                                 fill: action.selected ? 1 : 0
                                 color: action.selected ? (action.index === 4 ? Theme.c.onErrorContainer : Theme.c.onPrimaryContainer) : Theme.c.onSurface

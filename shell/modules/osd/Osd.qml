@@ -79,7 +79,7 @@ Scope {
 
                     x: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.kind === "mic" ? (Audio.micMuted ? "mic_off" : "mic") : root.kind === "audio" ? Audio.icon : "brightness_6"
+                    name: root.kind === "mic" ? (Audio.micMuted ? "mic_off" : "mic") : root.kind === "audio" ? Audio.icon : "brightness_6"
                     size: 18
                 }
 
@@ -136,7 +136,7 @@ Scope {
 
                     Icon {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Audio.micMuted ? "mic_off" : "mic"
+                        name: Audio.micMuted ? "mic_off" : "mic"
                         size: 22
                         fill: 1
                         color: Audio.micMuted ? Theme.c.error : Theme.c.primary

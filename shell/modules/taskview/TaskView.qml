@@ -240,7 +240,7 @@ Overlay {
 
                         Icon {
                             anchors.centerIn: parent
-                            text: "add"
+                            name: "add"
                             size: 28
                         }
 

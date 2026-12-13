@@ -43,7 +43,7 @@ Island {
             Icon {
                 anchors.centerIn: parent
                 visible: Media.art === ""
-                text: "music_note"
+                name: "music_note"
                 size: 36
                 color: Theme.c.onSurfaceVariant
             }

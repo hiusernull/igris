@@ -48,7 +48,7 @@ Rectangle {
 
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.chosen ? "radio_button_checked" : "radio_button_unchecked"
+            name: root.chosen ? "radio_button_checked" : "radio_button_unchecked"
             size: 20
             color: root.chosen ? Theme.c.primary : Theme.c.onSurfaceVariant
         }
