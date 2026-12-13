@@ -10,9 +10,11 @@ Singleton {
 
     property bool wanted: false
     property var list: []
+    property var recent: []
 
     function copy(entry) {
         Quickshell.clipboardText = entry.emoji;
+        recent = [entry].concat(recent.filter(r => r.emoji !== entry.emoji)).slice(0, 36);
     }
 
     FileView {

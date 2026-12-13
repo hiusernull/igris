@@ -31,6 +31,7 @@ Overlay {
                 return apps.concat(files).sort((a, b) => b.at - a.at).slice(0, 6);
             }
             property bool all: false
+            property string menu: ""
             readonly property var everything: apps.slice().sort((a, b) => a.name.localeCompare(b.name))
             readonly property var pinned: {
                 const chosen = Settings.pinned.map(id => apps.find(a => a.id === id)).filter(a => a);
@@ -161,7 +162,7 @@ Overlay {
 
                         Label {
                             visible: !input.text
-                            text: "Search apps, math, > run, ? web, : actions, . emoji"
+                            text: panel.fluent ? "Search for apps, settings and documents" : "Search apps, math, > run, ? web, : actions, . emoji"
                             color: Theme.c.onSurfaceVariant
                             font.pixelSize: Theme.font.title
                             anchors.verticalCenter: parent.verticalCenter
@@ -573,6 +574,15 @@ Overlay {
                         }
                     }
 
+                    MouseArea {
+                        visible: panel.fluent
+                        x: 0
+                        width: 160
+                        height: parent.height
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: panel.menu = panel.menu === "account" ? "" : "account"
+                    }
+
                     Row {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
@@ -603,8 +613,94 @@ Overlay {
                         }
 
                         Button {
+                            id: powerButton
+
                             icon: "power_settings_new"
-                            onClicked: Panels.toggle("session")
+                            onClicked: panel.fluent ? panel.menu = panel.menu === "power" ? "" : "power" : Panels.toggle("session")
+                        }
+                    }
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                visible: panel.menu !== ""
+                z: 9
+                onClicked: panel.menu = ""
+            }
+
+            Rectangle {
+                visible: panel.menu !== ""
+                z: 10
+                x: panel.menu === "power" ? parent.width - width - Theme.size.pad : Theme.size.pad
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 56
+                width: 200
+                height: menuColumn.implicitHeight + 8
+                radius: Theme.size.radius
+                color: Theme.c.surfaceContainerHigh
+                border.width: 1
+                border.color: Theme.stroke
+
+                Shade {
+                    radius: parent.radius
+                    depth: 10
+                }
+
+                Column {
+                    id: menuColumn
+
+                    x: 4
+                    y: 4
+                    width: parent.width - 8
+
+                    Repeater {
+                        model: panel.menu === "power" ? [["lock", "Lock"], ["bedtime", "Sleep"], ["power_settings_new", "Shut down"], ["restart_alt", "Restart"]] : [["manage_accounts", "Change account settings"], ["lock", "Lock"], ["logout", "Sign out"]]
+
+                        Rectangle {
+                            required property var modelData
+
+                            width: parent.width
+                            height: 36
+                            radius: Theme.size.control
+                            color: pick.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+
+                            Icon {
+                                x: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: parent.modelData[0]
+                                size: 18
+                            }
+
+                            Label {
+                                x: 40
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: parent.modelData[1]
+                            }
+
+                            MouseArea {
+                                id: pick
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: {
+                                    const what = parent.modelData[1];
+                                    panel.menu = "";
+                                    Panels.close();
+                                    if (what === "Lock")
+                                        Panels.locked = true;
+                                    else if (what === "Sleep")
+                                        Quickshell.execDetached(["systemctl", "suspend"]);
+                                    else if (what === "Shut down")
+                                        Quickshell.execDetached(["systemctl", "poweroff"]);
+                                    else if (what === "Restart")
+                                        Quickshell.execDetached(["systemctl", "reboot"]);
+                                    else if (what === "Sign out")
+                                        Panels.toggle("session");
+                                    else
+                                        Panels.toggle("preferences");
+                                }
+                            }
                         }
                     }
                 }

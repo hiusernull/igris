@@ -88,6 +88,7 @@ ShellRoot {
     Widgets {}
     Overflow {}
     Jump {}
+    Picker {}
 
     System {
         kind: "cpu"

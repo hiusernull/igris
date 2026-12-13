@@ -12,6 +12,7 @@ Singleton {
     property string query: ""
     property real at: 0
     property var target: null
+    property var routes: ({})
 
     function toggle(name) {
         if (locked)
@@ -26,6 +27,10 @@ Singleton {
     function search(text) {
         if (locked)
             return;
+        if (routes[text]) {
+            open = routes[text];
+            return;
+        }
         query = text;
         open = "launcher";
     }
