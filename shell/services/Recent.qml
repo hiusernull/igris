@@ -27,12 +27,12 @@ Singleton {
     Process {
         id: scan
 
-        command: ["sh", "-c", "cd \"$HOME\" && find Downloads Documents Desktop Pictures/Screenshots Videos/Recordings -maxdepth 1 -type f ! -name '.*' -printf '%T@\\t%p\\n' 2>/dev/null | sort -rn | head -8"]
+        command: ["igris", "recent"]
         stdout: StdioCollector {
             onStreamFinished: root.files = text.split("\n").filter(l => l.includes("\t")).map(l => {
                 const [time, path] = l.split("\t");
                 return {
-                    path: Quickshell.env("HOME") + "/" + path,
+                    path,
                     name: path.split("/").pop(),
                     at: Number(time) * 1000
                 };

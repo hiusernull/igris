@@ -976,7 +976,7 @@ Overlay {
                                 icon: "health_and_safety"
                                 title: "Check the system"
                                 detail: "Runs igris doctor in a terminal"
-                                onClicked: Quickshell.execDetached(["sh", "-c", "footclient -H igris doctor || foot -H igris doctor"])
+                                onClicked: Quickshell.execDetached(["igris", "term", "igris", "doctor"])
 
                                 Icon {
                                     text: "chevron_right"

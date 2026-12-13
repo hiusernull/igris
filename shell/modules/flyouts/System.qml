@@ -16,7 +16,6 @@ Overlay {
                 value: Math.round(Stats.cpu * 100) + "%",
                 detail: "Usage over the last minute",
                 history: Stats.cpuHistory,
-                key: 2
             },
             memory: {
                 title: "Memory",
@@ -24,7 +23,6 @@ Overlay {
                 value: Math.round(Stats.memory * 100) + "%",
                 detail: (Stats.memoryUsed / 1073741824).toFixed(1) + " of " + (Stats.memoryTotal / 1073741824).toFixed(1) + " GB in use",
                 history: Stats.memoryHistory,
-                key: 3
             },
             temp: {
                 title: "Temperature",
@@ -56,7 +54,7 @@ Overlay {
         Process {
             id: probe
 
-            command: root.kind === "temp" ? ["sh", "-c", "for d in /sys/class/hwmon/hwmon*; do n=$(cat $d/name); for t in $d/temp*_input; do [ -f \"$t\" ] || continue; l=$(cat ${t%_input}_label 2>/dev/null || echo ${t##*/}); printf '%s %s\\t%s\\n' \"$n\" \"${l%_input}\" $(( $(cat $t) / 1000 )); done; done | sort -t\"$(printf '\\t')\" -k2 -rn | head -6"] : ["sh", "-c", "ps -eo comm=,%cpu=,rss= | awk '{c[$1]+=$2; r[$1]+=$3} END {for (k in c) printf \"%s\\t%.1f\\t%d\\n\", k, c[k], r[k]}' | sort -t \"$(printf '\\t')\" -k" + root.info.key + " -rn | head -6"]
+            command: root.kind === "temp" ? ["igris", "sensors"] : ["igris", "top", root.kind]
             stdout: StdioCollector {
                 onStreamFinished: root.rows = text.split("\n").filter(l => l.includes("\t")).map(l => l.split("\t"))
             }
@@ -157,7 +155,7 @@ Overlay {
                     text: "Open btop"
                     icon: "monitoring"
                     onClicked: {
-                        Quickshell.execDetached(["sh", "-c", "footclient btop || foot btop"]);
+                        Quickshell.execDetached(["footclient", "btop"]);
                         Panels.close();
                     }
                 }

@@ -15,15 +15,6 @@ Singleton {
     property string mode: ""
     readonly property bool busy: capture.running || tree.running || wait.running
 
-    readonly property string script: "mkdir -p \"$(dirname \"$1\")\" || exit 1
-case \"$2\" in
-region) g=$(slurp -d) || exit 2; grim -g \"$g\" \"$1\" ;;
-window) g=$(printf '%s' \"$3\" | slurp -r) || exit 2; grim -g \"$g\" \"$1\" ;;
-screen) grim -o \"$3\" \"$1\" ;;
-esac || exit 1
-wl-copy --type image/png < \"$1\"
-notify-send -a Screenshot -i \"$1\" -h string:image-path:\"$1\" \"Screenshot saved\" \"$1\""
-
     function file() {
         return Settings.screenshots + "/shot-" + Qt.formatDateTime(new Date(), "yyyyMMdd-HHmmss") + ".png";
     }
@@ -47,7 +38,7 @@ notify-send -a Screenshot -i \"$1\" -h string:image-path:\"$1\" \"Screenshot sav
 
     function run(extra) {
         last = file();
-        capture.command = ["sh", "-c", script, "sh", last, mode, extra];
+        capture.command = ["igris", "shot", last, mode, extra];
         capture.running = true;
     }
 

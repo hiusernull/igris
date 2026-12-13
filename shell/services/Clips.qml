@@ -28,7 +28,7 @@ Singleton {
         }
         pending = null;
         decode.target = entry.id;
-        decode.command = ["sh", "-c", "cliphist decode \"$1\" > \"$2\"", "sh", entry.id, file];
+        decode.command = ["igris", "clip", "decode", entry.id, file];
         decode.running = true;
     }
 
@@ -48,11 +48,11 @@ Singleton {
     }
 
     function copy(entry) {
-        Quickshell.execDetached(["sh", "-c", "cliphist decode \"$1\" | wl-copy", "sh", entry.id]);
+        Quickshell.execDetached(["igris", "clip", "copy", entry.id]);
     }
 
     function remove(entry) {
-        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | cliphist delete", "sh", entry.line]);
+        Quickshell.execDetached(["igris", "clip", "delete", entry.line]);
         entries = entries.filter(e => e.id !== entry.id);
     }
 

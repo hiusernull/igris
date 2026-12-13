@@ -58,7 +58,7 @@ Overlay {
                     icon: "folder_open"
                     onClicked: {
                         Panels.close();
-                        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$1\" && xdg-open \"$1\"", "sh", panel.folder]);
+                        Quickshell.execDetached(["igris", "reveal", panel.folder]);
                     }
                 }
             }

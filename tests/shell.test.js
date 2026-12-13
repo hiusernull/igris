@@ -127,4 +127,11 @@ test("emoji keeps qualified emoji without skin tones or components", () => {
     assert.ok(all.length > 1500 && all.some(e => e.name === "red heart"));
 });
 
+test("qml runs no inline shell scripts", () => {
+    const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
+    const shell = path.join(__dirname, "..", "shell");
+    const offenders = walk(shell).filter(f => f.endsWith(".qml")).filter(f => /\["(sh|bash)",\s*"-c"/.test(fs.readFileSync(f, "utf8")));
+    assert.deepStrictEqual(offenders, []);
+});
+
 process.exit(failed ? 1 : 0);

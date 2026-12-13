@@ -100,7 +100,7 @@ Overlay {
 
             function accept() {
                 if (mode === "run" && rest) {
-                    Quickshell.execDetached(["sh", "-c", rest]);
+                    Quickshell.execDetached([Quickshell.env("SHELL") || "bash", "-c", rest]);
                     Panels.close();
                 } else if (mode === "web" && rest) {
                     Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(rest));

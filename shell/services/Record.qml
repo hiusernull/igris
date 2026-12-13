@@ -15,12 +15,6 @@ Singleton {
     property int seconds: 0
     readonly property string elapsed: Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0")
 
-    readonly property string script: "mkdir -p \"$(dirname \"$1\")\" || exit 1
-case \"$2\" in
-region) g=$(slurp -d) || exit 2; echo start; exec wf-recorder -y -g \"$g\" -f \"$1\" ;;
-screen) echo start; exec wf-recorder -y -o \"$3\" -f \"$1\" ;;
-esac"
-
     function start(kind) {
         if (active)
             return;
@@ -28,7 +22,7 @@ esac"
         file = Settings.videos + "/record-" + Qt.formatDateTime(new Date(), "yyyyMMdd-HHmmss") + ".mp4";
         seconds = 0;
         capturing = false;
-        recorder.command = ["sh", "-c", script, "sh", file, kind, I3.focusedMonitor?.name ?? ""];
+        recorder.command = ["igris", "record", file, kind, I3.focusedMonitor?.name ?? ""];
         recorder.running = true;
     }
 
