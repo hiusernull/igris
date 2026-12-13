@@ -50,6 +50,7 @@ Run `igris doctor` to see which tools and fonts are still missing.
 ```
 igris wall <image> [dark|light]   derive the scheme from a wallpaper
 igris wall next|prev|random       step through the wallpaper folder
+igris pick [theme]                copy a screen color, or use it as the seed
 igris gradient [dark|light]       paint a dithered wallpaper from the current scheme
 igris color <hex> [dark|light]    derive the scheme from one color
 igris mode [dark|light]           toggle or set the mode
@@ -73,6 +74,7 @@ Add a template by dropping a file into `templates/`. Use `{{name}}` for `#rrggbb
 | `Super+Shift+S` | screenshot panel |
 | `Super+Shift+W` / `Super+Shift+B` / `Super+Shift+A` | Wi-Fi / Bluetooth / sound |
 | `Super+Shift+R` / `Super+Ctrl+R` | record a region / the output, again to stop |
+| `Super+Shift+P` | pick a color from the screen and copy its hex |
 | `Super+N` / `Super+Shift+N` | do not disturb / clear notifications |
 | `Super+Shift+T` | dark or light |
 | `Super+Alt+Left/Right`, `Super+Alt+R` | previous, next or random wallpaper |

@@ -4,6 +4,7 @@ mod gradient;
 mod install;
 mod palette;
 mod paths;
+mod pick;
 mod render;
 mod sway;
 mod theme;
@@ -23,6 +24,7 @@ commands:
   wall next|prev|random   step through the wallpaper folder
   color <hex> [mode]      derive the theme from a single color
   gradient [mode]         paint a wallpaper from the current scheme
+  pick [theme]            copy a color from the screen, or theme from it
   mode [dark|light]       switch or toggle the theme mode
   restore                 show the saved wallpaper, used at login
   scheme                  print the current scheme path
@@ -92,6 +94,15 @@ fn execute(args: &[String]) -> Result<(), String> {
                 return paint(&paths, &mut state);
             }
             state.apply(&paths)
+        }
+        Some("pick") => {
+            let rgb = pick::run()?;
+            println!("{}", rgb.hex());
+            if args.get(1).map(String::as_str) == Some("theme") {
+                state.seed = Oklch::from_lab(color::oklab(rgb));
+                return state.apply(&paths);
+            }
+            Ok(())
         }
         Some("gradient") => {
             state.mode = mode(args.get(1), state.mode)?;
