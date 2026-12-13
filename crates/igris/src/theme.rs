@@ -92,6 +92,10 @@ impl State {
         vars.insert("font".to_string(), self.style.font().to_string());
         vars.insert("spread".to_string(), self.style.shadow().to_string());
         vars.insert("config".to_string(), paths.config.display().to_string());
+        vars.insert(
+            "generated".to_string(),
+            paths.generated.display().to_string(),
+        );
         let mut json = Vec::with_capacity(colors.len());
         for (name, rgb) in &colors {
             let hex = rgb.hex();
@@ -115,8 +119,12 @@ impl State {
             let Some(name) = path.file_name() else {
                 continue;
             };
-            let text = fs::read_to_string(&path)
+            let mut text = fs::read_to_string(&path)
                 .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+            if let Ok(extra) = fs::read_to_string(templates.join(self.style.name()).join(name)) {
+                text.push('\n');
+                text.push_str(&extra);
+            }
             write(&paths.generated.join(name), &render::fill(&text, &vars))?;
         }
 
