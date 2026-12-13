@@ -33,6 +33,12 @@ input type:touchpad {
     middle_emulation enabled
 }
 
+bindgesture swipe:3:right workspace prev_on_output
+bindgesture swipe:3:left workspace next_on_output
+bindgesture swipe:3:up exec qs -c igris ipc call panel toggle dashboard
+bindgesture swipe:3:down exec qs -c igris ipc call panel close
+bindgesture swipe:4:up exec qs -c igris ipc call panel toggle launcher
+
 seat * xcursor_theme Adwaita 24
 
 swaybg_command -

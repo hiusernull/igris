@@ -85,6 +85,8 @@ Add a template by dropping a file into `templates/`. Use `{{name}}` for `#rrggbb
 | `Super+Shift+R` / `Super+Ctrl+R` | record a region / the output, again to stop |
 | `Super+Shift+P` | pick a color from the screen and copy its hex |
 | `Super+F1` | every shortcut, read live from the sway config |
+| three fingers left / right | next / previous workspace |
+| three fingers up / down, four up | dashboard / close panels, launcher |
 | `Super+N` / `Super+Shift+N` | do not disturb / clear notifications |
 | `Super+Shift+T` | dark or light |
 | `Super+Alt+Left/Right`, `Super+Alt+R` | previous, next or random wallpaper |
