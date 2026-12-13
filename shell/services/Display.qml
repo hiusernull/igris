@@ -17,6 +17,12 @@ Singleton {
         command: Settings.nightScheduled ? ["wlsunset", "-t", String(Settings.nightTemperature), "-T", "6500", "-S", "07:00", "-s", "19:30", "-d", "1800"] : ["wlsunset", "-t", String(Settings.nightTemperature), "-T", String(Settings.nightTemperature + 1), "-S", "23:58", "-s", "23:59", "-d", "1"]
         onCommandChanged: if (Settings.night) {
             root.pause = true;
+            resume.interval = 150;
+            resume.restart();
+        }
+        onExited: if (Settings.night && !root.pause) {
+            root.pause = true;
+            resume.interval = 10000;
             resume.restart();
         }
     }
