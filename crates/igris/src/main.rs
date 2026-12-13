@@ -66,7 +66,8 @@ fn execute(args: &[String]) -> Result<(), String> {
             let image = if ["next", "prev", "random"].contains(&arg.as_str()) {
                 let settings = std::fs::read_to_string(paths.config.join("igris/settings.json"))
                     .unwrap_or_default();
-                let dir = wallpaper::folder(&settings, &paths.home);
+                let env = std::env::var("IGRIS_WALLPAPERS").ok();
+                let dir = wallpaper::folder(&settings, env.as_deref(), &paths.home);
                 wallpaper::pick(&wallpaper::list(&dir), &state.wallpaper, arg)
                     .ok_or_else(|| format!("no images in {}", dir.display()))?
             } else {

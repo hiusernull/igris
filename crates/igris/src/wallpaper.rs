@@ -52,7 +52,7 @@ pub fn show(path: &str) -> Result<(), String> {
 
 const IMAGES: [&str; 4] = ["jpg", "jpeg", "png", "webp"];
 
-pub fn folder(settings: &str, home: &Path) -> PathBuf {
+pub fn folder(settings: &str, env: Option<&str>, home: &Path) -> PathBuf {
     let key = "\"wallpaperDir\"";
     let custom = settings.find(key).and_then(|at| {
         let rest = &settings[at + key.len()..];
@@ -61,7 +61,9 @@ pub fn folder(settings: &str, home: &Path) -> PathBuf {
         let value = &rest[start..end];
         (!value.is_empty()).then(|| PathBuf::from(value))
     });
-    custom.unwrap_or_else(|| home.join("Pictures/Wallpapers"))
+    custom
+        .or_else(|| env.filter(|e| !e.is_empty()).map(PathBuf::from))
+        .unwrap_or_else(|| home.join("Pictures/Wallpapers"))
 }
 
 pub fn list(dir: &Path) -> Vec<PathBuf> {
@@ -145,15 +147,15 @@ mod tests {
     fn reads_folder_setting() {
         let home = Path::new("/home/u");
         assert_eq!(
-            folder("{\"wallpaperDir\": \"/data/walls\"}", home),
+            folder("{\"wallpaperDir\": \"/data/walls\"}", Some("/env"), home),
             PathBuf::from("/data/walls")
         );
         assert_eq!(
-            folder("{\"wallpaperDir\": \"\"}", home),
-            PathBuf::from("/home/u/Pictures/Wallpapers")
+            folder("{\"wallpaperDir\": \"\"}", Some("/env"), home),
+            PathBuf::from("/env")
         );
         assert_eq!(
-            folder("", home),
+            folder("", None, home),
             PathBuf::from("/home/u/Pictures/Wallpapers")
         );
     }
