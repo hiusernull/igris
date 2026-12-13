@@ -131,6 +131,7 @@ pub fn run(paths: &Paths) -> Result<(), String> {
         link(source, target)?;
     }
     binary(paths)?;
+    crate::defaults::fill(&paths.config);
     for (key, value) in [
         ("font-name", "Inter 11"),
         ("document-font-name", "Inter 11"),

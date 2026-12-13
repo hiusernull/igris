@@ -31,7 +31,7 @@ igris/
 
 ```
 sudo pacman -S --needed sway swaybg quickshell qt6-declarative qt6-shadertools qt6-svg \
-  foot neovim fastfetch btop brightnessctl grim slurp wl-clipboard cliphist swappy \
+  foot neovim fastfetch btop thunar imv mpv brightnessctl grim slurp wl-clipboard cliphist swappy \
   network-manager-applet libnotify ripgrep wlsunset wf-recorder xdg-desktop-portal-wlr gnome-keyring \
   inter-font ttf-jetbrains-mono ttf-material-symbols-variable papirus-icon-theme rustup
 rustup default stable
@@ -46,7 +46,7 @@ cargo run --release -- install
 igris wall ~/Pictures/Wallpapers/some.jpg
 ```
 
-Run `igris doctor` to see which tools and fonts are still missing.
+Run `igris doctor` to see which tools and fonts are still missing. `install` also picks Thunar for folders, imv for images, mpv for audio and video and Neovim for text, but only for types you have not chosen an app for in `~/.config/mimeapps.list`.
 
 `install` writes the first theme, compiles the shaders, links `config/*` and `shell` into `~/.config`, and copies the binary to `~/.local/bin/igris`. Without a wallpaper it paints one from the scheme. Anything it would overwrite is renamed to `*.backup-<time>` first. Reload sway with `Super+Shift+C`, then remove `swaybar`, `swaybg`, `mako`, `swayidle` and `swaylock` if they still run.
 

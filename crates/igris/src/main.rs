@@ -1,4 +1,5 @@
 mod color;
+mod defaults;
 mod doctor;
 mod gradient;
 mod install;
