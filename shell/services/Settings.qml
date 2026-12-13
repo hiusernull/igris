@@ -20,6 +20,8 @@ Singleton {
     property alias animations: data.animations
     property alias wallpaperDir: data.wallpaperDir
     property alias screenshotDir: data.screenshotDir
+    property alias night: data.night
+    property alias nightTemperature: data.nightTemperature
 
     readonly property string wallpapers: data.wallpaperDir || Quickshell.env("IGRIS_WALLPAPERS") || home + "/Pictures/Wallpapers"
     readonly property string screenshots: data.screenshotDir || home + "/Pictures/Screenshots"
@@ -57,6 +59,8 @@ Singleton {
             property bool animations: true
             property string wallpaperDir: ""
             property string screenshotDir: ""
+            property bool night: false
+            property int nightTemperature: 4000
         }
     }
 }

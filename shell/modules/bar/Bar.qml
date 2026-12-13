@@ -22,6 +22,11 @@ PanelWindow {
     WlrLayershell.namespace: "igris-bar"
     WlrLayershell.layer: WlrLayer.Top
 
+    IdleInhibitor {
+        window: root
+        enabled: Display.awake && root.modelData === Quickshell.screens[0]
+    }
+
     Item {
         anchors.fill: parent
         anchors.topMargin: Theme.size.gap

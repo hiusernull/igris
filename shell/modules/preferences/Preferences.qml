@@ -89,6 +89,34 @@ Overlay {
                         }
                     }
 
+                    Entry {
+                        width: parent.width
+                        icon: "nightlight"
+                        title: "Night light"
+                        interactive: false
+
+                        Switch {
+                            checked: Settings.night
+                            onToggled: value => Settings.night = value
+                        }
+                    }
+
+                    Entry {
+                        width: parent.width
+                        icon: "thermostat"
+                        title: "Night temperature"
+                        interactive: false
+
+                        Stepper {
+                            value: Settings.nightTemperature
+                            from: 2500
+                            to: 6000
+                            step: 250
+                            suffix: " K"
+                            onMoved: v => Settings.nightTemperature = v
+                        }
+                    }
+
                     Section {
                         text: "Power"
                     }
