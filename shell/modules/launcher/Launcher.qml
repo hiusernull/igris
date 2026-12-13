@@ -32,6 +32,9 @@ Overlay {
             }
             property bool all: false
             property string menu: ""
+            property var target: null
+            property point spot: Qt.point(0, 0)
+            readonly property var choices: menu === "power" ? [["lock", "Lock"], ["bedtime", "Sleep"], ["power_settings_new", "Shut down"], ["restart_alt", "Restart"]] : menu === "account" ? [["manage_accounts", "Change account settings"], ["lock", "Lock"], ["logout", "Sign out"]] : menu === "app" && target ? [["open_in_new", "Open"], ["keep", Settings.pinned.includes(target.id) ? "Unpin from Start" : "Pin to Start"], ["push_pin", Settings.taskbar.includes(target.id) ? "Unpin from taskbar" : "Pin to taskbar"], ["folder_open", "Open file location"], ["delete", "Uninstall"]] : []
             readonly property var everything: apps.slice().sort((a, b) => a.name.localeCompare(b.name))
             readonly property var pinned: {
                 const chosen = Settings.pinned.map(id => apps.find(a => a.id === id)).filter(a => a);
@@ -54,6 +57,49 @@ Overlay {
 
             onModeChanged: if (mode === "emoji")
                 Emoji.wanted = true
+
+            function context(entry, item, x, y) {
+                if (!fluent) {
+                    pin(entry);
+                    return;
+                }
+                target = entry;
+                spot = item.mapToItem(panel, x, y);
+                menu = "app";
+            }
+
+            function choose(what) {
+                const entry = target;
+                menu = "";
+                if (what === "Open") {
+                    Panels.close();
+                    launch(entry);
+                } else if (what.endsWith("Start")) {
+                    pin(entry);
+                } else if (what.endsWith("taskbar")) {
+                    Settings.taskbar = Settings.taskbar.includes(entry.id) ? Settings.taskbar.filter(i => i !== entry.id) : Settings.taskbar.concat([entry.id]);
+                } else if (what === "Open file location") {
+                    Panels.close();
+                    Quickshell.execDetached(["igris", "locate", entry.id]);
+                } else if (what === "Uninstall") {
+                    Panels.close();
+                    Quickshell.execDetached(["igris", "remove", entry.id]);
+                } else {
+                    Panels.close();
+                    if (what === "Lock")
+                        Panels.locked = true;
+                    else if (what === "Sleep")
+                        Quickshell.execDetached(["systemctl", "suspend"]);
+                    else if (what === "Shut down")
+                        Quickshell.execDetached(["systemctl", "poweroff"]);
+                    else if (what === "Restart")
+                        Quickshell.execDetached(["systemctl", "reboot"]);
+                    else if (what === "Sign out")
+                        Panels.toggle("session");
+                    else
+                        Panels.settings("home");
+                }
+            }
 
             function launch(entry) {
                 Search.launch(entry);
@@ -337,7 +383,7 @@ Overlay {
                                 cursorShape: Qt.PointingHandCursor
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 onEntered: panel.index = tile.index
-                                onClicked: mouse => mouse.button === Qt.RightButton ? panel.pin(tile.modelData) : panel.launch(tile.modelData)
+                                onClicked: mouse => mouse.button === Qt.RightButton ? panel.context(tile.modelData, tile, mouse.x, mouse.y) : panel.launch(tile.modelData)
                             }
                         }
                     }
@@ -402,7 +448,7 @@ Overlay {
                             cursorShape: Qt.PointingHandCursor
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onEntered: panel.index = gridTile.index
-                            onClicked: mouse => mouse.button === Qt.RightButton ? panel.pin(gridTile.modelData) : panel.launch(gridTile.modelData)
+                            onClicked: mouse => mouse.button === Qt.RightButton ? panel.context(gridTile.modelData, gridTile, mouse.x, mouse.y) : panel.launch(gridTile.modelData)
                         }
                     }
                 }
@@ -421,6 +467,8 @@ Overlay {
                     boundsBehavior: Flickable.StopAtBounds
 
                     delegate: AppItem {
+                        id: listed
+
                         required property var modelData
                         required property int index
 
@@ -430,7 +478,7 @@ Overlay {
                         onHovered: panel.index = index
                         onActivated: panel.launch(modelData)
                         onPinned: if (!modelData.glyph && !modelData.emoji)
-                            panel.pin(modelData)
+                            panel.context(modelData, listed, listed.width / 2, listed.height / 2)
                     }
                 }
 
@@ -438,6 +486,8 @@ Overlay {
                     model: panel.answer || panel.start ? [] : panel.results
 
                     AppItem {
+                        id: found
+
                         required property var modelData
                         required property int index
 
@@ -447,7 +497,7 @@ Overlay {
                         onHovered: panel.index = index
                         onActivated: panel.launch(modelData)
                         onPinned: if (!modelData.glyph && !modelData.emoji)
-                            panel.pin(modelData)
+                            panel.context(modelData, found, found.width / 2, found.height / 2)
                     }
                 }
 
@@ -632,10 +682,9 @@ Overlay {
             Rectangle {
                 visible: panel.menu !== ""
                 z: 10
-                x: panel.menu === "power" ? parent.width - width - Theme.size.pad : Theme.size.pad
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 56
-                width: 200
+                x: panel.menu === "app" ? Math.min(panel.spot.x, parent.width - width - 8) : panel.menu === "power" ? parent.width - width - Theme.size.pad : Theme.size.pad
+                y: panel.menu === "app" ? Math.min(panel.spot.y, parent.height - height - 8) : parent.height - height - 56
+                width: panel.menu === "app" ? 220 : 200
                 height: menuColumn.implicitHeight + 8
                 radius: Theme.size.radius
                 color: Theme.c.surfaceContainerHigh
@@ -655,7 +704,7 @@ Overlay {
                     width: parent.width - 8
 
                     Repeater {
-                        model: panel.menu === "power" ? [["lock", "Lock"], ["bedtime", "Sleep"], ["power_settings_new", "Shut down"], ["restart_alt", "Restart"]] : [["manage_accounts", "Change account settings"], ["lock", "Lock"], ["logout", "Sign out"]]
+                        model: panel.choices
 
                         Rectangle {
                             required property var modelData
@@ -683,23 +732,7 @@ Overlay {
 
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                onClicked: {
-                                    const what = parent.modelData[1];
-                                    panel.menu = "";
-                                    Panels.close();
-                                    if (what === "Lock")
-                                        Panels.locked = true;
-                                    else if (what === "Sleep")
-                                        Quickshell.execDetached(["systemctl", "suspend"]);
-                                    else if (what === "Shut down")
-                                        Quickshell.execDetached(["systemctl", "poweroff"]);
-                                    else if (what === "Restart")
-                                        Quickshell.execDetached(["systemctl", "reboot"]);
-                                    else if (what === "Sign out")
-                                        Panels.toggle("session");
-                                    else
-                                        Panels.toggle("preferences");
-                                }
+                                onClicked: panel.choose(parent.modelData[1])
                             }
                         }
                     }
