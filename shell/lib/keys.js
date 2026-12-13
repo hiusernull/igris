@@ -72,7 +72,7 @@ function describe(cmd) {
             return { group: "Shell", text: words(m[3] ?? m[2]) };
         return { group: "Shell", text: words(m[1] + " " + m[2]) };
     }
-    m = cmd.match(/^exec igris (.+)$/);
+    m = cmd.match(/^exec (?:\S*\/)?igris (.+)$/);
     if (m)
         return { group: "Theme", text: words(m[1].replace(/^wall /, "wallpaper ").replace(/^mode$/, "dark or light")) };
     m = cmd.match(/^(move container to )?workspace number \d+$/);

@@ -5,6 +5,7 @@ set $up k
 set $right l
 set $term sh -c 'footclient || foot'
 set $qs qs -c igris ipc call
+set $igris ~/.local/bin/igris
 
 include ~/.local/state/igris/generated/sway
 
@@ -42,10 +43,10 @@ bindgesture swipe:4:up exec qs -c igris ipc call panel toggle launcher
 seat * xcursor_theme Adwaita 24
 
 swaybg_command -
-exec igris restore
+exec $igris restore
 exec wl-paste --type text --watch cliphist store
 exec wl-paste --type image --watch cliphist store
-exec dbus-update-activation-environment --systemd --all XDG_CURRENT_DESKTOP=sway; systemctl --user start sway-session.target; systemctl --user restart igris.service
+exec PATH="$HOME/.local/bin:$PATH" dbus-update-activation-environment --systemd --all XDG_CURRENT_DESKTOP=sway; systemctl --user start sway-session.target; systemctl --user restart igris.service
 
 bindsym $mod+Return exec $term
 bindsym $mod+d exec $qs panel toggle launcher
@@ -56,10 +57,10 @@ bindsym $mod+Escape exec $qs panel toggle session
 bindsym $mod+n exec $qs notifications dnd
 bindsym $mod+Shift+n exec $qs notifications clear
 bindsym $mod+Ctrl+l exec $qs lock lock
-bindsym $mod+Shift+t exec igris mode
-bindsym $mod+Alt+Right exec igris wall next
-bindsym $mod+Alt+Left exec igris wall prev
-bindsym $mod+Alt+r exec igris wall random
+bindsym $mod+Shift+t exec $igris mode
+bindsym $mod+Alt+Right exec $igris wall next
+bindsym $mod+Alt+Left exec $igris wall prev
+bindsym $mod+Alt+r exec $igris wall random
 bindsym $mod+q kill
 bindsym $mod+Shift+c reload
 bindsym $mod+Shift+e exec $qs panel toggle session
@@ -71,7 +72,7 @@ bindsym $mod+Shift+b exec $qs panel toggle bluetooth
 bindsym $mod+Shift+a exec $qs panel toggle audio
 bindsym $mod+Shift+r exec $qs record region
 bindsym $mod+Ctrl+r exec $qs record screen
-bindsym $mod+Shift+p exec igris pick
+bindsym $mod+Shift+p exec $igris pick
 bindsym $mod+F1 exec $qs panel toggle keys
 
 bindsym --locked XF86AudioRaiseVolume exec $qs audio up
