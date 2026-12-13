@@ -11,7 +11,10 @@ pub struct Rect {
 pub fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("tile") => return sway::run("floating disable").map(|_| ()),
-        Some(side @ ("left" | "right" | "up" | "down")) => return step(side),
+        Some(side @ ("left" | "right" | "up" | "down")) => {
+            let id = args.get(1).and_then(|a| a.parse().ok());
+            return step(side, id);
+        }
         _ => {}
     }
     let parts: Vec<f64> = args.iter().filter_map(|a| a.parse().ok()).collect();
@@ -154,10 +157,14 @@ pub fn next(current: Option<Zone>, floating: bool, side: &str) -> Move {
     }
 }
 
-fn step(side: &str) -> Result<(), String> {
+fn step(side: &str, id: Option<i64>) -> Result<(), String> {
     let area = focused(&sway::workspaces()?).ok_or("no focused workspace")?;
     let all = crate::windows::list()?;
-    let window = all.iter().find(|w| w.focused).ok_or("no focused window")?;
+    let window = match id {
+        Some(id) => all.iter().find(|w| w.id == id),
+        None => all.iter().find(|w| w.focused),
+    }
+    .ok_or("no focused window")?;
     let near = |a: &Rect, b: &Rect| {
         (a.x - b.x).abs() <= 4
             && (a.y - b.y).abs() <= 4
@@ -172,8 +179,14 @@ fn step(side: &str) -> Result<(), String> {
     } else {
         None
     };
+    let mut assist = false;
     let command = match next(current, window.floating, side) {
         Move::Snap(zone) => {
+            assist = id.is_none()
+                && matches!(zone, Zone::Left | Zone::Right)
+                && all
+                    .iter()
+                    .any(|w| w.workspace == window.workspace && w.id != window.id && !w.minimized);
             let (x, y, w, h) = zone.frac();
             let r = place(&area, x, y, w, h, 6);
             format!(
@@ -184,7 +197,17 @@ fn step(side: &str) -> Result<(), String> {
         Move::Tile => "floating disable".to_string(),
         Move::Minimize => "move scratchpad".to_string(),
     };
-    sway::run(&command).map(|_| ())
+    let command = match id {
+        Some(id) => format!("[con_id={id}] focus, {command}"),
+        None => command,
+    };
+    sway::run(&command)?;
+    if assist {
+        let _ = std::process::Command::new("qs")
+            .args(["-c", "igris", "ipc", "call", "snap", "assist", side])
+            .spawn();
+    }
+    Ok(())
 }
 
 #[cfg(test)]
