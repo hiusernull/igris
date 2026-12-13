@@ -28,7 +28,7 @@ pub fn show(path: &str) -> Result<(), String> {
         return Ok(());
     }
     let old = running();
-    Command::new("swaybg")
+    let mut child = Command::new("swaybg")
         .args(["-m", "fill", "-i", path])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -36,8 +36,11 @@ pub fn show(path: &str) -> Result<(), String> {
         .process_group(0)
         .spawn()
         .map_err(|e| format!("cannot start swaybg: {e}"))?;
+    thread::sleep(Duration::from_millis(250));
+    if let Ok(Some(status)) = child.try_wait() {
+        return Err(format!("swaybg exited early: {status}"));
+    }
     if !old.is_empty() {
-        thread::sleep(Duration::from_millis(250));
         let _ = Command::new("kill")
             .args(&old)
             .stdout(Stdio::null())
