@@ -16,6 +16,11 @@ PanelWindow {
         Panels.toggle(name);
     }
 
+    function toggleAt(name, item) {
+        Panels.at = item.mapToItem(null, 0, 0).x;
+        Panels.toggle(name);
+    }
+
     screen: modelData
     anchors {
         top: !Settings.barBottom
@@ -57,7 +62,7 @@ PanelWindow {
         anchors.left: parent.left
         anchors.leftMargin: 6
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 2
+        spacing: 6
         visible: root.width > 1000
         Component.onCompleted: {
             Stats.users++;
@@ -66,9 +71,12 @@ PanelWindow {
         Component.onDestruction: Stats.users--
 
         Slot {
+            id: weatherSlot
+
+            boxed: true
             visible: Settings.weather && Weather.ready
-            open: Panels.open === "dashboard"
-            onClicked: root.toggle("dashboard")
+            open: Panels.open === "weather"
+            onClicked: root.toggleAt("weather", weatherSlot)
 
             Row {
                 anchors.verticalCenter: parent.verticalCenter
@@ -99,33 +107,40 @@ PanelWindow {
             }
         }
 
-        Slot {
-            onClicked: Quickshell.execDetached(["sh", "-c", "footclient btop || foot btop"])
-
-            Row {
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 12
-
-                Meter {
-                    icon: "speed"
+        Repeater {
+            model: [
+                {
+                    kind: "cpu",
+                    icon: "speed",
                     name: "CPU"
-                    value: Stats.cpu
-                    reading: Math.round(Stats.cpu * 100) + "%"
-                }
-
-                Meter {
-                    icon: "memory_alt"
+                },
+                {
+                    kind: "memory",
+                    icon: "memory_alt",
                     name: "RAM"
-                    value: Stats.memory
-                    reading: Math.round(Stats.memory * 100) + "%"
+                },
+                {
+                    kind: "temp",
+                    icon: "thermostat",
+                    name: "TEMP"
                 }
+            ]
+
+            Slot {
+                id: meterSlot
+
+                required property var modelData
+
+                boxed: true
+                visible: modelData.kind !== "temp" || Stats.temperature > 0
+                open: Panels.open === modelData.kind
+                onClicked: root.toggleAt(modelData.kind, meterSlot)
 
                 Meter {
-                    visible: Stats.temperature > 0
-                    icon: "thermostat"
-                    name: "TEMP"
-                    value: Stats.temperature / 100
-                    reading: Math.round(Stats.temperature) + "°"
+                    icon: meterSlot.modelData.icon
+                    name: meterSlot.modelData.name
+                    value: meterSlot.modelData.kind === "cpu" ? Stats.cpu : meterSlot.modelData.kind === "memory" ? Stats.memory : Stats.temperature / 100
+                    reading: meterSlot.modelData.kind === "temp" ? Math.round(Stats.temperature) + "°" : Math.round(value * 100) + "%"
                 }
             }
         }

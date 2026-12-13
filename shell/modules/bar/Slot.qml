@@ -6,6 +6,7 @@ Rectangle {
 
     default property alias content: holder.data
     property bool open: false
+    property bool boxed: false
     property int pad: 10
     readonly property bool hovered: area.containsMouse
 
@@ -17,7 +18,9 @@ Rectangle {
     implicitWidth: holder.childrenRect.width + pad * 2
     implicitHeight: 40
     radius: 6
-    color: open ? Theme.alpha(Theme.c.onSurface, 0.12) : area.pressed ? Theme.alpha(Theme.c.onSurface, 0.05) : hovered ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+    color: open ? Theme.alpha(Theme.c.onSurface, 0.12) : area.pressed ? Theme.alpha(Theme.c.onSurface, 0.05) : hovered ? Theme.alpha(Theme.c.onSurface, 0.08) : boxed ? Theme.alpha(Theme.c.onSurface, 0.04) : "transparent"
+    border.width: boxed ? 1 : 0
+    border.color: Theme.alpha(Theme.c.outlineVariant, open ? 0.9 : 0.5)
 
     Behavior on color {
         ColorAnimation {
