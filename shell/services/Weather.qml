@@ -70,6 +70,7 @@ Singleton {
 
         function onWeatherLocationChanged() {
             root.fetched = 0;
+            fetch.running = false;
             root.refresh();
         }
     }
