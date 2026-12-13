@@ -88,4 +88,23 @@ test("keys collapses numbered workspaces and skips modes", () => {
     assert.ok(binds.some(b => b.text === "Resize mode"));
 });
 
+test("sway exec lines keep shell separators quoted", () => {
+    const config = fs.readFileSync(path.join(__dirname, "..", "config", "sway", "config"), "utf8");
+    for (const line of config.split("\n")) {
+        if (!/^\s*(exec|exec_always|bindsym|bindgesture)\b/.test(line))
+            continue;
+        let quote = "";
+        for (const ch of line) {
+            if (quote) {
+                if (ch === quote)
+                    quote = "";
+            } else if (ch === "'" || ch === '"') {
+                quote = ch;
+            } else {
+                assert.notStrictEqual(ch, ";", "sway splits commands on ';': " + line);
+            }
+        }
+    }
+});
+
 process.exit(failed ? 1 : 0);

@@ -46,7 +46,7 @@ swaybg_command -
 exec $igris restore
 exec wl-paste --type text --watch cliphist store
 exec wl-paste --type image --watch cliphist store
-exec PATH="$HOME/.local/bin:$PATH" dbus-update-activation-environment --systemd --all XDG_CURRENT_DESKTOP=sway; systemctl --user start sway-session.target; systemctl --user restart igris.service
+exec sh -c 'export PATH="$HOME/.local/bin:$PATH" XDG_CURRENT_DESKTOP=sway && dbus-update-activation-environment --systemd --all && systemctl --user start sway-session.target && systemctl --user restart igris.service'
 
 bindsym $mod+Return exec $term
 bindsym $mod+d exec $qs panel toggle launcher
