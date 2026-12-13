@@ -11,7 +11,24 @@ WlSessionLockSurface {
     required property var lock
     readonly property bool gpu: probe.GraphicsInfo.api !== GraphicsInfo.Software && probe.GraphicsInfo.api !== GraphicsInfo.Unknown
 
+    property bool curtain: Theme.fluent
+    readonly property bool raised: !Theme.fluent || !curtain
+
     color: Theme.c.background
+
+    Timer {
+        running: Theme.fluent && !root.curtain && root.lock.input === "" && !root.lock.busy
+        interval: 30000
+        onTriggered: root.curtain = true
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        z: 1
+        enabled: root.curtain
+        onClicked: root.curtain = false
+        onWheel: root.curtain = false
+    }
 
     Item {
         id: probe
@@ -50,6 +67,37 @@ WlSessionLockSurface {
         color: Theme.alpha(Theme.c.surface, 0.5)
     }
 
+    Image {
+        anchors.fill: parent
+        visible: Theme.fluent
+        opacity: root.curtain ? 1 : 0
+        source: root.curtain || opacity > 0 ? wall.source : ""
+        sourceSize: Qt.size(root.width, root.height)
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Theme.anim.slow
+            }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop {
+                    position: 0
+                    color: Qt.rgba(0, 0, 0, 0.35)
+                }
+
+                GradientStop {
+                    position: 0.45
+                    color: Qt.rgba(0, 0, 0, 0)
+                }
+            }
+        }
+    }
+
     ShaderEffect {
         anchors.fill: parent
         visible: root.gpu && wall.status === Image.Ready
@@ -61,6 +109,7 @@ WlSessionLockSurface {
     }
 
     Column {
+        visible: !Theme.fluent
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -60
         spacing: 4
@@ -81,22 +130,133 @@ WlSessionLockSurface {
         }
     }
 
+    Column {
+        visible: Theme.fluent
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.curtain ? root.height * 0.1 : -height - 40
+        opacity: root.curtain ? 1 : 0
+        spacing: 0
+
+        Behavior on y {
+            NumberAnimation {
+                duration: Theme.anim.slow
+                easing.type: Easing.OutCubic
+            }
+        }
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Theme.anim.normal
+            }
+        }
+
+        Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatTime(clock.date, Settings.clock24 ? "HH:mm" : "h:mm")
+            font.pixelSize: 124
+            font.weight: Font.DemiBold
+            color: "#ffffff"
+        }
+
+        Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatDate(clock.date, "dddd, MMMM d")
+            font.pixelSize: 24
+            font.weight: Font.Medium
+            color: "#ffffff"
+        }
+    }
+
+    Column {
+        visible: Theme.fluent
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.verticalCenter
+        anchors.bottomMargin: 10
+        opacity: root.raised ? 1 : 0
+        spacing: 14
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Theme.anim.normal
+            }
+        }
+
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 176
+            height: 176
+            radius: 88
+            color: Theme.alpha(Theme.c.surfaceContainerHighest, 0.9)
+
+            Icon {
+                anchors.centerIn: parent
+                text: "person"
+                size: 96
+                fill: 1
+                color: Theme.c.onSurfaceVariant
+            }
+        }
+
+        Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Quickshell.env("USER") ?? ""
+            font.pixelSize: 28
+            font.weight: Font.DemiBold
+        }
+    }
+
     Rectangle {
         id: field
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.verticalCenter
-        anchors.topMargin: 60
-        width: 320
-        height: 52
-        radius: Theme.size.round
+        anchors.topMargin: Theme.fluent ? 14 : 60
+        width: Theme.fluent ? 296 : 320
+        height: Theme.fluent ? 36 : 52
+        radius: Theme.fluent ? Theme.size.control : Theme.size.round
+        opacity: root.raised ? 1 : 0
         color: Theme.alpha(Theme.c.surfaceContainerHigh, 0.9)
-        border.width: 2
-        border.color: root.lock.message ? Theme.c.error : input.activeFocus ? Theme.c.primary : "transparent"
+        border.width: Theme.fluent ? 1 : 2
+        border.color: root.lock.message ? Theme.c.error : Theme.fluent ? Theme.stroke : input.activeFocus ? Theme.c.primary : "transparent"
+
+        Rectangle {
+            visible: Theme.fluent
+            anchors.bottom: parent.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width - 2
+            height: 2
+            color: root.lock.message ? Theme.c.error : Theme.c.primary
+        }
+
+        Rectangle {
+            visible: Theme.fluent && root.lock.input.length > 0
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.rightMargin: 4
+            width: 28
+            height: 28
+            radius: Theme.size.control
+            color: go.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.1) : "transparent"
+
+            Icon {
+                anchors.centerIn: parent
+                text: "arrow_forward"
+                size: 18
+            }
+
+            MouseArea {
+                id: go
+
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: root.lock.submit()
+            }
+        }
 
         Icon {
             id: glyph
 
+            visible: !Theme.fluent || root.lock.busy
             anchors.left: parent.left
             anchors.leftMargin: 18
             anchors.verticalCenter: parent.verticalCenter
@@ -123,7 +283,7 @@ WlSessionLockSurface {
         Label {
             anchors.centerIn: parent
             visible: root.lock.input.length === 0
-            text: root.lock.message || "Enter password"
+            text: root.lock.message || (Theme.fluent ? "Password" : "Enter password")
             color: root.lock.message ? Theme.c.error : Theme.c.onSurfaceVariant
         }
 
@@ -136,16 +296,43 @@ WlSessionLockSurface {
             echoMode: TextInput.Password
             enabled: !root.lock.busy
             text: root.lock.input
-            onTextChanged: root.lock.input = text
+            onTextChanged: {
+                root.lock.input = text;
+                if (text !== "")
+                    root.curtain = false;
+            }
+            Keys.onPressed: root.curtain = false
             onAccepted: root.lock.submit()
             Component.onCompleted: forceActiveFocus()
         }
     }
 
     Row {
-        anchors.horizontalCenter: parent.horizontalCenter
+        visible: Theme.fluent
+        anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 40
+        anchors.margins: 28
+        spacing: 18
+
+        Repeater {
+            model: [Net.icon, Power.present ? Power.icon : ""].filter(i => i !== "")
+
+            Icon {
+                required property string modelData
+
+                text: modelData
+                size: 22
+                color: "#ffffff"
+            }
+        }
+    }
+
+    Row {
+        anchors.horizontalCenter: Theme.fluent ? undefined : parent.horizontalCenter
+        anchors.left: Theme.fluent ? parent.left : undefined
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Theme.fluent ? 28 : 40
+        anchors.leftMargin: 28
         spacing: 10
 
         Rectangle {
@@ -190,7 +377,7 @@ WlSessionLockSurface {
         }
 
         Rectangle {
-            visible: Power.present
+            visible: Power.present && !Theme.fluent
             height: 44
             width: charge.implicitWidth + 28
             radius: Theme.size.round
