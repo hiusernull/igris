@@ -87,6 +87,15 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 2
 
+                Button {
+                    visible: Record.active
+                    icon: "stop_circle"
+                    text: Record.elapsed
+                    active: true
+                    onClicked: Record.stop()
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
                 Tray {
                     window: root
                     anchors.verticalCenter: parent.verticalCenter

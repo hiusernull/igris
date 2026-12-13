@@ -19,7 +19,7 @@ import qs.modules.capture
 import qs.services
 
 ShellRoot {
-    readonly property var eager: [Shot, Settings]
+    readonly property var eager: [Shot, Settings, Record]
 
     settings.watchFiles: false
 

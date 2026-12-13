@@ -25,6 +25,7 @@ Singleton {
 
     readonly property string wallpapers: data.wallpaperDir || Quickshell.env("IGRIS_WALLPAPERS") || home + "/Pictures/Wallpapers"
     readonly property string screenshots: data.screenshotDir || home + "/Pictures/Screenshots"
+    readonly property string videos: home + "/Videos/Recordings"
 
     Process {
         id: mkdir

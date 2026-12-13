@@ -135,6 +135,17 @@ Overlay {
                             Quickshell.execDetached(["xdg-open", Settings.screenshots]);
                         }
                     }
+
+                    Item {
+                        width: 12
+                        height: 1
+                    }
+
+                    Button {
+                        icon: "videocam"
+                        text: root.modes[root.index].kind === "window" ? "Record screen" : "Record " + root.modes[root.index].name.toLowerCase()
+                        onClicked: Record.start(root.modes[root.index].kind === "region" ? "region" : "screen")
+                    }
                 }
             }
         }
