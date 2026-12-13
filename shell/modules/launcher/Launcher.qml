@@ -22,6 +22,7 @@ Overlay {
             readonly property string rest: Search.rest(input.text)
             readonly property bool start: mode === "apps" && input.text === ""
             readonly property bool fluent: Theme.style === "windows"
+            readonly property bool searching: fluent && mode === "apps" && input.text !== "" && answer === ""
             readonly property var recommended: {
                 const apps = Launches.recent.slice(0, 3).map(r => {
                     const app = panel.apps.find(a => a.id === r.id);
@@ -106,13 +107,17 @@ Overlay {
             }
 
             function accept() {
+                if (searching) {
+                    finder.activate();
+                    return;
+                }
                 Search.accept(input.text, results[index]);
             }
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: Theme.bottom ? parent.bottom : undefined
             y: Theme.bottom ? 0 : parent.height * 0.12
-            width: fluent ? 660 : 600
+            width: searching ? 820 : fluent ? 660 : 600
             height: column.implicitHeight + Theme.size.pad * 2
             focus: true
             color: Theme.acrylic
@@ -188,8 +193,8 @@ Overlay {
                                 Panels.query = "";
                             }
                         }
-                        Keys.onDownPressed: panel.index = Math.min(panel.results.length - 1, panel.index + (panel.start && !panel.all ? 6 : 1))
-                        Keys.onUpPressed: panel.index = Math.max(0, panel.index - (panel.start && !panel.all ? 6 : 1))
+                        Keys.onDownPressed: panel.searching ? finder.move(1) : panel.index = Math.min(panel.results.length - 1, panel.index + (panel.start && !panel.all ? 6 : 1))
+                        Keys.onUpPressed: panel.searching ? finder.move(-1) : panel.index = Math.max(0, panel.index - (panel.start && !panel.all ? 6 : 1))
                         Keys.onLeftPressed: event => {
                             if (panel.start && !panel.all)
                                 panel.index = Math.max(0, panel.index - 1);
@@ -202,7 +207,7 @@ Overlay {
                             else
                                 event.accepted = false;
                         }
-                        Keys.onTabPressed: panel.index = (panel.index + 1) % Math.max(1, panel.results.length)
+                        Keys.onTabPressed: panel.searching ? finder.next() : panel.index = (panel.index + 1) % Math.max(1, panel.results.length)
                         Keys.onReturnPressed: panel.accept()
                         Keys.onEnterPressed: panel.accept()
 
@@ -482,8 +487,17 @@ Overlay {
                     }
                 }
 
+                SearchView {
+                    id: finder
+
+                    visible: panel.searching
+                    width: column.width
+                    height: visible ? implicitHeight : 0
+                    text: panel.searching ? input.text : ""
+                }
+
                 Repeater {
-                    model: panel.answer || panel.start ? [] : panel.results
+                    model: panel.answer || panel.start || panel.searching ? [] : panel.results
 
                     AppItem {
                         id: found
