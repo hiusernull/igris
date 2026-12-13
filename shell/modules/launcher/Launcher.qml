@@ -42,6 +42,10 @@ Overlay {
                 { name: "Shortcuts", comment: "Every key binding", glyph: "keyboard", panel: "keys" },
                 { name: "Power", comment: "Suspend, log out, restart or shut down", glyph: "power_settings_new", panel: "session" }
             ]
+            readonly property var builtin: [
+                { id: "igris-settings", name: "Settings", genericName: "Ayarlar", keywords: "settings preferences ayarlar tercihler themes temalar tasarım design control panel", comment: "Themes, display, power, apps and more", glyph: "settings", panel: "preferences" },
+                { id: "igris-themes", name: "Themes", genericName: "Temalar", keywords: "theme tema windows mac macos gnome kde design tasarım dark light karanlık aydınlık", comment: "Design style and colors", glyph: "style", panel: "preferences" }
+            ]
             readonly property bool start: mode === "apps" && input.text === ""
             readonly property bool fluent: Settings.startStyle === "fluent"
             readonly property var recommended: {
@@ -59,7 +63,7 @@ Overlay {
                 const rest = Fuzzy.rank("", apps.filter(a => !Settings.pinned.includes(a.id)), 18, Launches.counts);
                 return chosen.concat(rest).slice(0, 18);
             }
-            readonly property var results: start ? (all ? everything : pinned) : mode === "apps" ? Fuzzy.rank(input.text, apps, Settings.launcherResults, Launches.counts) : mode === "actions" ? Fuzzy.rank(rest, actions, Settings.launcherResults, null) : mode === "emoji" ? Fuzzy.rank(rest, Emoji.list, Settings.launcherResults, null) : []
+            readonly property var results: start ? (all ? everything : pinned) : mode === "apps" ? Fuzzy.rank(input.text, builtin.concat(apps), Settings.launcherResults, Launches.counts) : mode === "actions" ? Fuzzy.rank(rest, actions, Settings.launcherResults, null) : mode === "emoji" ? Fuzzy.rank(rest, Emoji.list, Settings.launcherResults, null) : []
             readonly property string answer: mode === "apps" ? Fuzzy.calc(input.text) ?? "" : ""
             property int index: 0
 
