@@ -19,7 +19,6 @@ map("v", "J", ":move '>+1<cr>gv=gv")
 map("v", "K", ":move '<-2<cr>gv=gv")
 map("n", "<leader>d", vim.diagnostic.open_float, { desc = "Diagnostic" })
 
-vim.opt.path:append("**")
 vim.opt.wildignore:append({ "*/target/*", "*/node_modules/*", "*/.git/*" })
 if vim.fn.executable("rg") == 1 then
   vim.opt.grepprg = "rg --vimgrep --smart-case"
