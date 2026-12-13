@@ -14,6 +14,7 @@ import qs.modules.launcher
 import qs.modules.notifications
 import qs.modules.osd
 import qs.modules.snap
+import qs.modules.taskmgr
 import qs.modules.taskview
 import qs.modules.dashboard
 import qs.modules.session
@@ -89,6 +90,7 @@ ShellRoot {
     Overflow {}
     Jump {}
     Links {}
+    TaskManager {}
     Picker {}
 
     System {

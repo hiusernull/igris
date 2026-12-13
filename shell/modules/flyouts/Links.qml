@@ -35,7 +35,7 @@ Overlay {
                 width: parent.width - 8
 
                 Repeater {
-                    model: [["apps", "Installed apps", () => Panels.settings("apps")], ["power_settings_new", "Power Options", () => Panels.settings("power")], ["info", "System", () => Panels.settings("about")], ["wifi", "Network Connections", () => Panels.settings("network")], ["storage", "Disk Management", () => Panels.settings("storage")], null, ["terminal", "Terminal", () => Quickshell.execDetached(["footclient"])], ["monitoring", "Task Manager", () => Quickshell.execDetached(["footclient", "btop"])], ["settings", "Settings", () => Panels.settings("home")], ["folder", "File Explorer", () => Quickshell.execDetached(["xdg-open", Quickshell.env("HOME")])], ["search", "Search", () => Panels.toggle("launcher")], ["open_in_new", "Run", () => Panels.search(">")], null]
+                    model: [["apps", "Installed apps", () => Panels.settings("apps")], ["power_settings_new", "Power Options", () => Panels.settings("power")], ["info", "System", () => Panels.settings("about")], ["wifi", "Network Connections", () => Panels.settings("network")], ["storage", "Disk Management", () => Panels.settings("storage")], null, ["terminal", "Terminal", () => Quickshell.execDetached(["footclient"])], ["monitoring", "Task Manager", () => Panels.toggle("taskmgr")], ["settings", "Settings", () => Panels.settings("home")], ["folder", "File Explorer", () => Quickshell.execDetached(["xdg-open", Quickshell.env("HOME")])], ["search", "Search", () => Panels.toggle("launcher")], ["open_in_new", "Run", () => Panels.search(">")], null]
 
                     delegate: Item {
                         id: row
