@@ -104,7 +104,11 @@ qs -c igris ipc call lock lock
 
 Wi-Fi lists networks while open and stops scanning when closed. Click a network to join it, a saved or open one connects directly, a secured one asks for the password and shows the failure reason if it does not work. Click the connected network to disconnect or forget it. Bluetooth scans on demand, pairs, trusts and connects new devices in one click, and shows battery levels. Right click the Network or Bluetooth tile in the dashboard, or use its arrow, to open these panels.
 
-Clipboard history is recorded by `cliphist`, two `wl-paste --watch` processes of about 2 MB each. The panel reads it only when opened. Screenshots go to `~/Pictures/Screenshots`, are copied to the clipboard, and can be opened in swappy with Edit last.
+Clipboard history is recorded by `cliphist`, two `wl-paste --watch` processes of about 2 MB each. The panel reads it only when opened, previews the selected image, and asks once more before clearing everything. Screenshots go to `~/Pictures/Screenshots`, are copied to the clipboard, and can be opened in swappy with Edit last. Recordings go to `~/Videos/Recordings`; while one runs, the bar shows its time and stops it on click.
+
+Sound lists outputs and inputs to switch between, and a slider for every app that plays audio. The launcher ranks apps by how often you open them, evaluates math, runs a shell command after `>` and searches the web after `?`. The session menu takes L, S, E, R and P, and asks twice before logging out, restarting or shutting down.
+
+The dashboard holds Awake, which keeps the session from idling, Night light, which runs wlsunset at the temperature set in preferences only while it is on, and the keyboard layout, which switches on click.
 
 ## Rendering
 
@@ -116,4 +120,4 @@ The shell runs as the `igris.service` systemd user unit with `Restart=on-failure
 
 ## Idle
 
-The shell locks after 5 minutes and turns outputs off after 10, honoring idle inhibitors such as video players. Suspend from the session menu locks first.
+The shell locks after 5 minutes and turns outputs off after 10, honoring idle inhibitors such as video players. It also locks whenever logind prepares for sleep, so closing the lid or running `systemctl suspend` never resumes into an open session. On battery it can suspend after an idle time set in preferences. Below 15% and 5% battery it warns once each.
