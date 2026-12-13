@@ -10,9 +10,9 @@ Overlay {
         focus: true
 
         Panel {
-            anchors.horizontalCenter: Settings.bottom ? undefined : parent.horizontalCenter
-            anchors.left: Settings.bottom ? parent.left : undefined
-            anchors.bottom: Settings.bottom ? parent.bottom : undefined
+            anchors.horizontalCenter: Theme.bottom ? undefined : parent.horizontalCenter
+            anchors.left: Theme.bottom ? parent.left : undefined
+            anchors.bottom: Theme.bottom ? parent.bottom : undefined
             width: 760
             height: layout.implicitHeight + Theme.size.pad * 2
             Component.onCompleted: {

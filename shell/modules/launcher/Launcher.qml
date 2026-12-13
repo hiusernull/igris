@@ -47,7 +47,7 @@ Overlay {
                 { id: "igris-themes", name: "Themes", genericName: "Temalar", keywords: "theme tema windows mac macos gnome kde design tasarım dark light karanlık aydınlık", comment: "Design style and colors", glyph: "style", panel: "preferences" }
             ]
             readonly property bool start: mode === "apps" && input.text === ""
-            readonly property bool fluent: Settings.startStyle === "fluent"
+            readonly property bool fluent: Theme.style === "windows"
             readonly property var recommended: {
                 const apps = Launches.recent.slice(0, 3).map(r => {
                     const app = panel.apps.find(a => a.id === r.id);
@@ -118,8 +118,8 @@ Overlay {
             }
 
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: Settings.bottom ? parent.bottom : undefined
-            y: Settings.bottom ? 0 : parent.height * 0.12
+            anchors.bottom: Theme.bottom ? parent.bottom : undefined
+            y: Theme.bottom ? 0 : parent.height * 0.12
             width: fluent ? 660 : 600
             height: column.implicitHeight + Theme.size.pad * 2
             focus: true
@@ -477,14 +477,14 @@ Overlay {
                 }
 
                 Rectangle {
-                    visible: Settings.bottom
+                    visible: Theme.bottom
                     width: parent.width
                     height: 1
                     color: Theme.c.outlineVariant
                 }
 
                 Item {
-                    visible: Settings.bottom
+                    visible: Theme.bottom
                     width: parent.width
                     height: 36
 

@@ -17,7 +17,7 @@ Rectangle {
     signal scrolled(int delta)
 
     implicitWidth: holder.childrenRect.width + pad * 2
-    implicitHeight: Settings.layout === "dock" ? 30 : 40
+    implicitHeight: Theme.size.bar - (Theme.layout === "dock" || Theme.layout === "gnome" ? 4 : 0)
     radius: 6
     color: open ? Theme.alpha(Theme.c.onSurface, 0.12) : area.pressed ? Theme.alpha(Theme.c.onSurface, 0.05) : hovered ? Theme.alpha(Theme.c.onSurface, 0.08) : boxed ? Theme.alpha(Theme.c.onSurface, 0.04) : "transparent"
     border.width: boxed ? 1 : 0

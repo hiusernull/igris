@@ -5,6 +5,7 @@
 
 import QtQuick
 import Quickshell
+import qs.theme
 import qs.modules.bar
 import qs.modules.polkit
 import qs.modules.keys
@@ -34,7 +35,7 @@ ShellRoot {
     }
 
     Variants {
-        model: Settings.layout === "dock" ? Quickshell.screens : []
+        model: Theme.layout === "dock" ? Quickshell.screens : []
 
         Dock {}
     }

@@ -12,7 +12,7 @@ Overlay {
 
         Column {
             anchors.right: parent.right
-            anchors.bottom: Settings.bottom ? parent.bottom : undefined
+            anchors.bottom: Theme.bottom ? parent.bottom : undefined
             width: 380
             spacing: Theme.size.gap
             Component.onCompleted: Notifs.unread = 0

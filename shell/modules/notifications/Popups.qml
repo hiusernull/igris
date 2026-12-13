@@ -11,8 +11,8 @@ LazyLoader {
     PanelWindow {
         screen: Quickshell.screens.find(s => s.name === I3.focusedMonitor?.name) ?? Quickshell.screens[0]
         anchors {
-            top: !Settings.bottom
-            bottom: Settings.bottom
+            top: !Theme.bottom
+            bottom: Theme.bottom
             right: true
         }
         margins.top: Theme.size.gap

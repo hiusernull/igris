@@ -29,7 +29,7 @@ Overlay {
             }
 
             anchors.right: parent.right
-            anchors.bottom: Settings.bottom ? parent.bottom : undefined
+            anchors.bottom: Theme.bottom ? parent.bottom : undefined
             width: 420
             height: Math.min(parent.height, column.implicitHeight + Theme.size.pad * 2)
             focus: true

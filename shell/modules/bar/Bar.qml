@@ -11,8 +11,8 @@ PanelWindow {
     id: root
 
     required property ShellScreen modelData
-    readonly property bool dock: Settings.layout === "dock"
-    readonly property int size: dock ? 34 : Theme.size.bar + Theme.size.gap
+    readonly property bool dock: Theme.layout === "dock"
+    readonly property int size: dock ? Theme.size.bar + 4 : Theme.size.bar + Theme.size.gap
 
     function toggle(name) {
         Panels.toggle(name);
@@ -25,8 +25,8 @@ PanelWindow {
 
     screen: modelData
     anchors {
-        top: !Settings.bottom
-        bottom: Settings.bottom
+        top: !Theme.bottom
+        bottom: Theme.bottom
         left: true
         right: true
     }
@@ -51,8 +51,8 @@ PanelWindow {
         Rectangle {
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.top: Settings.bottom ? parent.top : undefined
-            anchors.bottom: Settings.bottom ? undefined : parent.bottom
+            anchors.top: Theme.bottom ? parent.top : undefined
+            anchors.bottom: Theme.bottom ? undefined : parent.bottom
             height: 1
             color: Theme.alpha(Theme.c.outlineVariant, 0.7)
         }

@@ -12,7 +12,7 @@ Overlay {
         Panel {
             anchors.right: parent.right
             anchors.rightMargin: 260
-            anchors.bottom: Settings.bottom ? parent.bottom : undefined
+            anchors.bottom: Theme.bottom ? parent.bottom : undefined
             width: 280
             height: column.implicitHeight + Theme.size.pad * 2
             Component.onCompleted: Keyboard.refresh()

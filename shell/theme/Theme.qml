@@ -12,6 +12,14 @@ Singleton {
     readonly property string schemePath: state + "/igris/scheme.json"
 
     property string mode: "dark"
+    property string style: "windows"
+    readonly property string layout: ({
+            windows: "taskbar",
+            macos: "dock",
+            gnome: "gnome",
+            kde: "panel"
+        })[style] ?? "taskbar"
+    readonly property bool bottom: (layout === "taskbar" || layout === "panel") && Settings.barBottom
     property string wallpaper: ""
     property var c: ({
         primary: "#a8c7fa",
@@ -52,7 +60,10 @@ Singleton {
     })
 
     readonly property QtObject font: QtObject {
-        readonly property string sans: "Inter"
+        readonly property string sans: ({
+                gnome: "Adwaita Sans",
+                kde: "Noto Sans"
+            })[root.style] ?? "Inter"
         readonly property string mono: "JetBrains Mono"
         readonly property string icon: "Material Symbols Rounded"
         readonly property int small: 11
@@ -62,10 +73,20 @@ Singleton {
     }
 
     readonly property QtObject size: QtObject {
-        readonly property int bar: 38
+        readonly property int bar: ({
+                windows: 40,
+                macos: 30,
+                gnome: 32,
+                kde: 42
+            })[root.style] ?? 38
         readonly property int gap: 8
         readonly property int pad: 12
-        readonly property int radius: 16
+        readonly property int radius: ({
+                windows: 10,
+                macos: 14,
+                gnome: 16,
+                kde: 8
+            })[root.style] ?? 12
         readonly property int round: 999
         readonly property int border: 1
     }
@@ -88,6 +109,7 @@ Singleton {
             try {
                 const data = JSON.parse(text());
                 root.mode = data.mode;
+                root.style = data.style ?? "windows";
                 root.wallpaper = data.wallpaper;
                 root.c = Object.assign({}, root.c, data.colors);
             } catch (e) {

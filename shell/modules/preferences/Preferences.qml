@@ -234,9 +234,16 @@ Overlay {
                             visible: window.page === "themes"
 
                             Label {
-                                text: "Desktop layout"
+                                text: "Design"
                                 font.pixelSize: Theme.font.title
                                 font.weight: Font.DemiBold
+                            }
+
+                            Label {
+                                width: parent.width
+                                text: "Changes the bar, start menu, panels, window corners and app controls together."
+                                wrapMode: Text.Wrap
+                                color: Theme.c.onSurfaceVariant
                             }
 
                             Flow {
@@ -244,10 +251,10 @@ Overlay {
                                 spacing: 12
 
                                 Preview {
-                                    title: "Taskbar"
-                                    detail: "Windows 11 style, everything at the bottom"
-                                    chosen: Settings.layout === "taskbar"
-                                    onPicked: Settings.layout = "taskbar"
+                                    title: "Windows"
+                                    detail: "Taskbar, Start and quick settings"
+                                    chosen: Theme.style === "windows"
+                                    onPicked: Quickshell.execDetached(["igris", "style", "windows"])
 
                                     Rectangle {
                                         anchors.bottom: parent.bottom
@@ -270,24 +277,6 @@ Overlay {
                                                 }
                                             }
                                         }
-
-                                        Row {
-                                            anchors.left: parent.left
-                                            anchors.leftMargin: 4
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            spacing: 3
-
-                                            Repeater {
-                                                model: 3
-
-                                                Rectangle {
-                                                    width: 14
-                                                    height: 8
-                                                    radius: 2
-                                                    color: Theme.alpha(Theme.c.onSurface, 0.15)
-                                                }
-                                            }
-                                        }
                                     }
 
                                     Rectangle {
@@ -296,48 +285,38 @@ Overlay {
                                         anchors.bottomMargin: 18
                                         width: 90
                                         height: 70
-                                        radius: 5
+                                        radius: 4
                                         color: Theme.alpha(Theme.c.surfaceContainer, 0.95)
                                         border.width: 1
                                         border.color: Theme.alpha(Theme.c.outlineVariant, 0.8)
-                                        opacity: 0.9
                                     }
                                 }
 
                                 Preview {
-                                    title: "Dock"
-                                    detail: "Thin top bar and a floating dock"
-                                    chosen: Settings.layout === "dock"
-                                    onPicked: Settings.layout = "dock"
+                                    title: "macOS"
+                                    detail: "Menu bar, Dock and Launchpad"
+                                    chosen: Theme.style === "macos"
+                                    onPicked: Quickshell.execDetached(["igris", "style", "macos"])
 
                                     Rectangle {
                                         width: parent.width
                                         height: 9
-                                        color: Theme.alpha(Theme.c.surfaceContainer, 0.95)
-
-                                        Rectangle {
-                                            x: 4
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            width: 6
-                                            height: 5
-                                            radius: 2
-                                            color: Theme.c.primary
-                                        }
+                                        color: Theme.alpha(Theme.c.surfaceContainer, 0.7)
 
                                         Row {
-                                            anchors.right: parent.right
-                                            anchors.rightMargin: 4
+                                            x: 5
                                             anchors.verticalCenter: parent.verticalCenter
-                                            spacing: 3
+                                            spacing: 5
 
                                             Repeater {
-                                                model: 5
+                                                model: 4
 
                                                 Rectangle {
-                                                    width: 4
+                                                    width: index === 0 ? 5 : 12
                                                     height: 4
                                                     radius: 2
-                                                    color: Theme.c.onSurfaceVariant
+                                                    color: Theme.c.onSurface
+                                                    opacity: index === 0 ? 1 : 0.5
                                                 }
                                             }
                                         }
@@ -346,149 +325,165 @@ Overlay {
                                     Rectangle {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         anchors.bottom: parent.bottom
-                                        anchors.bottomMargin: 6
-                                        width: dockIcons.width + 10
-                                        height: 16
+                                        anchors.bottomMargin: 5
+                                        width: macDock.width + 10
+                                        height: 17
                                         radius: 6
-                                        color: Theme.alpha(Theme.c.surfaceContainer, 0.9)
+                                        color: Theme.alpha(Theme.c.surfaceContainerHigh, 0.7)
+                                        border.width: 1
+                                        border.color: Theme.alpha(Theme.c.onSurface, 0.15)
+
+                                        Row {
+                                            id: macDock
+
+                                            anchors.centerIn: parent
+                                            spacing: 3
+
+                                            Repeater {
+                                                model: 8
+
+                                                Rectangle {
+                                                    width: 10
+                                                    height: 10
+                                                    radius: 3
+                                                    color: [Theme.c.primary, Theme.c.tertiary, Theme.c.secondary, Theme.c.error][index % 4]
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Preview {
+                                    title: "GNOME"
+                                    detail: "Top bar, Activities and app grid"
+                                    chosen: Theme.style === "gnome"
+                                    onPicked: Quickshell.execDetached(["igris", "style", "gnome"])
+
+                                    Rectangle {
+                                        width: parent.width
+                                        height: 11
+                                        color: "#000000"
+
+                                        Rectangle {
+                                            x: 5
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 18
+                                            height: 5
+                                            radius: 3
+                                            color: "#ffffff"
+                                            opacity: 0.8
+                                        }
+
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: 26
+                                            height: 4
+                                            radius: 2
+                                            color: "#ffffff"
+                                        }
+
+                                        Rectangle {
+                                            anchors.right: parent.right
+                                            anchors.rightMargin: 5
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 20
+                                            height: 6
+                                            radius: 3
+                                            color: "#ffffff"
+                                            opacity: 0.6
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        anchors.centerIn: parent
+                                        anchors.verticalCenterOffset: 6
+                                        width: 110
+                                        height: 74
+                                        radius: 10
+                                        color: Theme.alpha(Theme.c.surfaceContainer, 0.95)
+                                    }
+                                }
+
+                                Preview {
+                                    title: "KDE"
+                                    detail: "Panel, Kickoff and task list"
+                                    chosen: Theme.style === "kde"
+                                    onPicked: Quickshell.execDetached(["igris", "style", "kde"])
+
+                                    Rectangle {
+                                        anchors.bottom: parent.bottom
+                                        width: parent.width
+                                        height: 15
+                                        color: Theme.alpha(Theme.c.surfaceContainer, 0.97)
+
+                                        Row {
+                                            x: 4
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            spacing: 4
+
+                                            Rectangle {
+                                                width: 9
+                                                height: 9
+                                                radius: 2
+                                                color: Theme.c.primary
+                                            }
+
+                                            Repeater {
+                                                model: 3
+
+                                                Rectangle {
+                                                    width: 34
+                                                    height: 9
+                                                    radius: 2
+                                                    color: Theme.alpha(Theme.c.onSurface, index === 0 ? 0.25 : 0.12)
+                                                }
+                                            }
+                                        }
+
+                                        Rectangle {
+                                            anchors.right: parent.right
+                                            anchors.rightMargin: 4
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 26
+                                            height: 6
+                                            radius: 2
+                                            color: Theme.alpha(Theme.c.onSurface, 0.3)
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        x: 6
+                                        anchors.bottom: parent.bottom
+                                        anchors.bottomMargin: 18
+                                        width: 92
+                                        height: 86
+                                        radius: 3
+                                        color: Theme.alpha(Theme.c.surfaceContainer, 0.95)
                                         border.width: 1
                                         border.color: Theme.alpha(Theme.c.outlineVariant, 0.8)
 
-                                        Row {
-                                            id: dockIcons
-
-                                            anchors.centerIn: parent
-                                            spacing: 4
-
-                                            Repeater {
-                                                model: 7
-
-                                                Rectangle {
-                                                    width: 9
-                                                    height: 9
-                                                    radius: 3
-                                                    color: [Theme.c.primary, Theme.c.tertiary, Theme.c.secondary][index % 3]
-                                                }
-                                            }
+                                        Rectangle {
+                                            width: 26
+                                            height: parent.height
+                                            radius: 3
+                                            color: Theme.alpha(Theme.c.onSurface, 0.06)
                                         }
                                     }
                                 }
                             }
 
                             Entry {
-                                visible: Settings.layout === "taskbar"
+                                visible: Theme.layout === "taskbar" || Theme.layout === "panel"
                                 width: parent.width
                                 card: true
                                 icon: "vertical_align_bottom"
-                                title: "Taskbar at the bottom"
+                                title: "Panel at the bottom"
                                 detail: "Off puts it at the top"
                                 interactive: false
 
                                 Switch {
                                     checked: Settings.barBottom
                                     onToggled: value => Settings.barBottom = value
-                                }
-                            }
-
-                            Label {
-                                text: "Start menu"
-                                font.pixelSize: Theme.font.title
-                                font.weight: Font.DemiBold
-                                topPadding: 8
-                            }
-
-                            Flow {
-                                width: parent.width
-                                spacing: 12
-
-                                Repeater {
-                                    model: [
-                                        {
-                                            key: "fluent",
-                                            title: "Fluent",
-                                            detail: "Pinned apps and Recommended files"
-                                        },
-                                        {
-                                            key: "igris",
-                                            title: "Compact",
-                                            detail: "Pinned apps and a quick footer"
-                                        }
-                                    ]
-
-                                    Preview {
-                                        id: startCard
-
-                                        required property var modelData
-
-                                        title: modelData.title
-                                        detail: modelData.detail
-                                        chosen: Settings.startStyle === modelData.key
-                                        onPicked: Settings.startStyle = modelData.key
-
-                                        Rectangle {
-                                            anchors.centerIn: parent
-                                            width: startCard.modelData.key === "fluent" ? 130 : 110
-                                            height: 112
-                                            radius: startCard.modelData.key === "fluent" ? 4 : 10
-                                            color: Theme.alpha(Theme.c.surfaceContainer, 0.96)
-                                            border.width: 1
-                                            border.color: Theme.alpha(Theme.c.outlineVariant, 0.8)
-
-                                            Rectangle {
-                                                x: 8
-                                                y: 7
-                                                width: parent.width - 16
-                                                height: 9
-                                                radius: 4
-                                                color: Theme.alpha(Theme.c.onSurface, 0.1)
-                                            }
-
-                                            Grid {
-                                                x: 10
-                                                y: 24
-                                                columns: 6
-                                                spacing: 5
-
-                                                Repeater {
-                                                    model: 12
-
-                                                    Rectangle {
-                                                        width: startCard.modelData.key === "fluent" ? 14 : 11
-                                                        height: width
-                                                        radius: 3
-                                                        color: [Theme.c.primary, Theme.c.tertiary, Theme.c.secondary, Theme.c.error][index % 4]
-                                                        opacity: 0.85
-                                                    }
-                                                }
-                                            }
-
-                                            Column {
-                                                visible: startCard.modelData.key === "fluent"
-                                                x: 10
-                                                y: 68
-                                                spacing: 4
-
-                                                Repeater {
-                                                    model: 3
-
-                                                    Rectangle {
-                                                        width: 70 - index * 12
-                                                        height: 5
-                                                        radius: 2
-                                                        color: Theme.alpha(Theme.c.onSurface, 0.18)
-                                                    }
-                                                }
-                                            }
-
-                                            Rectangle {
-                                                anchors.bottom: parent.bottom
-                                                width: parent.width
-                                                height: 16
-                                                radius: parent.radius
-                                                color: Theme.alpha(Theme.c.onSurface, 0.06)
-                                            }
-                                        }
-                                    }
                                 }
                             }
 
