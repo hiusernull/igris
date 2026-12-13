@@ -1,0 +1,153 @@
+QMenu {
+    background: {{surfaceContainerHigh}};
+    border: 1px solid rgba({{onSurface.rgb}}, 0.10);
+    border-radius: 8px;
+    padding: 4px;
+}
+
+QMenu::item {
+    padding: 7px 24px 7px 12px;
+    border-radius: 4px;
+    margin: 1px 0;
+}
+
+QMenu::item:selected {
+    background: rgba({{onSurface.rgb}}, 0.07);
+    color: {{onSurface}};
+}
+
+QMenu::item:disabled {
+    color: rgba({{onSurface.rgb}}, 0.4);
+}
+
+QMenu::separator {
+    height: 1px;
+    background: rgba({{onSurface.rgb}}, 0.10);
+    margin: 4px 0;
+}
+
+QPushButton {
+    background: rgba({{onSurface.rgb}}, 0.06);
+    border: 1px solid rgba({{onSurface.rgb}}, 0.10);
+    border-bottom-color: rgba({{onSurface.rgb}}, 0.18);
+    border-radius: 4px;
+    padding: 5px 14px;
+    min-height: 20px;
+}
+
+QPushButton:hover {
+    background: rgba({{onSurface.rgb}}, 0.09);
+}
+
+QPushButton:pressed {
+    background: rgba({{onSurface.rgb}}, 0.04);
+    color: rgba({{onSurface.rgb}}, 0.75);
+}
+
+QPushButton:default {
+    background: {{primary}};
+    color: {{onPrimary}};
+    border-color: {{primary}};
+}
+
+QLineEdit,
+QComboBox,
+QSpinBox,
+QAbstractSpinBox {
+    background: rgba({{onSurface.rgb}}, 0.05);
+    border: 1px solid rgba({{onSurface.rgb}}, 0.10);
+    border-bottom: 1px solid rgba({{onSurface.rgb}}, 0.40);
+    border-radius: 4px;
+    padding: 4px 8px;
+    min-height: 22px;
+}
+
+QLineEdit:focus,
+QComboBox:focus,
+QAbstractSpinBox:focus {
+    border-bottom: 2px solid {{primary}};
+    background: {{surfaceContainerLowest}};
+}
+
+QComboBox::drop-down {
+    border: none;
+    width: 24px;
+}
+
+QComboBox QAbstractItemView {
+    background: {{surfaceContainerHigh}};
+    border: 1px solid rgba({{onSurface.rgb}}, 0.10);
+    border-radius: 8px;
+    padding: 4px;
+    selection-background-color: rgba({{onSurface.rgb}}, 0.07);
+    selection-color: {{onSurface}};
+}
+
+QToolTip {
+    background: {{surfaceContainerHigh}};
+    color: {{onSurface}};
+    border: 1px solid rgba({{onSurface.rgb}}, 0.10);
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+QScrollBar:vertical {
+    background: transparent;
+    width: 10px;
+    margin: 2px;
+}
+
+QScrollBar:horizontal {
+    background: transparent;
+    height: 10px;
+    margin: 2px;
+}
+
+QScrollBar::handle {
+    background: rgba({{onSurface.rgb}}, 0.35);
+    border-radius: 3px;
+    min-height: 24px;
+    min-width: 24px;
+}
+
+QScrollBar::handle:hover {
+    background: rgba({{onSurface.rgb}}, 0.55);
+}
+
+QScrollBar::add-line,
+QScrollBar::sub-line,
+QScrollBar::add-page,
+QScrollBar::sub-page {
+    background: transparent;
+    width: 0;
+    height: 0;
+}
+
+QTabBar::tab {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 4px;
+    margin: 2px;
+}
+
+QTabBar::tab:selected {
+    background: rgba({{onSurface.rgb}}, 0.07);
+    border-bottom: 2px solid {{primary}};
+}
+
+QTreeView::item,
+QListView::item {
+    border-radius: 4px;
+    padding: 3px;
+}
+
+QTreeView::item:selected,
+QListView::item:selected {
+    background: rgba({{onSurface.rgb}}, 0.08);
+    color: {{onSurface}};
+}
+
+QTreeView::item:hover,
+QListView::item:hover {
+    background: rgba({{onSurface.rgb}}, 0.05);
+}
