@@ -8,6 +8,12 @@ Singleton {
     id: root
 
     property string layout: "…"
+    property int users: 0
+    readonly property string short: {
+        const known = { Turkish: "TR", English: "EN", German: "DE", French: "FR", Russian: "RU", Spanish: "ES", Italian: "IT", Arabic: "AR", Azerbaijani: "AZ" };
+        const word = layout.split(/[ (]/)[0];
+        return known[word] ?? word.slice(0, 2).toUpperCase();
+    }
 
     function refresh() {
         query.running = true;
@@ -39,5 +45,18 @@ Singleton {
                 }
             }
         }
+    }
+
+    Process {
+        running: root.users > 0
+        command: ["swaymsg", "-m", "-t", "subscribe", "[\"input\"]"]
+        stdout: SplitParser {
+            onRead: line => {
+                if (line.indexOf("xkb_layout") >= 0 || line.indexOf("xkb_keymap") >= 0)
+                    root.refresh();
+            }
+        }
+        onRunningChanged: if (running)
+            root.refresh()
     }
 }
