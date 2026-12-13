@@ -135,7 +135,9 @@ qs -c igris ipc call lock lock
 
 ## Settings
 
-`Super+,` opens the settings panel. Values live in `~/.config/igris/settings.json` and apply instantly, including when the file is edited by hand: dark mode, animations, clock format, date in bar, lock and screen off delays, do not disturb, popup time, launcher results, wallpaper and screenshot folders.
+The bar sits at the bottom like a taskbar. On the left it shows the weather and CPU, memory and temperature, which open btop on click. In the middle the app menu button, workspaces and an icon for each open window: click to focus, middle click to close. On the right media, tray, screenshot, clipboard, keyboard layout, network, Bluetooth, volume and battery, a clock with the date and the notification bell, and power. `Super+D` or the menu button opens a start menu with pinned and often used apps, All apps, and lock, sleep and power at the bottom; right click pins an app. Typing searches as before. Preferences can move the bar back to the top.
+
+`Super+,` opens the settings panel. Values live in `~/.config/igris/settings.json` and apply instantly, including when the file is edited by hand: dark mode, animations, bar position, clock format, date in bar, lock and screen off delays, do not disturb, popup time, launcher results, wallpaper and screenshot folders.
 
 ## Panels
 
