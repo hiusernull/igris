@@ -63,9 +63,8 @@ pub fn extract(path: &Path) -> Result<Oklch, String> {
     if total < 1.0 {
         return Ok(FALLBACK);
     }
-    let score = |i: usize| {
-        weight[(i + BINS - 1) % BINS] * 0.5 + weight[i] + weight[(i + 1) % BINS] * 0.5
-    };
+    let score =
+        |i: usize| weight[(i + BINS - 1) % BINS] * 0.5 + weight[i] + weight[(i + 1) % BINS] * 0.5;
     let best = (0..BINS)
         .max_by(|a, b| score(*a).total_cmp(&score(*b)))
         .unwrap_or(0);
@@ -99,7 +98,12 @@ pub fn build(seed: Oklch, mode: Mode) -> Vec<(String, Rgb)> {
         put(name, pick(0.80, 0.50), c, hue);
         put(&format!("on{upper}"), pick(0.24, 0.98), c * 0.3, hue);
         put(&format!("{name}Container"), pick(0.36, 0.88), c * 0.7, hue);
-        put(&format!("on{upper}Container"), pick(0.92, 0.24), c * 0.5, hue);
+        put(
+            &format!("on{upper}Container"),
+            pick(0.92, 0.24),
+            c * 0.5,
+            hue,
+        );
     }
 
     let neutral = [
@@ -130,13 +134,87 @@ pub fn build(seed: Oklch, mode: Mode) -> Vec<(String, Rgb)> {
     let hues = [25.0, 145.0, 90.0, 255.0, 330.0, 200.0];
     put("term0", 0.30, 0.015, h);
     for (i, hue) in hues.iter().enumerate() {
-        put(&format!("term{}", i + 1), pick(0.72, 0.52), 0.13, drift(*hue, h));
+        put(
+            &format!("term{}", i + 1),
+            pick(0.72, 0.52),
+            0.13,
+            drift(*hue, h),
+        );
     }
     put("term7", 0.85, 0.010, h);
     put("term8", 0.45, 0.015, h);
     for (i, hue) in hues.iter().enumerate() {
-        put(&format!("term{}", i + 9), pick(0.82, 0.44), 0.15, drift(*hue, h));
+        put(
+            &format!("term{}", i + 9),
+            pick(0.82, 0.44),
+            0.15,
+            drift(*hue, h),
+        );
     }
     put("term15", 0.96, 0.008, h);
     colors
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn luminance(rgb: Rgb) -> f32 {
+        let f = |v: u8| {
+            let v = v as f32 / 255.0;
+            if v <= 0.04045 {
+                v / 12.92
+            } else {
+                ((v + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        0.2126 * f(rgb.0) + 0.7152 * f(rgb.1) + 0.0722 * f(rgb.2)
+    }
+
+    fn contrast(a: Rgb, b: Rgb) -> f32 {
+        let (x, y) = (luminance(a), luminance(b));
+        (x.max(y) + 0.05) / (x.min(y) + 0.05)
+    }
+
+    fn get(colors: &[(String, Rgb)], name: &str) -> Rgb {
+        colors.iter().find(|(n, _)| n == name).unwrap().1
+    }
+
+    #[test]
+    fn roles_are_complete() {
+        let colors = build(FALLBACK, Mode::Dark);
+        for name in [
+            "primary",
+            "onPrimary",
+            "surface",
+            "onSurface",
+            "errorContainer",
+            "term0",
+            "term15",
+        ] {
+            get(&colors, name);
+        }
+        assert_eq!(
+            colors.iter().filter(|(n, _)| n.starts_with("term")).count(),
+            16
+        );
+    }
+
+    #[test]
+    fn text_is_readable_for_any_hue() {
+        for mode in [Mode::Dark, Mode::Light] {
+            for hue in (0..360).step_by(30) {
+                let colors = build(Oklch::new(0.6, 0.2, hue as f32), mode);
+                for (fg, bg) in [
+                    ("onSurface", "surface"),
+                    ("onPrimary", "primary"),
+                    ("onPrimaryContainer", "primaryContainer"),
+                    ("onSurfaceVariant", "surfaceContainer"),
+                ] {
+                    let ratio = contrast(get(&colors, fg), get(&colors, bg));
+                    assert!(ratio >= 4.5, "{fg} on {bg} at hue {hue}: {ratio}");
+                }
+            }
+        }
+    }
 }
