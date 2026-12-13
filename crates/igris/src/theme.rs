@@ -141,6 +141,20 @@ impl State {
                 if dark { "Adwaita-dark" } else { "Adwaita" },
             ],
         );
+        let icons = if dark {
+            "Papirus-Dark"
+        } else {
+            "Papirus-Light"
+        };
+        if std::path::Path::new("/usr/share/icons")
+            .join(icons)
+            .is_dir()
+        {
+            quiet(
+                "gsettings",
+                &["set", "org.gnome.desktop.interface", "icon-theme", icons],
+            );
+        }
         Ok(())
     }
 }

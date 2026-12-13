@@ -28,7 +28,7 @@ igris/
 sudo pacman -S --needed sway swaybg quickshell qt6-declarative qt6-shadertools qt6-svg \
   foot neovim fastfetch btop brightnessctl grim slurp wl-clipboard cliphist swappy \
   network-manager-applet libnotify ripgrep wlsunset wf-recorder \
-  inter-font ttf-jetbrains-mono ttf-material-symbols-variable rustup
+  inter-font ttf-jetbrains-mono ttf-material-symbols-variable papirus-icon-theme rustup
 rustup default stable
 ```
 

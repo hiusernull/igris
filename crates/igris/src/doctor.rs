@@ -55,6 +55,12 @@ pub fn run(root: &Path) -> Result<(), String> {
         let ok = font(family);
         println!("{}  {family:<24} font", if ok { "ok  " } else { "miss" });
     }
+    let icons = Path::new("/usr/share/icons/Papirus-Dark").is_dir();
+    println!(
+        "{}  {:<24} icon theme",
+        if icons { "ok  " } else { "miss" },
+        "Papirus"
+    );
     let shader = root.join("shell/shaders/frost.frag.qsb").is_file();
     println!(
         "{}  {:<24} lock screen blur, run igris install",
