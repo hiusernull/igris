@@ -30,17 +30,18 @@ function score(query, text) {
     return i === q.length ? total : 0;
 }
 
-function rank(query, entries, limit) {
+function rank(query, entries, limit, counts) {
     const q = query.trim();
+    const used = entry => counts?.[entry.id] ?? 0;
     if (!q)
-        return entries.slice().sort((a, b) => a.name.localeCompare(b.name)).slice(0, limit);
+        return entries.slice().sort((a, b) => used(b) - used(a) || a.name.localeCompare(b.name)).slice(0, limit);
     const scored = [];
     for (const entry of entries) {
         const s = Math.max(score(q, entry.name) * 1.5, score(q, entry.genericName), score(q, String(entry.keywords ?? "")) * 0.8, score(q, entry.comment) * 0.4);
         if (s > 0)
             scored.push({
                 entry,
-                s
+                s: s + Math.log2(1 + used(entry)) * 40
             });
     }
     scored.sort((a, b) => b.s - a.s);
