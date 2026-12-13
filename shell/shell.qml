@@ -50,5 +50,6 @@ ShellRoot {
     Battery {}
     Center {}
     Layouts {}
+    Sidebar {}
     Lock {}
 }
