@@ -77,8 +77,10 @@ fn execute(args: &[String]) -> Result<(), String> {
         Some("uninstall") => install::remove(&paths),
         Some("install") => {
             install::run(&paths)?;
-            if state.wallpaper.is_empty() {
-                paint(&paths, &mut state)?;
+            if state.wallpaper.is_empty()
+                && let Err(e) = paint(&paths, &mut state)
+            {
+                println!("note    {e}; the wallpaper appears with the next sway session");
             }
             Ok(())
         }
