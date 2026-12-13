@@ -1,4 +1,5 @@
 mod color;
+mod doctor;
 mod gradient;
 mod install;
 mod palette;
@@ -24,7 +25,8 @@ commands:
   gradient [mode]         paint a wallpaper from the current scheme
   mode [dark|light]       switch or toggle the theme mode
   restore                 show the saved wallpaper, used at login
-  scheme                  print the current scheme path";
+  scheme                  print the current scheme path
+  doctor                  check tools and fonts the desktop uses";
 
 fn mode(arg: Option<&String>, current: Mode) -> Result<Mode, String> {
     match arg {
@@ -105,6 +107,7 @@ fn execute(args: &[String]) -> Result<(), String> {
             }
             state.apply(&paths)
         }
+        Some("doctor") => doctor::run(&paths.root),
         Some("scheme") => {
             println!("{}", paths.state.join("scheme.json").display());
             Ok(())
