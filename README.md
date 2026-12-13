@@ -151,4 +151,4 @@ The shell runs as the `igris.service` systemd user unit with `Restart=on-failure
 
 ## Idle
 
-The shell locks after 5 minutes and turns outputs off after 10, honoring idle inhibitors such as video players. It also locks whenever logind prepares for sleep, so closing the lid or running `systemctl suspend` never resumes into an open session. On battery it can suspend after an idle time set in preferences. Below 15% and 5% battery it warns once each.
+The shell dims the backlight 30 seconds before it locks after 5 minutes, restores it on any input, and turns outputs off after 10, honoring idle inhibitors such as video players. It also locks whenever logind prepares for sleep, so closing the lid or running `systemctl suspend` never resumes into an open session. On battery it can suspend after an idle time set in preferences. Below 15% and 5% battery it warns once each.
