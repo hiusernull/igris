@@ -1,3 +1,4 @@
+mod account;
 mod capture;
 mod clip;
 mod clock;
@@ -75,6 +76,7 @@ helpers the shell calls:
   clock [zones | zone <name> | sync on|off]
                           show or change the time zone and time sync
   layouts [set <codes>]   show or choose keyboard layouts, such as tr,us
+  account [face [<image>]] show the account or set or clear its picture
   updates [check|install] show, look for or install system updates
   startup [set <id> on|off]
                           list or switch apps that start with the session
@@ -172,6 +174,7 @@ fn execute(args: &[String]) -> Result<(), String> {
         Some("defaults") => defaults::run(&paths.config, &args[1..]),
         Some("startup") => startup::run(&paths.config, &args[1..]),
         Some("layouts") => layouts::run(&paths, &args[1..]),
+        Some("account") => account::run(&paths.home, &args[1..]),
         Some("updates") => updates::run(&paths, &args[1..]),
         Some("install") => {
             install::run(&paths)?;
