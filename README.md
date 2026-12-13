@@ -108,6 +108,8 @@ Clipboard history is recorded by `cliphist`, two `wl-paste --watch` processes of
 
 Sound lists outputs and inputs to switch between, and a slider for every app that plays audio. The launcher ranks apps by how often you open them, evaluates math, runs a shell command after `>` and searches the web after `?`. The session menu takes L, S, E, R and P, and asks twice before logging out, restarting or shutting down.
 
+The shell is also the polkit agent, so apps that need administrator rights ask for the password in a themed dialog instead of failing silently.
+
 The dashboard holds Awake, which keeps the session from idling, Night light, which runs wlsunset at the temperature set in preferences only while it is on, and the keyboard layout, which switches on click.
 
 ## Rendering

@@ -6,6 +6,7 @@
 import QtQuick
 import Quickshell
 import qs.modules.bar
+import qs.modules.polkit
 import qs.modules.wallpaper
 import qs.modules.launcher
 import qs.modules.notifications
@@ -39,6 +40,7 @@ ShellRoot {
     Wifi {}
     Devices {}
     Mixer {}
+    Polkit {}
     Preferences {}
     Clipboard {}
     Capture {}
