@@ -7,6 +7,7 @@ Rectangle {
     property var options: []
     property int current: -1
     property bool open: false
+    property string placeholder: "Choose an app"
 
     signal picked(int index)
 
@@ -22,7 +23,8 @@ Rectangle {
 
         x: 12
         anchors.verticalCenter: parent.verticalCenter
-        text: root.options[root.current] ?? ""
+        text: root.options[root.current] ?? root.placeholder
+        color: root.current < 0 ? Theme.c.onSurfaceVariant : Theme.c.onSurface
     }
 
     Icon {

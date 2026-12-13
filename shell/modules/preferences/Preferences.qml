@@ -16,6 +16,9 @@ Overlay {
 
             objectName: "host"
             property string page: Theme.fluent ? "home" : "themes"
+            property string sub: ""
+
+            onPageChanged: sub = ""
 
             function follow() {
                 if (Panels.page === "")
@@ -315,12 +318,38 @@ Overlay {
                 anchors.topMargin: 8
                 anchors.rightMargin: 20
 
-                Label {
+                Row {
                     id: heading
 
-                    text: window.pages.find(p => p.key === window.page)?.name ?? ""
-                    font.pixelSize: 28
-                    font.weight: Font.DemiBold
+                    spacing: 12
+
+                    Label {
+                        text: window.pages.find(p => p.key === window.page)?.name ?? ""
+                        font.pixelSize: 28
+                        font.weight: Font.DemiBold
+                        color: window.sub ? Theme.c.onSurfaceVariant : Theme.c.onSurface
+
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: window.sub !== ""
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: window.sub = ""
+                        }
+                    }
+
+                    Icon {
+                        visible: window.sub !== ""
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "chevron_right"
+                        size: 20
+                    }
+
+                    Label {
+                        visible: window.sub !== ""
+                        text: window.sub
+                        font.pixelSize: 28
+                        font.weight: Font.DemiBold
+                    }
                 }
 
 
@@ -1036,10 +1065,17 @@ Overlay {
                                 }
                             }
                         }
+                        Apps {
+                            width: parent.width
+                            visible: window.page === "apps"
+                            sub: window.sub
+                            onOpened: name => window.sub = name
+                        }
+
                         Column {
                             width: parent.width
                             spacing: 6
-                            visible: window.page === "apps"
+                            visible: window.page === "apps" && window.sub === ""
 
                             Entry {
                                 width: parent.width
