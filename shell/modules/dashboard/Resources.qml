@@ -95,4 +95,40 @@ Island {
             }
         }
     }
+
+    Row {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: Theme.size.pad
+        spacing: 10
+        visible: Settings.weather && Weather.ready
+        Component.onCompleted: Weather.refresh()
+
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Weather.icon
+            size: 28
+            fill: 1
+            color: Theme.c.tertiary
+        }
+
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - 38
+
+            Label {
+                width: parent.width
+                text: Weather.temperature + "°  " + Weather.condition
+                font.weight: Font.DemiBold
+            }
+
+            Label {
+                width: parent.width
+                text: Weather.place + " · feels " + Weather.feels + "°"
+                color: Theme.c.onSurfaceVariant
+                font.pixelSize: Theme.font.small
+            }
+        }
+    }
 }

@@ -290,6 +290,33 @@ Overlay {
                     }
 
                     Section {
+                        text: "Weather"
+                    }
+
+                    Entry {
+                        width: parent.width
+                        icon: "partly_cloudy_day"
+                        title: "Weather in the dashboard"
+                        detail: "From wttr.in, at most every 30 minutes"
+                        interactive: false
+
+                        Switch {
+                            checked: Settings.weather
+                            onToggled: value => Settings.weather = value
+                        }
+                    }
+
+                    Folder {
+                        width: parent.width
+                        visible: Settings.weather
+                        icon: "location_on"
+                        title: "Location"
+                        value: Settings.weatherLocation
+                        fallback: "Detected from your connection"
+                        onSaved: text => Settings.weatherLocation = text
+                    }
+
+                    Section {
                         text: "Folders"
                     }
 
