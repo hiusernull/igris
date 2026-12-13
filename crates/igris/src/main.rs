@@ -22,6 +22,7 @@ const USAGE: &str = "usage: igris <command>
 
 commands:
   install                 link configs, build shaders, write the first theme
+  uninstall               remove the links and bring back replaced configs
   wall <image> [mode]     set wallpaper and derive the theme from it
   wall next|prev|random   step through the wallpaper folder
   color <hex> [mode]      derive the theme from a single color
@@ -73,6 +74,7 @@ fn execute(args: &[String]) -> Result<(), String> {
     let paths = Paths::detect()?;
     let mut state = State::load(&paths);
     match args.first().map(String::as_str) {
+        Some("uninstall") => install::remove(&paths),
         Some("install") => {
             install::run(&paths)?;
             if state.wallpaper.is_empty() {

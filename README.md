@@ -52,6 +52,14 @@ Run `igris doctor` to see which tools and fonts are still missing. `install` als
 
 `install` writes the first theme, compiles the shaders, links `config/*` and `shell` into `~/.config`, and copies the binary to `~/.local/bin/igris`. Without a wallpaper it paints one from the scheme. Anything it would overwrite is renamed to `*.backup-<time>` first. Reload sway with `Super+Shift+C`, then remove `swaybar`, `swaybg`, `mako`, `swayidle` and `swaylock` if they still run.
 
+## Uninstall
+
+```
+igris uninstall
+```
+
+removes every link `install` made, moves the newest `*.backup-<time>` of each replaced config back in place and drops the line from `~/.bashrc`. The theme state and the binary stay until you delete them.
+
 ## Theme
 
 ```

@@ -105,12 +105,10 @@ fn bashrc(home: &Path) -> Result<(), String> {
     Ok(())
 }
 
-pub fn run(paths: &Paths) -> Result<(), String> {
-    State::load(paths).apply(paths)?;
-    shaders(&paths.root)?;
+fn links(paths: &Paths) -> Vec<(PathBuf, PathBuf)> {
     let root = &paths.root;
     let config = &paths.config;
-    let links = [
+    vec![
         (root.join("config/sway"), config.join("sway")),
         (root.join("config/foot"), config.join("foot")),
         (root.join("config/nvim"), config.join("nvim")),
@@ -154,8 +152,56 @@ pub fn run(paths: &Paths) -> Result<(), String> {
             paths.generated.join("gtk.css"),
             config.join("gtk-4.0/gtk.css"),
         ),
-    ];
-    for (source, target) in &links {
+    ]
+}
+
+fn backup(target: &Path) -> Option<PathBuf> {
+    let name = target.file_name()?.to_string_lossy().into_owned();
+    let prefix = format!("{name}.backup-");
+    fs::read_dir(target.parent()?)
+        .ok()?
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().starts_with(&prefix))
+        .map(|e| e.path())
+        .max()
+}
+
+pub fn remove(paths: &Paths) -> Result<(), String> {
+    for (source, target) in links(paths) {
+        if fs::read_link(&target).ok().as_deref() != Some(source.as_path()) {
+            continue;
+        }
+        fs::remove_file(&target).map_err(|e| format!("cannot remove {}: {e}", target.display()))?;
+        println!("unlink  {}", target.display());
+        if let Some(old) = backup(&target) {
+            fs::rename(&old, &target)
+                .map_err(|e| format!("cannot restore {}: {e}", old.display()))?;
+            println!("restore {}", target.display());
+        }
+    }
+    let rc = paths.home.join(".bashrc");
+    if let Ok(text) = fs::read_to_string(&rc)
+        && text.contains(SOURCE)
+    {
+        let kept: Vec<&str> = text.lines().filter(|l| l.trim() != SOURCE).collect();
+        fs::write(&rc, kept.join("\n") + "\n")
+            .map_err(|e| format!("cannot update {}: {e}", rc.display()))?;
+        println!("clean   {}", rc.display());
+    }
+    let _ = Command::new("systemctl")
+        .args(["--user", "daemon-reload"])
+        .status();
+    println!(
+        "done    the theme state in {} and ~/.local/bin/igris are kept",
+        paths.state.display()
+    );
+    Ok(())
+}
+
+pub fn run(paths: &Paths) -> Result<(), String> {
+    State::load(paths).apply(paths)?;
+    shaders(&paths.root)?;
+    for (source, target) in &links(paths) {
         link(source, target)?;
     }
     binary(paths)?;
