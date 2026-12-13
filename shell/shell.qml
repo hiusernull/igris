@@ -37,6 +37,7 @@ ShellRoot {
     Session {}
     Wifi {}
     Devices {}
+    Mixer {}
     Preferences {}
     Clipboard {}
     Capture {}

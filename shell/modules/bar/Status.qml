@@ -57,7 +57,8 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: Panels.toggle("dashboard")
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+        onClicked: mouse => mouse.button === Qt.MiddleButton ? Audio.toggleMute() : Panels.toggle(mouse.button === Qt.RightButton ? "audio" : "dashboard")
         onWheel: wheel => Audio.step(wheel.angleDelta.y > 0 ? 0.05 : -0.05)
     }
 }

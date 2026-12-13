@@ -61,6 +61,7 @@ bindsym $mod+Shift+v exec $qs panel toggle clipboard
 bindsym $mod+Shift+s exec $qs panel toggle capture
 bindsym $mod+Shift+w exec $qs panel toggle wifi
 bindsym $mod+Shift+b exec $qs panel toggle bluetooth
+bindsym $mod+Shift+a exec $qs panel toggle audio
 
 bindsym --locked XF86AudioRaiseVolume exec $qs audio up
 bindsym --locked XF86AudioLowerVolume exec $qs audio down
