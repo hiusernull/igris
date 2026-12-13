@@ -22,6 +22,7 @@ Singleton {
     property alias screenshotDir: data.screenshotDir
     property alias night: data.night
     property alias weather: data.weather
+    property alias wallpaperMinutes: data.wallpaperMinutes
     property alias weatherLocation: data.weatherLocation
     property alias windowTitle: data.windowTitle
     property alias lockOnSleep: data.lockOnSleep
@@ -68,6 +69,7 @@ Singleton {
             property string screenshotDir: ""
             property bool night: false
             property bool weather: true
+            property int wallpaperMinutes: 0
             property string weatherLocation: ""
             property bool windowTitle: true
             property bool lockOnSleep: true

@@ -28,6 +28,13 @@ Singleton {
         onTriggered: root.pause = false
     }
 
+    Timer {
+        interval: Math.max(1, Settings.wallpaperMinutes) * 60000
+        repeat: true
+        running: Settings.wallpaperMinutes > 0 && !Panels.locked
+        onTriggered: Quickshell.execDetached(["igris", "wall", "random"])
+    }
+
     IpcHandler {
         target: "display"
 

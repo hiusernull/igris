@@ -342,6 +342,24 @@ Overlay {
                         onSaved: text => Settings.wallpaperDir = text
                     }
 
+                    Entry {
+                        width: parent.width
+                        icon: "autorenew"
+                        title: "Change wallpaper every"
+                        detail: "A random image from the folder"
+                        interactive: false
+
+                        Stepper {
+                            value: Settings.wallpaperMinutes
+                            from: 0
+                            to: 240
+                            step: 15
+                            suffix: " min"
+                            zero: "Never"
+                            onMoved: v => Settings.wallpaperMinutes = v
+                        }
+                    }
+
                     Folder {
                         width: parent.width
                         icon: "screenshot_monitor"
