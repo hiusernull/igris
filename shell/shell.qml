@@ -61,6 +61,8 @@ ShellRoot {
     Popups {}
     Osd {}
     Launcher {}
+    Grid {}
+    Kickoff {}
     Dashboard {}
     Picker {}
     Session {}

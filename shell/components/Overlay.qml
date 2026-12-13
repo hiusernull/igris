@@ -12,7 +12,8 @@ Scope {
     property Component content
     property int keyboard: WlrKeyboardFocus.Exclusive
     property bool dim: false
-    readonly property bool open: Panels.open === name
+    property bool when: true
+    readonly property bool open: Panels.open === name && when
     property bool loaded: false
 
     onOpenChanged: {
