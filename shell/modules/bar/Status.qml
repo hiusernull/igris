@@ -19,6 +19,13 @@ Rectangle {
         spacing: 10
 
         Icon {
+            visible: Audio.listening
+            text: Audio.micMuted ? "mic_off" : "mic"
+            fill: 1
+            color: Audio.micMuted ? Theme.c.onSurfaceVariant : Theme.c.error
+        }
+
+        Icon {
             text: Net.icon
             color: Net.online ? Theme.c.onSurface : Theme.c.onSurfaceVariant
         }
