@@ -13,6 +13,7 @@ import qs.modules.wallpaper
 import qs.modules.launcher
 import qs.modules.notifications
 import qs.modules.osd
+import qs.modules.snap
 import qs.modules.dashboard
 import qs.modules.session
 import qs.modules.lock
@@ -65,6 +66,7 @@ ShellRoot {
     Kickoff {}
     Dashboard {}
     Quick {}
+    Snap {}
     Picker {}
     Session {}
     Wifi {}

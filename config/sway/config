@@ -51,6 +51,7 @@ bindsym $mod+a exec $qs panel toggle dashboard
 bindsym $mod+w exec $qs panel toggle walls
 bindsym $mod+Escape exec $qs panel toggle session
 bindsym $mod+n exec $qs notifications dnd
+bindsym $mod+z exec $qs panel toggle snap
 bindsym $mod+Shift+n exec $qs notifications clear
 bindsym $mod+Ctrl+l exec $qs lock lock
 bindsym $mod+Shift+t exec $igris mode

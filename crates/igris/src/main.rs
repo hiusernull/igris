@@ -11,6 +11,7 @@ mod palette;
 mod paths;
 mod pick;
 mod probe;
+mod snap;
 mod render;
 mod sddm;
 mod style;
@@ -49,7 +50,8 @@ helpers the shell calls:
   run <dir> <command...>  run with no stdin from a directory
   focus <app_id> <command...>  focus a window or start the app
   term <command...>       run in a held terminal
-  reveal <dir>            create and open a folder";
+  reveal <dir>            create and open a folder
+  snap <x> <y> <w> <h>    float the focused window into a screen zone (fractions), or snap tile";
 
 fn mode(arg: Option<&String>, current: Mode) -> Result<Mode, String> {
     match arg {
@@ -117,6 +119,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "focus" => failed(launch::focus(arg(1), rest(2))),
         "term" => failed(launch::term(rest(1))),
         "reveal" => failed(launch::reveal(arg(1))),
+        "snap" => snap::run(rest(1)),
         _ => return None,
     })
 }

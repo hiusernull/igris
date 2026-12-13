@@ -8,6 +8,10 @@ pub fn run(command: &str) -> Result<String, String> {
     request(0, command)
 }
 
+pub fn workspaces() -> Result<String, String> {
+    request(1, "")
+}
+
 pub fn fx() -> bool {
     request(7, "").is_ok_and(|reply| reply.contains("swayfx"))
 }

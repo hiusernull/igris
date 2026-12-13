@@ -32,6 +32,7 @@ const labels = {
     "Notifications clear": "Clear notifications",
     "Walls": "Wallpapers",
     "Keys": "Keyboard shortcuts",
+    "Snap": "Snap layouts",
     "Pick": "Pick a color",
     "Foot": "Terminal",
     "Workspace back_and_forth": "Previous workspace",
