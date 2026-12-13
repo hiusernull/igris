@@ -43,7 +43,10 @@ impl State {
     pub fn load(paths: &Paths) -> Self {
         let seed = read(&paths.state.join("seed"))
             .and_then(|text| {
-                let parts: Vec<f32> = text.split_whitespace().filter_map(|v| v.parse().ok()).collect();
+                let parts: Vec<f32> = text
+                    .split_whitespace()
+                    .filter_map(|v| v.parse().ok())
+                    .collect();
                 (parts.len() == 3).then(|| Oklch::new(parts[0], parts[1], parts[2]))
             })
             .unwrap_or(palette::FALLBACK);
@@ -71,7 +74,10 @@ impl State {
             let hex = rgb.hex();
             json.push(format!("    {}: {}", quote(name), quote(&hex)));
             vars.insert(format!("{name}.strip"), hex[1..].to_string());
-            vars.insert(format!("{name}.rgb"), format!("{}, {}, {}", rgb.0, rgb.1, rgb.2));
+            vars.insert(
+                format!("{name}.rgb"),
+                format!("{}, {}, {}", rgb.0, rgb.1, rgb.2),
+            );
             vars.insert(name.clone(), hex);
         }
 
@@ -83,7 +89,9 @@ impl State {
             if !path.is_file() {
                 continue;
             }
-            let Some(name) = path.file_name() else { continue };
+            let Some(name) = path.file_name() else {
+                continue;
+            };
             let text = fs::read_to_string(&path)
                 .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
             write(&paths.generated.join(name), &render::fill(&text, &vars))?;

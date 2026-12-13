@@ -12,7 +12,9 @@ pub fn run(command: &str) -> Result<String, String> {
     message.extend_from_slice(&(command.len() as u32).to_le_bytes());
     message.extend_from_slice(&0u32.to_le_bytes());
     message.extend_from_slice(command.as_bytes());
-    stream.write_all(&message).map_err(|e| format!("sway: {e}"))?;
+    stream
+        .write_all(&message)
+        .map_err(|e| format!("sway: {e}"))?;
     let mut header = [0u8; 14];
     stream
         .read_exact(&mut header)

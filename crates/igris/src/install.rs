@@ -24,7 +24,8 @@ fn link(source: &Path, target: &Path) -> Result<(), String> {
         println!("backup  {}", backup.display());
     }
     if let Some(parent) = target.parent() {
-        fs::create_dir_all(parent).map_err(|e| format!("cannot create {}: {e}", parent.display()))?;
+        fs::create_dir_all(parent)
+            .map_err(|e| format!("cannot create {}: {e}", parent.display()))?;
     }
     symlink(source, target).map_err(|e| format!("cannot link {}: {e}", target.display()))?;
     println!("link    {} -> {}", target.display(), source.display());
@@ -93,15 +94,26 @@ pub fn run(paths: &Paths) -> Result<(), String> {
         (root.join("config/nvim"), config.join("nvim")),
         (root.join("config/fastfetch"), config.join("fastfetch")),
         (root.join("shell"), config.join("quickshell/igris")),
-        (root.join("config/systemd/igris.service"), config.join("systemd/user/igris.service")),
-        (paths.generated.join("gtk.css"), config.join("gtk-3.0/gtk.css")),
-        (paths.generated.join("gtk.css"), config.join("gtk-4.0/gtk.css")),
+        (
+            root.join("config/systemd/igris.service"),
+            config.join("systemd/user/igris.service"),
+        ),
+        (
+            paths.generated.join("gtk.css"),
+            config.join("gtk-3.0/gtk.css"),
+        ),
+        (
+            paths.generated.join("gtk.css"),
+            config.join("gtk-4.0/gtk.css"),
+        ),
     ];
     for (source, target) in &links {
         link(source, target)?;
     }
     binary(paths)?;
-    let _ = Command::new("systemctl").args(["--user", "daemon-reload"]).status();
+    let _ = Command::new("systemctl")
+        .args(["--user", "daemon-reload"])
+        .status();
     println!("done    reload sway with super+shift+c");
     Ok(())
 }
