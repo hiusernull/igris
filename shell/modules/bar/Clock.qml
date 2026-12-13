@@ -30,6 +30,24 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
     }
 
+    Rectangle {
+        visible: Notifs.unread > 0 && !Settings.dnd
+        width: 18
+        height: 18
+        radius: 9
+        color: Theme.c.primary
+        anchors.verticalCenter: parent.verticalCenter
+
+        Text {
+            anchors.centerIn: parent
+            text: Math.min(Notifs.unread, 9)
+            color: Theme.c.onPrimary
+            font.family: Theme.font.mono
+            font.pixelSize: 10
+            font.bold: true
+        }
+    }
+
     Icon {
         visible: Settings.dnd
         text: "do_not_disturb_on"

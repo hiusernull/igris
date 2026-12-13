@@ -13,7 +13,10 @@ Overlay {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 760
             height: layout.implicitHeight + Theme.size.pad * 2
-            Component.onCompleted: Stats.users++
+            Component.onCompleted: {
+                Stats.users++;
+                Notifs.unread = 0;
+            }
             Component.onDestruction: Stats.users--
 
             Column {

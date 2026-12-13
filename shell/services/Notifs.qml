@@ -11,6 +11,7 @@ Singleton {
 
     readonly property var history: server.trackedNotifications.values
     property list<Notification> popups: []
+    property int unread: 0
 
     function hide(notification) {
         popups = popups.filter(n => n !== notification);
@@ -20,6 +21,7 @@ Singleton {
         for (const n of history.slice())
             n.dismiss();
         popups = [];
+        unread = 0;
     }
 
     NotificationServer {
@@ -34,6 +36,8 @@ Singleton {
 
         onNotification: notification => {
             notification.tracked = true;
+            if (!notification.transient && Panels.open !== "dashboard")
+                root.unread++;
             notification.closed.connect(() => root.hide(notification));
             if (!Settings.dnd || notification.urgency === NotificationUrgency.Critical)
                 root.popups = [notification, ...root.popups].slice(0, 4);
