@@ -8,6 +8,7 @@ Singleton {
     id: root
 
     property string layout: "…"
+    property var names: []
     property int users: 0
     readonly property string short: {
         const known = { Turkish: "TR", English: "EN", German: "DE", French: "FR", Russian: "RU", Spanish: "ES", Italian: "IT", Arabic: "AR", Azerbaijani: "AZ" };
@@ -17,6 +18,11 @@ Singleton {
 
     function refresh() {
         query.running = true;
+    }
+
+    function use(index) {
+        Quickshell.execDetached(["swaymsg", "input type:keyboard xkb_switch_layout " + index]);
+        later.restart();
     }
 
     function next() {
@@ -40,6 +46,7 @@ Singleton {
                 try {
                     const board = JSON.parse(text).find(i => i.type === "keyboard" && i.xkb_active_layout_name);
                     root.layout = board ? board.xkb_active_layout_name : "Unknown";
+                    root.names = board?.xkb_layout_names ?? [];
                 } catch (e) {
                     root.layout = "Unknown";
                 }
