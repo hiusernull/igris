@@ -1,5 +1,6 @@
 mod capture;
 mod clip;
+mod clock;
 mod color;
 mod defaults;
 mod doctor;
@@ -9,6 +10,7 @@ mod hide;
 mod install;
 mod json;
 mod launch;
+mod layouts;
 mod outputs;
 mod palette;
 mod paths;
@@ -68,6 +70,9 @@ helpers the shell calls:
   outputs save            keep the current display layout for the next session
   defaults [set <kind> <app>]
                           show or choose default apps (browser, mail, music, video, photos, text, files)
+  clock [zones | zone <name> | sync on|off]
+                          show or change the time zone and time sync
+  layouts [set <codes>]   show or choose keyboard layouts, such as tr,us
   startup [set <id> on|off]
                           list or switch apps that start with the session
   procs [watch <ms>|end <pid>...]
@@ -147,6 +152,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "raise" => windows::raise(rest(1)),
         "procs" => procs::run(rest(1)),
         "files" => files::run(rest(1)),
+        "clock" => clock::run(rest(1)),
         _ => return None,
     })
 }
@@ -162,6 +168,7 @@ fn execute(args: &[String]) -> Result<(), String> {
         Some("outputs") => outputs::run(&paths, &args[1..]),
         Some("defaults") => defaults::run(&paths.config, &args[1..]),
         Some("startup") => startup::run(&paths.config, &args[1..]),
+        Some("layouts") => layouts::run(&paths, &args[1..]),
         Some("install") => {
             install::run(&paths)?;
             if state.wallpaper.is_empty()

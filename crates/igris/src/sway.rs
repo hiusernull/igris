@@ -20,6 +20,10 @@ pub fn outputs() -> Result<String, String> {
     request(3, "")
 }
 
+pub fn inputs() -> Result<String, String> {
+    request(100, "")
+}
+
 pub fn fx() -> bool {
     request(7, "").is_ok_and(|reply| reply.contains("swayfx"))
 }
