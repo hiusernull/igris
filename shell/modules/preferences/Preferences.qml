@@ -135,13 +135,14 @@ Overlay {
 
                     Entry {
                         width: parent.width
-                        icon: "title"
-                        title: "Window title in the bar"
+                        icon: "vertical_align_bottom"
+                        title: "Bar at the bottom"
+                        detail: "Panels open above it, like a taskbar"
                         interactive: false
 
                         Switch {
-                            checked: Settings.windowTitle
-                            onToggled: value => Settings.windowTitle = value
+                            checked: Settings.barBottom
+                            onToggled: value => Settings.barBottom = value
                         }
                     }
 

@@ -26,7 +26,6 @@ Singleton {
     property alias weather: data.weather
     property alias wallpaperMinutes: data.wallpaperMinutes
     property alias weatherLocation: data.weatherLocation
-    property alias windowTitle: data.windowTitle
     property alias lockOnSleep: data.lockOnSleep
     property alias suspendMinutes: data.suspendMinutes
     property alias nightTemperature: data.nightTemperature
@@ -75,7 +74,6 @@ Singleton {
             property bool weather: true
             property int wallpaperMinutes: 0
             property string weatherLocation: ""
-            property bool windowTitle: true
             property bool lockOnSleep: true
             property int suspendMinutes: 0
             property int nightTemperature: 4000
