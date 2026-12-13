@@ -31,6 +31,92 @@ Singleton {
         { name: "Shortcuts", comment: "Every key binding", glyph: "keyboard", panel: "keys" },
         { name: "Power", comment: "Suspend, log out, restart or shut down", glyph: "power_settings_new", panel: "session" }
     ]
+    readonly property var pages: [
+        {
+            key: "home",
+            words: "home overview device recommended start ana sayfa",
+            name: "Home",
+            icon: "home"
+        },
+        {
+            key: "network",
+            words: "wifi wi-fi ethernet internet network ağ kablosuz",
+            name: "Network & internet",
+            icon: "wifi"
+        },
+        {
+            key: "bluetooth",
+            words: "bluetooth devices pair headphones mouse keyboard cihaz",
+            name: "Bluetooth & devices",
+            icon: "bluetooth"
+        },
+        {
+            key: "sound",
+            words: "sound volume audio microphone mic output input ses mikrofon",
+            name: "Sound",
+            icon: "volume_up"
+        },
+        {
+            key: "themes",
+            words: "design windows macos gnome kde dark light tema tasarım",
+            name: "Themes",
+            icon: "style"
+        },
+        {
+            key: "personalization",
+            words: "color colour wallpaper transparency opacity animations renk duvar saydamlık",
+            name: "Personalization",
+            icon: "palette"
+        },
+        {
+            key: "display",
+            words: "brightness night light screen scale ekran parlaklık",
+            name: "Display",
+            icon: "desktop_windows"
+        },
+        {
+            key: "time",
+            words: "clock date 24 hour saat tarih",
+            name: "Time & clock",
+            icon: "schedule"
+        },
+        {
+            key: "power",
+            words: "battery lock sleep idle suspend pil kilit uyku",
+            name: "Power & lock",
+            icon: "battery_full"
+        },
+        {
+            key: "notifications",
+            words: "dnd do not disturb bildirim",
+            name: "Notifications",
+            icon: "notifications"
+        },
+        {
+            key: "apps",
+            words: "apps pinned applications launcher results uygulama",
+            name: "Apps",
+            icon: "apps"
+        },
+        {
+            key: "weather",
+            words: "location city forecast hava konum",
+            name: "Weather",
+            icon: "partly_cloudy_day"
+        },
+        {
+            key: "storage",
+            words: "folders screenshots recordings klasör",
+            name: "Storage",
+            icon: "folder"
+        },
+        {
+            key: "about",
+            words: "version system doctor hakkında sürüm",
+            name: "About",
+            icon: "info"
+        }
+    ]
     readonly property var builtin: [
         { id: "igris-settings", name: "Settings", genericName: "Ayarlar", keywords: "settings preferences ayarlar tercihler themes temalar tasarım design control panel transparency saydamlık opacity", comment: "Themes, display, power, apps and more", glyph: "settings", panel: "preferences" },
         { id: "igris-themes", name: "Themes", genericName: "Temalar", keywords: "theme tema windows mac macos gnome kde design tasarım dark light karanlık aydınlık", comment: "Design style and colors", glyph: "style", panel: "preferences" }
