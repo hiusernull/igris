@@ -66,7 +66,7 @@ bindsym $mod+Shift+a exec $qs panel toggle audio
 bindsym $mod+Shift+r exec $qs record region
 bindsym $mod+Ctrl+r exec $qs record screen
 bindsym $mod+Shift+p exec igris pick
-bindsym $mod+slash exec $qs panel toggle keys
+bindsym $mod+F1 exec $qs panel toggle keys
 
 bindsym --locked XF86AudioRaiseVolume exec $qs audio up
 bindsym --locked XF86AudioLowerVolume exec $qs audio down
