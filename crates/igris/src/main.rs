@@ -38,8 +38,20 @@ fn mode(arg: Option<&String>, current: Mode) -> Result<Mode, String> {
 }
 
 fn paint(paths: &Paths, state: &mut State) -> Result<(), String> {
-    let file = paths.state.join("gradient.png");
     std::fs::create_dir_all(&paths.state).map_err(|e| e.to_string())?;
+    if let Ok(entries) = std::fs::read_dir(&paths.state) {
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            let name = name.to_string_lossy();
+            if name.starts_with("gradient") && name.ends_with(".png") {
+                let _ = std::fs::remove_file(entry.path());
+            }
+        }
+    }
+    let tag = state.seed.rgb().hex().trim_start_matches('#').to_string();
+    let file = paths
+        .state
+        .join(format!("gradient-{tag}-{}.png", state.mode.name()));
     gradient::write(state.seed, state.mode, &file)?;
     state.wallpaper = file.to_string_lossy().into_owned();
     state.apply(paths)?;
@@ -47,7 +59,11 @@ fn paint(paths: &Paths, state: &mut State) -> Result<(), String> {
 }
 
 fn painted(paths: &Paths, state: &State) -> bool {
-    state.wallpaper == paths.state.join("gradient.png").to_string_lossy()
+    let path = std::path::Path::new(&state.wallpaper);
+    path.parent() == Some(paths.state.as_path())
+        && path
+            .file_name()
+            .is_some_and(|n| n.to_string_lossy().starts_with("gradient"))
 }
 
 fn execute(args: &[String]) -> Result<(), String> {
