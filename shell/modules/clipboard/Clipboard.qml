@@ -76,7 +76,11 @@ Overlay {
                     Keys.onDownPressed: list.incrementCurrentIndex()
                     Keys.onUpPressed: list.decrementCurrentIndex()
                     Keys.onReturnPressed: panel.pick(panel.shown[list.currentIndex])
-                    Keys.onDeletePressed: {
+                    Keys.onDeletePressed: event => {
+                        if (search.cursorPosition < search.text.length) {
+                            event.accepted = false;
+                            return;
+                        }
                         const entry = panel.shown[list.currentIndex];
                         if (entry)
                             Clips.remove(entry);
