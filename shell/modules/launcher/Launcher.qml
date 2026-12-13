@@ -43,6 +43,15 @@ Overlay {
                 { name: "Power", comment: "Suspend, log out, restart or shut down", glyph: "power_settings_new", panel: "session" }
             ]
             readonly property bool start: mode === "apps" && input.text === ""
+            readonly property bool fluent: Settings.startStyle === "fluent"
+            readonly property var recommended: {
+                const apps = Launches.recent.slice(0, 3).map(r => {
+                    const app = panel.apps.find(a => a.id === r.id);
+                    return app ? { name: app.name, icon: app.icon, at: r.at, app } : null;
+                }).filter(r => r);
+                const files = Recent.files.map(f => ({ name: f.name, path: f.path, at: f.at }));
+                return apps.concat(files).sort((a, b) => b.at - a.at).slice(0, 6);
+            }
             property bool all: false
             readonly property var everything: apps.slice().sort((a, b) => a.name.localeCompare(b.name))
             readonly property var pinned: {
@@ -107,9 +116,14 @@ Overlay {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: Settings.barBottom ? parent.bottom : undefined
             y: Settings.barBottom ? 0 : parent.height * 0.12
-            width: 600
+            width: fluent ? 660 : 600
             height: column.implicitHeight + Theme.size.pad * 2
             focus: true
+            color: fluent ? Theme.alpha(Theme.c.surfaceContainer, 0.97) : Theme.c.surfaceContainerLow
+            radius: fluent ? 10 : Theme.size.radius + 6
+            border.width: fluent ? 1 : 0
+            border.color: Theme.alpha(Theme.c.outlineVariant, 0.8)
+            Component.onCompleted: Recent.refresh()
 
             Column {
                 id: column
@@ -282,7 +296,7 @@ Overlay {
                             width: column.width / 6
                             height: 88
                             radius: Theme.size.radius
-                            color: index === panel.index ? Theme.c.secondaryContainer : tileArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.06) : "transparent"
+                            color: index === panel.index ? (panel.fluent ? Theme.alpha(Theme.c.onSurface, 0.08) : Theme.c.secondaryContainer) : tileArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.06) : "transparent"
 
                             IconImage {
                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -313,7 +327,7 @@ Overlay {
                                 text: tile.modelData.name
                                 elide: Text.ElideRight
                                 font.pixelSize: Theme.font.small
-                                color: tile.index === panel.index ? Theme.c.onSecondaryContainer : Theme.c.onSurface
+                                color: tile.index === panel.index && !panel.fluent ? Theme.c.onSecondaryContainer : Theme.c.onSurface
                             }
 
                             MouseArea {
@@ -374,6 +388,90 @@ Overlay {
                     }
                 }
 
+                Item {
+                    visible: panel.fluent && panel.start && !panel.all && panel.recommended.length > 0
+                    width: parent.width
+                    height: 34
+
+                    Label {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 4
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 4
+                        text: "Recommended"
+                        font.weight: Font.DemiBold
+                    }
+                }
+
+                Grid {
+                    visible: panel.fluent && panel.start && !panel.all
+                    width: parent.width
+                    columns: 2
+
+                    Repeater {
+                        model: panel.fluent && panel.start && !panel.all ? panel.recommended : []
+
+                        Rectangle {
+                            id: pick
+
+                            required property var modelData
+
+                            width: column.width / 2
+                            height: 52
+                            radius: 6
+                            color: pickArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.06) : "transparent"
+
+                            IconImage {
+                                id: pickIcon
+
+                                anchors.left: parent.left
+                                anchors.leftMargin: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                implicitSize: 30
+                                asynchronous: true
+                                source: Quickshell.iconPath(pick.modelData.app ? pick.modelData.icon ?? "" : /\.(png|jpe?g|webp|gif)$/i.test(pick.modelData.name) ? "image-x-generic" : /\.(mp4|mkv|webm)$/i.test(pick.modelData.name) ? "video-x-generic" : /\.pdf$/i.test(pick.modelData.name) ? "application-pdf" : "text-x-generic", "text-x-generic")
+                            }
+
+                            Column {
+                                anchors.left: pickIcon.right
+                                anchors.right: parent.right
+                                anchors.leftMargin: 12
+                                anchors.rightMargin: 8
+                                anchors.verticalCenter: parent.verticalCenter
+
+                                Label {
+                                    width: parent.width
+                                    text: pick.modelData.name
+                                    elide: Text.ElideMiddle
+                                    font.pixelSize: Theme.font.small + 1
+                                }
+
+                                Label {
+                                    text: (pick.modelData.app ? "Opened " : "") + Recent.ago(pick.modelData.at)
+                                    font.pixelSize: Theme.font.small - 1
+                                    color: Theme.c.onSurfaceVariant
+                                }
+                            }
+
+                            MouseArea {
+                                id: pickArea
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    if (pick.modelData.app) {
+                                        panel.launch(pick.modelData.app);
+                                    } else {
+                                        Qt.openUrlExternally("file://" + pick.modelData.path);
+                                        Panels.close();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 Rectangle {
                     visible: Settings.barBottom
                     width: parent.width
@@ -419,11 +517,13 @@ Overlay {
                         spacing: 2
 
                         Button {
+                            visible: !panel.fluent
                             icon: "settings"
                             onClicked: Panels.toggle("preferences")
                         }
 
                         Button {
+                            visible: !panel.fluent
                             icon: "lock"
                             onClicked: {
                                 Panels.close();
@@ -432,6 +532,7 @@ Overlay {
                         }
 
                         Button {
+                            visible: !panel.fluent
                             icon: "bedtime"
                             onClicked: {
                                 Panels.close();

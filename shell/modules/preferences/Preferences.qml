@@ -314,6 +314,31 @@ Overlay {
                                 }
                             }
 
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "dashboard_customize"
+                                title: "Start menu style"
+                                detail: "Fluent adds Recommended files and apps"
+                                interactive: false
+
+                                Row {
+                                    spacing: 4
+
+                                    Repeater {
+                                        model: [["fluent", "Fluent"], ["igris", "Compact"]]
+
+                                        Button {
+                                            required property var modelData
+
+                                            text: modelData[1]
+                                            active: Settings.startStyle === modelData[0]
+                                            onClicked: Settings.startStyle = modelData[0]
+                                        }
+                                    }
+                                }
+                            }
+
                             Folder {
                                 width: parent.width
                                 icon: "wallpaper"
