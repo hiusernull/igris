@@ -12,6 +12,7 @@ mod palette;
 mod paths;
 mod pick;
 mod probe;
+mod procs;
 mod render;
 mod sddm;
 mod snap;
@@ -57,7 +58,9 @@ helpers the shell calls:
   windows                 list windows as JSON
   desktop show|new|close|restore
                           show the desktop, add or close a desktop, restore minimized windows
-  raise <app> <title>     focus a window, restoring it when minimized";
+  raise <app> <title>     focus a window, restoring it when minimized
+  procs [watch <ms>|end <pid>...]
+                          stream processes as JSON lines, or end processes";
 
 fn mode(arg: Option<&String>, current: Mode) -> Result<Mode, String> {
     match arg {
@@ -129,6 +132,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "windows" => windows::run(),
         "desktop" => windows::desktop(rest(1)),
         "raise" => windows::raise(rest(1)),
+        "procs" => procs::run(rest(1)),
         _ => return None,
     })
 }

@@ -1,0 +1,245 @@
+use crate::json::{self, Value, quote};
+use crate::sway;
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::fs;
+use std::io::Write;
+use std::process::Command;
+use std::thread;
+use std::time::Duration;
+
+#[derive(Debug, PartialEq)]
+pub struct Stat {
+    pub ppid: u32,
+    pub ticks: u64,
+    pub threads: u32,
+    pub kernel: bool,
+}
+
+pub fn parse_stat(text: &str) -> Option<Stat> {
+    let after = &text[text.rfind(')')? + 2..];
+    let fields: Vec<&str> = after.split_whitespace().collect();
+    let num = |i: usize| -> Option<u64> { fields.get(i)?.parse().ok() };
+    let flags = num(6)?;
+    Some(Stat {
+        ppid: num(1)? as u32,
+        ticks: num(11)? + num(12)?,
+        threads: num(17)? as u32,
+        kernel: flags & 0x0020_0000 != 0,
+    })
+}
+
+pub fn total_ticks(text: &str) -> u64 {
+    text.lines()
+        .find(|l| l.starts_with("cpu "))
+        .map(|l| {
+            l.split_whitespace()
+                .skip(1)
+                .filter_map(|v| v.parse::<u64>().ok())
+                .sum()
+        })
+        .unwrap_or(0)
+}
+
+fn meminfo() -> (u64, u64) {
+    let text = fs::read_to_string("/proc/meminfo").unwrap_or_default();
+    let field = |name: &str| -> u64 {
+        text.lines()
+            .find(|l| l.starts_with(name))
+            .and_then(|l| l.split_whitespace().nth(1)?.parse().ok())
+            .unwrap_or(0)
+            * 1024
+    };
+    let total = field("MemTotal:");
+    (total - field("MemAvailable:").min(total), total)
+}
+
+struct Proc {
+    pid: u32,
+    name: String,
+    stat: Stat,
+    rss: u64,
+}
+
+fn scan(page: u64) -> Vec<Proc> {
+    let mut out = Vec::new();
+    let Ok(dir) = fs::read_dir("/proc") else {
+        return out;
+    };
+    for entry in dir.flatten() {
+        let Some(pid) = entry
+            .file_name()
+            .to_str()
+            .and_then(|n| n.parse::<u32>().ok())
+        else {
+            continue;
+        };
+        let base = entry.path();
+        let Some(stat) = fs::read_to_string(base.join("stat"))
+            .ok()
+            .and_then(|t| parse_stat(&t))
+        else {
+            continue;
+        };
+        if stat.kernel {
+            continue;
+        }
+        let rss = fs::read_to_string(base.join("statm"))
+            .ok()
+            .and_then(|t| t.split_whitespace().nth(1)?.parse::<u64>().ok())
+            .unwrap_or(0)
+            * page;
+        let name = fs::read_to_string(base.join("comm"))
+            .unwrap_or_default()
+            .trim()
+            .to_string();
+        out.push(Proc {
+            pid,
+            name,
+            stat,
+            rss,
+        });
+    }
+    out
+}
+
+fn window_pids() -> HashSet<u32> {
+    let mut pids = HashSet::new();
+    fn walk(node: &Value, pids: &mut HashSet<u32>) {
+        let pid = node.num("pid");
+        if pid > 0.0 {
+            pids.insert(pid as u32);
+        }
+        for child in node.list("nodes").iter().chain(node.list("floating_nodes")) {
+            walk(child, pids);
+        }
+    }
+    if let Some(tree) = sway::tree().ok().and_then(|t| json::parse(&t)) {
+        walk(&tree, &mut pids);
+    }
+    pids
+}
+
+#[derive(Default)]
+struct Group {
+    pids: Vec<u32>,
+    ticks: u64,
+    rss: u64,
+    threads: u32,
+    app: bool,
+}
+
+fn frame(previous: &mut HashMap<u32, u64>, last_total: &mut u64, page: u64) -> String {
+    let total = total_ticks(&fs::read_to_string("/proc/stat").unwrap_or_default());
+    let span = total.saturating_sub(*last_total).max(1) as f64;
+    let procs = scan(page);
+    let windows = window_pids();
+    let mut groups: BTreeMap<String, Group> = BTreeMap::new();
+    let mut seen = HashMap::new();
+    let mut busy = 0u64;
+    for p in &procs {
+        let delta = previous
+            .get(&p.pid)
+            .map_or(0, |before| p.stat.ticks.saturating_sub(*before));
+        seen.insert(p.pid, p.stat.ticks);
+        busy += delta;
+        let group = groups.entry(p.name.clone()).or_default();
+        group.pids.push(p.pid);
+        group.ticks += delta;
+        group.rss += p.rss;
+        group.threads += p.stat.threads;
+        group.app |= windows.contains(&p.pid);
+    }
+    let first = *last_total == 0;
+    *previous = seen;
+    *last_total = total;
+    let (used, memory) = meminfo();
+    let rows: Vec<String> = groups
+        .iter()
+        .map(|(name, g)| {
+            let cpu = if first { 0.0 } else { g.ticks as f64 / span * 100.0 };
+            let pids: Vec<String> = g.pids.iter().map(u32::to_string).collect();
+            format!(
+                "{{\"name\":{},\"pids\":[{}],\"cpu\":{:.1},\"memory\":{},\"threads\":{},\"app\":{}}}",
+                quote(name),
+                pids.join(","),
+                cpu,
+                g.rss,
+                g.threads,
+                g.app
+            )
+        })
+        .collect();
+    let cpu = if first {
+        0.0
+    } else {
+        busy as f64 / span * 100.0
+    };
+    format!(
+        "{{\"cpu\":{:.1},\"used\":{},\"memory\":{},\"count\":{},\"groups\":[{}]}}",
+        cpu,
+        used,
+        memory,
+        procs.len(),
+        rows.join(",")
+    )
+}
+
+pub fn run(args: &[String]) -> Result<(), String> {
+    match args.first().map(String::as_str) {
+        Some("end") => {
+            let pids: Vec<&String> = args[1..]
+                .iter()
+                .filter(|p| p.parse::<u32>().is_ok())
+                .collect();
+            if pids.is_empty() {
+                return Err("usage: igris procs end <pid>...".into());
+            }
+            Command::new("kill")
+                .args(pids)
+                .status()
+                .map_err(|e| format!("kill: {e}"))?;
+            Ok(())
+        }
+        Some("watch") | None => {
+            let every = args
+                .get(1)
+                .and_then(|v| v.parse::<u64>().ok())
+                .unwrap_or(1500);
+            let page = 4096;
+            let mut previous = HashMap::new();
+            let mut total = 0;
+            let mut out = std::io::stdout();
+            loop {
+                let line = frame(&mut previous, &mut total, page);
+                if writeln!(out, "{line}").and_then(|_| out.flush()).is_err() {
+                    return Ok(());
+                }
+                if args.first().is_none() {
+                    return Ok(());
+                }
+                thread::sleep(Duration::from_millis(every));
+            }
+        }
+        _ => Err("usage: igris procs [watch <ms> | end <pid>...]".into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_proc_stat_with_spaces_in_the_name() {
+        let line = "42 (Web Content) S 7 42 42 0 -1 4194560 10 0 0 0 150 50 0 0 20 0 12 0 100 1000 300 18446744073709551615";
+        let stat = parse_stat(line).unwrap();
+        assert_eq!(stat.ppid, 7);
+        assert_eq!(stat.ticks, 200);
+        assert_eq!(stat.threads, 12);
+        assert!(!stat.kernel);
+    }
+
+    #[test]
+    fn sums_total_cpu_ticks() {
+        assert_eq!(total_ticks("cpu  1 2 3 4\ncpu0 1 1 1 1\n"), 10);
+    }
+}
