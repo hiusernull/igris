@@ -1,12 +1,16 @@
+mod capture;
+mod clip;
 mod color;
 mod defaults;
 mod doctor;
 mod gradient;
 mod hide;
 mod install;
+mod launch;
 mod palette;
 mod paths;
 mod pick;
+mod probe;
 mod render;
 mod sddm;
 mod sway;
@@ -33,7 +37,17 @@ commands:
   restore                 show the saved wallpaper, used at login
   scheme                  print the current scheme path
   doctor                  check tools and fonts the desktop uses
-  sddm                    stage a login screen theme in the current colors";
+  sddm                    stage a login screen theme in the current colors
+
+helpers the shell calls:
+  shot <file> region|window|screen [rects|output]
+  record <file> region|screen [output]
+  clip decode <id> <file> | copy <id> | delete <line>
+  sensors | top cpu|memory | recent
+  run <dir> <command...>  run with no stdin from a directory
+  focus <app_id> <command...>  focus a window or start the app
+  term <command...>       run in a held terminal
+  reveal <dir>            create and open a folder";
 
 fn mode(arg: Option<&String>, current: Mode) -> Result<Mode, String> {
     match arg {
@@ -71,7 +85,44 @@ fn painted(paths: &Paths, state: &State) -> bool {
             .is_some_and(|n| n.to_string_lossy().starts_with("gradient"))
 }
 
+fn helper(args: &[String]) -> Option<Result<(), String>> {
+    let arg = |i: usize| args.get(i).map(String::as_str).unwrap_or("");
+    let rest = |i: usize| args.get(i..).unwrap_or(&[]);
+    let failed = |message: String| {
+        if message.is_empty() {
+            Ok(())
+        } else {
+            Err(message)
+        }
+    };
+    Some(match arg(0) {
+        "clip" => clip::run(rest(1)),
+        "sensors" => {
+            probe::sensors();
+            Ok(())
+        }
+        "top" => {
+            probe::top(arg(1));
+            Ok(())
+        }
+        "recent" => {
+            probe::recent(std::path::Path::new(
+                &std::env::var("HOME").unwrap_or_default(),
+            ));
+            Ok(())
+        }
+        "run" => failed(launch::run(arg(1), rest(2))),
+        "focus" => failed(launch::focus(arg(1), rest(2))),
+        "term" => failed(launch::term(rest(1))),
+        "reveal" => failed(launch::reveal(arg(1))),
+        _ => return None,
+    })
+}
+
 fn execute(args: &[String]) -> Result<(), String> {
+    if let Some(result) = helper(args) {
+        return result;
+    }
     let paths = Paths::detect()?;
     let mut state = State::load(&paths);
     match args.first().map(String::as_str) {
@@ -163,6 +214,12 @@ fn execute(args: &[String]) -> Result<(), String> {
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let arg = |i: usize| args.get(i).map(String::as_str).unwrap_or("");
+    match arg(0) {
+        "shot" => return capture::shot(arg(1), arg(2), arg(3)),
+        "record" => return capture::record(arg(1), arg(2), arg(3)),
+        _ => {}
+    }
     match execute(&args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
