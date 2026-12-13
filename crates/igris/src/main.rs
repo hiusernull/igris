@@ -69,6 +69,7 @@ helpers the shell calls:
   locate <app id>         open the folder holding an app's desktop entry
   files <query> [limit]   find files and folders in the home folder by name
   outputs save            keep the current display layout for the next session
+  outputs project <mode>  show on pc, extend or second display only
   defaults [set <kind> <app>]
                           show or choose default apps (browser, mail, music, video, photos, text, files)
   clock [zones | zone <name> | sync on|off]
