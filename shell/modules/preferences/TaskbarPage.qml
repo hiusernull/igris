@@ -1,0 +1,79 @@
+import QtQuick
+import qs.theme
+import qs.components
+import qs.services
+
+Column {
+    id: root
+
+    spacing: 6
+
+    Label {
+        bottomPadding: 4
+        text: "Taskbar items"
+        font.weight: Font.DemiBold
+    }
+
+    Entry {
+        width: root.width
+        card: true
+        icon: "search"
+        title: "Search"
+
+        Choice {
+            options: ["Hide", "Search icon only", "Search box"]
+            current: Settings.taskbarSearch
+            onPicked: index => Settings.taskbarSearch = index
+        }
+    }
+
+    Repeater {
+        model: [["view_carousel", "Task view", "taskbarView"], ["partly_cloudy_day", "Widgets", "weather"], ["monitoring", "Usage meters", "meters"]]
+
+        Entry {
+            required property var modelData
+
+            width: root.width
+            card: true
+            icon: modelData[0]
+            title: modelData[1]
+
+            Switch {
+                checked: Settings[parent.parent.modelData[2]]
+                onToggled: value => Settings[parent.parent.modelData[2]] = value
+            }
+        }
+    }
+
+    Label {
+        topPadding: 8
+        bottomPadding: 4
+        text: "Taskbar behaviors"
+        font.weight: Font.DemiBold
+    }
+
+    Entry {
+        width: root.width
+        card: true
+        icon: "vertical_align_bottom"
+        title: "Taskbar alignment"
+
+        Choice {
+            options: ["Left", "Center"]
+            current: Settings.taskbarLeft ? 0 : 1
+            onPicked: index => Settings.taskbarLeft = index === 0
+        }
+    }
+
+    Entry {
+        width: root.width
+        card: true
+        icon: "desktop_windows"
+        title: "Select the far corner of the taskbar to show the desktop"
+
+        Switch {
+            checked: Settings.taskbarCorner
+            onToggled: value => Settings.taskbarCorner = value
+        }
+    }
+}

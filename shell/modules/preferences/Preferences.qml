@@ -23,7 +23,9 @@ Overlay {
             function follow() {
                 if (Panels.page === "")
                     return;
-                page = Panels.page;
+                const parts = Panels.page.split("/");
+                page = parts[0];
+                sub = parts[1] ?? "";
                 Panels.page = "";
             }
 
@@ -736,10 +738,29 @@ Overlay {
                             }
                         }
 
+                        TaskbarPage {
+                            width: parent.width
+                            visible: window.page === "personalization" && window.sub === "Taskbar"
+                        }
+
                         Column {
                             width: parent.width
                             spacing: 6
-                            visible: window.page === "personalization"
+                            visible: window.page === "personalization" && window.sub === ""
+
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "window"
+                                title: "Taskbar"
+                                detail: "Taskbar items, taskbar behaviors"
+                                onClicked: window.sub = "Taskbar"
+
+                                Icon {
+                                    name: "chevron_right"
+                                    size: 16
+                                }
+                            }
 
                             Entry {
                                 width: parent.width

@@ -149,10 +149,23 @@ PanelWindow {
         }
     }
 
+    MouseArea {
+        anchors.fill: parent
+        z: -1
+        acceptedButtons: Qt.RightButton
+        onClicked: mouse => {
+            Panels.target = "taskbar";
+            Panels.at = mouse.x;
+            Panels.toggle("winx");
+        }
+    }
+
     Row {
-        anchors.centerIn: root.dock ? undefined : parent
-        anchors.left: root.dock ? parent.left : undefined
-        anchors.leftMargin: 6
+        readonly property bool start: root.dock || Settings.taskbarLeft
+
+        anchors.centerIn: start ? undefined : parent
+        anchors.left: start ? parent.left : undefined
+        anchors.leftMargin: Settings.taskbarLeft && !root.dock && left.visible ? left.width + 12 : 6
         anchors.verticalCenter: parent.verticalCenter
         spacing: 4
 
@@ -160,6 +173,7 @@ PanelWindow {
             open: Panels.open === "launcher"
             onClicked: root.toggle("launcher")
             onRightClicked: {
+                Panels.target = null;
                 Panels.at = mapToItem(null, 0, 0).x;
                 Panels.toggle("winx");
             }
@@ -174,9 +188,9 @@ PanelWindow {
         }
 
         Slot {
-            visible: !root.dock
+            visible: !root.dock && Settings.taskbarSearch > 0
             onClicked: Panels.search("")
-            pad: 12
+            pad: Settings.taskbarSearch === 2 ? 12 : 10
 
             Row {
                 anchors.verticalCenter: parent.verticalCenter
@@ -190,7 +204,7 @@ PanelWindow {
 
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: root.width > 1300
+                    visible: root.width > 1300 && Settings.taskbarSearch === 2
                     text: "Search"
                     color: Theme.c.onSurfaceVariant
                     rightPadding: 40
@@ -201,6 +215,7 @@ PanelWindow {
         Slot {
             id: viewSlot
 
+            visible: Settings.taskbarView
             pad: 10
             open: Panels.open === "taskview"
             onClicked: root.toggle("taskview")
@@ -252,7 +267,8 @@ PanelWindow {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: 8
+        width: Settings.taskbarCorner ? 8 : 0
+        visible: Settings.taskbarCorner
         color: peekDesk.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
 
         Rectangle {

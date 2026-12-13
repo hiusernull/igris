@@ -15,6 +15,10 @@ Singleton {
     property alias pinned: data.pinned
     property alias taskbar: data.taskbar
     property alias meters: data.meters
+    property alias taskbarSearch: data.taskbarSearch
+    property alias taskbarView: data.taskbarView
+    property alias taskbarLeft: data.taskbarLeft
+    property alias taskbarCorner: data.taskbarCorner
     property alias showDate: data.showDate
     property alias lockMinutes: data.lockMinutes
     property alias screenOffMinutes: data.screenOffMinutes
@@ -88,6 +92,10 @@ Singleton {
             property int suspendMinutes: 0
             property int nightTemperature: 4000
             property bool nightScheduled: false
+            property int taskbarSearch: 2
+            property bool taskbarView: true
+            property bool taskbarLeft: false
+            property bool taskbarCorner: true
         }
     }
 }

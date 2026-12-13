@@ -21,10 +21,10 @@ Overlay {
         focus: true
 
         Panel {
-            x: Math.max(0, Math.min(parent.width - width, Panels.at > 0 ? Panels.at - 24 : parent.width / 2 - 300))
+            x: Math.max(0, Math.min(parent.width - width, Panels.at > 0 ? Panels.at - (Panels.target === "taskbar" ? 100 : 24) : parent.width / 2 - 300))
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 12
-            width: 248
+            width: Panels.target === "taskbar" ? 200 : 248
             height: column.implicitHeight + 12
 
             Column {
@@ -35,7 +35,21 @@ Overlay {
                 width: parent.width - 8
 
                 Repeater {
-                    model: [["apps", "Installed apps", () => Panels.settings("apps")], ["power_settings_new", "Power Options", () => Panels.settings("power")], ["info", "System", () => Panels.settings("about")], ["wifi", "Network Connections", () => Panels.settings("network")], ["storage", "Disk Management", () => Panels.settings("storage")], null, ["terminal", "Terminal", () => Quickshell.execDetached(["footclient"])], ["monitoring", "Task Manager", () => Panels.toggle("taskmgr")], ["settings", "Settings", () => Panels.settings("home")], ["folder", "File Explorer", () => Quickshell.execDetached(["xdg-open", Quickshell.env("HOME")])], ["search", "Search", () => Panels.toggle("launcher")], ["open_in_new", "Run", () => Panels.search(">")], null]
+                    model: Panels.target === "taskbar" ? [["monitoring", "Task Manager", () => Panels.toggle("taskmgr")], ["settings", "Taskbar settings", () => Panels.settings("personalization/Taskbar")]] : []
+
+                    delegate: Entry {
+                        required property var modelData
+
+                        width: column.width
+                        implicitHeight: 32
+                        icon: modelData[0]
+                        title: modelData[1]
+                        onClicked: scope.run(modelData[2])
+                    }
+                }
+
+                Repeater {
+                    model: Panels.target === "taskbar" ? [] : [["apps", "Installed apps", () => Panels.settings("apps")], ["power_settings_new", "Power Options", () => Panels.settings("power")], ["info", "System", () => Panels.settings("about")], ["wifi", "Network Connections", () => Panels.settings("network")], ["storage", "Disk Management", () => Panels.settings("storage")], null, ["terminal", "Terminal", () => Quickshell.execDetached(["footclient"])], ["monitoring", "Task Manager", () => Panels.toggle("taskmgr")], ["settings", "Settings", () => Panels.settings("home")], ["folder", "File Explorer", () => Quickshell.execDetached(["xdg-open", Quickshell.env("HOME")])], ["search", "Search", () => Panels.toggle("launcher")], ["open_in_new", "Run", () => Panels.search(">")], null]
 
                     delegate: Item {
                         id: row
@@ -64,6 +78,7 @@ Overlay {
                 }
 
                 Entry {
+                    visible: Panels.target !== "taskbar"
                     width: parent.width
                     implicitHeight: 32
                     icon: "logout"
@@ -91,6 +106,7 @@ Overlay {
                 }
 
                 Entry {
+                    visible: Panels.target !== "taskbar"
                     width: parent.width
                     implicitHeight: 32
                     icon: "desktop_windows"
