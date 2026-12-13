@@ -52,6 +52,8 @@ const glyphs = {
     "colorize": [58878, 58891],
     "construction": [63681, 63705],
     "content_copy": [62252, 62252],
+    "laptop": [62660, 62670],
+    "splitscreen": [60257, 60266],
     "content_paste": [62166, 62166],
     "content_paste_search": [62168, 62168],
     "contrast": [62268, 62268],

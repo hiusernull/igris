@@ -90,6 +90,7 @@ ShellRoot {
     Overflow {}
     Jump {}
     Links {}
+    Project {}
     TaskManager {}
     Picker {}
 
