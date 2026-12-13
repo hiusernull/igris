@@ -8,9 +8,9 @@ Rectangle {
     id: root
 
     implicitWidth: row.implicitWidth + 20
-    implicitHeight: 32
-    radius: Theme.size.round
-    color: Panels.open === "dashboard" ? Theme.alpha(Theme.c.onSurface, 0.12) : area.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+    implicitHeight: 40
+    radius: 6
+    color: Panels.open === "center" ? Theme.alpha(Theme.c.onSurface, 0.12) : area.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
 
     SystemClock {
         id: clock
@@ -86,6 +86,6 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-        onClicked: mouse => mouse.button === Qt.MiddleButton ? Settings.dnd = !Settings.dnd : Panels.toggle("dashboard")
+        onClicked: mouse => mouse.button === Qt.MiddleButton ? Settings.dnd = !Settings.dnd : Panels.toggle("center")
     }
 }

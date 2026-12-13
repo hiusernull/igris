@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Bluetooth
 import qs.theme
 import qs.components
 import qs.services
@@ -9,6 +10,11 @@ PanelWindow {
     id: root
 
     required property ShellScreen modelData
+    readonly property int size: Theme.size.bar + Theme.size.gap
+
+    function toggle(name) {
+        Panels.toggle(name);
+    }
 
     screen: modelData
     anchors {
@@ -17,8 +23,8 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: Theme.size.bar + Theme.size.gap
-    exclusiveZone: Theme.size.bar + Theme.size.gap
+    implicitHeight: size
+    exclusiveZone: size
     color: "transparent"
     WlrLayershell.namespace: "igris-bar"
     WlrLayershell.layer: WlrLayer.Top
@@ -31,138 +37,354 @@ PanelWindow {
     Component.onCompleted: Keyboard.users++
     Component.onDestruction: Keyboard.users--
 
-    Item {
+    Rectangle {
         anchors.fill: parent
-        anchors.topMargin: Settings.barBottom ? 0 : Theme.size.gap
-        anchors.bottomMargin: Settings.barBottom ? Theme.size.gap : 0
-        anchors.leftMargin: Theme.size.gap
-        anchors.rightMargin: Theme.size.gap
+        color: Theme.alpha(Theme.c.surfaceContainer, 0.96)
 
-        Island {
+        Rectangle {
             anchors.left: parent.left
-            height: Theme.size.bar
-            width: glance.implicitWidth + 8
-            radius: Theme.size.round
-            visible: root.width > 900
+            anchors.right: parent.right
+            anchors.top: Settings.barBottom ? parent.top : undefined
+            anchors.bottom: Settings.barBottom ? undefined : parent.bottom
+            height: 1
+            color: Theme.alpha(Theme.c.outlineVariant, 0.7)
+        }
+    }
 
-            Glance {
-                id: glance
+    Row {
+        id: left
 
-                anchors.centerIn: parent
+        anchors.left: parent.left
+        anchors.leftMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 2
+        visible: root.width > 1000
+        Component.onCompleted: {
+            Stats.users++;
+            Weather.refresh();
+        }
+        Component.onDestruction: Stats.users--
+
+        Slot {
+            visible: Settings.weather && Weather.ready
+            open: Panels.open === "dashboard"
+            onClicked: root.toggle("dashboard")
+
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Weather.icon
+                    size: 26
+                    fill: 1
+                    color: Theme.c.tertiary
+                }
+
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    Label {
+                        text: Weather.temperature + "°C"
+                        font.weight: Font.DemiBold
+                    }
+
+                    Label {
+                        text: Weather.condition
+                        font.pixelSize: Theme.font.small
+                        color: Theme.c.onSurfaceVariant
+                    }
+                }
             }
         }
 
-        Island {
-            anchors.centerIn: parent
-            height: Theme.size.bar
-            width: center.implicitWidth + 8
-            radius: Theme.size.round
+        Slot {
+            onClicked: Quickshell.execDetached(["sh", "-c", "footclient btop || foot btop"])
 
             Row {
-                id: center
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 12
 
-                anchors.centerIn: parent
+                Meter {
+                    icon: "speed"
+                    name: "CPU"
+                    value: Stats.cpu
+                    reading: Math.round(Stats.cpu * 100) + "%"
+                }
+
+                Meter {
+                    icon: "memory_alt"
+                    name: "RAM"
+                    value: Stats.memory
+                    reading: Math.round(Stats.memory * 100) + "%"
+                }
+
+                Meter {
+                    visible: Stats.temperature > 0
+                    icon: "thermostat"
+                    name: "TEMP"
+                    value: Stats.temperature / 100
+                    reading: Math.round(Stats.temperature) + "°"
+                }
+            }
+        }
+    }
+
+    Row {
+        anchors.centerIn: parent
+        spacing: 4
+
+        Slot {
+            open: Panels.open === "launcher"
+            onClicked: root.toggle("launcher")
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "cloud"
+                size: 26
+                fill: 1
+                color: Theme.c.primary
+            }
+        }
+
+        Slot {
+            onClicked: Panels.search("")
+            pad: 12
+
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "search"
+                    size: 20
+                }
+
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.width > 1300
+                    text: "Search"
+                    color: Theme.c.onSurfaceVariant
+                    rightPadding: 40
+                }
+            }
+        }
+
+        Slot {
+            pad: 8
+
+            Workspaces {
+                anchors.verticalCenter: parent.verticalCenter
+                screen: root.modelData
+            }
+        }
+
+        Tasks {
+            anchors.verticalCenter: parent.verticalCenter
+        }
+    }
+
+    Row {
+        anchors.right: parent.right
+        anchors.rightMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 2
+
+        Slot {
+            visible: Record.active
+            open: true
+            onClicked: Record.stop()
+
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 6
+
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "stop_circle"
+                    fill: 1
+                    color: Theme.c.error
+                }
+
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Record.elapsed
+                    font.family: Theme.font.mono
+                }
+            }
+        }
+
+        Slot {
+            visible: Media.player !== null && Media.playing
+            onClicked: Media.player.togglePlaying()
+            onRightClicked: root.toggle("dashboard")
+            onScrolled: delta => delta > 0 ? Media.player.previous() : Media.player.next()
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "music_note"
+                color: Theme.c.primary
+            }
+        }
+
+        Tray {
+            anchors.verticalCenter: parent.verticalCenter
+            window: root
+        }
+
+        Slot {
+            open: Panels.open === "layouts"
+            onClicked: root.toggle("layouts")
+            onRightClicked: Keyboard.next()
+
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Keyboard.short
+                font.weight: Font.Medium
+            }
+        }
+
+        Slot {
+            visible: Audio.sharing || Audio.listening
+            onClicked: Audio.toggleMic()
+
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 6
+
+                Icon {
+                    visible: Audio.sharing
+                    text: "screen_share"
+                    fill: 1
+                    color: Theme.c.error
+                }
+
+                Icon {
+                    visible: Audio.listening
+                    text: Audio.micMuted ? "mic_off" : "mic"
+                    fill: 1
+                    color: Audio.micMuted ? Theme.c.onSurfaceVariant : Theme.c.error
+                }
+            }
+        }
+
+        Slot {
+            open: Panels.open === "wifi"
+            onClicked: root.toggle("wifi")
+            onRightClicked: Net.toggleWifi()
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Net.icon
+                fill: Net.online ? 1 : 0
+                color: Net.online ? Theme.c.onSurface : Theme.c.onSurfaceVariant
+            }
+        }
+
+        Slot {
+            visible: Bluetooth.defaultAdapter !== null
+            open: Panels.open === "bluetooth"
+            onClicked: root.toggle("bluetooth")
+            onRightClicked: if (Bluetooth.defaultAdapter)
+                Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: !(Bluetooth.defaultAdapter?.enabled ?? false) ? "bluetooth_disabled" : Bluetooth.devices.values.some(d => d.connected) ? "bluetooth_connected" : "bluetooth"
+                color: Bluetooth.defaultAdapter?.enabled ? Theme.c.onSurface : Theme.c.onSurfaceVariant
+            }
+        }
+
+        Slot {
+            open: Panels.open === "audio"
+            onClicked: root.toggle("audio")
+            onMiddleClicked: Audio.toggleMute()
+            onRightClicked: Audio.toggleMute()
+            onScrolled: delta => Audio.step(delta * 0.05)
+
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
 
-                Button {
-                    icon: "apps"
-                    iconSize: 22
-                    active: Panels.open === "launcher"
-                    onClicked: Panels.toggle("launcher")
+                Icon {
                     anchors.verticalCenter: parent.verticalCenter
+                    text: Audio.icon
+                    fill: 1
+                    color: Audio.muted ? Theme.c.onSurfaceVariant : Theme.c.onSurface
                 }
 
-                Workspaces {
-                    screen: root.modelData
+                Label {
                     anchors.verticalCenter: parent.verticalCenter
-                }
-
-                Rectangle {
-                    visible: tasks.implicitWidth > 0
-                    width: 1
-                    height: 18
-                    color: Theme.c.outlineVariant
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-
-                Tasks {
-                    id: tasks
-
-                    anchors.verticalCenter: parent.verticalCenter
+                    text: Audio.muted ? "" : Math.round(Audio.volume * 100)
+                    visible: text !== ""
+                    font.pixelSize: Theme.font.small
+                    font.family: Theme.font.mono
                 }
             }
         }
 
-        Island {
-            anchors.right: parent.right
-            height: Theme.size.bar
-            width: rightRow.implicitWidth + 8
-            radius: Theme.size.round
+        Slot {
+            open: Panels.open === "battery"
+            onClicked: root.toggle("battery")
+            onRightClicked: Power.cycleProfile()
 
             Row {
-                id: rightRow
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 4
 
-                anchors.centerIn: parent
-                spacing: 2
-
-                Button {
-                    visible: Record.active
-                    icon: "stop_circle"
-                    text: Record.elapsed
-                    active: true
-                    onClicked: Record.stop()
+                Icon {
                     anchors.verticalCenter: parent.verticalCenter
+                    text: !Power.present ? (Power.profile === "Saver" ? "energy_savings_leaf" : Power.profile === "Performance" ? "bolt" : "balance") : Power.icon
+                    rotation: Power.present ? 90 : 0
+                    fill: 1
+                    color: Power.low ? Theme.c.error : Power.charging ? Theme.c.primary : Theme.c.onSurface
                 }
 
-                Button {
-                    visible: Media.player !== null && Media.playing
-                    icon: "music_note"
-                    onClicked: Media.player.togglePlaying()
-                    onRightClicked: Panels.toggle("dashboard")
-                    onScrolled: delta => delta > 0 ? Media.player.previous() : Media.player.next()
+                Label {
                     anchors.verticalCenter: parent.verticalCenter
+                    visible: Power.present
+                    text: Math.round(Power.level * 100) + "%"
+                    font.pixelSize: Theme.font.small
+                    font.family: Theme.font.mono
                 }
+            }
+        }
 
-                Tray {
-                    window: root
-                    anchors.verticalCenter: parent.verticalCenter
-                }
+        Slot {
+            open: Panels.open === "capture"
+            onClicked: root.toggle("capture")
+            onRightClicked: Shot.take("region")
 
-                Button {
-                    icon: "screenshot_region"
-                    active: Panels.open === "capture"
-                    onClicked: Panels.toggle("capture")
-                    onRightClicked: Shot.take("region")
-                    anchors.verticalCenter: parent.verticalCenter
-                }
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "screenshot_region"
+            }
+        }
 
-                Button {
-                    icon: "content_paste"
-                    active: Panels.open === "clipboard"
-                    onClicked: Panels.toggle("clipboard")
-                    anchors.verticalCenter: parent.verticalCenter
-                }
+        Slot {
+            open: Panels.open === "clipboard"
+            onClicked: root.toggle("clipboard")
 
-                Button {
-                    text: Keyboard.short
-                    onClicked: Keyboard.next()
-                    anchors.verticalCenter: parent.verticalCenter
-                }
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "content_paste"
+            }
+        }
 
-                Status {
-                    anchors.verticalCenter: parent.verticalCenter
-                }
+        Clock {
+            anchors.verticalCenter: parent.verticalCenter
+        }
 
-                Clock {
-                    anchors.verticalCenter: parent.verticalCenter
-                }
+        Slot {
+            open: Panels.open === "session"
+            onClicked: root.toggle("session")
 
-                Button {
-                    icon: "power_settings_new"
-                    active: Panels.open === "session"
-                    onClicked: Panels.toggle("session")
-                    anchors.verticalCenter: parent.verticalCenter
-                }
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "power_settings_new"
+                color: Theme.c.error
             }
         }
     }

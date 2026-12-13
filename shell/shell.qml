@@ -19,6 +19,7 @@ import qs.modules.connect
 import qs.modules.preferences
 import qs.modules.clipboard
 import qs.modules.capture
+import qs.modules.flyouts
 import qs.services
 
 ShellRoot {
@@ -46,5 +47,8 @@ ShellRoot {
     Preferences {}
     Clipboard {}
     Capture {}
+    Battery {}
+    Center {}
+    Layouts {}
     Lock {}
 }

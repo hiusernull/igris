@@ -11,7 +11,7 @@ Overlay {
 
         Panel {
             anchors.horizontalCenter: Settings.barBottom ? undefined : parent.horizontalCenter
-            anchors.right: Settings.barBottom ? parent.right : undefined
+            anchors.left: Settings.barBottom ? parent.left : undefined
             anchors.bottom: Settings.barBottom ? parent.bottom : undefined
             width: 760
             height: layout.implicitHeight + Theme.size.pad * 2

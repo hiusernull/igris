@@ -21,6 +21,13 @@ Singleton {
         open = "";
     }
 
+    function search(text) {
+        if (locked)
+            return;
+        query = text;
+        open = "launcher";
+    }
+
     IpcHandler {
         target: "panel"
 
@@ -33,10 +40,7 @@ Singleton {
         }
 
         function search(text: string): void {
-            if (root.locked)
-                return;
-            root.query = text;
-            root.open = "launcher";
+            root.search(text);
         }
     }
 }

@@ -1,0 +1,62 @@
+import QtQuick
+import qs.theme
+
+Rectangle {
+    id: root
+
+    default property alias content: holder.data
+    property bool open: false
+    property int pad: 10
+    readonly property bool hovered: area.containsMouse
+
+    signal clicked
+    signal middleClicked
+    signal rightClicked
+    signal scrolled(int delta)
+
+    implicitWidth: holder.childrenRect.width + pad * 2
+    implicitHeight: 40
+    radius: 6
+    color: open ? Theme.alpha(Theme.c.onSurface, 0.12) : area.pressed ? Theme.alpha(Theme.c.onSurface, 0.05) : hovered ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+
+    Behavior on color {
+        ColorAnimation {
+            duration: Theme.anim.fast
+        }
+    }
+
+    Item {
+        id: holder
+
+        x: root.pad
+        width: childrenRect.width
+        height: parent.height
+    }
+
+    Rectangle {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 2
+        width: root.open ? 16 : 0
+        height: 3
+        radius: 2
+        color: Theme.c.primary
+
+        Behavior on width {
+            NumberAnimation {
+                duration: Theme.anim.fast
+            }
+        }
+    }
+
+    MouseArea {
+        id: area
+
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+        onClicked: mouse => mouse.button === Qt.MiddleButton ? root.middleClicked() : mouse.button === Qt.RightButton ? root.rightClicked() : root.clicked()
+        onWheel: wheel => root.scrolled(wheel.angleDelta.y > 0 ? 1 : -1)
+    }
+}
