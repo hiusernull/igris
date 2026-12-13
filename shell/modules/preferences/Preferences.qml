@@ -54,6 +54,50 @@ Overlay {
 
                     Entry {
                         width: parent.width
+                        icon: "palette"
+                        title: "Accent"
+                        detail: "Or follow the wallpaper"
+                        interactive: false
+
+                        Row {
+                            spacing: 6
+
+                            Repeater {
+                                model: ["#e5484d", "#f76b15", "#ffc53d", "#46a758", "#12a594", "#0090ff", "#6e56cf", "#d6409f"]
+
+                                Rectangle {
+                                    required property string modelData
+
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 22
+                                    height: 22
+                                    radius: 11
+                                    color: modelData
+                                    border.width: swatch.containsMouse ? 2 : 0
+                                    border.color: Theme.c.onSurface
+
+                                    MouseArea {
+                                        id: swatch
+
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: Quickshell.execDetached(["igris", "color", parent.modelData])
+                                    }
+                                }
+                            }
+
+                            Button {
+                                visible: Theme.wallpaper !== ""
+                                anchors.verticalCenter: parent.verticalCenter
+                                icon: "image"
+                                onClicked: Quickshell.execDetached(["igris", "wall", Theme.wallpaper])
+                            }
+                        }
+                    }
+
+                    Entry {
+                        width: parent.width
                         icon: "animation"
                         title: "Animations"
                         detail: "Turning them off saves a little CPU"
@@ -86,6 +130,18 @@ Overlay {
                         Switch {
                             checked: Settings.showDate
                             onToggled: value => Settings.showDate = value
+                        }
+                    }
+
+                    Entry {
+                        width: parent.width
+                        icon: "title"
+                        title: "Window title in the bar"
+                        interactive: false
+
+                        Switch {
+                            checked: Settings.windowTitle
+                            onToggled: value => Settings.windowTitle = value
                         }
                     }
 
@@ -180,18 +236,6 @@ Overlay {
                         Switch {
                             checked: Settings.lockOnSleep
                             onToggled: value => Settings.lockOnSleep = value
-                        }
-                    }
-
-                    Entry {
-                        width: parent.width
-                        icon: "title"
-                        title: "Window title in the bar"
-                        interactive: false
-
-                        Switch {
-                            checked: Settings.windowTitle
-                            onToggled: value => Settings.windowTitle = value
                         }
                     }
 
