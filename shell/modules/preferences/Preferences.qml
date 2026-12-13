@@ -783,6 +783,21 @@ Overlay {
                             }
 
                             Entry {
+                                visible: Theme.fluent
+                                width: parent.width
+                                card: true
+                                icon: "computer"
+                                title: "Desktop icons"
+                                detail: "This PC, Recycle Bin and the Desktop folder"
+                                interactive: false
+
+                                Switch {
+                                    checked: Settings.desktopIcons
+                                    onToggled: value => Settings.desktopIcons = value
+                                }
+                            }
+
+                            Entry {
                                 width: parent.width
                                 card: true
                                 icon: "dark_mode"

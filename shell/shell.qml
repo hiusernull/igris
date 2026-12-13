@@ -7,6 +7,7 @@ import QtQuick
 import Quickshell
 import qs.theme
 import qs.modules.bar
+import qs.modules.desktop
 import qs.modules.polkit
 import qs.modules.keys
 import qs.modules.wallpaper
@@ -91,6 +92,7 @@ ShellRoot {
     Jump {}
     Links {}
     Project {}
+    Desktop {}
     TaskManager {}
     Picker {}
 

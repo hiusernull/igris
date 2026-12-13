@@ -22,6 +22,8 @@ Singleton {
     property alias startFolders: data.startFolders
     property alias quickTiles: data.quickTiles
     property alias textSize: data.textSize
+    property alias desktopIcons: data.desktopIcons
+    property alias desktopIconSize: data.desktopIconSize
     property alias showDate: data.showDate
     property alias lockMinutes: data.lockMinutes
     property alias screenOffMinutes: data.screenOffMinutes
@@ -101,6 +103,8 @@ Singleton {
             property bool taskbarCorner: true
             property list<string> startFolders: ["settings", "explorer"]
             property int textSize: 100
+            property bool desktopIcons: true
+            property int desktopIconSize: 1
             property list<string> quickTiles: ["wifi", "bluetooth", "airplane", "energy", "night", "dnd", "mic", "dark", "keyboard"]
         }
     }
