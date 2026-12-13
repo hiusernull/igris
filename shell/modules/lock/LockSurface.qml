@@ -16,7 +16,7 @@ WlSessionLockSurface {
     SystemClock {
         id: clock
 
-        precision: SystemClock.Seconds
+        precision: SystemClock.Minutes
     }
 
     Image {
@@ -135,6 +135,82 @@ WlSessionLockSurface {
             onTextChanged: root.lock.input = text
             onAccepted: root.lock.submit()
             Component.onCompleted: forceActiveFocus()
+        }
+    }
+
+    Row {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 40
+        spacing: 10
+
+        Rectangle {
+            visible: Media.player !== null
+            height: 44
+            width: tune.implicitWidth + 24
+            radius: Theme.size.round
+            color: Theme.alpha(Theme.c.surfaceContainerHigh, 0.9)
+
+            Row {
+                id: tune
+
+                anchors.centerIn: parent
+                spacing: 6
+
+                Button {
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: "skip_previous"
+                    onClicked: Media.player?.previous()
+                }
+
+                Button {
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: Media.live ? "pause" : "play_arrow"
+                    active: true
+                    onClicked: Media.player?.togglePlaying()
+                }
+
+                Button {
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: "skip_next"
+                    onClicked: Media.player?.next()
+                }
+
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(implicitWidth, 260)
+                    text: Media.title
+                    color: Theme.c.onSurfaceVariant
+                }
+            }
+        }
+
+        Rectangle {
+            visible: Power.present
+            height: 44
+            width: charge.implicitWidth + 28
+            radius: Theme.size.round
+            color: Theme.alpha(Theme.c.surfaceContainerHigh, 0.9)
+
+            Row {
+                id: charge
+
+                anchors.centerIn: parent
+                spacing: 6
+
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Power.icon
+                    size: 18
+                    color: Power.low ? Theme.c.error : Theme.c.onSurfaceVariant
+                }
+
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Math.round(Power.level * 100) + "%"
+                    color: Theme.c.onSurfaceVariant
+                }
+            }
         }
     }
 }
