@@ -11,6 +11,7 @@ Row {
     required property var window
     property bool compact: false
     property bool clock: true
+    readonly property bool grouped: Theme.fluent
 
     spacing: 2
 
@@ -94,6 +95,42 @@ Row {
     }
 
     Slot {
+        visible: status.grouped
+        open: Panels.open === "dashboard"
+        onClicked: Panels.toggle("dashboard")
+        onScrolled: delta => Audio.step(delta * 0.05)
+
+        Row {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 10
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Net.icon
+                fill: Net.online ? 1 : 0
+                color: Net.online ? Theme.c.onSurface : Theme.c.onSurfaceVariant
+            }
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Audio.icon
+                fill: 1
+                color: Audio.muted ? Theme.c.onSurfaceVariant : Theme.c.onSurface
+            }
+
+            Icon {
+                visible: Power.present
+                anchors.verticalCenter: parent.verticalCenter
+                text: Power.icon
+                rotation: 90
+                fill: 1
+                color: Power.low ? Theme.c.error : Theme.c.onSurface
+            }
+        }
+    }
+
+    Slot {
+        visible: !status.grouped
         open: Panels.open === "wifi"
         onClicked: Panels.toggle("wifi")
         onRightClicked: Net.toggleWifi()
@@ -107,7 +144,7 @@ Row {
     }
 
     Slot {
-        visible: Bluetooth.defaultAdapter !== null
+        visible: !status.grouped && Bluetooth.defaultAdapter !== null
         open: Panels.open === "bluetooth"
         onClicked: Panels.toggle("bluetooth")
         onRightClicked: if (Bluetooth.defaultAdapter)
@@ -121,6 +158,7 @@ Row {
     }
 
     Slot {
+        visible: !status.grouped
         open: Panels.open === "audio"
         onClicked: Panels.toggle("audio")
         onMiddleClicked: Audio.toggleMute()
@@ -149,6 +187,7 @@ Row {
     }
 
     Slot {
+        visible: !status.grouped
         open: Panels.open === "battery"
         onClicked: Panels.toggle("battery")
         onRightClicked: Power.cycleProfile()
@@ -176,7 +215,7 @@ Row {
     }
 
     Slot {
-        visible: !status.compact
+        visible: !status.compact && !status.grouped
         open: Panels.open === "capture"
         onClicked: Panels.toggle("capture")
         onRightClicked: Shot.take("region")
@@ -188,7 +227,7 @@ Row {
     }
 
     Slot {
-        visible: !status.compact
+        visible: !status.compact && !status.grouped
         open: Panels.open === "clipboard"
         onClicked: Panels.toggle("clipboard")
 
@@ -204,7 +243,7 @@ Row {
     }
 
     Slot {
-        visible: !status.compact
+        visible: !status.compact && !status.grouped
         open: Panels.open === "session"
         onClicked: Panels.toggle("session")
 

@@ -64,6 +64,7 @@ ShellRoot {
     Grid {}
     Kickoff {}
     Dashboard {}
+    Quick {}
     Picker {}
     Session {}
     Wifi {}

@@ -1,0 +1,281 @@
+import QtQuick
+import Quickshell
+import Quickshell.Bluetooth
+import Quickshell.Networking
+import Quickshell.Widgets
+import qs.theme
+import qs.components
+import qs.services
+
+Overlay {
+    name: "dashboard"
+    when: Theme.fluent
+
+    content: FocusScope {
+        focus: true
+
+        Column {
+            anchors.right: parent.right
+            anchors.bottom: Theme.bottom ? parent.bottom : undefined
+            spacing: Theme.size.gap
+            width: 360
+
+            Panel {
+                id: media
+
+                visible: Media.player !== null
+                width: parent.width
+                height: 116
+
+                Row {
+                    x: 16
+                    y: 14
+                    spacing: 8
+
+                    Icon {
+                        text: "music_note"
+                        size: 14
+                        color: Theme.c.onSurfaceVariant
+                    }
+
+                    Label {
+                        text: Media.player?.identity ?? ""
+                        font.pixelSize: Theme.font.small
+                        color: Theme.c.onSurfaceVariant
+                    }
+                }
+
+                Column {
+                    x: 16
+                    y: 36
+                    width: parent.width - 32 - cover.width - 12
+
+                    Label {
+                        width: parent.width
+                        text: Media.title
+                        elide: Text.ElideRight
+                        font.weight: Font.DemiBold
+                    }
+
+                    Label {
+                        width: parent.width
+                        text: Media.artist
+                        elide: Text.ElideRight
+                        font.pixelSize: Theme.font.small
+                        color: Theme.c.onSurfaceVariant
+                    }
+                }
+
+                ClippingRectangle {
+                    id: cover
+
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16
+                    y: 14
+                    width: 52
+                    height: 52
+                    radius: Theme.size.control
+                    color: Theme.alpha(Theme.c.onSurface, 0.06)
+
+                    Image {
+                        anchors.fill: parent
+                        source: Media.art
+                        sourceSize: Qt.size(104, 104)
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
+                }
+
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 8
+                    spacing: 8
+
+                    Button {
+                        icon: "skip_previous"
+                        onClicked: Media.player.previous()
+                    }
+
+                    Button {
+                        icon: Media.live ? "pause" : "play_arrow"
+                        onClicked: Media.player.togglePlaying()
+                    }
+
+                    Button {
+                        icon: "skip_next"
+                        onClicked: Media.player.next()
+                    }
+                }
+            }
+
+            Panel {
+                width: parent.width
+                height: body.implicitHeight + foot.height
+                Component.onCompleted: Keyboard.refresh()
+
+                Column {
+                    id: body
+
+                    width: parent.width
+                    topPadding: 20
+                    bottomPadding: 16
+                    spacing: 14
+
+                    Grid {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        columns: 3
+                        columnSpacing: 12
+                        rowSpacing: 4
+
+                        Toggle {
+                            readonly property bool on: Networking.wifiEnabled || Net.wired !== null
+
+                            icon: Net.icon
+                            title: Net.wired ? "Ethernet" : Networking.wifiEnabled ? Net.label : "Wi-Fi"
+                            active: on
+                            more: "wifi"
+                            onClicked: Net.toggleWifi()
+                        }
+
+                        Toggle {
+                            readonly property var adapter: Bluetooth.defaultAdapter
+                            readonly property var device: Bluetooth.devices.values.find(d => d.connected)
+
+                            icon: adapter?.enabled ? "bluetooth" : "bluetooth_disabled"
+                            title: device ? device.name : "Bluetooth"
+                            active: adapter?.enabled ?? false
+                            more: "bluetooth"
+                            onClicked: if (adapter)
+                                adapter.enabled = !adapter.enabled
+                        }
+
+                        Toggle {
+                            icon: Audio.micMuted ? "mic_off" : "mic"
+                            title: "Microphone"
+                            active: !Audio.micMuted
+                            onClicked: Audio.toggleMic()
+                        }
+
+                        Toggle {
+                            icon: "eco"
+                            title: Power.present ? "Energy saver" : "Power mode"
+                            active: Power.profile === "Saver"
+                            onClicked: Power.cycleProfile()
+                        }
+
+                        Toggle {
+                            icon: "nightlight"
+                            title: "Night light"
+                            active: Settings.night
+                            more: "preferences"
+                            onClicked: Settings.night = !Settings.night
+                        }
+
+                        Toggle {
+                            icon: Settings.dnd ? "notifications_off" : "notifications"
+                            title: "Do not disturb"
+                            active: Settings.dnd
+                            onClicked: Settings.dnd = !Settings.dnd
+                        }
+
+                        Toggle {
+                            icon: "dark_mode"
+                            title: "Dark mode"
+                            active: Theme.mode === "dark"
+                            onClicked: Quickshell.execDetached(["igris", "mode"])
+                        }
+
+                        Toggle {
+                            icon: "coffee"
+                            title: "Stay awake"
+                            active: Display.awake
+                            onClicked: Display.awake = !Display.awake
+                        }
+
+                        Toggle {
+                            icon: "keyboard"
+                            title: Keyboard.layout && Keyboard.layout !== "Unknown" ? Keyboard.layout : "Keyboard"
+                            onClicked: Keyboard.next()
+                        }
+                    }
+
+                    Slider {
+                        visible: Brightness.available
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: parent.width - 40
+                        icon: "brightness_6"
+                        value: Brightness.value
+                        onMoved: v => Brightness.set(v)
+                    }
+
+                    Row {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: parent.width - 40
+
+                        Slider {
+                            width: parent.width - 32
+                            icon: Audio.icon
+                            value: Audio.muted ? 0 : Audio.volume
+                            onMoved: v => Audio.setVolume(v)
+                        }
+
+                        Button {
+                            anchors.verticalCenter: parent.verticalCenter
+                            icon: "chevron_right"
+                            implicitWidth: 32
+                            onClicked: Panels.toggle("audio")
+                        }
+                    }
+                }
+
+                Rectangle {
+                    id: foot
+
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: 48
+                    radius: Theme.size.overlay
+                    color: Theme.alpha(Theme.c.surfaceContainerLowest, 0.5)
+
+                    Rectangle {
+                        width: parent.width
+                        height: 1
+                        color: Theme.stroke
+                    }
+
+                    Button {
+                        visible: Power.present
+                        x: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        icon: Power.icon
+                        text: Math.round(Power.level * 100) + "%"
+                        onClicked: Panels.toggle("battery")
+                    }
+
+                    Row {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 4
+
+                        Button {
+                            icon: "screenshot_region"
+                            onClicked: Panels.toggle("capture")
+                        }
+
+                        Button {
+                            icon: "content_paste"
+                            onClicked: Panels.toggle("clipboard")
+                        }
+
+                        Button {
+                            icon: "settings"
+                            onClicked: Panels.toggle("preferences")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

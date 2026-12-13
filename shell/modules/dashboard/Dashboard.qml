@@ -5,6 +5,7 @@ import qs.services
 
 Overlay {
     name: "dashboard"
+    when: !Theme.fluent
 
     content: FocusScope {
         focus: true
