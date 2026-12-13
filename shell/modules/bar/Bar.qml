@@ -159,6 +159,10 @@ PanelWindow {
         Slot {
             open: Panels.open === "launcher"
             onClicked: root.toggle("launcher")
+            onRightClicked: {
+                Panels.at = mapToItem(null, 0, 0).x;
+                Panels.toggle("winx");
+            }
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter

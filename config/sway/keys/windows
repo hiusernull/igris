@@ -30,3 +30,4 @@ bindsym $mod+8 exec $qs taskbar open 8
 bindsym $mod+9 exec $qs taskbar open 9
 bindsym Ctrl+Shift+Escape exec footclient btop
 bindsym Mod1+F4 kill
+bindsym $mod+x exec $qs panel toggle winx

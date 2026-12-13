@@ -88,6 +88,7 @@ ShellRoot {
     Widgets {}
     Overflow {}
     Jump {}
+    Links {}
     Picker {}
 
     System {
