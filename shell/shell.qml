@@ -33,6 +33,12 @@ ShellRoot {
         Bar {}
     }
 
+    Variants {
+        model: Settings.layout === "dock" ? Quickshell.screens : []
+
+        Dock {}
+    }
+
     Popups {}
     Osd {}
     Launcher {}

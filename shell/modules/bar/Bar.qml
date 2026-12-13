@@ -11,7 +11,8 @@ PanelWindow {
     id: root
 
     required property ShellScreen modelData
-    readonly property int size: Theme.size.bar + Theme.size.gap
+    readonly property bool dock: Settings.layout === "dock"
+    readonly property int size: dock ? 34 : Theme.size.bar + Theme.size.gap
 
     function toggle(name) {
         Panels.toggle(name);
@@ -24,8 +25,8 @@ PanelWindow {
 
     screen: modelData
     anchors {
-        top: !Settings.barBottom
-        bottom: Settings.barBottom
+        top: !Settings.bottom
+        bottom: Settings.bottom
         left: true
         right: true
     }
@@ -50,8 +51,8 @@ PanelWindow {
         Rectangle {
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.top: Settings.barBottom ? parent.top : undefined
-            anchors.bottom: Settings.barBottom ? undefined : parent.bottom
+            anchors.top: Settings.bottom ? parent.top : undefined
+            anchors.bottom: Settings.bottom ? undefined : parent.bottom
             height: 1
             color: Theme.alpha(Theme.c.outlineVariant, 0.7)
         }
@@ -64,7 +65,7 @@ PanelWindow {
         anchors.leftMargin: 6
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
-        visible: root.width > 1000
+        visible: root.width > 1000 && !root.dock
         Component.onCompleted: {
             Stats.users++;
             Weather.refresh();
@@ -148,7 +149,10 @@ PanelWindow {
     }
 
     Row {
-        anchors.centerIn: parent
+        anchors.centerIn: root.dock ? undefined : parent
+        anchors.left: root.dock ? parent.left : undefined
+        anchors.leftMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
         spacing: 4
 
         Slot {
@@ -165,6 +169,7 @@ PanelWindow {
         }
 
         Slot {
+            visible: !root.dock
             onClicked: Panels.search("")
             pad: 12
 
@@ -198,6 +203,7 @@ PanelWindow {
         }
 
         Tasks {
+            visible: !root.dock
             anchors.verticalCenter: parent.verticalCenter
         }
     }
