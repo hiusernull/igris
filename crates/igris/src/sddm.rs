@@ -3,7 +3,7 @@ use crate::theme::State;
 use image::imageops::FilterType;
 use std::fs;
 
-const FILES: [&str; 2] = ["Main.qml", "metadata.desktop"];
+const FILES: [&str; 3] = ["Main.qml", "Fluent.qml", "metadata.desktop"];
 
 pub fn stage(paths: &Paths, state: &State) -> Result<(), String> {
     let out = paths.state.join("sddm");
@@ -13,6 +13,11 @@ pub fn stage(paths: &Paths, state: &State) -> Result<(), String> {
         fs::copy(paths.root.join("sddm").join(name), out.join(name))
             .map_err(|e| format!("cannot copy {name}: {e}"))?;
     }
+    let font = paths
+        .root
+        .join("shell/assets/fonts/FluentSystemIcons-Regular.ttf");
+    fs::copy(&font, out.join("FluentSystemIcons-Regular.ttf"))
+        .map_err(|e| format!("cannot copy the icon font: {e}"))?;
     let conf = paths.generated.join("sddm.conf");
     let conf = if conf.is_file() {
         conf

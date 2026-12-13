@@ -12,6 +12,7 @@ Rectangle {
     readonly property color accent: config.primary || "#d0bcff"
     readonly property color onAccent: config.onPrimary || "#381e72"
     readonly property color danger: config.error || "#f2b8b5"
+    readonly property bool fluent: config.style === "windows"
     property int session: sessionModel.lastIndex
     property int user: Math.max(0, users.indexOf(userModel.lastUser))
     property var users: []
@@ -192,12 +193,13 @@ Rectangle {
                     selectionColor: root.accent
                     font.family: "Inter"
                     font.pixelSize: 16
-                    focus: true
+                    focus: !root.fluent
                     clip: true
-                    enabled: !root.busy
+                    enabled: !root.busy && !root.fluent
                     Keys.onReturnPressed: root.login()
                     Keys.onEnterPressed: root.login()
-                    Component.onCompleted: forceActiveFocus()
+                    Component.onCompleted: if (!root.fluent)
+                        forceActiveFocus()
 
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
@@ -323,6 +325,21 @@ Rectangle {
                     onClicked: parent.modelData.run()
                 }
             }
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: root.fluent
+        z: 100
+        focus: root.fluent
+
+        sourceComponent: Fluent {
+            accent: root.accent
+            onAccent: root.onAccent
+            text: root.text
+            danger: root.danger
+            Component.onCompleted: forceActiveFocus()
         }
     }
 }
