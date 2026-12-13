@@ -5,7 +5,7 @@ import qs.services
 
 Overlay {
     name: "clipboard"
-    dim: true
+    dim: !Theme.fluent
 
     content: FocusScope {
         focus: true
@@ -30,23 +30,77 @@ Overlay {
                 Panels.close();
             }
 
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: parent.height * 0.08
-            width: 600
-            height: Math.min(parent.height * 0.8, 120 + list.contentHeight + (picture ? 196 : 0))
+            x: Theme.fluent ? parent.width - width - Theme.size.gap * 2 : (parent.width - width) / 2
+            y: Theme.fluent ? (Theme.bottom ? parent.height - height - Theme.size.gap * 2 : Theme.size.gap * 2) : parent.height * 0.08
+            width: Theme.fluent ? 380 : 600
+            height: Theme.fluent ? Math.min(parent.height * 0.8, 520) : Math.min(parent.height * 0.8, 120 + list.contentHeight + (picture ? 196 : 0))
             focus: true
             Component.onCompleted: Clips.refresh()
 
-            Rectangle {
-                id: bar
+            Item {
+                id: head
 
+                visible: Theme.fluent
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.margins: Theme.size.pad
-                height: 48
-                radius: Theme.size.round
-                color: Theme.c.surfaceContainerHigh
+                height: visible ? 76 : 0
+
+                Row {
+                    spacing: 4
+
+                    Repeater {
+                        model: [["mood", "."], ["content_paste", ""]]
+
+                        Button {
+                            required property var modelData
+
+                            icon: modelData[0]
+                            active: modelData[1] === ""
+                            onClicked: modelData[1] !== "" ? Panels.search(modelData[1]) : undefined
+                        }
+                    }
+                }
+
+                Label {
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 6
+                    text: "Clipboard"
+                    font.weight: Font.DemiBold
+                }
+
+                Button {
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    text: panel.armed ? "Clear all?" : "Clear all"
+                    active: panel.armed
+                    onClicked: wipe.clicked()
+                }
+            }
+
+            Rectangle {
+                id: bar
+
+                anchors.top: head.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.margins: Theme.size.pad
+                anchors.topMargin: Theme.fluent ? 4 : Theme.size.pad
+                height: Theme.fluent ? 36 : 48
+                radius: Theme.fluent ? Theme.size.control : Theme.size.round
+                color: Theme.fluent ? Theme.alpha(Theme.c.onSurface, 0.05) : Theme.c.surfaceContainerHigh
+                border.width: Theme.fluent ? 1 : 0
+                border.color: Theme.stroke
+
+                Rectangle {
+                    visible: Theme.fluent
+                    anchors.bottom: parent.bottom
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: parent.width - 2
+                    height: search.activeFocus ? 2 : 1
+                    color: search.activeFocus ? Theme.c.primary : Theme.alpha(Theme.c.onSurface, 0.35)
+                }
 
                 Icon {
                     id: glyph
@@ -70,7 +124,7 @@ Overlay {
                     focus: true
                     color: Theme.c.onSurface
                     font.family: Theme.font.sans
-                    font.pixelSize: Theme.font.title
+                    font.pixelSize: Theme.fluent ? Theme.font.body : Theme.font.title
                     clip: true
                     onTextChanged: list.currentIndex = 0
                     Keys.onDownPressed: list.incrementCurrentIndex()
@@ -89,15 +143,16 @@ Overlay {
                     Label {
                         visible: !search.text
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Clips.entries.length + " items · Enter copies · Delete removes"
+                        text: Theme.fluent ? "Search clipboard" : Clips.entries.length + " items · Enter copies · Delete removes"
                         color: Theme.c.onSurfaceVariant
-                        font.pixelSize: Theme.font.title
+                        font.pixelSize: Theme.fluent ? Theme.font.body : Theme.font.title
                     }
                 }
 
                 Button {
                     id: wipe
 
+                    visible: !Theme.fluent
                     anchors.right: parent.right
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
@@ -132,7 +187,7 @@ Overlay {
                 anchors.right: parent.right
                 anchors.margins: Theme.size.pad
                 clip: true
-                spacing: 2
+                spacing: Theme.fluent ? 6 : 2
                 reuseItems: true
                 highlightMoveDuration: 0
                 boundsBehavior: Flickable.StopAtBounds
@@ -145,6 +200,7 @@ Overlay {
                     required property int index
 
                     width: ListView.view.width
+                    card: Theme.fluent
                     icon: modelData.image ? "image" : "notes"
                     title: modelData.text.replace(/\s+/g, " ").slice(0, 160)
                     highlight: ListView.isCurrentItem
