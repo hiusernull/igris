@@ -14,6 +14,7 @@ import qs.modules.launcher
 import qs.modules.notifications
 import qs.modules.osd
 import qs.modules.snap
+import qs.modules.taskview
 import qs.modules.dashboard
 import qs.modules.session
 import qs.modules.lock
@@ -67,6 +68,8 @@ ShellRoot {
     Dashboard {}
     Quick {}
     Snap {}
+    TaskView {}
+    Switcher {}
     Picker {}
     Session {}
     Wifi {}
