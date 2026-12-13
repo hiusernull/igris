@@ -18,15 +18,15 @@ igris/
 │   │                    preferences, session, lock, wallpaper
 │   ├── lib/             fuzzy.js
 │   └── shaders/         frost.frag, used by the lock screen in GPU mode
-├── config/              sway, foot, nvim (Lua), fastfetch, systemd
-└── templates/           sway, foot.ini, gtk.css, nvim.lua
+├── config/              sway, foot, nvim (Lua), fastfetch, btop, systemd
+└── templates/           sway, foot.ini, gtk.css, nvim.lua, btop.theme
 ```
 
 ## Requirements
 
 ```
 sudo pacman -S --needed sway swaybg quickshell qt6-declarative qt6-shadertools qt6-svg \
-  foot neovim fastfetch brightnessctl grim slurp wl-clipboard cliphist swappy \
+  foot neovim fastfetch btop brightnessctl grim slurp wl-clipboard cliphist swappy \
   network-manager-applet libnotify ripgrep wlsunset wf-recorder \
   inter-font ttf-jetbrains-mono ttf-material-symbols-variable rustup
 rustup default stable
