@@ -14,12 +14,36 @@ Overlay {
         Panel {
             id: window
 
-            property string page: "themes"
+            property string page: Theme.fluent ? "home" : "themes"
             property string query: ""
             property bool max: false
             readonly property bool wide: width >= 1120
             readonly property var shown: pages.filter(p => query === "" || (p.name + " " + p.words).toLowerCase().includes(query.toLowerCase()))
             readonly property var pages: [
+                {
+                    key: "home",
+                    words: "home overview device recommended start ana sayfa",
+                    name: "Home",
+                    icon: "home"
+                },
+                {
+                    key: "network",
+                    words: "wifi wi-fi ethernet internet network ağ kablosuz",
+                    name: "Network & internet",
+                    icon: "wifi"
+                },
+                {
+                    key: "bluetooth",
+                    words: "bluetooth devices pair headphones mouse keyboard cihaz",
+                    name: "Bluetooth & devices",
+                    icon: "bluetooth"
+                },
+                {
+                    key: "sound",
+                    words: "sound volume audio microphone mic output input ses mikrofon",
+                    name: "Sound",
+                    icon: "volume_up"
+                },
                 {
                     key: "themes",
                     words: "design windows macos gnome kde dark light tema tasarım",
@@ -260,6 +284,7 @@ Overlay {
                     spacing: 2
 
                     Row {
+                        visible: !window.wide
                         spacing: 12
                         bottomPadding: 18
                         topPadding: 6
@@ -366,8 +391,8 @@ Overlay {
                             readonly property bool chosen: window.page === modelData.key
 
                             width: parent.width
-                            height: 40
-                            radius: 6
+                            height: 36
+                            radius: Theme.fluent ? Theme.size.control : 6
                             color: chosen ? Theme.alpha(Theme.c.onSurface, 0.09) : itemArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.05) : "transparent"
 
                             Rectangle {
@@ -461,6 +486,13 @@ Overlay {
 
                         width: parent.width
                         spacing: 6
+
+                        Home {
+                            width: parent.width
+                            visible: ["home", "network", "bluetooth", "sound"].includes(window.page)
+                            page: window.page
+                            onGo: key => window.page = key
+                        }
 
                         Column {
                             width: parent.width
