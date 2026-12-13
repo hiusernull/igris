@@ -1,0 +1,12 @@
+[options]
+background = {{surface.strip}}
+overlay_font = Inter:11
+overlay_text_color = {{onSurface.strip}}
+overlay_background_color = {{surfaceContainer.strip}}
+overlay_background_alpha = e6
+suppress_default_binds = false
+
+[binds]
+<Left> = prev
+<Right> = next
+r = rotate by 90

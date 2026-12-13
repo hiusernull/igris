@@ -20,11 +20,11 @@ igris/
 │   │                    preferences, session, lock, wallpaper, keys, polkit
 │   ├── lib/             fuzzy.js, keys.js
 │   └── shaders/         frost.frag, used by the lock screen in GPU mode
-├── config/              sway, foot, nvim (Lua), fastfetch, btop, systemd, environment.d,
+├── config/              sway, foot, nvim (Lua), fastfetch, btop, mpv, systemd, environment.d,
 │                        xdg-desktop-portal-wlr
 ├── sddm/                login screen theme (QML)
 ├── tests/               tests for the shell's JavaScript
-└── templates/           sway, foot.ini, gtk.css, nvim.lua, btop.theme, sddm.conf
+└── templates/           sway, foot.ini, gtk.css, nvim.lua, btop.theme, imv, sddm.conf
 ```
 
 ## Requirements
