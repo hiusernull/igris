@@ -26,9 +26,33 @@ Island {
         onWheel: event => root.shift += event.angleDelta.y > 0 ? -1 : 1
     }
 
+    Item {
+        id: heading
+
+        visible: Theme.fluent
+        width: parent.width
+        height: visible ? 48 : 0
+
+        Label {
+            anchors.left: parent.left
+            anchors.leftMargin: 16
+            anchors.verticalCenter: parent.verticalCenter
+            text: Qt.formatDate(root.today, "dddd, MMMM d")
+            font.weight: Font.DemiBold
+        }
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            color: Theme.stroke
+        }
+    }
+
     Column {
         anchors.fill: parent
         anchors.margins: Theme.size.pad
+        anchors.topMargin: Theme.size.pad + heading.height
         spacing: 6
 
         Item {
@@ -38,6 +62,7 @@ Island {
             Label {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: Theme.fluent ? 4 : 0
                 text: Qt.formatDate(root.month, "MMMM yyyy")
                 font.weight: Font.DemiBold
             }
@@ -55,14 +80,14 @@ Island {
                 }
 
                 Button {
-                    icon: "chevron_left"
+                    icon: Theme.fluent ? "keyboard_arrow_up" : "chevron_left"
                     implicitWidth: 24
                     implicitHeight: 24
                     onClicked: root.shift--
                 }
 
                 Button {
-                    icon: "chevron_right"
+                    icon: Theme.fluent ? "keyboard_arrow_down" : "chevron_right"
                     implicitWidth: 24
                     implicitHeight: 24
                     onClicked: root.shift++
@@ -81,7 +106,8 @@ Island {
                     required property string modelData
 
                     width: parent.width / 7
-                    height: 20
+                    height: Theme.fluent ? 32 : 20
+                    verticalAlignment: Text.AlignVCenter
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData
                     color: Theme.c.onSurfaceVariant
@@ -92,22 +118,35 @@ Island {
             Repeater {
                 model: root.cells
 
-                Rectangle {
+                Item {
                     required property int modelData
                     readonly property bool now: root.shift === 0 && modelData === root.today.getDate()
 
                     width: parent.width / 7
-                    height: 20
-                    radius: Theme.size.round
-                    color: now ? Theme.c.primary : "transparent"
+                    height: Theme.fluent ? 36 : 20
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: Theme.fluent ? 32 : parent.width
+                        height: Theme.fluent ? 32 : parent.height
+                        radius: Theme.size.round
+                        color: parent.now ? Theme.c.primary : day.containsMouse && parent.modelData > 0 && Theme.fluent ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+                    }
+
+                    MouseArea {
+                        id: day
+
+                        anchors.fill: parent
+                        hoverEnabled: Theme.fluent
+                    }
 
                     Label {
                         anchors.centerIn: parent
                         visible: parent.modelData > 0
                         text: parent.modelData
                         color: parent.now ? Theme.c.onPrimary : Theme.c.onSurface
-                        font.pixelSize: Theme.font.small
-                        font.family: Theme.font.mono
+                        font.pixelSize: Theme.fluent ? Theme.font.body : Theme.font.small
+                        font.family: Theme.fluent ? Theme.font.sans : Theme.font.mono
                     }
                 }
             }

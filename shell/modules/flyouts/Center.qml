@@ -29,7 +29,7 @@ Overlay {
 
             Panel {
                 width: parent.width
-                height: 300
+                height: Theme.fluent ? 360 : 300
 
                 Calendar {
                     anchors.fill: parent

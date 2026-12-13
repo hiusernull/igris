@@ -20,7 +20,7 @@ Island {
 
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: Notifs.history.length > 0 ? Notifs.history.length + " notifications" : "No notifications"
+            text: Theme.fluent ? "Notifications" : Notifs.history.length > 0 ? Notifs.history.length + " notifications" : "No notifications"
             font.weight: Font.DemiBold
         }
 
@@ -28,10 +28,18 @@ Island {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             visible: Notifs.history.length > 0
-            icon: "clear_all"
-            text: "Clear"
+            icon: Theme.fluent ? "" : "clear_all"
+            text: Theme.fluent ? "Clear all" : "Clear"
             onClicked: Notifs.clear()
         }
+    }
+
+    Label {
+        visible: Theme.fluent && Notifs.history.length === 0
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: heading.height / 2
+        text: "No new notifications"
+        color: Theme.c.onSurfaceVariant
     }
 
     ListView {
