@@ -16,6 +16,10 @@ pub fn workspaces() -> Result<String, String> {
     request(1, "")
 }
 
+pub fn outputs() -> Result<String, String> {
+    request(3, "")
+}
+
 pub fn fx() -> bool {
     request(7, "").is_ok_and(|reply| reply.contains("swayfx"))
 }

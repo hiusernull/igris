@@ -8,6 +8,7 @@ set $qs qs -c igris ipc call
 set $igris ~/.local/bin/igris
 
 include ~/.local/state/igris/generated/sway
+include ~/.local/state/igris/outputs
 
 titlebar_padding 8 4
 smart_gaps off

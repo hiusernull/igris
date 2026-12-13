@@ -128,6 +128,7 @@ impl State {
             write(&paths.generated.join(name), &render::fill(&text, &vars))?;
         }
 
+        crate::outputs::ensure(paths);
         let keys = paths.root.join("config/sway/keys");
         let profile = fs::read_to_string(keys.join(self.style.name()))
             .or_else(|_| fs::read_to_string(keys.join("default")))

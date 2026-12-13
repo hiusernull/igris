@@ -9,6 +9,7 @@ mod hide;
 mod install;
 mod json;
 mod launch;
+mod outputs;
 mod palette;
 mod paths;
 mod pick;
@@ -63,6 +64,7 @@ helpers the shell calls:
   remove <app id>         remove the package or flatpak that provides an app
   locate <app id>         open the folder holding an app's desktop entry
   files <query> [limit]   find files and folders in the home folder by name
+  outputs save            keep the current display layout for the next session
   procs [watch <ms>|end <pid>...]
                           stream processes as JSON lines, or end processes";
 
@@ -152,6 +154,7 @@ fn execute(args: &[String]) -> Result<(), String> {
     let mut state = State::load(&paths);
     match args.first().map(String::as_str) {
         Some("uninstall") => install::remove(&paths),
+        Some("outputs") => outputs::run(&paths, &args[1..]),
         Some("install") => {
             install::run(&paths)?;
             if state.wallpaper.is_empty()
