@@ -80,6 +80,7 @@ ShellRoot {
     Layouts {}
     Sidebar {}
     Forecast {}
+    Widgets {}
 
     System {
         kind: "cpu"
