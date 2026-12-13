@@ -111,6 +111,12 @@ Singleton {
             icon: "folder"
         },
         {
+            key: "update",
+            words: "update upgrade packages pacman güncelleme paket",
+            name: "System update",
+            icon: "autorenew"
+        },
+        {
             key: "about",
             words: "version system doctor hakkında sürüm",
             name: "About",

@@ -1070,6 +1070,11 @@ Overlay {
                                 }
                             }
                         }
+                        Updates {
+                            width: parent.width
+                            visible: window.page === "update"
+                        }
+
                         Apps {
                             width: parent.width
                             visible: window.page === "apps"
