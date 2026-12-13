@@ -149,7 +149,7 @@ Overlay {
                 spacing: 2
 
                 Repeater {
-                    model: [["processes", "apps", "Processes"], ["performance", "monitoring", "Performance"]]
+                    model: [["processes", "apps", "Processes"], ["performance", "monitoring", "Performance"], ["startup", "speed", "Startup apps"], ["services", "extension", "Services"]]
 
                     Entry {
                         required property var modelData
@@ -378,6 +378,50 @@ Overlay {
                                 }
                             }
                         }
+                    }
+                }
+
+                Table {
+                    id: startupTable
+
+                    visible: window.page === "startup"
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    heading: "Startup apps"
+                    command: ["igris", "startup"]
+                    columns: [["name", "Name", 0], ["id", "Entry", 0.45], ["enabled", "Status", 0.78]]
+                    actions: [["enable", "check", "Enable"], ["disable", "block", "Disable"]]
+                    onAct: (action, row) => {
+                        toggle.command = ["igris", "startup", "set", row.id, action === "enable" ? "on" : "off"];
+                        toggle.running = true;
+                    }
+
+                    Process {
+                        id: toggle
+
+                        onExited: startupTable.refresh()
+                    }
+                }
+
+                Table {
+                    id: serviceTable
+
+                    visible: window.page === "services"
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    heading: "Services"
+                    command: ["igris", "services"]
+                    columns: [["unit", "Name", 0], ["description", "Description", 0.38], ["sub", "Status", 0.8, v => v === "running" ? "Running" : v === "dead" || v === "exited" ? "Stopped" : v === "failed" ? "Failed" : v]]
+                    actions: [["start", "play_arrow", "Start"], ["stop", "stop", "Stop"], ["restart", "restart_alt", "Restart"]]
+                    onAct: (action, row) => {
+                        control.command = ["igris", "services", action, row.unit];
+                        control.running = true;
+                    }
+
+                    Process {
+                        id: control
+
+                        onExited: serviceTable.refresh()
                     }
                 }
 
