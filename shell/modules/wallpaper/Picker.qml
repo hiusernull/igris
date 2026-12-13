@@ -34,6 +34,35 @@ Overlay {
                 font.weight: Font.DemiBold
             }
 
+            Row {
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.margins: Theme.size.pad - 6
+                spacing: 4
+
+                Button {
+                    icon: "shuffle"
+                    text: "Random"
+                    enabled: files.count > 1
+                    opacity: enabled ? 1 : 0.4
+                    onClicked: Quickshell.execDetached(["igris", "wall", "random"])
+                }
+
+                Button {
+                    icon: "gradient"
+                    text: "Gradient"
+                    onClicked: Quickshell.execDetached(["igris", "gradient"])
+                }
+
+                Button {
+                    icon: "folder_open"
+                    onClicked: {
+                        Panels.close();
+                        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$1\" && xdg-open \"$1\"", "sh", panel.folder]);
+                    }
+                }
+            }
+
             GridView {
                 id: grid
 
