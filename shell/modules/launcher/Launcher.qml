@@ -8,6 +8,7 @@ import "../../lib/fuzzy.js" as Fuzzy
 
 Overlay {
     name: "launcher"
+    when: Theme.style === "windows"
     dim: true
 
     content: FocusScope {
@@ -16,36 +17,9 @@ Overlay {
         Panel {
             id: panel
 
-            readonly property var apps: DesktopEntries.applications.values.filter(a => !a.noDisplay)
-            readonly property string mode: input.text.startsWith(">") ? "run" : input.text.startsWith("?") ? "web" : input.text.startsWith(":") ? "actions" : input.text.startsWith(".") ? "emoji" : "apps"
-            readonly property string rest: input.text.slice(1).trim()
-            readonly property var actions: [
-                { name: "Lock", comment: "Lock the session", glyph: "lock", run: () => Panels.locked = true },
-                { name: "Dark mode", comment: "Switch the scheme to dark", glyph: "dark_mode", run: () => Quickshell.execDetached(["igris", "mode", "dark"]) },
-                { name: "Light mode", comment: "Switch the scheme to light", glyph: "light_mode", run: () => Quickshell.execDetached(["igris", "mode", "light"]) },
-                { name: "Random wallpaper", comment: "From the wallpaper folder", glyph: "shuffle", run: () => Quickshell.execDetached(["igris", "wall", "random"]) },
-                { name: "Gradient wallpaper", comment: "Paint one from the scheme", glyph: "gradient", run: () => Quickshell.execDetached(["igris", "gradient"]) },
-                { name: "Pick a color", comment: "Copy a color from the screen", glyph: "colorize", run: () => Quickshell.execDetached(["igris", "pick"]) },
-                { name: "Screenshot region", comment: "Select an area", glyph: "crop", run: () => Shot.take("region") },
-                { name: "Screenshot output", comment: "The whole focused output", glyph: "fullscreen", run: () => Shot.take("screen") },
-                { name: "Record region", comment: "Until stopped from the bar", glyph: "videocam", run: () => Record.start("region") },
-                { name: "Record output", comment: "Until stopped from the bar", glyph: "screen_record", run: () => Record.start("screen") },
-                { name: "Do not disturb", comment: Settings.dnd ? "On" : "Off", glyph: "do_not_disturb_on", run: () => Settings.dnd = !Settings.dnd },
-                { name: "Awake", comment: Display.awake ? "On" : "Off", glyph: "coffee", run: () => Display.awake = !Display.awake },
-                { name: "Night light", comment: Settings.night ? "On" : "Off", glyph: "nightlight", run: () => Settings.night = !Settings.night },
-                { name: "Clipboard", comment: "History", glyph: "content_paste", panel: "clipboard" },
-                { name: "Wi-Fi", comment: "Networks", glyph: "wifi", panel: "wifi" },
-                { name: "Bluetooth", comment: "Devices", glyph: "bluetooth", panel: "bluetooth" },
-                { name: "Sound", comment: "Outputs, inputs and apps", glyph: "volume_up", panel: "audio" },
-                { name: "Wallpapers", comment: "Choose an image", glyph: "wallpaper", panel: "walls" },
-                { name: "Preferences", comment: "Settings", glyph: "settings", panel: "preferences" },
-                { name: "Shortcuts", comment: "Every key binding", glyph: "keyboard", panel: "keys" },
-                { name: "Power", comment: "Suspend, log out, restart or shut down", glyph: "power_settings_new", panel: "session" }
-            ]
-            readonly property var builtin: [
-                { id: "igris-settings", name: "Settings", genericName: "Ayarlar", keywords: "settings preferences ayarlar tercihler themes temalar tasarım design control panel", comment: "Themes, display, power, apps and more", glyph: "settings", panel: "preferences" },
-                { id: "igris-themes", name: "Themes", genericName: "Temalar", keywords: "theme tema windows mac macos gnome kde design tasarım dark light karanlık aydınlık", comment: "Design style and colors", glyph: "style", panel: "preferences" }
-            ]
+            readonly property var apps: Search.apps
+            readonly property string mode: Search.mode(input.text)
+            readonly property string rest: Search.rest(input.text)
             readonly property bool start: mode === "apps" && input.text === ""
             readonly property bool fluent: Theme.style === "windows"
             readonly property var recommended: {
@@ -63,8 +37,8 @@ Overlay {
                 const rest = Fuzzy.rank("", apps.filter(a => !Settings.pinned.includes(a.id)), 18, Launches.counts);
                 return chosen.concat(rest).slice(0, 18);
             }
-            readonly property var results: start ? (all ? everything : pinned) : mode === "apps" ? Fuzzy.rank(input.text, builtin.concat(apps), Settings.launcherResults, Launches.counts) : mode === "actions" ? Fuzzy.rank(rest, actions, Settings.launcherResults, null) : mode === "emoji" ? Fuzzy.rank(rest, Emoji.list, Settings.launcherResults, null) : []
-            readonly property string answer: mode === "apps" ? Fuzzy.calc(input.text) ?? "" : ""
+            readonly property var results: start ? (all ? everything : pinned) : Search.find(input.text, Settings.launcherResults)
+            readonly property string answer: Search.answer(input.text)
             property int index: 0
 
             function pin(entry) {
@@ -81,40 +55,11 @@ Overlay {
                 Emoji.wanted = true
 
             function launch(entry) {
-                if (!entry)
-                    return;
-                if (entry.emoji) {
-                    Emoji.copy(entry);
-                    Panels.close();
-                    return;
-                }
-                if (entry.glyph) {
-                    if (entry.panel) {
-                        Panels.toggle(entry.panel);
-                    } else {
-                        Panels.close();
-                        entry.run();
-                    }
-                    return;
-                }
-                Launches.record(entry.id);
-                entry.execute();
-                Panels.close();
+                Search.launch(entry);
             }
 
             function accept() {
-                if (mode === "run" && rest) {
-                    Quickshell.execDetached([Quickshell.env("SHELL") || "bash", "-c", rest]);
-                    Panels.close();
-                } else if (mode === "web" && rest) {
-                    Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(rest));
-                    Panels.close();
-                } else if (answer) {
-                    Quickshell.clipboardText = answer;
-                    Panels.close();
-                } else {
-                    launch(results[index]);
-                }
+                Search.accept(input.text, results[index]);
             }
 
             anchors.horizontalCenter: parent.horizontalCenter
@@ -172,6 +117,17 @@ Overlay {
                         Component.onCompleted: {
                             text = Panels.query;
                             Panels.query = "";
+                        }
+
+                        Connections {
+                            target: Panels
+
+                            function onQueryChanged() {
+                                if (Panels.query === "")
+                                    return;
+                                input.text = Panels.query;
+                                Panels.query = "";
+                            }
                         }
                         Keys.onDownPressed: panel.index = Math.min(panel.results.length - 1, panel.index + (panel.start && !panel.all ? 6 : 1))
                         Keys.onUpPressed: panel.index = Math.max(0, panel.index - (panel.start && !panel.all ? 6 : 1))
