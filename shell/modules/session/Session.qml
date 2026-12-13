@@ -64,15 +64,22 @@ Overlay {
             actions[i].run();
         }
 
+        function finish() {
+            Panels.close();
+            actions[index].run();
+        }
+
         anchors.fill: parent
         focus: true
         onIndexChanged: if (index !== armed)
             armed = -1
+        Keys.onUpPressed: index = (index + actions.length - 1) % actions.length
+        Keys.onDownPressed: index = (index + 1) % actions.length
         Keys.onLeftPressed: index = (index + actions.length - 1) % actions.length
         Keys.onRightPressed: index = (index + 1) % actions.length
         Keys.onTabPressed: index = (index + 1) % actions.length
-        Keys.onReturnPressed: run(index)
-        Keys.onEnterPressed: run(index)
+        Keys.onReturnPressed: Theme.fluent ? finish() : run(index)
+        Keys.onEnterPressed: Theme.fluent ? finish() : run(index)
         Keys.onPressed: event => {
             const i = actions.findIndex(a => a.key === event.key);
             if (i >= 0) {
@@ -89,6 +96,123 @@ Overlay {
         }
 
         Panel {
+            visible: Theme.fluent
+            anchors.centerIn: parent
+            width: 400
+            height: dialog.implicitHeight + 108
+
+            Column {
+                id: dialog
+
+                x: 24
+                y: 22
+                width: parent.width - 48
+                spacing: 4
+
+                Label {
+                    text: "Shut down"
+                    font.pixelSize: 20
+                    font.weight: Font.DemiBold
+                    bottomPadding: 4
+                }
+
+                Label {
+                    text: "What do you want the computer to do?"
+                    color: Theme.c.onSurfaceVariant
+                    bottomPadding: 10
+                }
+
+                Repeater {
+                    model: root.actions
+
+                    Rectangle {
+                        id: choice
+
+                        required property var modelData
+                        required property int index
+
+                        width: parent.width
+                        height: 40
+                        radius: Theme.size.control
+                        color: root.index === index ? Theme.alpha(Theme.c.onSurface, 0.08) : hit.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.05) : "transparent"
+
+                        Rectangle {
+                            x: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 20
+                            height: 20
+                            radius: 10
+                            color: "transparent"
+                            border.width: root.index === choice.index ? 6 : 1
+                            border.color: root.index === choice.index ? Theme.c.primary : Theme.c.onSurfaceVariant
+                        }
+
+                        Icon {
+                            x: 42
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: choice.modelData.icon
+                            size: 18
+                        }
+
+                        Label {
+                            x: 70
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: choice.modelData.name === "Suspend" ? "Sleep" : choice.modelData.name === "Log out" ? "Sign out" : choice.modelData.name
+                        }
+
+                        MouseArea {
+                            id: hit
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: root.index = choice.index
+                            onDoubleClicked: root.finish()
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.margins: 1
+                height: 64
+                color: Theme.alpha(Theme.c.onSurface, 0.04)
+                bottomLeftRadius: Theme.size.overlay
+                bottomRightRadius: Theme.size.overlay
+
+                Rectangle {
+                    width: parent.width
+                    height: 1
+                    color: Theme.stroke
+                }
+
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 8
+
+                    Button {
+                        width: 172
+                        implicitHeight: 32
+                        text: "OK"
+                        active: true
+                        onClicked: root.finish()
+                    }
+
+                    Button {
+                        width: 172
+                        implicitHeight: 32
+                        text: "Cancel"
+                        color: Theme.alpha(Theme.c.onSurface, 0.08)
+                        onClicked: Panels.close()
+                    }
+                }
+            }
+        }
+
+        Panel {
+            visible: !Theme.fluent
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -Theme.size.bar
             width: row.implicitWidth + Theme.size.pad * 2
