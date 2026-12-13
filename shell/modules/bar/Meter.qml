@@ -43,12 +43,6 @@ Column {
             height: parent.height
             radius: 2
             color: root.value > 0.85 ? Theme.c.error : Theme.c.primary
-
-            Behavior on width {
-                NumberAnimation {
-                    duration: Theme.anim.slow
-                }
-            }
         }
     }
 }

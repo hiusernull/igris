@@ -17,9 +17,13 @@ Overlay {
             height: layout.implicitHeight + Theme.size.pad * 2
             Component.onCompleted: {
                 Stats.users++;
+                Stats.watchers++;
                 Notifs.unread = 0;
             }
-            Component.onDestruction: Stats.users--
+            Component.onDestruction: {
+                Stats.users--;
+                Stats.watchers--;
+            }
 
             Column {
                 id: layout

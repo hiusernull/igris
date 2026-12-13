@@ -8,6 +8,7 @@ Singleton {
     id: root
 
     property int users: 0
+    property int watchers: 0
     property real cpu: 0
     property real memory: 0
     property real memoryUsed: 0
@@ -17,7 +18,7 @@ Singleton {
     property var last: [0, 0]
 
     Timer {
-        interval: 2000
+        interval: root.watchers > 0 ? 2000 : 5000
         running: root.users > 0
         repeat: true
         triggeredOnStart: true
