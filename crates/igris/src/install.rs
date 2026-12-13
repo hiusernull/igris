@@ -93,6 +93,14 @@ pub fn run(paths: &Paths) -> Result<(), String> {
         (root.join("config/foot"), config.join("foot")),
         (root.join("config/nvim"), config.join("nvim")),
         (root.join("config/fastfetch"), config.join("fastfetch")),
+        (
+            root.join("config/btop/btop.conf"),
+            config.join("btop/btop.conf"),
+        ),
+        (
+            paths.generated.join("btop.theme"),
+            config.join("btop/themes/igris.theme"),
+        ),
         (root.join("shell"), config.join("quickshell/igris")),
         (
             root.join("config/systemd/igris.service"),
