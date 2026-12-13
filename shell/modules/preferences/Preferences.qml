@@ -15,75 +15,244 @@ Overlay {
             id: window
 
             property string page: "themes"
+            property string query: ""
+            property bool max: false
+            readonly property bool wide: width >= 1120
+            readonly property var shown: pages.filter(p => query === "" || (p.name + " " + p.words).toLowerCase().includes(query.toLowerCase()))
             readonly property var pages: [
                 {
                     key: "themes",
+                    words: "design windows macos gnome kde dark light tema tasarım",
                     name: "Themes",
                     icon: "style"
                 },
                 {
                     key: "personalization",
+                    words: "color colour wallpaper transparency opacity animations renk duvar saydamlık",
                     name: "Personalization",
                     icon: "palette"
                 },
                 {
                     key: "display",
+                    words: "brightness night light screen scale ekran parlaklık",
                     name: "Display",
                     icon: "desktop_windows"
                 },
                 {
                     key: "time",
+                    words: "clock date 24 hour saat tarih",
                     name: "Time & clock",
                     icon: "schedule"
                 },
                 {
                     key: "power",
+                    words: "battery lock sleep idle suspend pil kilit uyku",
                     name: "Power & lock",
                     icon: "battery_full"
                 },
                 {
                     key: "notifications",
+                    words: "dnd do not disturb bildirim",
                     name: "Notifications",
                     icon: "notifications"
                 },
                 {
                     key: "apps",
+                    words: "apps pinned applications launcher results uygulama",
                     name: "Apps",
                     icon: "apps"
                 },
                 {
                     key: "weather",
+                    words: "location city forecast hava konum",
                     name: "Weather",
                     icon: "partly_cloudy_day"
                 },
                 {
                     key: "storage",
+                    words: "folders screenshots recordings klasör",
                     name: "Storage",
                     icon: "folder"
                 },
                 {
                     key: "about",
+                    words: "version system doctor hakkında sürüm",
                     name: "About",
                     icon: "info"
                 }
             ]
 
             anchors.centerIn: parent
-            width: Math.min(parent.width, 1000)
-            height: Math.min(parent.height, 680)
+            width: max ? parent.width : Math.min(parent.width, 1240)
+            height: max ? parent.height : Math.min(parent.height, 760)
             focus: true
             Keys.onUpPressed: page = pages[Math.max(0, pages.findIndex(p => p.key === page) - 1)].key
             Keys.onDownPressed: page = pages[Math.min(pages.length - 1, pages.findIndex(p => p.key === page) + 1)].key
 
+            Item {
+                id: titlebar
+
+                width: parent.width
+                height: 40
+
+                Row {
+                    x: Theme.style === "macos" ? 84 : 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 10
+
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "settings"
+                        size: 16
+                        color: Theme.c.primary
+                    }
+
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Settings"
+                        font.pixelSize: Theme.font.small + 1
+                    }
+                }
+
+                Row {
+                    visible: Theme.style === "macos"
+                    x: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 8
+
+                    Repeater {
+                        model: [["#ff5f57", "close"], ["#febc2e", "close"], ["#28c840", "max"]]
+
+                        Rectangle {
+                            required property var modelData
+
+                            width: 12
+                            height: 12
+                            radius: 6
+                            color: modelData[0]
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: parent.modelData[1] === "max" ? window.max = !window.max : Panels.close()
+                            }
+                        }
+                    }
+                }
+
+                Row {
+                    visible: Theme.style !== "macos"
+                    anchors.right: parent.right
+                    height: parent.height
+
+                    Repeater {
+                        model: Theme.style === "gnome" ? [["close", "close"]] : [["remove", "close"], [window.max ? "filter_none" : "crop_square", "max"], ["close", "close"]]
+
+                        Rectangle {
+                            id: control
+
+                            required property var modelData
+                            required property int index
+
+                            width: Theme.style === "gnome" ? 40 : 46
+                            height: parent.height
+                            radius: Theme.style === "gnome" ? 20 : 0
+                            topRightRadius: Theme.style !== "gnome" && index === 2 ? Theme.size.overlay : radius
+                            color: !hit.containsMouse ? "transparent" : modelData[0] === "close" && Theme.style !== "gnome" ? "#c42b1c" : Theme.alpha(Theme.c.onSurface, 0.08)
+
+                            Icon {
+                                anchors.centerIn: parent
+                                text: control.modelData[0]
+                                size: 16
+                                color: hit.containsMouse && control.modelData[0] === "close" && Theme.style !== "gnome" ? "#ffffff" : Theme.c.onSurface
+                            }
+
+                            MouseArea {
+                                id: hit
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: control.modelData[1] === "max" ? window.max = !window.max : Panels.close()
+                            }
+                        }
+                    }
+                }
+            }
+
             Rectangle {
                 id: sidebar
 
-                anchors.top: parent.top
+                anchors.top: titlebar.bottom
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
-                width: 260
-                radius: Theme.size.radius + 6
-                color: Theme.c.surfaceContainer
+                width: 280
+                radius: Theme.size.overlay
+                color: Theme.fluent ? "transparent" : Theme.c.surfaceContainer
+
+                Rectangle {
+                    id: playing
+
+                    visible: Media.player !== null
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 14
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: parent.width - 28
+                    height: 56
+                    radius: Theme.size.radius
+                    color: Theme.alpha(Theme.c.onSurface, 0.05)
+                    border.width: 1
+                    border.color: Theme.stroke
+
+                    Icon {
+                        id: note
+
+                        x: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "music_note"
+                        color: Theme.c.primary
+                    }
+
+                    Column {
+                        anchors.left: note.right
+                        anchors.right: playControls.left
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        Label {
+                            width: parent.width
+                            text: Media.title
+                            elide: Text.ElideRight
+                            font.pixelSize: Theme.font.small + 1
+                        }
+
+                        Label {
+                            width: parent.width
+                            text: Media.artist
+                            elide: Text.ElideRight
+                            font.pixelSize: Theme.font.small - 1
+                            color: Theme.c.onSurfaceVariant
+                        }
+                    }
+
+                    Row {
+                        id: playControls
+
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        Button {
+                            icon: Media.live ? "pause" : "play_arrow"
+                            onClicked: Media.player.togglePlaying()
+                        }
+
+                        Button {
+                            icon: "skip_next"
+                            onClicked: Media.player.next()
+                        }
+                    }
+                }
 
                 Column {
                     anchors.fill: parent
@@ -127,8 +296,68 @@ Overlay {
                         }
                     }
 
+                    Rectangle {
+                        width: parent.width
+                        height: 34
+                        radius: Theme.size.control
+                        color: Theme.alpha(Theme.c.onSurface, 0.05)
+                        border.width: 1
+                        border.color: Theme.stroke
+
+                        Rectangle {
+                            visible: Theme.fluent
+                            anchors.bottom: parent.bottom
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: parent.width - 2
+                            height: find.activeFocus ? 2 : 1
+                            color: find.activeFocus ? Theme.c.primary : Theme.alpha(Theme.c.onSurface, 0.35)
+                        }
+
+                        TextInput {
+                            id: find
+
+                            anchors.left: parent.left
+                            anchors.right: lens.left
+                            anchors.leftMargin: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            clip: true
+                            color: Theme.c.onSurface
+                            font.family: Theme.font.sans
+                            font.pixelSize: Theme.font.body
+                            onTextChanged: {
+                                window.query = text;
+                                if (window.shown.length > 0)
+                                    window.page = window.shown[0].key;
+                            }
+                            Keys.onEscapePressed: text === "" ? Panels.close() : text = ""
+
+                            Label {
+                                visible: find.text === ""
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "Find a setting"
+                                color: Theme.c.onSurfaceVariant
+                            }
+                        }
+
+                        Icon {
+                            id: lens
+
+                            anchors.right: parent.right
+                            anchors.rightMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "search"
+                            size: 16
+                            color: Theme.c.onSurfaceVariant
+                        }
+                    }
+
+                    Item {
+                        width: 1
+                        height: 8
+                    }
+
                     Repeater {
-                        model: window.pages
+                        model: window.shown
 
                         Rectangle {
                             id: item
@@ -189,12 +418,23 @@ Overlay {
                 }
             }
 
+            Aside {
+                id: aside
+
+                visible: window.wide
+                anchors.top: titlebar.bottom
+                anchors.bottom: parent.bottom
+                anchors.right: parent.right
+                width: visible ? 260 : 0
+            }
+
             Item {
-                anchors.top: parent.top
+                anchors.top: titlebar.bottom
                 anchors.bottom: parent.bottom
                 anchors.left: sidebar.right
-                anchors.right: parent.right
+                anchors.right: aside.left
                 anchors.margins: 28
+                anchors.topMargin: 8
                 anchors.rightMargin: 20
 
                 Label {
@@ -205,12 +445,6 @@ Overlay {
                     font.weight: Font.DemiBold
                 }
 
-                Button {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: heading.verticalCenter
-                    icon: "close"
-                    onClicked: Panels.close()
-                }
 
                 Flickable {
                     anchors.top: heading.bottom
