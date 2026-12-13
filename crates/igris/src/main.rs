@@ -59,6 +59,8 @@ helpers the shell calls:
   desktop show|new|close|restore
                           show the desktop, add or close a desktop, restore minimized windows
   raise <app> <title>     focus a window, restoring it when minimized
+  remove <app id>         remove the package or flatpak that provides an app
+  locate <app id>         open the folder holding an app's desktop entry
   procs [watch <ms>|end <pid>...]
                           stream processes as JSON lines, or end processes";
 
@@ -128,6 +130,8 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "focus" => failed(launch::focus(arg(1), rest(2))),
         "term" => failed(launch::term(rest(1))),
         "reveal" => failed(launch::reveal(arg(1))),
+        "remove" => failed(launch::uninstall(arg(1))),
+        "locate" => failed(launch::locate(arg(1))),
         "snap" => snap::run(rest(1)),
         "windows" => windows::run(),
         "desktop" => windows::desktop(rest(1)),
