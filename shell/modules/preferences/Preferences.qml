@@ -16,15 +16,51 @@ Overlay {
 
             property string page: "personalization"
             readonly property var pages: [
-                            { key: "personalization", name: "Personalization", icon: "palette" },
-                            { key: "display", name: "Display", icon: "desktop_windows" },
-                            { key: "time", name: "Time & clock", icon: "schedule" },
-                            { key: "power", name: "Power & lock", icon: "battery_full" },
-                            { key: "notifications", name: "Notifications", icon: "notifications" },
-                            { key: "apps", name: "Apps", icon: "apps" },
-                            { key: "weather", name: "Weather", icon: "partly_cloudy_day" },
-                            { key: "storage", name: "Storage", icon: "folder" },
-                { key: "about", name: "About", icon: "info" }
+                {
+                    key: "personalization",
+                    name: "Personalization",
+                    icon: "palette"
+                },
+                {
+                    key: "display",
+                    name: "Display",
+                    icon: "desktop_windows"
+                },
+                {
+                    key: "time",
+                    name: "Time & clock",
+                    icon: "schedule"
+                },
+                {
+                    key: "power",
+                    name: "Power & lock",
+                    icon: "battery_full"
+                },
+                {
+                    key: "notifications",
+                    name: "Notifications",
+                    icon: "notifications"
+                },
+                {
+                    key: "apps",
+                    name: "Apps",
+                    icon: "apps"
+                },
+                {
+                    key: "weather",
+                    name: "Weather",
+                    icon: "partly_cloudy_day"
+                },
+                {
+                    key: "storage",
+                    name: "Storage",
+                    icon: "folder"
+                },
+                {
+                    key: "about",
+                    name: "About",
+                    icon: "info"
+                }
             ]
 
             anchors.centerIn: parent
@@ -192,325 +228,325 @@ Overlay {
                             spacing: 6
                             visible: window.page === "personalization"
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "dark_mode"
-                            title: "Dark mode"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "dark_mode"
+                                title: "Dark mode"
+                                interactive: false
 
-                            Switch {
-                                checked: Theme.mode === "dark"
-                                onToggled: value => Quickshell.execDetached(["igris", "mode", value ? "dark" : "light"])
+                                Switch {
+                                    checked: Theme.mode === "dark"
+                                    onToggled: value => Quickshell.execDetached(["igris", "mode", value ? "dark" : "light"])
+                                }
                             }
-                        }
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "palette"
-                            title: "Accent"
-                            detail: "Or follow the wallpaper"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "palette"
+                                title: "Accent"
+                                detail: "Or follow the wallpaper"
+                                interactive: false
 
-                            Row {
-                                spacing: 6
+                                Row {
+                                    spacing: 6
 
-                                Repeater {
-                                    model: ["#e5484d", "#f76b15", "#ffc53d", "#46a758", "#12a594", "#0090ff", "#6e56cf", "#d6409f"]
+                                    Repeater {
+                                        model: ["#e5484d", "#f76b15", "#ffc53d", "#46a758", "#12a594", "#0090ff", "#6e56cf", "#d6409f"]
 
-                                    Rectangle {
-                                        required property string modelData
+                                        Rectangle {
+                                            required property string modelData
 
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: 22
-                                        height: 22
-                                        radius: 11
-                                        color: modelData
-                                        border.width: swatch.containsMouse ? 2 : 0
-                                        border.color: Theme.c.onSurface
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 22
+                                            height: 22
+                                            radius: 11
+                                            color: modelData
+                                            border.width: swatch.containsMouse ? 2 : 0
+                                            border.color: Theme.c.onSurface
 
-                                        MouseArea {
-                                            id: swatch
+                                            MouseArea {
+                                                id: swatch
 
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: Quickshell.execDetached(["igris", "color", parent.modelData])
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: Quickshell.execDetached(["igris", "color", parent.modelData])
+                                            }
                                         }
                                     }
+
+                                    Button {
+                                        visible: Theme.wallpaper !== ""
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        icon: "image"
+                                        onClicked: Quickshell.execDetached(["igris", "wall", Theme.wallpaper])
+                                    }
                                 }
+                            }
 
-                                Button {
-                                    visible: Theme.wallpaper !== ""
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    icon: "image"
-                                    onClicked: Quickshell.execDetached(["igris", "wall", Theme.wallpaper])
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "animation"
+                                title: "Animations"
+                                detail: "Turning them off saves a little CPU"
+                                interactive: false
+
+                                Switch {
+                                    checked: Settings.animations
+                                    onToggled: value => Settings.animations = value
                                 }
                             }
-                        }
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "animation"
-                            title: "Animations"
-                            detail: "Turning them off saves a little CPU"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "vertical_align_bottom"
+                                title: "Bar at the bottom"
+                                detail: "Panels open above it, like a taskbar"
+                                interactive: false
 
-                            Switch {
-                                checked: Settings.animations
-                                onToggled: value => Settings.animations = value
+                                Switch {
+                                    checked: Settings.barBottom
+                                    onToggled: value => Settings.barBottom = value
+                                }
                             }
-                        }
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "vertical_align_bottom"
-                            title: "Bar at the bottom"
-                            detail: "Panels open above it, like a taskbar"
-                            interactive: false
-
-                            Switch {
-                                checked: Settings.barBottom
-                                onToggled: value => Settings.barBottom = value
+                            Folder {
+                                width: parent.width
+                                icon: "wallpaper"
+                                title: "Wallpapers"
+                                value: Settings.wallpaperDir
+                                fallback: Settings.wallpapers
+                                onSaved: text => Settings.wallpaperDir = text
                             }
-                        }
 
-                        Folder {
-                            width: parent.width
-                            icon: "wallpaper"
-                            title: "Wallpapers"
-                            value: Settings.wallpaperDir
-                            fallback: Settings.wallpapers
-                            onSaved: text => Settings.wallpaperDir = text
-                        }
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "autorenew"
+                                title: "Change wallpaper every"
+                                detail: "A random image from the folder"
+                                interactive: false
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "autorenew"
-                            title: "Change wallpaper every"
-                            detail: "A random image from the folder"
-                            interactive: false
-
-                            Stepper {
-                                value: Settings.wallpaperMinutes
-                                from: 0
-                                to: 240
-                                step: 15
-                                suffix: " min"
-                                zero: "Never"
-                                onMoved: v => Settings.wallpaperMinutes = v
+                                Stepper {
+                                    value: Settings.wallpaperMinutes
+                                    from: 0
+                                    to: 240
+                                    step: 15
+                                    suffix: " min"
+                                    zero: "Never"
+                                    onMoved: v => Settings.wallpaperMinutes = v
+                                }
                             }
-                        }
                         }
                         Column {
                             width: parent.width
                             spacing: 6
                             visible: window.page === "display"
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "nightlight"
-                            title: "Night light"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "nightlight"
+                                title: "Night light"
+                                interactive: false
 
-                            Switch {
-                                checked: Settings.night
-                                onToggled: value => Settings.night = value
+                                Switch {
+                                    checked: Settings.night
+                                    onToggled: value => Settings.night = value
+                                }
                             }
-                        }
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "schedule"
-                            title: "Only at night"
-                            detail: "Warm from 19:30 to 07:00, fading over 30 minutes"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "schedule"
+                                title: "Only at night"
+                                detail: "Warm from 19:30 to 07:00, fading over 30 minutes"
+                                interactive: false
 
-                            Switch {
-                                checked: Settings.nightScheduled
-                                onToggled: value => Settings.nightScheduled = value
+                                Switch {
+                                    checked: Settings.nightScheduled
+                                    onToggled: value => Settings.nightScheduled = value
+                                }
                             }
-                        }
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "thermostat"
-                            title: "Night temperature"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "thermostat"
+                                title: "Night temperature"
+                                interactive: false
 
-                            Stepper {
-                                value: Settings.nightTemperature
-                                from: 2500
-                                to: 6000
-                                step: 250
-                                suffix: " K"
-                                onMoved: v => Settings.nightTemperature = v
+                                Stepper {
+                                    value: Settings.nightTemperature
+                                    from: 2500
+                                    to: 6000
+                                    step: 250
+                                    suffix: " K"
+                                    onMoved: v => Settings.nightTemperature = v
+                                }
                             }
-                        }
                         }
                         Column {
                             width: parent.width
                             spacing: 6
                             visible: window.page === "time"
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "schedule"
-                            title: "24-hour clock"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "schedule"
+                                title: "24-hour clock"
+                                interactive: false
 
-                            Switch {
-                                checked: Settings.clock24
-                                onToggled: value => Settings.clock24 = value
+                                Switch {
+                                    checked: Settings.clock24
+                                    onToggled: value => Settings.clock24 = value
+                                }
                             }
-                        }
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "calendar_today"
-                            title: "Date in bar"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "calendar_today"
+                                title: "Date in bar"
+                                interactive: false
 
-                            Switch {
-                                checked: Settings.showDate
-                                onToggled: value => Settings.showDate = value
+                                Switch {
+                                    checked: Settings.showDate
+                                    onToggled: value => Settings.showDate = value
+                                }
                             }
-                        }
                         }
                         Column {
                             width: parent.width
                             spacing: 6
                             visible: window.page === "power"
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "lock_clock"
-                            title: "Lock after"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "lock_clock"
+                                title: "Lock after"
+                                interactive: false
 
-                            Stepper {
-                                value: Settings.lockMinutes
-                                from: 0
-                                to: 120
-                                suffix: " min"
-                                zero: "Never"
-                                onMoved: v => Settings.lockMinutes = v
+                                Stepper {
+                                    value: Settings.lockMinutes
+                                    from: 0
+                                    to: 120
+                                    suffix: " min"
+                                    zero: "Never"
+                                    onMoved: v => Settings.lockMinutes = v
+                                }
                             }
-                        }
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "desktop_access_disabled"
-                            title: "Screen off after"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "desktop_access_disabled"
+                                title: "Screen off after"
+                                interactive: false
 
-                            Stepper {
-                                value: Settings.screenOffMinutes
-                                from: 0
-                                to: 120
-                                suffix: " min"
-                                zero: "Never"
-                                onMoved: v => Settings.screenOffMinutes = v
+                                Stepper {
+                                    value: Settings.screenOffMinutes
+                                    from: 0
+                                    to: 120
+                                    suffix: " min"
+                                    zero: "Never"
+                                    onMoved: v => Settings.screenOffMinutes = v
+                                }
                             }
-                        }
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "bedtime"
-                            title: "Suspend after"
-                            detail: "Only on battery"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "bedtime"
+                                title: "Suspend after"
+                                detail: "Only on battery"
+                                interactive: false
 
-                            Stepper {
-                                value: Settings.suspendMinutes
-                                from: 0
-                                to: 120
-                                suffix: " min"
-                                zero: "Never"
-                                onMoved: v => Settings.suspendMinutes = v
+                                Stepper {
+                                    value: Settings.suspendMinutes
+                                    from: 0
+                                    to: 120
+                                    suffix: " min"
+                                    zero: "Never"
+                                    onMoved: v => Settings.suspendMinutes = v
+                                }
                             }
-                        }
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "lock_clock"
-                            title: "Lock before sleep"
-                            detail: "Lid, suspend key or systemctl"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "lock_clock"
+                                title: "Lock before sleep"
+                                detail: "Lid, suspend key or systemctl"
+                                interactive: false
 
-                            Switch {
-                                checked: Settings.lockOnSleep
-                                onToggled: value => Settings.lockOnSleep = value
+                                Switch {
+                                    checked: Settings.lockOnSleep
+                                    onToggled: value => Settings.lockOnSleep = value
+                                }
                             }
-                        }
                         }
                         Column {
                             width: parent.width
                             spacing: 6
                             visible: window.page === "notifications"
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "do_not_disturb_on"
-                            title: "Do not disturb"
-                            detail: "Critical notifications still show"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "do_not_disturb_on"
+                                title: "Do not disturb"
+                                detail: "Critical notifications still show"
+                                interactive: false
 
-                            Switch {
-                                checked: Settings.dnd
-                                onToggled: value => Settings.dnd = value
+                                Switch {
+                                    checked: Settings.dnd
+                                    onToggled: value => Settings.dnd = value
+                                }
                             }
-                        }
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "timer"
-                            title: "Popup time"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "timer"
+                                title: "Popup time"
+                                interactive: false
 
-                            Stepper {
-                                value: Settings.notificationSeconds
-                                from: 1
-                                to: 30
-                                suffix: " s"
-                                onMoved: v => Settings.notificationSeconds = v
+                                Stepper {
+                                    value: Settings.notificationSeconds
+                                    from: 1
+                                    to: 30
+                                    suffix: " s"
+                                    onMoved: v => Settings.notificationSeconds = v
+                                }
                             }
-                        }
                         }
                         Column {
                             width: parent.width
                             spacing: 6
                             visible: window.page === "apps"
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "format_list_numbered"
-                            title: "Results"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "format_list_numbered"
+                                title: "Results"
+                                interactive: false
 
-                            Stepper {
-                                value: Settings.launcherResults
-                                from: 3
-                                to: 15
-                                onMoved: v => Settings.launcherResults = v
+                                Stepper {
+                                    value: Settings.launcherResults
+                                    from: 3
+                                    to: 15
+                                    onMoved: v => Settings.launcherResults = v
+                                }
                             }
-                        }
 
                         }
                         Column {
@@ -518,43 +554,43 @@ Overlay {
                             spacing: 6
                             visible: window.page === "weather"
 
-                        Entry {
-                            width: parent.width
-                            card: true
-                            icon: "partly_cloudy_day"
-                            title: "Weather in the dashboard"
-                            detail: "From wttr.in, at most every 30 minutes"
-                            interactive: false
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "partly_cloudy_day"
+                                title: "Weather in the dashboard"
+                                detail: "From wttr.in, at most every 30 minutes"
+                                interactive: false
 
-                            Switch {
-                                checked: Settings.weather
-                                onToggled: value => Settings.weather = value
+                                Switch {
+                                    checked: Settings.weather
+                                    onToggled: value => Settings.weather = value
+                                }
                             }
-                        }
 
-                        Folder {
-                            width: parent.width
-                            visible: Settings.weather
-                            icon: "location_on"
-                            title: "Location"
-                            value: Settings.weatherLocation
-                            fallback: "Detected from your connection"
-                            onSaved: text => Settings.weatherLocation = text
-                        }
+                            Folder {
+                                width: parent.width
+                                visible: Settings.weather
+                                icon: "location_on"
+                                title: "Location"
+                                value: Settings.weatherLocation
+                                fallback: "Detected from your connection"
+                                onSaved: text => Settings.weatherLocation = text
+                            }
                         }
                         Column {
                             width: parent.width
                             spacing: 6
                             visible: window.page === "storage"
 
-                        Folder {
-                            width: parent.width
-                            icon: "screenshot_monitor"
-                            title: "Screenshots"
-                            value: Settings.screenshotDir
-                            fallback: Settings.screenshots
-                            onSaved: text => Settings.screenshotDir = text
-                        }
+                            Folder {
+                                width: parent.width
+                                icon: "screenshot_monitor"
+                                title: "Screenshots"
+                                value: Settings.screenshotDir
+                                fallback: Settings.screenshots
+                                onSaved: text => Settings.screenshotDir = text
+                            }
                         }
 
                         Column {
