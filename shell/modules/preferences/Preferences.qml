@@ -136,154 +136,163 @@ Overlay {
                     }
                 }
 
-                Column {
+                Flickable {
                     anchors.fill: parent
                     anchors.margins: 14
-                    spacing: 2
+                    contentHeight: sideColumn.implicitHeight
+                    boundsBehavior: Flickable.StopAtBounds
+                    clip: true
 
-                    Row {
-                        visible: !window.wide
-                        spacing: 12
-                        bottomPadding: 18
-                        topPadding: 6
-                        leftPadding: 4
+                    Column {
+                        id: sideColumn
 
-                        Avatar {
-                            size: 44
-                        }
-
-                        Column {
-                            anchors.verticalCenter: parent.verticalCenter
-
-                            Label {
-                                text: Quickshell.env("USER") ?? ""
-                                font.weight: Font.DemiBold
-                            }
-
-                            Label {
-                                text: "Local account"
-                                font.pixelSize: Theme.font.small
-                                color: Theme.c.onSurfaceVariant
-                            }
-                        }
-                    }
-
-                    Rectangle {
                         width: parent.width
-                        height: 34
-                        radius: Theme.size.control
-                        color: Theme.alpha(Theme.c.onSurface, 0.05)
-                        border.width: 1
-                        border.color: Theme.stroke
+                        spacing: 2
 
-                        Rectangle {
-                            visible: Theme.fluent
-                            anchors.bottom: parent.bottom
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: parent.width - 2
-                            height: find.activeFocus ? 2 : 1
-                            color: find.activeFocus ? Theme.c.primary : Theme.alpha(Theme.c.onSurface, 0.35)
-                        }
+                        Row {
+                            visible: !window.wide
+                            spacing: 12
+                            bottomPadding: 18
+                            topPadding: 6
+                            leftPadding: 4
 
-                        TextInput {
-                            id: find
-
-                            anchors.left: parent.left
-                            anchors.right: lens.left
-                            anchors.leftMargin: 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            clip: true
-                            color: Theme.c.onSurface
-                            font.family: Theme.font.sans
-                            font.pixelSize: Theme.font.body
-                            onTextChanged: {
-                                window.query = text;
-                                if (window.shown.length > 0)
-                                    window.page = window.shown[0].key;
-                            }
-                            Keys.onEscapePressed: text === "" ? Panels.close() : text = ""
-
-                            Label {
-                                visible: find.text === ""
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "Find a setting"
-                                color: Theme.c.onSurfaceVariant
-                            }
-                        }
-
-                        Icon {
-                            id: lens
-
-                            anchors.right: parent.right
-                            anchors.rightMargin: 10
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: "search"
-                            size: 16
-                            color: Theme.c.onSurfaceVariant
-                        }
-                    }
-
-                    Item {
-                        width: 1
-                        height: 8
-                    }
-
-                    Repeater {
-                        model: window.shown
-
-                        Rectangle {
-                            id: item
-
-                            required property var modelData
-                            readonly property bool chosen: window.page === modelData.key
-
-                            width: parent.width
-                            height: 36
-                            radius: Theme.fluent ? Theme.size.control : 6
-                            color: chosen ? Theme.alpha(Theme.c.onSurface, 0.09) : itemArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.05) : "transparent"
-
-                            Rectangle {
-                                anchors.left: parent.left
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 3
-                                height: item.chosen ? 18 : 0
-                                radius: 2
-                                color: Theme.c.primary
-
-                                Behavior on height {
-                                    NumberAnimation {
-                                        duration: Theme.anim.fast
-                                    }
-                                }
+                            Avatar {
+                                size: 44
                             }
 
-                            Row {
-                                anchors.left: parent.left
-                                anchors.leftMargin: 14
+                            Column {
                                 anchors.verticalCenter: parent.verticalCenter
-                                spacing: 14
 
-                                Icon {
-                                    name: item.modelData.icon
-                                    size: 20
-                                    fill: item.chosen ? 1 : 0
-                                    color: item.chosen ? Theme.c.primary : Theme.c.onSurface
+                                Label {
+                                    text: Quickshell.env("USER") ?? ""
+                                    font.weight: Font.DemiBold
                                 }
 
                                 Label {
+                                    text: "Local account"
+                                    font.pixelSize: Theme.font.small
+                                    color: Theme.c.onSurfaceVariant
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 34
+                            radius: Theme.size.control
+                            color: Theme.alpha(Theme.c.onSurface, 0.05)
+                            border.width: 1
+                            border.color: Theme.stroke
+
+                            Rectangle {
+                                visible: Theme.fluent
+                                anchors.bottom: parent.bottom
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: parent.width - 2
+                                height: find.activeFocus ? 2 : 1
+                                color: find.activeFocus ? Theme.c.primary : Theme.alpha(Theme.c.onSurface, 0.35)
+                            }
+
+                            TextInput {
+                                id: find
+
+                                anchors.left: parent.left
+                                anchors.right: lens.left
+                                anchors.leftMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                clip: true
+                                color: Theme.c.onSurface
+                                font.family: Theme.font.sans
+                                font.pixelSize: Theme.font.body
+                                onTextChanged: {
+                                    window.query = text;
+                                    if (window.shown.length > 0)
+                                        window.page = window.shown[0].key;
+                                }
+                                Keys.onEscapePressed: text === "" ? Panels.close() : text = ""
+
+                                Label {
+                                    visible: find.text === ""
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: item.modelData.name
-                                    font.weight: item.chosen ? Font.DemiBold : Font.Normal
+                                    text: "Find a setting"
+                                    color: Theme.c.onSurfaceVariant
                                 }
                             }
 
-                            MouseArea {
-                                id: itemArea
+                            Icon {
+                                id: lens
 
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: window.page = item.modelData.key
+                                anchors.right: parent.right
+                                anchors.rightMargin: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "search"
+                                size: 16
+                                color: Theme.c.onSurfaceVariant
+                            }
+                        }
+
+                        Item {
+                            width: 1
+                            height: 8
+                        }
+
+                        Repeater {
+                            model: window.shown
+
+                            Rectangle {
+                                id: item
+
+                                required property var modelData
+                                readonly property bool chosen: window.page === modelData.key
+
+                                width: parent.width
+                                height: 36
+                                radius: Theme.fluent ? Theme.size.control : 6
+                                color: chosen ? Theme.alpha(Theme.c.onSurface, 0.09) : itemArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.05) : "transparent"
+
+                                Rectangle {
+                                    anchors.left: parent.left
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 3
+                                    height: item.chosen ? 18 : 0
+                                    radius: 2
+                                    color: Theme.c.primary
+
+                                    Behavior on height {
+                                        NumberAnimation {
+                                            duration: Theme.anim.fast
+                                        }
+                                    }
+                                }
+
+                                Row {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 14
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 14
+
+                                    Icon {
+                                        name: item.modelData.icon
+                                        size: 20
+                                        fill: item.chosen ? 1 : 0
+                                        color: item.chosen ? Theme.c.primary : Theme.c.onSurface
+                                    }
+
+                                    Label {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: item.modelData.name
+                                        font.weight: item.chosen ? Font.DemiBold : Font.Normal
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: itemArea
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: window.page = item.modelData.key
+                                }
                             }
                         }
                     }
@@ -1110,6 +1119,11 @@ Overlay {
                         Access {
                             width: parent.width
                             visible: window.page === "access"
+                        }
+
+                        Privacy {
+                            width: parent.width
+                            visible: window.page === "privacy"
                         }
 
                         Updates {

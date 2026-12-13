@@ -123,6 +123,12 @@ Singleton {
             icon: "accessibility"
         },
         {
+            key: "privacy",
+            words: "privacy security camera microphone location permissions gizlilik güvenlik kamera mikrofon izin",
+            name: "Privacy & security",
+            icon: "shield"
+        },
+        {
             key: "update",
             words: "update upgrade packages pacman güncelleme paket",
             name: "System update",
