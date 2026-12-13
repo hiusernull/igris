@@ -6,6 +6,7 @@ mod palette;
 mod paths;
 mod pick;
 mod render;
+mod sddm;
 mod sway;
 mod theme;
 mod wallpaper;
@@ -28,7 +29,8 @@ commands:
   mode [dark|light]       switch or toggle the theme mode
   restore                 show the saved wallpaper, used at login
   scheme                  print the current scheme path
-  doctor                  check tools and fonts the desktop uses";
+  doctor                  check tools and fonts the desktop uses
+  sddm                    stage a login screen theme in the current colors";
 
 fn mode(arg: Option<&String>, current: Mode) -> Result<Mode, String> {
     match arg {
@@ -136,6 +138,10 @@ fn execute(args: &[String]) -> Result<(), String> {
             state.apply(&paths)
         }
         Some("doctor") => doctor::run(&paths.root),
+        Some("sddm") => {
+            state.apply(&paths)?;
+            sddm::stage(&paths, &state)
+        }
         Some("scheme") => {
             println!("{}", paths.state.join("scheme.json").display());
             Ok(())

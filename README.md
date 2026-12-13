@@ -19,7 +19,8 @@ igris/
 │   ├── lib/             fuzzy.js
 │   └── shaders/         frost.frag, used by the lock screen in GPU mode
 ├── config/              sway, foot, nvim (Lua), fastfetch, btop, systemd
-└── templates/           sway, foot.ini, gtk.css, nvim.lua, btop.theme
+├── sddm/                login screen theme (QML)
+└── templates/           sway, foot.ini, gtk.css, nvim.lua, btop.theme, sddm.conf
 ```
 
 ## Requirements
@@ -59,6 +60,10 @@ igris mode [dark|light]           toggle or set the mode
 The seed color is the most chromatic hue cluster of the image, measured in OKLab. Every role (primary, surfaces, containers, terminal colors) is built in OKLCH and mapped into sRGB, so contrast stays stable for any wallpaper. Output goes to `~/.local/state/igris`: `scheme.json` for the shell, and rendered templates in `generated/`. The shell reloads instantly, sway borders change over IPC, open Neovim instances repaint on `SIGUSR1`, and new foot windows pick up the colors.
 
 Add a template by dropping a file into `templates/`. Use `{{name}}` for `#rrggbb`, `{{name.strip}}` for `rrggbb` and `{{name.rgb}}` for `r, g, b`. `{{mode}}` and `{{wallpaper}}` are also available.
+
+## Login screen
+
+`sddm/` is an SDDM theme in the same style. `igris sddm` copies it with the current colors and wallpaper to `~/.local/state/igris/sddm` and prints the commands that install it system wide; nothing outside your home is touched until you run them. Preview it first with `sddm-greeter-qt6 --test-mode --theme ~/.local/state/igris/sddm`.
 
 ## Keys
 
