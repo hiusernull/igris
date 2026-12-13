@@ -9,13 +9,14 @@ Rectangle {
     property string detail: ""
     property bool highlight: false
     property bool interactive: true
+    property bool card: false
     default property alias trailing: tail.data
 
     signal clicked
 
-    implicitHeight: Math.max(52, column.implicitHeight + 16)
-    radius: Theme.size.radius
-    color: highlight ? Theme.c.secondaryContainer : interactive && area.containsMouse ? Theme.c.surfaceContainerHigh : "transparent"
+    implicitHeight: Math.max(card ? 64 : 52, column.implicitHeight + 16)
+    radius: card ? 8 : Theme.size.radius
+    color: highlight ? Theme.c.secondaryContainer : interactive && area.containsMouse ? Theme.c.surfaceContainerHigh : card ? Theme.c.surfaceContainer : "transparent"
 
     Behavior on color {
         ColorAnimation {
@@ -38,10 +39,10 @@ Rectangle {
 
         visible: root.icon !== ""
         anchors.left: parent.left
-        anchors.leftMargin: 14
+        anchors.leftMargin: root.card ? 20 : 14
         anchors.verticalCenter: parent.verticalCenter
         text: root.icon
-        size: 20
+        size: root.card ? 22 : 20
         fill: root.highlight ? 1 : 0
         color: root.highlight ? Theme.c.onSecondaryContainer : Theme.c.onSurfaceVariant
     }
@@ -75,7 +76,7 @@ Rectangle {
         id: tail
 
         anchors.right: parent.right
-        anchors.rightMargin: 10
+        anchors.rightMargin: root.card ? 18 : 10
         anchors.verticalCenter: parent.verticalCenter
         spacing: 4
     }

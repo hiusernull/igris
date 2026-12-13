@@ -2,7 +2,7 @@ import QtQuick
 import qs.theme
 import qs.components
 
-Item {
+Rectangle {
     id: root
 
     property string icon
@@ -13,11 +13,13 @@ Item {
     signal saved(string text)
 
     implicitHeight: 84
+    radius: 8
+    color: Theme.c.surfaceContainer
 
     Icon {
         id: glyph
 
-        x: 14
+        x: 20
         y: 16
         text: root.icon
         size: 20

@@ -12,362 +12,600 @@ Overlay {
         focus: true
 
         Panel {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 560
-            height: Math.min(parent.height, column.implicitHeight + Theme.size.pad * 2)
-            focus: true
+            id: window
 
-            Flickable {
-                anchors.fill: parent
-                anchors.margins: Theme.size.pad
-                contentHeight: column.implicitHeight
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
+            property string page: "personalization"
+            readonly property var pages: [
+                            { key: "personalization", name: "Personalization", icon: "palette" },
+                            { key: "display", name: "Display", icon: "desktop_windows" },
+                            { key: "time", name: "Time & clock", icon: "schedule" },
+                            { key: "power", name: "Power & lock", icon: "battery_full" },
+                            { key: "notifications", name: "Notifications", icon: "notifications" },
+                            { key: "apps", name: "Apps", icon: "apps" },
+                            { key: "weather", name: "Weather", icon: "partly_cloudy_day" },
+                            { key: "storage", name: "Storage", icon: "folder" },
+                { key: "about", name: "About", icon: "info" }
+            ]
+
+            anchors.centerIn: parent
+            width: Math.min(parent.width, 1000)
+            height: Math.min(parent.height, 680)
+            focus: true
+            Keys.onUpPressed: page = pages[Math.max(0, pages.findIndex(p => p.key === page) - 1)].key
+            Keys.onDownPressed: page = pages[Math.min(pages.length - 1, pages.findIndex(p => p.key === page) + 1)].key
+
+            Rectangle {
+                id: sidebar
+
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                width: 260
+                radius: Theme.size.radius + 6
+                color: Theme.c.surfaceContainer
 
                 Column {
-                    id: column
-
-                    width: parent.width
+                    anchors.fill: parent
+                    anchors.margins: 14
                     spacing: 2
 
-                    Header {
-                        width: parent.width
-                        title: "Settings"
-                        detail: Settings.dir + "/settings.json"
-                    }
+                    Row {
+                        spacing: 12
+                        bottomPadding: 18
+                        topPadding: 6
+                        leftPadding: 4
 
-                    Section {
-                        text: "Appearance"
-                    }
+                        Rectangle {
+                            width: 44
+                            height: 44
+                            radius: 22
+                            color: Theme.c.primaryContainer
 
-                    Entry {
-                        width: parent.width
-                        icon: "dark_mode"
-                        title: "Dark mode"
-                        interactive: false
+                            Icon {
+                                anchors.centerIn: parent
+                                text: "person"
+                                size: 26
+                                fill: 1
+                                color: Theme.c.onPrimaryContainer
+                            }
+                        }
 
-                        Switch {
-                            checked: Theme.mode === "dark"
-                            onToggled: value => Quickshell.execDetached(["igris", "mode", value ? "dark" : "light"])
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            Label {
+                                text: Quickshell.env("USER") ?? ""
+                                font.weight: Font.DemiBold
+                            }
+
+                            Label {
+                                text: "Local account"
+                                font.pixelSize: Theme.font.small
+                                color: Theme.c.onSurfaceVariant
+                            }
                         }
                     }
 
-                    Entry {
-                        width: parent.width
-                        icon: "palette"
-                        title: "Accent"
-                        detail: "Or follow the wallpaper"
-                        interactive: false
+                    Repeater {
+                        model: window.pages
 
-                        Row {
-                            spacing: 6
+                        Rectangle {
+                            id: item
 
-                            Repeater {
-                                model: ["#e5484d", "#f76b15", "#ffc53d", "#46a758", "#12a594", "#0090ff", "#6e56cf", "#d6409f"]
+                            required property var modelData
+                            readonly property bool chosen: window.page === modelData.key
 
-                                Rectangle {
-                                    required property string modelData
+                            width: parent.width
+                            height: 40
+                            radius: 6
+                            color: chosen ? Theme.alpha(Theme.c.onSurface, 0.09) : itemArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.05) : "transparent"
 
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 22
-                                    height: 22
-                                    radius: 11
-                                    color: modelData
-                                    border.width: swatch.containsMouse ? 2 : 0
-                                    border.color: Theme.c.onSurface
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 3
+                                height: item.chosen ? 18 : 0
+                                radius: 2
+                                color: Theme.c.primary
 
-                                    MouseArea {
-                                        id: swatch
-
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: Quickshell.execDetached(["igris", "color", parent.modelData])
+                                Behavior on height {
+                                    NumberAnimation {
+                                        duration: Theme.anim.fast
                                     }
                                 }
                             }
 
-                            Button {
-                                visible: Theme.wallpaper !== ""
+                            Row {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 14
                                 anchors.verticalCenter: parent.verticalCenter
-                                icon: "image"
-                                onClicked: Quickshell.execDetached(["igris", "wall", Theme.wallpaper])
+                                spacing: 14
+
+                                Icon {
+                                    text: item.modelData.icon
+                                    size: 20
+                                    fill: item.chosen ? 1 : 0
+                                    color: item.chosen ? Theme.c.primary : Theme.c.onSurface
+                                }
+
+                                Label {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: item.modelData.name
+                                    font.weight: item.chosen ? Font.DemiBold : Font.Normal
+                                }
+                            }
+
+                            MouseArea {
+                                id: itemArea
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: window.page = item.modelData.key
                             }
                         }
                     }
+                }
+            }
 
-                    Entry {
+            Item {
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.left: sidebar.right
+                anchors.right: parent.right
+                anchors.margins: 28
+                anchors.rightMargin: 20
+
+                Label {
+                    id: heading
+
+                    text: window.pages.find(p => p.key === window.page)?.name ?? ""
+                    font.pixelSize: 28
+                    font.weight: Font.DemiBold
+                }
+
+                Button {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: heading.verticalCenter
+                    icon: "close"
+                    onClicked: Panels.close()
+                }
+
+                Flickable {
+                    anchors.top: heading.bottom
+                    anchors.topMargin: 20
+                    anchors.bottom: parent.bottom
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    contentHeight: column.implicitHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    Column {
+                        id: column
+
                         width: parent.width
-                        icon: "animation"
-                        title: "Animations"
-                        detail: "Turning them off saves a little CPU"
-                        interactive: false
+                        spacing: 6
 
-                        Switch {
-                            checked: Settings.animations
-                            onToggled: value => Settings.animations = value
+                        Column {
+                            width: parent.width
+                            spacing: 6
+                            visible: window.page === "personalization"
+
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "dark_mode"
+                            title: "Dark mode"
+                            interactive: false
+
+                            Switch {
+                                checked: Theme.mode === "dark"
+                                onToggled: value => Quickshell.execDetached(["igris", "mode", value ? "dark" : "light"])
+                            }
                         }
-                    }
 
-                    Entry {
-                        width: parent.width
-                        icon: "schedule"
-                        title: "24-hour clock"
-                        interactive: false
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "palette"
+                            title: "Accent"
+                            detail: "Or follow the wallpaper"
+                            interactive: false
 
-                        Switch {
-                            checked: Settings.clock24
-                            onToggled: value => Settings.clock24 = value
+                            Row {
+                                spacing: 6
+
+                                Repeater {
+                                    model: ["#e5484d", "#f76b15", "#ffc53d", "#46a758", "#12a594", "#0090ff", "#6e56cf", "#d6409f"]
+
+                                    Rectangle {
+                                        required property string modelData
+
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: 22
+                                        height: 22
+                                        radius: 11
+                                        color: modelData
+                                        border.width: swatch.containsMouse ? 2 : 0
+                                        border.color: Theme.c.onSurface
+
+                                        MouseArea {
+                                            id: swatch
+
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: Quickshell.execDetached(["igris", "color", parent.modelData])
+                                        }
+                                    }
+                                }
+
+                                Button {
+                                    visible: Theme.wallpaper !== ""
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    icon: "image"
+                                    onClicked: Quickshell.execDetached(["igris", "wall", Theme.wallpaper])
+                                }
+                            }
                         }
-                    }
 
-                    Entry {
-                        width: parent.width
-                        icon: "calendar_today"
-                        title: "Date in bar"
-                        interactive: false
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "animation"
+                            title: "Animations"
+                            detail: "Turning them off saves a little CPU"
+                            interactive: false
 
-                        Switch {
-                            checked: Settings.showDate
-                            onToggled: value => Settings.showDate = value
+                            Switch {
+                                checked: Settings.animations
+                                onToggled: value => Settings.animations = value
+                            }
                         }
-                    }
 
-                    Entry {
-                        width: parent.width
-                        icon: "vertical_align_bottom"
-                        title: "Bar at the bottom"
-                        detail: "Panels open above it, like a taskbar"
-                        interactive: false
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "vertical_align_bottom"
+                            title: "Bar at the bottom"
+                            detail: "Panels open above it, like a taskbar"
+                            interactive: false
 
-                        Switch {
-                            checked: Settings.barBottom
-                            onToggled: value => Settings.barBottom = value
+                            Switch {
+                                checked: Settings.barBottom
+                                onToggled: value => Settings.barBottom = value
+                            }
                         }
-                    }
 
-                    Entry {
-                        width: parent.width
-                        icon: "nightlight"
-                        title: "Night light"
-                        interactive: false
-
-                        Switch {
-                            checked: Settings.night
-                            onToggled: value => Settings.night = value
+                        Folder {
+                            width: parent.width
+                            icon: "wallpaper"
+                            title: "Wallpapers"
+                            value: Settings.wallpaperDir
+                            fallback: Settings.wallpapers
+                            onSaved: text => Settings.wallpaperDir = text
                         }
-                    }
 
-                    Entry {
-                        width: parent.width
-                        icon: "schedule"
-                        title: "Only at night"
-                        detail: "Warm from 19:30 to 07:00, fading over 30 minutes"
-                        interactive: false
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "autorenew"
+                            title: "Change wallpaper every"
+                            detail: "A random image from the folder"
+                            interactive: false
 
-                        Switch {
-                            checked: Settings.nightScheduled
-                            onToggled: value => Settings.nightScheduled = value
+                            Stepper {
+                                value: Settings.wallpaperMinutes
+                                from: 0
+                                to: 240
+                                step: 15
+                                suffix: " min"
+                                zero: "Never"
+                                onMoved: v => Settings.wallpaperMinutes = v
+                            }
                         }
-                    }
-
-                    Entry {
-                        width: parent.width
-                        icon: "thermostat"
-                        title: "Night temperature"
-                        interactive: false
-
-                        Stepper {
-                            value: Settings.nightTemperature
-                            from: 2500
-                            to: 6000
-                            step: 250
-                            suffix: " K"
-                            onMoved: v => Settings.nightTemperature = v
                         }
-                    }
+                        Column {
+                            width: parent.width
+                            spacing: 6
+                            visible: window.page === "display"
 
-                    Section {
-                        text: "Power"
-                    }
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "nightlight"
+                            title: "Night light"
+                            interactive: false
 
-                    Entry {
-                        width: parent.width
-                        icon: "lock_clock"
-                        title: "Lock after"
-                        interactive: false
-
-                        Stepper {
-                            value: Settings.lockMinutes
-                            from: 0
-                            to: 120
-                            suffix: " min"
-                            zero: "Never"
-                            onMoved: v => Settings.lockMinutes = v
+                            Switch {
+                                checked: Settings.night
+                                onToggled: value => Settings.night = value
+                            }
                         }
-                    }
 
-                    Entry {
-                        width: parent.width
-                        icon: "desktop_access_disabled"
-                        title: "Screen off after"
-                        interactive: false
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "schedule"
+                            title: "Only at night"
+                            detail: "Warm from 19:30 to 07:00, fading over 30 minutes"
+                            interactive: false
 
-                        Stepper {
-                            value: Settings.screenOffMinutes
-                            from: 0
-                            to: 120
-                            suffix: " min"
-                            zero: "Never"
-                            onMoved: v => Settings.screenOffMinutes = v
+                            Switch {
+                                checked: Settings.nightScheduled
+                                onToggled: value => Settings.nightScheduled = value
+                            }
                         }
-                    }
 
-                    Entry {
-                        width: parent.width
-                        icon: "bedtime"
-                        title: "Suspend after"
-                        detail: "Only on battery"
-                        interactive: false
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "thermostat"
+                            title: "Night temperature"
+                            interactive: false
 
-                        Stepper {
-                            value: Settings.suspendMinutes
-                            from: 0
-                            to: 120
-                            suffix: " min"
-                            zero: "Never"
-                            onMoved: v => Settings.suspendMinutes = v
+                            Stepper {
+                                value: Settings.nightTemperature
+                                from: 2500
+                                to: 6000
+                                step: 250
+                                suffix: " K"
+                                onMoved: v => Settings.nightTemperature = v
+                            }
                         }
-                    }
-
-                    Entry {
-                        width: parent.width
-                        icon: "lock_clock"
-                        title: "Lock before sleep"
-                        detail: "Lid, suspend key or systemctl"
-                        interactive: false
-
-                        Switch {
-                            checked: Settings.lockOnSleep
-                            onToggled: value => Settings.lockOnSleep = value
                         }
-                    }
+                        Column {
+                            width: parent.width
+                            spacing: 6
+                            visible: window.page === "time"
 
-                    Section {
-                        text: "Notifications"
-                    }
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "schedule"
+                            title: "24-hour clock"
+                            interactive: false
 
-                    Entry {
-                        width: parent.width
-                        icon: "do_not_disturb_on"
-                        title: "Do not disturb"
-                        detail: "Critical notifications still show"
-                        interactive: false
-
-                        Switch {
-                            checked: Settings.dnd
-                            onToggled: value => Settings.dnd = value
+                            Switch {
+                                checked: Settings.clock24
+                                onToggled: value => Settings.clock24 = value
+                            }
                         }
-                    }
 
-                    Entry {
-                        width: parent.width
-                        icon: "timer"
-                        title: "Popup time"
-                        interactive: false
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "calendar_today"
+                            title: "Date in bar"
+                            interactive: false
 
-                        Stepper {
-                            value: Settings.notificationSeconds
-                            from: 1
-                            to: 30
-                            suffix: " s"
-                            onMoved: v => Settings.notificationSeconds = v
+                            Switch {
+                                checked: Settings.showDate
+                                onToggled: value => Settings.showDate = value
+                            }
                         }
-                    }
-
-                    Section {
-                        text: "Launcher"
-                    }
-
-                    Entry {
-                        width: parent.width
-                        icon: "format_list_numbered"
-                        title: "Results"
-                        interactive: false
-
-                        Stepper {
-                            value: Settings.launcherResults
-                            from: 3
-                            to: 15
-                            onMoved: v => Settings.launcherResults = v
                         }
-                    }
+                        Column {
+                            width: parent.width
+                            spacing: 6
+                            visible: window.page === "power"
 
-                    Section {
-                        text: "Weather"
-                    }
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "lock_clock"
+                            title: "Lock after"
+                            interactive: false
 
-                    Entry {
-                        width: parent.width
-                        icon: "partly_cloudy_day"
-                        title: "Weather in the dashboard"
-                        detail: "From wttr.in, at most every 30 minutes"
-                        interactive: false
-
-                        Switch {
-                            checked: Settings.weather
-                            onToggled: value => Settings.weather = value
+                            Stepper {
+                                value: Settings.lockMinutes
+                                from: 0
+                                to: 120
+                                suffix: " min"
+                                zero: "Never"
+                                onMoved: v => Settings.lockMinutes = v
+                            }
                         }
-                    }
 
-                    Folder {
-                        width: parent.width
-                        visible: Settings.weather
-                        icon: "location_on"
-                        title: "Location"
-                        value: Settings.weatherLocation
-                        fallback: "Detected from your connection"
-                        onSaved: text => Settings.weatherLocation = text
-                    }
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "desktop_access_disabled"
+                            title: "Screen off after"
+                            interactive: false
 
-                    Section {
-                        text: "Folders"
-                    }
-
-                    Folder {
-                        width: parent.width
-                        icon: "wallpaper"
-                        title: "Wallpapers"
-                        value: Settings.wallpaperDir
-                        fallback: Settings.wallpapers
-                        onSaved: text => Settings.wallpaperDir = text
-                    }
-
-                    Entry {
-                        width: parent.width
-                        icon: "autorenew"
-                        title: "Change wallpaper every"
-                        detail: "A random image from the folder"
-                        interactive: false
-
-                        Stepper {
-                            value: Settings.wallpaperMinutes
-                            from: 0
-                            to: 240
-                            step: 15
-                            suffix: " min"
-                            zero: "Never"
-                            onMoved: v => Settings.wallpaperMinutes = v
+                            Stepper {
+                                value: Settings.screenOffMinutes
+                                from: 0
+                                to: 120
+                                suffix: " min"
+                                zero: "Never"
+                                onMoved: v => Settings.screenOffMinutes = v
+                            }
                         }
-                    }
 
-                    Folder {
-                        width: parent.width
-                        icon: "screenshot_monitor"
-                        title: "Screenshots"
-                        value: Settings.screenshotDir
-                        fallback: Settings.screenshots
-                        onSaved: text => Settings.screenshotDir = text
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "bedtime"
+                            title: "Suspend after"
+                            detail: "Only on battery"
+                            interactive: false
+
+                            Stepper {
+                                value: Settings.suspendMinutes
+                                from: 0
+                                to: 120
+                                suffix: " min"
+                                zero: "Never"
+                                onMoved: v => Settings.suspendMinutes = v
+                            }
+                        }
+
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "lock_clock"
+                            title: "Lock before sleep"
+                            detail: "Lid, suspend key or systemctl"
+                            interactive: false
+
+                            Switch {
+                                checked: Settings.lockOnSleep
+                                onToggled: value => Settings.lockOnSleep = value
+                            }
+                        }
+                        }
+                        Column {
+                            width: parent.width
+                            spacing: 6
+                            visible: window.page === "notifications"
+
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "do_not_disturb_on"
+                            title: "Do not disturb"
+                            detail: "Critical notifications still show"
+                            interactive: false
+
+                            Switch {
+                                checked: Settings.dnd
+                                onToggled: value => Settings.dnd = value
+                            }
+                        }
+
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "timer"
+                            title: "Popup time"
+                            interactive: false
+
+                            Stepper {
+                                value: Settings.notificationSeconds
+                                from: 1
+                                to: 30
+                                suffix: " s"
+                                onMoved: v => Settings.notificationSeconds = v
+                            }
+                        }
+                        }
+                        Column {
+                            width: parent.width
+                            spacing: 6
+                            visible: window.page === "apps"
+
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "format_list_numbered"
+                            title: "Results"
+                            interactive: false
+
+                            Stepper {
+                                value: Settings.launcherResults
+                                from: 3
+                                to: 15
+                                onMoved: v => Settings.launcherResults = v
+                            }
+                        }
+
+                        }
+                        Column {
+                            width: parent.width
+                            spacing: 6
+                            visible: window.page === "weather"
+
+                        Entry {
+                            width: parent.width
+                            card: true
+                            icon: "partly_cloudy_day"
+                            title: "Weather in the dashboard"
+                            detail: "From wttr.in, at most every 30 minutes"
+                            interactive: false
+
+                            Switch {
+                                checked: Settings.weather
+                                onToggled: value => Settings.weather = value
+                            }
+                        }
+
+                        Folder {
+                            width: parent.width
+                            visible: Settings.weather
+                            icon: "location_on"
+                            title: "Location"
+                            value: Settings.weatherLocation
+                            fallback: "Detected from your connection"
+                            onSaved: text => Settings.weatherLocation = text
+                        }
+                        }
+                        Column {
+                            width: parent.width
+                            spacing: 6
+                            visible: window.page === "storage"
+
+                        Folder {
+                            width: parent.width
+                            icon: "screenshot_monitor"
+                            title: "Screenshots"
+                            value: Settings.screenshotDir
+                            fallback: Settings.screenshots
+                            onSaved: text => Settings.screenshotDir = text
+                        }
+                        }
+
+                        Column {
+                            width: parent.width
+                            spacing: 6
+                            visible: window.page === "about"
+
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "cloud"
+                                title: "igris"
+                                detail: "A light sway desktop. Quickshell draws the shell, the igris tool themes everything."
+                                interactive: false
+                            }
+
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "description"
+                                title: "Settings file"
+                                detail: Settings.dir + "/settings.json"
+                                interactive: false
+                            }
+
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "keyboard"
+                                title: "Keyboard shortcuts"
+                                detail: "Every key binding, also with Super+F1"
+                                onClicked: Panels.toggle("keys")
+
+                                Icon {
+                                    text: "chevron_right"
+                                }
+                            }
+
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "health_and_safety"
+                                title: "Check the system"
+                                detail: "Runs igris doctor in a terminal"
+                                onClicked: Quickshell.execDetached(["sh", "-c", "footclient -H igris doctor || foot -H igris doctor"])
+
+                                Icon {
+                                    text: "chevron_right"
+                                }
+                            }
+                        }
                     }
                 }
             }
