@@ -27,6 +27,14 @@ Singleton {
         control.running = true;
     }
 
+    function set(target) {
+        if (!available)
+            return;
+        value = Math.max(0.01, Math.min(1, target));
+        control.command = ["brightnessctl", "-m", "set", Math.round(value * 100) + "%"];
+        control.running = true;
+    }
+
     Process {
         id: control
 

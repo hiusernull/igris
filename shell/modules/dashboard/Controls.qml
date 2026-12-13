@@ -125,7 +125,7 @@ Island {
                 width: (parent.width - Theme.size.gap * 6 - 32 * 5) / 2
                 icon: "brightness_6"
                 value: Brightness.value
-                onMoved: v => Brightness.step(v - Brightness.value)
+                onMoved: v => Brightness.set(v)
             }
 
             Button {
