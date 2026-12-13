@@ -1,56 +1,50 @@
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 import qs.theme
+import qs.components
+import qs.services
 
 Row {
     id: root
 
     required property var window
+    readonly property bool hidden: Theme.fluent
 
     spacing: 2
     visible: SystemTray.items.values.length > 0
 
     Repeater {
-        model: SystemTray.items
+        model: root.hidden ? [] : SystemTray.items
 
-        Rectangle {
-            id: slot
+        TrayTile {
+            host: root.window
+        }
+    }
 
-            required property SystemTrayItem modelData
+    Rectangle {
+        id: chevron
 
-            width: 28
-            height: 28
-            radius: Theme.size.round
-            color: area.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+        visible: root.hidden
+        width: 28
+        height: 32
+        radius: Theme.size.control
+        color: Panels.open === "tray" || hit.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
 
-            IconImage {
-                anchors.centerIn: parent
-                implicitSize: 16
-                source: slot.modelData.icon
-                asynchronous: true
-            }
+        Icon {
+            anchors.centerIn: parent
+            text: Theme.bottom ? "keyboard_arrow_up" : "keyboard_arrow_down"
+            size: 18
+        }
 
-            MouseArea {
-                id: area
+        MouseArea {
+            id: hit
 
-                anchors.fill: parent
-                hoverEnabled: true
-                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                onClicked: mouse => {
-                    if (mouse.button === Qt.MiddleButton) {
-                        slot.modelData.secondaryActivate();
-                    } else if (mouse.button === Qt.RightButton || slot.modelData.onlyMenu) {
-                        if (slot.modelData.hasMenu) {
-                            const pos = root.window.mapFromItem(slot, 0, slot.height);
-                            slot.modelData.display(root.window, pos.x, pos.y + 6);
-                        }
-                    } else {
-                        slot.modelData.activate();
-                    }
-                }
-                onWheel: wheel => slot.modelData.scroll(wheel.angleDelta.y, false)
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: {
+                Panels.at = chevron.mapToItem(null, chevron.width / 2, 0).x;
+                Panels.toggle("tray");
             }
         }
     }

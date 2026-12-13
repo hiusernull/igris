@@ -83,6 +83,7 @@ ShellRoot {
     Sidebar {}
     Forecast {}
     Widgets {}
+    Overflow {}
 
     System {
         kind: "cpu"
