@@ -1,0 +1,213 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.theme
+import qs.components
+import qs.services
+
+Column {
+    id: root
+
+    property var clock: ({
+            zone: "",
+            sync: true
+        })
+    property var zones: []
+    property var layouts: ({
+            active: "",
+            all: []
+        })
+    readonly property var active: layouts.active ? layouts.active.split(",") : []
+    readonly property var spare: layouts.all.filter(l => !active.includes(l[0]))
+
+    property date now: new Date()
+
+    function name(code) {
+        return layouts.all.find(l => l[0] === code)?.[1] ?? code;
+    }
+
+    function run(command) {
+        write.command = command;
+        write.running = true;
+    }
+
+    spacing: 6
+    Component.onCompleted: {
+        readClock.running = true;
+        readZones.running = true;
+        readLayouts.running = true;
+    }
+
+    Timer {
+        running: root.visible
+        repeat: true
+        interval: 1000
+        onTriggered: root.now = new Date()
+    }
+
+    Process {
+        id: readClock
+
+        command: ["igris", "clock"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.clock = JSON.parse(text);
+                } catch (e) {}
+            }
+        }
+    }
+
+    Process {
+        id: readZones
+
+        command: ["igris", "clock", "zones"]
+        stdout: StdioCollector {
+            onStreamFinished: root.zones = text.split("\n").filter(z => z)
+        }
+    }
+
+    Process {
+        id: readLayouts
+
+        command: ["igris", "layouts"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.layouts = JSON.parse(text);
+                } catch (e) {}
+            }
+        }
+    }
+
+    Process {
+        id: write
+
+        onExited: {
+            readClock.running = true;
+            readLayouts.running = true;
+            Keyboard.refresh();
+        }
+    }
+
+    Rectangle {
+        width: root.width
+        height: 96
+        radius: Theme.size.radius
+        color: Theme.alpha(Theme.c.onSurface, 0.04)
+        border.width: 1
+        border.color: Theme.stroke
+
+        Column {
+            x: 20
+            anchors.verticalCenter: parent.verticalCenter
+
+            Label {
+                text: Qt.formatTime(root.now, Settings.clock24 ? "HH:mm" : "h:mm AP")
+                font.pixelSize: 34
+                font.weight: Font.DemiBold
+            }
+
+            Label {
+                text: Qt.formatDate(root.now, "dddd, MMMM d, yyyy") + "  ·  " + root.clock.zone
+                color: Theme.c.onSurfaceVariant
+            }
+        }
+    }
+
+    Label {
+        topPadding: 8
+        bottomPadding: 4
+        text: "Date & time"
+        font.weight: Font.DemiBold
+    }
+
+    Entry {
+        width: root.width
+        card: true
+        icon: "autorenew"
+        title: "Set time automatically"
+
+        Switch {
+            checked: root.clock.sync
+            onToggled: value => root.run(["igris", "clock", "sync", value ? "on" : "off"])
+        }
+    }
+
+    Entry {
+        width: root.width
+        card: true
+        icon: "public"
+        title: "Time zone"
+
+        Choice {
+            implicitWidth: 260
+            options: root.zones
+            current: root.zones.indexOf(root.clock.zone)
+            placeholder: root.clock.zone || "Choose a time zone"
+            onPicked: index => root.run(["igris", "clock", "zone", root.zones[index]])
+        }
+    }
+
+    Label {
+        topPadding: 8
+        bottomPadding: 4
+        text: "Keyboard"
+        font.weight: Font.DemiBold
+    }
+
+    Repeater {
+        model: root.active
+
+        Entry {
+            id: board
+
+            required property string modelData
+            required property int index
+
+            width: root.width
+            card: true
+            icon: "keyboard"
+            title: root.name(modelData)
+            detail: board.index === 0 ? "Default input · " + modelData.toUpperCase() : modelData.toUpperCase()
+
+            Button {
+                visible: board.index > 0
+                text: "Make default"
+                onClicked: {
+                    const list = root.active.filter(c => c !== board.modelData);
+                    root.run(["igris", "layouts", "set", [board.modelData].concat(list).join(",")]);
+                }
+            }
+
+            Button {
+                visible: root.active.length > 1
+                text: "Remove"
+                onClicked: root.run(["igris", "layouts", "set", root.active.filter(c => c !== board.modelData).join(",")])
+            }
+        }
+    }
+
+    Entry {
+        width: root.width
+        card: true
+        icon: "add"
+        title: "Add a keyboard"
+        detail: "Switch between keyboards with the language button on the taskbar"
+
+        Choice {
+            implicitWidth: 260
+            options: root.spare.map(l => l[1])
+            current: -1
+            placeholder: "Choose a keyboard"
+            onPicked: index => root.run(["igris", "layouts", "set", root.active.concat([root.spare[index][0]]).join(",")])
+        }
+    }
+
+    Label {
+        topPadding: 8
+        bottomPadding: 4
+        text: "Clock"
+        font.weight: Font.DemiBold
+    }
+}

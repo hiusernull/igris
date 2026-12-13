@@ -76,8 +76,8 @@ Singleton {
         },
         {
             key: "time",
-            words: "clock date 24 hour saat tarih",
-            name: "Time & clock",
+            words: "clock date 24 hour saat tarih language keyboard layout zone region dil klavye saat dilimi",
+            name: "Time & language",
             icon: "schedule"
         },
         {

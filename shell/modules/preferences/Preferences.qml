@@ -928,6 +928,11 @@ Overlay {
                                 }
                             }
                         }
+                        Language {
+                            width: parent.width
+                            visible: window.page === "time"
+                        }
+
                         Column {
                             width: parent.width
                             spacing: 6
