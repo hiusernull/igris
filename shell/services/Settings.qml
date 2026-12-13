@@ -21,6 +21,8 @@ Singleton {
     property alias wallpaperDir: data.wallpaperDir
     property alias screenshotDir: data.screenshotDir
     property alias night: data.night
+    property alias lockOnSleep: data.lockOnSleep
+    property alias suspendMinutes: data.suspendMinutes
     property alias nightTemperature: data.nightTemperature
 
     readonly property string wallpapers: data.wallpaperDir || Quickshell.env("IGRIS_WALLPAPERS") || home + "/Pictures/Wallpapers"
@@ -61,6 +63,8 @@ Singleton {
             property string wallpaperDir: ""
             property string screenshotDir: ""
             property bool night: false
+            property bool lockOnSleep: true
+            property int suspendMinutes: 0
             property int nightTemperature: 4000
         }
     }

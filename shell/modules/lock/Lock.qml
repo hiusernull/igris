@@ -94,6 +94,37 @@ Scope {
         onIsIdleChanged: Quickshell.execDetached(["swaymsg", "output * power " + (isIdle ? "off" : "on")])
     }
 
+    Process {
+        id: sleep
+
+        running: true
+        command: ["gdbus", "monitor", "--system", "--dest", "org.freedesktop.login1", "--object-path", "/org/freedesktop/login1"]
+        stdout: SplitParser {
+            onRead: line => {
+                if (Settings.lockOnSleep && line.includes("PrepareForSleep (true"))
+                    Panels.locked = true;
+            }
+        }
+        onExited: retry.start()
+    }
+
+    Timer {
+        id: retry
+
+        interval: 5000
+        onTriggered: sleep.running = true
+    }
+
+    IdleMonitor {
+        enabled: Settings.suspendMinutes > 0 && (!Power.present || !Power.charging)
+        timeout: Settings.suspendMinutes * 60
+        respectInhibitors: true
+        onIsIdleChanged: if (isIdle) {
+            Panels.locked = true;
+            Quickshell.execDetached(["systemctl", "suspend"]);
+        }
+    }
+
     IpcHandler {
         target: "lock"
 
