@@ -71,7 +71,8 @@ Add a template by dropping a file into `templates/`. Use `{{name}}` for `#rrggbb
 | `Super+,` | settings |
 | `Super+Shift+V` | clipboard history |
 | `Super+Shift+S` | screenshot panel |
-| `Super+Shift+W` / `Super+Shift+B` | Wi-Fi / Bluetooth |
+| `Super+Shift+W` / `Super+Shift+B` / `Super+Shift+A` | Wi-Fi / Bluetooth / sound |
+| `Super+Shift+R` / `Super+Ctrl+R` | record a region / the output, again to stop |
 | `Super+N` / `Super+Shift+N` | do not disturb / clear notifications |
 | `Super+Shift+T` | dark or light |
 | `Super+Alt+Left/Right`, `Super+Alt+R` | previous, next or random wallpaper |
@@ -82,8 +83,10 @@ Add a template by dropping a file into `templates/`. Use `{{name}}` for `#rrggbb
 Everything the keys do is available from scripts:
 
 ```
-qs -c igris ipc call panel toggle launcher|dashboard|walls|session|wifi|bluetooth|clipboard|capture|preferences
+qs -c igris ipc call panel toggle launcher|dashboard|walls|session|wifi|bluetooth|audio|clipboard|capture|preferences
 qs -c igris ipc call shot region|window|screen|edit
+qs -c igris ipc call record region|screen|stop
+qs -c igris ipc call display awake|night
 qs -c igris ipc call audio up|down|mute|mic
 qs -c igris ipc call brightness up|down
 qs -c igris ipc call media toggle|next|previous
