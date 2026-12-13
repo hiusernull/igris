@@ -37,7 +37,7 @@ PROMPT_COMMAND="__igris_prompt${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
 __igris_complete() {
     local word=${COMP_WORDS[COMP_CWORD]}
     case $COMP_CWORD in
-    1) mapfile -t COMPREPLY < <(compgen -W "install wall color gradient mode pick restore scheme doctor sddm" -- "$word") ;;
+    1) mapfile -t COMPREPLY < <(compgen -W "install uninstall wall color gradient mode pick restore scheme doctor sddm" -- "$word") ;;
     2)
         case ${COMP_WORDS[1]} in
         wall) mapfile -t COMPREPLY < <(compgen -W "next prev random" -- "$word"; compgen -f -- "$word") ;;
