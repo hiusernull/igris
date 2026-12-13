@@ -18,6 +18,7 @@ Singleton {
     readonly property string icon: muted || volume <= 0 ? "volume_off" : volume < 0.34 ? "volume_mute" : volume < 0.67 ? "volume_down" : "volume_up"
 
     signal changed
+    signal micToggled
 
     function setVolume(value) {
         if (!ready)
@@ -39,8 +40,10 @@ Singleton {
     }
 
     function toggleMic() {
-        if (source?.ready)
-            source.audio.muted = !source.audio.muted;
+        if (!source?.ready)
+            return;
+        source.audio.muted = !source.audio.muted;
+        micToggled();
     }
 
     PwObjectTracker {

@@ -24,6 +24,10 @@ Scope {
         function onChanged() {
             root.show("audio");
         }
+
+        function onMicToggled() {
+            root.show("mic");
+        }
     }
 
     Connections {
@@ -61,7 +65,28 @@ Scope {
                 radius: Theme.size.round
                 color: Theme.c.surfaceContainerHigh
 
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 10
+                    visible: root.kind === "mic"
+
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Audio.micMuted ? "mic_off" : "mic"
+                        size: 22
+                        fill: 1
+                        color: Audio.micMuted ? Theme.c.error : Theme.c.primary
+                    }
+
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Audio.micMuted ? "Microphone muted" : "Microphone on"
+                        font.weight: Font.Medium
+                    }
+                }
+
                 Slider {
+                    visible: root.kind !== "mic"
                     anchors.fill: parent
                     anchors.margins: 10
                     anchors.rightMargin: 56
@@ -70,6 +95,7 @@ Scope {
                 }
 
                 Label {
+                    visible: root.kind !== "mic"
                     anchors.right: parent.right
                     anchors.rightMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
