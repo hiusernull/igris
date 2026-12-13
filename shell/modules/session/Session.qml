@@ -16,11 +16,13 @@ Overlay {
             {
                 icon: "lock",
                 name: "Lock",
+                key: Qt.Key_L,
                 run: () => Panels.locked = true
             },
             {
                 icon: "bedtime",
                 name: "Suspend",
+                key: Qt.Key_S,
                 run: () => {
                     Panels.locked = true;
                     Quickshell.execDetached(["systemctl", "suspend"]);
@@ -29,30 +31,62 @@ Overlay {
             {
                 icon: "logout",
                 name: "Log out",
+                key: Qt.Key_E,
+                confirm: true,
                 run: () => Quickshell.execDetached(["swaymsg", "exit"])
             },
             {
                 icon: "restart_alt",
                 name: "Restart",
+                key: Qt.Key_R,
+                confirm: true,
                 run: () => Quickshell.execDetached(["systemctl", "reboot"])
             },
             {
                 icon: "power_settings_new",
                 name: "Shut down",
+                key: Qt.Key_P,
+                confirm: true,
                 run: () => Quickshell.execDetached(["systemctl", "poweroff"])
             }
         ]
 
+        property int armed: -1
+
         function run(i) {
+            index = i;
+            if (actions[i].confirm && armed !== i) {
+                armed = i;
+                disarm.restart();
+                return;
+            }
             Panels.close();
             actions[i].run();
         }
 
         anchors.fill: parent
         focus: true
+        onIndexChanged: if (index !== armed)
+            armed = -1
         Keys.onLeftPressed: index = (index + actions.length - 1) % actions.length
         Keys.onRightPressed: index = (index + 1) % actions.length
+        Keys.onTabPressed: index = (index + 1) % actions.length
         Keys.onReturnPressed: run(index)
+        Keys.onEnterPressed: run(index)
+        Keys.onPressed: event => {
+            const i = actions.findIndex(a => a.key === event.key);
+            if (i >= 0) {
+                run(i);
+                event.accepted = true;
+            }
+        }
+
+        Timer {
+            id: disarm
+
+            interval: 3000
+            onTriggered: root.armed = -1
+        }
 
         Panel {
             anchors.centerIn: parent
@@ -101,9 +135,20 @@ Overlay {
 
                             Label {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: action.modelData.name
+                                text: root.armed === action.index ? "Again" : action.modelData.name
                                 color: action.selected ? (action.index === 4 ? Theme.c.onErrorContainer : Theme.c.onPrimaryContainer) : Theme.c.onSurfaceVariant
+                                font.weight: root.armed === action.index ? Font.DemiBold : Font.Normal
                             }
+                        }
+
+                        Label {
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.margins: 8
+                            text: String.fromCharCode(action.modelData.key)
+                            color: action.selected ? (action.index === 4 ? Theme.c.onErrorContainer : Theme.c.onPrimaryContainer) : Theme.c.outline
+                            font.pixelSize: Theme.font.small - 1
+                            font.family: Theme.font.mono
                         }
 
                         MouseArea {
