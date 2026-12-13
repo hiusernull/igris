@@ -1,0 +1,217 @@
+import QtQuick
+import Quickshell
+import Quickshell.Bluetooth
+import qs.theme
+import qs.components
+import qs.services
+
+Row {
+    id: status
+
+    required property var window
+    property bool compact: false
+    property bool clock: true
+
+    spacing: 2
+
+
+    Slot {
+        visible: Record.active
+        open: true
+        onClicked: Record.stop()
+
+        Row {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 6
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "stop_circle"
+                fill: 1
+                color: Theme.c.error
+            }
+
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Record.elapsed
+                font.family: Theme.font.mono
+            }
+        }
+    }
+
+    Slot {
+        visible: Media.player !== null && Media.playing
+        onClicked: Media.player.togglePlaying()
+        onRightClicked: Panels.toggle("dashboard")
+        onScrolled: delta => delta > 0 ? Media.player.previous() : Media.player.next()
+
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "music_note"
+            color: Theme.c.primary
+        }
+    }
+
+    Tray {
+        anchors.verticalCenter: parent.verticalCenter
+        window: status.window
+    }
+
+    Slot {
+        open: Panels.open === "layouts"
+        onClicked: Panels.toggle("layouts")
+        onRightClicked: Keyboard.next()
+
+        Label {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Keyboard.short
+            font.weight: Font.Medium
+        }
+    }
+
+    Slot {
+        visible: Audio.sharing || Audio.listening
+        onClicked: Audio.toggleMic()
+
+        Row {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 6
+
+            Icon {
+                visible: Audio.sharing
+                text: "screen_share"
+                fill: 1
+                color: Theme.c.error
+            }
+
+            Icon {
+                visible: Audio.listening
+                text: Audio.micMuted ? "mic_off" : "mic"
+                fill: 1
+                color: Audio.micMuted ? Theme.c.onSurfaceVariant : Theme.c.error
+            }
+        }
+    }
+
+    Slot {
+        open: Panels.open === "wifi"
+        onClicked: Panels.toggle("wifi")
+        onRightClicked: Net.toggleWifi()
+
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Net.icon
+            fill: Net.online ? 1 : 0
+            color: Net.online ? Theme.c.onSurface : Theme.c.onSurfaceVariant
+        }
+    }
+
+    Slot {
+        visible: Bluetooth.defaultAdapter !== null
+        open: Panels.open === "bluetooth"
+        onClicked: Panels.toggle("bluetooth")
+        onRightClicked: if (Bluetooth.defaultAdapter)
+            Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled
+
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            text: !(Bluetooth.defaultAdapter?.enabled ?? false) ? "bluetooth_disabled" : Bluetooth.devices.values.some(d => d.connected) ? "bluetooth_connected" : "bluetooth"
+            color: Bluetooth.defaultAdapter?.enabled ? Theme.c.onSurface : Theme.c.onSurfaceVariant
+        }
+    }
+
+    Slot {
+        open: Panels.open === "audio"
+        onClicked: Panels.toggle("audio")
+        onMiddleClicked: Audio.toggleMute()
+        onRightClicked: Audio.toggleMute()
+        onScrolled: delta => Audio.step(delta * 0.05)
+
+        Row {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 4
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Audio.icon
+                fill: 1
+                color: Audio.muted ? Theme.c.onSurfaceVariant : Theme.c.onSurface
+            }
+
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Audio.muted ? "" : Math.round(Audio.volume * 100)
+                visible: text !== ""
+                font.pixelSize: Theme.font.small
+                font.family: Theme.font.mono
+            }
+        }
+    }
+
+    Slot {
+        open: Panels.open === "battery"
+        onClicked: Panels.toggle("battery")
+        onRightClicked: Power.cycleProfile()
+
+        Row {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 4
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: !Power.present ? (Power.profile === "Saver" ? "energy_savings_leaf" : Power.profile === "Performance" ? "bolt" : "balance") : Power.icon
+                rotation: Power.present ? 90 : 0
+                fill: 1
+                color: Power.low ? Theme.c.error : Power.charging ? Theme.c.primary : Theme.c.onSurface
+            }
+
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: Power.present
+                text: Math.round(Power.level * 100) + "%"
+                font.pixelSize: Theme.font.small
+                font.family: Theme.font.mono
+            }
+        }
+    }
+
+    Slot {
+        visible: !status.compact
+        open: Panels.open === "capture"
+        onClicked: Panels.toggle("capture")
+        onRightClicked: Shot.take("region")
+
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "screenshot_region"
+        }
+    }
+
+    Slot {
+        visible: !status.compact
+        open: Panels.open === "clipboard"
+        onClicked: Panels.toggle("clipboard")
+
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "content_paste"
+        }
+    }
+
+    Clock {
+        visible: status.clock
+        anchors.verticalCenter: parent.verticalCenter
+    }
+
+    Slot {
+        visible: !status.compact
+        open: Panels.open === "session"
+        onClicked: Panels.toggle("session")
+
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "power_settings_new"
+            color: Theme.c.error
+        }
+    }
+}
