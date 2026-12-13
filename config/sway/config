@@ -44,16 +44,12 @@ exec wl-paste --type image --watch cliphist store
 exec sh -c 'export PATH="$HOME/.local/bin:$PATH" XDG_CURRENT_DESKTOP=sway && dbus-update-activation-environment --systemd --all && systemctl --user start sway-session.target'
 
 bindsym $mod+Return exec $term
-bindsym $mod+d exec $qs panel toggle launcher
 bindsym $mod+space exec $qs panel toggle launcher
 bindsym $mod+period exec $qs panel search .
 bindsym $mod+a exec $qs panel toggle dashboard
-bindsym $mod+w exec $qs panel toggle walls
 bindsym $mod+Escape exec $qs panel toggle session
-bindsym $mod+n exec $qs notifications dnd
 bindsym $mod+z exec $qs panel toggle snap
 bindsym $mod+Shift+n exec $qs notifications clear
-bindsym $mod+Ctrl+l exec $qs lock lock
 bindsym $mod+Shift+t exec $igris mode
 bindsym $mod+Alt+Right exec $igris wall next
 bindsym $mod+Alt+Left exec $igris wall prev
@@ -61,8 +57,6 @@ bindsym $mod+Alt+r exec $igris wall random
 bindsym $mod+q kill
 bindsym $mod+Shift+c reload
 bindsym $mod+Shift+e exec $qs panel toggle session
-bindsym $mod+comma exec $qs panel toggle preferences
-bindsym $mod+Shift+v exec $qs panel toggle clipboard
 bindsym $mod+Shift+s exec $qs panel toggle capture
 bindsym $mod+Shift+w exec $qs panel toggle wifi
 bindsym $mod+Shift+b exec $qs panel toggle bluetooth
@@ -86,34 +80,11 @@ bindsym Print exec $qs shot region
 bindsym Ctrl+Print exec $qs shot window
 bindsym Shift+Print exec $qs shot screen
 
-bindsym $mod+$left focus left
-bindsym $mod+$down focus down
-bindsym $mod+$up focus up
-bindsym $mod+$right focus right
-bindsym $mod+Left focus left
-bindsym $mod+Down focus down
-bindsym $mod+Up focus up
-bindsym $mod+Right focus right
-
-bindsym $mod+Shift+$left move left
-bindsym $mod+Shift+$down move down
-bindsym $mod+Shift+$up move up
-bindsym $mod+Shift+$right move right
 bindsym $mod+Shift+Left move left
 bindsym $mod+Shift+Down move down
 bindsym $mod+Shift+Up move up
 bindsym $mod+Shift+Right move right
 
-bindsym $mod+1 workspace number 1
-bindsym $mod+2 workspace number 2
-bindsym $mod+3 workspace number 3
-bindsym $mod+4 workspace number 4
-bindsym $mod+5 workspace number 5
-bindsym $mod+6 workspace number 6
-bindsym $mod+7 workspace number 7
-bindsym $mod+8 workspace number 8
-bindsym $mod+9 workspace number 9
-bindsym $mod+0 workspace number 10
 bindsym $mod+Shift+1 move container to workspace number 1
 bindsym $mod+Shift+2 move container to workspace number 2
 bindsym $mod+Shift+3 move container to workspace number 3
@@ -130,15 +101,10 @@ bindsym Mod1+Shift+Tab exec $qs switcher prev
 bindsym $mod+Ctrl+Right workspace next_on_output
 bindsym $mod+Ctrl+Left workspace prev_on_output
 
-bindsym $mod+b splith
-bindsym $mod+v splitv
-bindsym $mod+s layout stacking
 bindsym $mod+t layout tabbed
-bindsym $mod+e layout toggle split
 bindsym $mod+f fullscreen
 bindsym $mod+Shift+space floating toggle
 bindsym $mod+Ctrl+space focus mode_toggle
-bindsym $mod+p focus parent
 bindsym $mod+Shift+minus move scratchpad
 bindsym $mod+minus scratchpad show
 floating_modifier $mod normal
@@ -155,7 +121,6 @@ mode "resize" {
     bindsym Return mode "default"
     bindsym Escape mode "default"
 }
-bindsym $mod+r mode "resize"
 
 for_window [app_id="pavucontrol"] floating enable
 for_window [app_id="nm-connection-editor"] floating enable
@@ -170,5 +135,7 @@ for_window [app_id="swappy"] floating enable
 for_window [class=".*"] inhibit_idle fullscreen
 for_window [app_id=".*"] inhibit_idle fullscreen
 focus_on_window_activation urgent
+
+include ~/.local/state/igris/generated/keys
 
 include /etc/sway/config.d/*

@@ -120,6 +120,14 @@ impl State {
             write(&paths.generated.join(name), &render::fill(&text, &vars))?;
         }
 
+        let keys = paths.root.join("config/sway/keys");
+        let profile = fs::read_to_string(keys.join(self.style.name()))
+            .or_else(|_| fs::read_to_string(keys.join("default")))
+            .unwrap_or_default();
+        let before = fs::read_to_string(paths.generated.join("keys")).ok();
+        write(&paths.generated.join("keys"), &profile)?;
+        let rebind = before.is_some_and(|b| b != profile);
+
         let scheme = format!(
             "{{\n  \"mode\": {},\n  \"style\": {},\n  \"wallpaper\": {},\n  \"colors\": {{\n{}\n  }}\n}}\n",
             quote(self.mode.name()),
@@ -145,6 +153,9 @@ impl State {
             if !commands.is_empty() {
                 let _ = sway::run(&commands.join("; "));
             }
+        }
+        if rebind {
+            let _ = sway::run("reload");
         }
         let gaps = self.style.gaps();
         let _ = sway::run(&format!(

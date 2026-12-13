@@ -1,0 +1,32 @@
+bindsym --release Super_L exec $qs panel toggle launcher
+bindsym $mod+s exec $qs panel toggle launcher
+bindsym $mod+d exec $igris desktop show
+bindsym $mod+w exec $qs panel toggle weather
+bindsym $mod+n exec $qs panel toggle center
+bindsym $mod+e exec xdg-open $HOME
+bindsym $mod+i exec $qs panel toggle preferences
+bindsym $mod+comma exec $qs panel toggle preferences
+bindsym $mod+l exec $qs lock lock
+bindsym $mod+Ctrl+l exec $qs lock lock
+bindsym $mod+v exec $qs panel toggle clipboard
+bindsym $mod+Shift+v exec $qs panel toggle clipboard
+bindsym $mod+r exec $qs panel search ">"
+bindsym $mod+Left exec $igris snap left
+bindsym $mod+Right exec $igris snap right
+bindsym $mod+Up exec $igris snap up
+bindsym $mod+Down exec $igris snap down
+bindsym $mod+m [workspace=__focused__] move scratchpad
+bindsym $mod+Shift+m exec $igris desktop restore
+bindsym $mod+Ctrl+d exec $igris desktop new
+bindsym $mod+Ctrl+F4 exec $igris desktop close
+bindsym $mod+1 exec $qs taskbar open 1
+bindsym $mod+2 exec $qs taskbar open 2
+bindsym $mod+3 exec $qs taskbar open 3
+bindsym $mod+4 exec $qs taskbar open 4
+bindsym $mod+5 exec $qs taskbar open 5
+bindsym $mod+6 exec $qs taskbar open 6
+bindsym $mod+7 exec $qs taskbar open 7
+bindsym $mod+8 exec $qs taskbar open 8
+bindsym $mod+9 exec $qs taskbar open 9
+bindsym Ctrl+Shift+Escape exec footclient btop
+bindsym Mod1+F4 kill
