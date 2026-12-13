@@ -14,7 +14,7 @@ igris/
 │   ├── shell.qml
 │   ├── theme/           Theme singleton, reads scheme.json live
 │   ├── services/        Audio, Net, Power, Media, Notifs, Stats, Brightness, Clips, Shot, Record,
-│   │                    Display, Keyboard, Launches, Weather, Settings, Panels
+│   │                    Display, Keyboard, Launches, Weather, Emoji, Settings, Panels
 │   ├── components/      Icon, Label, Button, Slider, Switch, Stepper, Entry, Header, Island, Panel, Overlay
 │   ├── modules/         bar, launcher, notifications, osd, dashboard, connect, clipboard, capture,
 │   │                    preferences, session, lock, wallpaper, keys, polkit
