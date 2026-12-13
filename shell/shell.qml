@@ -51,5 +51,18 @@ ShellRoot {
     Center {}
     Layouts {}
     Sidebar {}
+    Forecast {}
+
+    System {
+        kind: "cpu"
+    }
+
+    System {
+        kind: "memory"
+    }
+
+    System {
+        kind: "temp"
+    }
     Lock {}
 }

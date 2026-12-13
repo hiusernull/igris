@@ -10,6 +10,7 @@ Singleton {
     property string open: ""
     property bool locked: false
     property string query: ""
+    property real at: 0
 
     function toggle(name) {
         if (locked)
