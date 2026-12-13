@@ -109,3 +109,45 @@ impl Rgb {
         Some(Self(byte(0)?, byte(2)?, byte(4)?))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hex_round_trip() {
+        let rgb = Rgb::parse("#3a7bd5").unwrap();
+        assert_eq!(rgb.hex(), "#3a7bd5");
+        assert!(Rgb::parse("#12345").is_none());
+        assert!(Rgb::parse("zzzzzz").is_none());
+    }
+
+    #[test]
+    fn oklab_round_trip() {
+        for rgb in [
+            Rgb(0, 0, 0),
+            Rgb(255, 255, 255),
+            Rgb(200, 40, 90),
+            Rgb(12, 180, 77),
+        ] {
+            let back = Oklch::from_lab(oklab(rgb)).rgb();
+            assert!((back.0 as i32 - rgb.0 as i32).abs() <= 1);
+            assert!((back.1 as i32 - rgb.1 as i32).abs() <= 1);
+            assert!((back.2 as i32 - rgb.2 as i32).abs() <= 1);
+        }
+    }
+
+    #[test]
+    fn white_is_neutral() {
+        let lch = Oklch::from_lab(oklab(Rgb(255, 255, 255)));
+        assert!((lch.l - 1.0).abs() < 0.001);
+        assert!(lch.c < 0.001);
+    }
+
+    #[test]
+    fn out_of_gamut_is_mapped() {
+        let rgb = Oklch::new(0.7, 0.5, 140.0).rgb();
+        let lch = Oklch::from_lab(oklab(rgb));
+        assert!((lch.l - 0.7).abs() < 0.02);
+    }
+}
