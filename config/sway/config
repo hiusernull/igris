@@ -39,7 +39,7 @@ swaybg_command -
 exec igris restore
 exec wl-paste --type text --watch cliphist store
 exec wl-paste --type image --watch cliphist store
-exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway SWAYSOCK && systemctl --user restart igris.service
+exec dbus-update-activation-environment --systemd --all XDG_CURRENT_DESKTOP=sway && systemctl --user restart igris.service
 
 bindsym $mod+Return exec $term
 bindsym $mod+d exec $qs panel toggle launcher
