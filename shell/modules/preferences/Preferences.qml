@@ -721,6 +721,21 @@ Overlay {
                                 }
                             }
 
+                            Entry {
+                                visible: Theme.layout === "taskbar"
+                                width: parent.width
+                                card: true
+                                icon: "monitor_heart"
+                                title: "System meters on the taskbar"
+                                detail: "CPU, memory and temperature next to the widgets button"
+                                interactive: false
+
+                                Switch {
+                                    checked: Settings.meters
+                                    onToggled: value => Settings.meters = value
+                                }
+                            }
+
                             Label {
                                 text: "Colors"
                                 font.pixelSize: Theme.font.title

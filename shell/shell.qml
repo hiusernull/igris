@@ -87,6 +87,7 @@ ShellRoot {
     Forecast {}
     Widgets {}
     Overflow {}
+    Jump {}
 
     System {
         kind: "cpu"

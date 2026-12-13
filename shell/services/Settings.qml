@@ -13,6 +13,8 @@ Singleton {
     property alias clock24: data.clock24
     property alias barBottom: data.barBottom
     property alias pinned: data.pinned
+    property alias taskbar: data.taskbar
+    property alias meters: data.meters
     property alias showDate: data.showDate
     property alias lockMinutes: data.lockMinutes
     property alias screenOffMinutes: data.screenOffMinutes
@@ -63,6 +65,8 @@ Singleton {
 
             property bool clock24: true
             property bool barBottom: true
+            property list<string> taskbar: ["pcmanfm-qt", "brave-browser", "foot"]
+            property bool meters: true
             property list<string> pinned: ["brave-browser", "google-chrome", "org.telegram.desktop", "discord", "foot", "pcmanfm-qt", "org.neovim.nvim", "btop"]
             property bool showDate: true
             property int lockMinutes: 5

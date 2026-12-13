@@ -11,6 +11,7 @@ Singleton {
     property bool locked: false
     property string query: ""
     property real at: 0
+    property var target: null
 
     function toggle(name) {
         if (locked)

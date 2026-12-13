@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import Quickshell.Bluetooth
+import Quickshell.I3
 import qs.theme
 import qs.components
 import qs.services
@@ -134,7 +135,7 @@ PanelWindow {
                 required property var modelData
 
                 boxed: true
-                visible: modelData.kind !== "temp" || Stats.temperature > 0
+                visible: Settings.meters && (modelData.kind !== "temp" || Stats.temperature > 0)
                 open: Panels.open === modelData.kind
                 onClicked: root.toggleAt(modelData.kind, meterSlot)
 
@@ -194,23 +195,92 @@ PanelWindow {
         }
 
         Slot {
-            pad: 8
+            id: viewSlot
 
-            Workspaces {
+            pad: 10
+            open: Panels.open === "taskview"
+            onClicked: root.toggle("taskview")
+
+            Item {
                 anchors.verticalCenter: parent.verticalCenter
-                screen: root.modelData
+                width: 22
+                height: 20
+
+                Rectangle {
+                    x: 0
+                    y: 5
+                    width: 15
+                    height: 15
+                    radius: 3
+                    color: "transparent"
+                    border.width: 1.5
+                    border.color: Theme.c.onSurface
+                }
+
+                Rectangle {
+                    x: 6
+                    y: 0
+                    width: 15
+                    height: 15
+                    radius: 3
+                    color: Theme.alpha(Theme.c.primary, 0.85)
+                    border.width: 1.5
+                    border.color: Theme.c.primary
+                }
+            }
+
+            WheelHandler {
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                onWheel: event => I3.dispatch(event.angleDelta.y > 0 ? "workspace prev_on_output" : "workspace next_on_output")
             }
         }
 
-        Tasks {
+        Taskbar {
             visible: !root.dock
             anchors.verticalCenter: parent.verticalCenter
+            window: root
+        }
+    }
+
+    Rectangle {
+        id: desktop
+
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: 8
+        color: peekDesk.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: 1
+            height: parent.height * 0.4
+            color: Theme.stroke
+        }
+
+        MouseArea {
+            id: peekDesk
+
+            property string back: ""
+
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: {
+                if (back !== "" && I3.focusedWorkspace?.name === "desktop") {
+                    I3.dispatch(`workspace ${back}`);
+                    back = "";
+                } else {
+                    back = I3.focusedWorkspace?.name ?? "";
+                    I3.dispatch("workspace desktop");
+                }
+            }
         }
     }
 
     Status {
-        anchors.right: parent.right
-        anchors.rightMargin: 6
+        anchors.right: desktop.left
+        anchors.rightMargin: 4
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
         window: root
