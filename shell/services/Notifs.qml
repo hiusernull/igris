@@ -13,6 +13,26 @@ Singleton {
     property list<Notification> popups: []
     property int unread: 0
 
+    Connections {
+        target: Panels
+
+        function onOpenChanged() {
+            if (Panels.open === "center" || Panels.open === "dashboard")
+                root.popups = [];
+        }
+    }
+
+    function icon(n) {
+        const name = n?.appIcon ?? "";
+        const found = name === "" ? "" : name.startsWith("/") || name.includes("://") ? name : Quickshell.iconPath(name, true);
+        if (found !== "")
+            return found;
+        if (String(n?.image ?? "").startsWith("image://icon/"))
+            return n.image;
+        const entry = DesktopEntries.heuristicLookup(n?.desktopEntry || n?.appName || "");
+        return entry ? Quickshell.iconPath(entry.icon, true) : "";
+    }
+
     function hide(notification) {
         popups = popups.filter(n => n !== notification);
     }

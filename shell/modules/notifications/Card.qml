@@ -11,6 +11,8 @@ Island {
 
     required property Notification notification
     property bool popup: false
+    property bool grouped: false
+    readonly property int lift: Theme.fluent ? (grouped ? 14 : 30) : 0
     readonly property bool critical: notification?.urgency === NotificationUrgency.Critical
 
     signal expired
@@ -25,7 +27,7 @@ Island {
             expired();
     }
 
-    implicitHeight: body.implicitHeight + Theme.size.pad * 2 + (Theme.fluent ? 30 : 0)
+    implicitHeight: body.implicitHeight + Theme.size.pad * 2 + lift
     color: critical ? Theme.c.errorContainer : Theme.fluent ? (popup ? Theme.acrylic : Theme.alpha(Theme.c.onSurface, 0.04)) : popup ? Theme.c.surfaceContainer : Theme.c.surfaceContainerHigh
     radius: Theme.fluent ? Theme.size.overlay : Theme.size.radius
     border.width: Theme.fluent ? 1 : 0
@@ -38,7 +40,7 @@ Island {
     }
 
     Row {
-        visible: Theme.fluent
+        visible: Theme.fluent && !root.grouped
         x: Theme.size.pad
         y: 10
         spacing: 8
@@ -100,7 +102,7 @@ Island {
 
         anchors.fill: parent
         anchors.margins: Theme.size.pad
-        anchors.topMargin: Theme.size.pad + (Theme.fluent ? 30 : 0)
+        anchors.topMargin: Theme.size.pad + root.lift
         spacing: Theme.size.pad
 
         Item {
@@ -132,16 +134,7 @@ Island {
                 visible: image.status !== Image.Ready
                 implicitSize: 32
                 asynchronous: true
-                source: {
-                    const name = root.notification?.appIcon ?? "";
-                    const found = name === "" ? "" : name.startsWith("/") || name.includes("://") ? name : Quickshell.iconPath(name, true);
-                    if (found !== "")
-                        return found;
-                    if (String(root.notification?.image ?? "").startsWith("image://icon/"))
-                        return root.notification.image;
-                    const entry = DesktopEntries.heuristicLookup(root.notification?.desktopEntry || root.notification?.appName || "");
-                    return entry ? Quickshell.iconPath(entry.icon, true) : "";
-                }
+                source: Notifs.icon(root.notification)
             }
         }
 
