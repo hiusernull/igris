@@ -1,3 +1,4 @@
+use crate::json::quote;
 use std::path::Path;
 use std::process::Command;
 
@@ -56,6 +57,64 @@ pub fn fill(config: &Path) {
         if ok {
             println!("open    {mime} with {desktop}");
         }
+    }
+}
+
+pub const KINDS: [(&str, &[&str]); 7] = [
+    (
+        "browser",
+        &[
+            "x-scheme-handler/http",
+            "x-scheme-handler/https",
+            "text/html",
+        ],
+    ),
+    ("mail", &["x-scheme-handler/mailto"]),
+    (
+        "music",
+        &["audio/mpeg", "audio/flac", "audio/ogg", "audio/x-wav"],
+    ),
+    ("video", &["video/mp4", "video/webm", "video/x-matroska"]),
+    (
+        "photos",
+        &["image/png", "image/jpeg", "image/webp", "image/gif"],
+    ),
+    ("text", &["text/plain"]),
+    ("files", &["inode/directory"]),
+];
+
+pub fn run(config: &Path, args: &[String]) -> Result<(), String> {
+    match (args.first().map(String::as_str), args.get(1), args.get(2)) {
+        (Some("get") | None, _, _) => {
+            let list = std::fs::read_to_string(config.join("mimeapps.list")).unwrap_or_default();
+            let pairs: Vec<String> = KINDS
+                .iter()
+                .map(|(kind, mimes)| {
+                    let app = chosen(&list, mimes[0]).unwrap_or("");
+                    format!("{}:{}", quote(kind), quote(app))
+                })
+                .collect();
+            println!("{{{}}}", pairs.join(","));
+            Ok(())
+        }
+        (Some("set"), Some(kind), Some(desktop)) => {
+            let (_, mimes) = KINDS
+                .iter()
+                .find(|(k, _)| k == kind)
+                .ok_or(format!("unknown kind {kind}"))?;
+            let ok = Command::new("xdg-mime")
+                .arg("default")
+                .arg(desktop)
+                .args(mimes.iter())
+                .status()
+                .is_ok_and(|s| s.success());
+            if ok {
+                Ok(())
+            } else {
+                Err("xdg-mime failed".into())
+            }
+        }
+        _ => Err("usage: igris defaults [get | set <kind> <app.desktop>]".into()),
     }
 }
 

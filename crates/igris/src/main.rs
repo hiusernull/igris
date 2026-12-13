@@ -18,6 +18,7 @@ mod procs;
 mod render;
 mod sddm;
 mod snap;
+mod startup;
 mod style;
 mod sway;
 mod theme;
@@ -65,6 +66,10 @@ helpers the shell calls:
   locate <app id>         open the folder holding an app's desktop entry
   files <query> [limit]   find files and folders in the home folder by name
   outputs save            keep the current display layout for the next session
+  defaults [set <kind> <app>]
+                          show or choose default apps (browser, mail, music, video, photos, text, files)
+  startup [set <id> on|off]
+                          list or switch apps that start with the session
   procs [watch <ms>|end <pid>...]
                           stream processes as JSON lines, or end processes";
 
@@ -155,6 +160,8 @@ fn execute(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("uninstall") => install::remove(&paths),
         Some("outputs") => outputs::run(&paths, &args[1..]),
+        Some("defaults") => defaults::run(&paths.config, &args[1..]),
+        Some("startup") => startup::run(&paths.config, &args[1..]),
         Some("install") => {
             install::run(&paths)?;
             if state.wallpaper.is_empty()
