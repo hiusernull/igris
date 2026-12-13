@@ -18,6 +18,7 @@ const USAGE: &str = "usage: igris <command>
 commands:
   install                 link configs, build shaders, write the first theme
   wall <image> [mode]     set wallpaper and derive the theme from it
+  wall next|prev|random   step through the wallpaper folder
   color <hex> [mode]      derive the theme from a single color
   mode [dark|light]       switch or toggle the theme mode
   restore                 show the saved wallpaper, used at login
@@ -36,8 +37,16 @@ fn execute(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("install") => install::run(&paths),
         Some("wall") => {
-            let image = args.get(1).ok_or(USAGE)?;
-            let image = paths.expand(image);
+            let arg = args.get(1).ok_or(USAGE)?;
+            let image = if ["next", "prev", "random"].contains(&arg.as_str()) {
+                let settings = std::fs::read_to_string(paths.config.join("igris/settings.json"))
+                    .unwrap_or_default();
+                let dir = wallpaper::folder(&settings, &paths.home);
+                wallpaper::pick(&wallpaper::list(&dir), &state.wallpaper, arg)
+                    .ok_or_else(|| format!("no images in {}", dir.display()))?
+            } else {
+                paths.expand(arg)
+            };
             let image = image
                 .canonicalize()
                 .map_err(|e| format!("{}: {e}", image.display()))?;

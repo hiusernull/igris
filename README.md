@@ -47,6 +47,7 @@ igris wall ~/Pictures/Wallpapers/some.jpg
 
 ```
 igris wall <image> [dark|light]   derive the scheme from a wallpaper
+igris wall next|prev|random       step through the wallpaper folder
 igris color <hex> [dark|light]    derive the scheme from one color
 igris mode [dark|light]           toggle or set the mode
 ```
@@ -70,6 +71,7 @@ Add a template by dropping a file into `templates/`. Use `{{name}}` for `#rrggbb
 | `Super+Shift+W` / `Super+Shift+B` | Wi-Fi / Bluetooth |
 | `Super+N` / `Super+Shift+N` | do not disturb / clear notifications |
 | `Super+Shift+T` | dark or light |
+| `Super+Alt+Left/Right`, `Super+Alt+R` | previous, next or random wallpaper |
 | `Print` / `Ctrl+Print` / `Shift+Print` | region / window / output screenshot, saved and copied |
 
 ## IPC
