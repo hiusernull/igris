@@ -21,26 +21,25 @@ Island {
             model: [
                 {
                     icon: "memory",
-                    name: "CPU",
-                    value: Stats.cpu,
-                    text: Math.round(Stats.cpu * 100) + "%"
+                    name: "CPU"
                 },
                 {
                     icon: "memory_alt",
-                    name: "Memory",
-                    value: Stats.memory,
-                    text: root.bytes(Stats.memoryUsed)
+                    name: "Memory"
                 },
                 {
                     icon: "thermostat",
-                    name: "Temp",
-                    value: Math.min(1, Stats.temperature / 100),
-                    text: Math.round(Stats.temperature) + "°C"
+                    name: "Temp"
                 }
             ]
 
             Column {
+                id: meter
+
                 required property var modelData
+                required property int index
+                readonly property real value: index === 0 ? Stats.cpu : index === 1 ? Stats.memory : Math.min(1, Stats.temperature / 100)
+                readonly property string reading: index === 0 ? Math.round(Stats.cpu * 100) + "%" : index === 1 ? root.bytes(Stats.memoryUsed) : Math.round(Stats.temperature) + "°C"
 
                 width: parent.width
                 spacing: 6
@@ -66,7 +65,7 @@ Island {
 
                     Label {
                         anchors.right: parent.right
-                        text: modelData.text
+                        text: meter.reading
                         font.pixelSize: Theme.font.small
                         font.family: Theme.font.mono
                         color: Theme.c.onSurfaceVariant
@@ -80,10 +79,10 @@ Island {
                     color: Theme.c.surfaceContainerHighest
 
                     Rectangle {
-                        width: parent.width * Math.max(0, Math.min(1, modelData.value))
+                        width: parent.width * Math.max(0, Math.min(1, meter.value))
                         height: parent.height
                         radius: 3
-                        color: modelData.value > 0.85 ? Theme.c.error : Theme.c.primary
+                        color: meter.value > 0.85 ? Theme.c.error : Theme.c.primary
 
                         Behavior on width {
                             NumberAnimation {
