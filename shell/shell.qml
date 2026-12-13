@@ -29,9 +29,27 @@ ShellRoot {
     settings.watchFiles: false
 
     Variants {
-        model: Quickshell.screens
+        model: Theme.layout === "taskbar" ? Quickshell.screens : []
 
         Bar {}
+    }
+
+    Variants {
+        model: Theme.layout === "dock" ? Quickshell.screens : []
+
+        MenuBar {}
+    }
+
+    Variants {
+        model: Theme.layout === "gnome" ? Quickshell.screens : []
+
+        TopBar {}
+    }
+
+    Variants {
+        model: Theme.layout === "panel" ? Quickshell.screens : []
+
+        Panel {}
     }
 
     Variants {
