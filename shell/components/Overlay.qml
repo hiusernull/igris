@@ -54,7 +54,7 @@ Scope {
             Rectangle {
                 anchors.fill: parent
                 color: Theme.c.scrim
-                opacity: root.dim && stage.shown ? 0.45 : 0
+                opacity: root.dim && root.open && stage.shown ? 0.45 : 0
 
                 Behavior on opacity {
                     NumberAnimation {

@@ -9,9 +9,13 @@ WlSessionLockSurface {
     id: root
 
     required property var lock
-    readonly property bool gpu: GraphicsInfo.api !== GraphicsInfo.Software
+    readonly property bool gpu: probe.GraphicsInfo.api !== GraphicsInfo.Software && probe.GraphicsInfo.api !== GraphicsInfo.Unknown
 
     color: Theme.c.background
+
+    Item {
+        id: probe
+    }
 
     SystemClock {
         id: clock

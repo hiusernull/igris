@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.I3
 import Quickshell.Io
+import qs.theme
 import qs.services
 
 Singleton {
@@ -32,7 +33,7 @@ notify-send -a Screenshot -i \"$1\" -h string:image-path:\"$1\" \"Screenshot sav
             return;
         mode = kind;
         Panels.close();
-        wait.interval = Math.max(250, delay * 1000);
+        wait.interval = Math.max(Theme.anim.slow + 80, delay * 1000);
         wait.start();
     }
 
