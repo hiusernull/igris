@@ -74,7 +74,7 @@ Overlay {
                 Rectangle {
                     id: playing
 
-                    visible: Media.player !== null
+                    visible: Media.player !== null && !Theme.fluent
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 14
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -1102,6 +1102,11 @@ Overlay {
                                 }
                             }
                         }
+                        Accounts {
+                            width: parent.width
+                            visible: window.page === "accounts"
+                        }
+
                         Updates {
                             width: parent.width
                             visible: window.page === "update"

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import Quickshell.Io
+import Qt.labs.folderlistmodel
 import qs.theme
 
 Rectangle {
@@ -9,21 +9,41 @@ Rectangle {
 
     property int size: 32
     readonly property string face: Quickshell.env("HOME") + "/.face"
-    property bool found: false
 
     width: size
     height: size
     radius: size / 2
     color: Theme.c.primaryContainer
 
-    FileView {
-        path: root.face
-        watchChanges: true
-        onLoaded: root.found = true
-        onLoadFailed: root.found = false
-        onFileChanged: {
-            root.found = false;
-            reload();
+    FolderListModel {
+        id: probe
+
+        folder: "file://" + Quickshell.env("HOME")
+        nameFilters: [".face"]
+        showDirs: false
+        showHidden: true
+        showOnlyReadable: true
+    }
+
+    Timer {
+        id: refresh
+
+        interval: 200
+        onTriggered: {
+            picture.source = "";
+            picture.source = probe.count > 0 ? "file://" + root.face : "";
+        }
+    }
+
+    Connections {
+        target: probe
+
+        function onCountChanged() {
+            refresh.restart();
+        }
+
+        function onStatusChanged() {
+            refresh.restart();
         }
     }
 
@@ -31,7 +51,6 @@ Rectangle {
         id: picture
 
         anchors.fill: parent
-        source: root.found ? "file://" + root.face : ""
         sourceSize.width: root.size * 2
         sourceSize.height: root.size * 2
         fillMode: Image.PreserveAspectCrop

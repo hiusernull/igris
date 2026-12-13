@@ -75,6 +75,12 @@ Singleton {
             icon: "desktop_windows"
         },
         {
+            key: "accounts",
+            words: "account user profile picture photo face sign in hesap kullanıcı profil resim",
+            name: "Accounts",
+            icon: "person"
+        },
+        {
             key: "time",
             words: "clock date 24 hour saat tarih language keyboard layout zone region dil klavye saat dilimi",
             name: "Time & language",
