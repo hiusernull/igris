@@ -121,11 +121,34 @@ impl State {
                 let _ = sway::run(&commands.join("; "));
             }
         }
-        let _ = Command::new("pkill")
-            .args(["-USR1", "-x", "nvim"])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status();
+        let dark = self.mode == Mode::Dark;
+        quiet("pkill", &["-USR1", "-x", "nvim"]);
+        quiet(
+            "gsettings",
+            &[
+                "set",
+                "org.gnome.desktop.interface",
+                "color-scheme",
+                if dark { "prefer-dark" } else { "prefer-light" },
+            ],
+        );
+        quiet(
+            "gsettings",
+            &[
+                "set",
+                "org.gnome.desktop.interface",
+                "gtk-theme",
+                if dark { "Adwaita-dark" } else { "Adwaita" },
+            ],
+        );
         Ok(())
     }
+}
+
+fn quiet(program: &str, args: &[&str]) {
+    let _ = Command::new(program)
+        .args(args)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
 }

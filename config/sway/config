@@ -35,7 +35,6 @@ input type:touchpad {
 
 seat * xcursor_theme Adwaita 24
 
-exec_always --no-startup-id gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 exec igris restore
 exec wl-paste --type text --watch cliphist store
 exec wl-paste --type image --watch cliphist store
