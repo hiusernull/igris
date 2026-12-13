@@ -3,12 +3,11 @@ use std::path::Path;
 
 const MARK: &str = "X-Igris-Hidden=true";
 
-pub const ENTRIES: [&str; 14] = [
+pub const ENTRIES: [&str; 13] = [
     "xfce4-about.desktop",
     "foot-server.desktop",
     "footclient.desktop",
-    "thunar-bulk-rename.desktop",
-    "thunar-settings.desktop",
+    "pcmanfm-qt-desktop-pref.desktop",
     "jconsole-java-openjdk.desktop",
     "jshell-java-openjdk.desktop",
     "lstopo.desktop",

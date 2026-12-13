@@ -2,7 +2,7 @@ use std::path::Path;
 use std::process::Command;
 
 const DEFAULTS: [(&str, &str); 14] = [
-    ("inode/directory", "thunar.desktop"),
+    ("inode/directory", "pcmanfm-qt.desktop"),
     ("image/png", "imv.desktop"),
     ("image/jpeg", "imv.desktop"),
     ("image/webp", "imv.desktop"),
@@ -19,28 +19,34 @@ const DEFAULTS: [(&str, &str); 14] = [
 ];
 
 fn installed(desktop: &str) -> bool {
+    let local = std::env::var("HOME").map(|h| format!("{h}/.local/share/applications"));
     ["/usr/share/applications", "/usr/local/share/applications"]
         .iter()
-        .any(|dir| Path::new(dir).join(desktop).is_file())
+        .map(|d| d.to_string())
+        .chain(local)
+        .any(|dir| Path::new(&dir).join(desktop).is_file())
 }
 
-fn chosen(list: &str, mime: &str) -> bool {
+fn chosen<'a>(list: &'a str, mime: &str) -> Option<&'a str> {
     let mut section = false;
     for line in list.lines() {
         let line = line.trim();
         if line.starts_with('[') {
             section = line == "[Default Applications]";
-        } else if section && line.split('=').next() == Some(mime) {
-            return true;
+        } else if section
+            && let Some((key, value)) = line.split_once('=')
+            && key == mime
+        {
+            return value.split(';').map(str::trim).find(|v| !v.is_empty());
         }
     }
-    false
+    None
 }
 
 pub fn fill(config: &Path) {
     let list = std::fs::read_to_string(config.join("mimeapps.list")).unwrap_or_default();
     for (mime, desktop) in DEFAULTS {
-        if chosen(&list, mime) || !installed(desktop) {
+        if chosen(&list, mime).is_some_and(installed) || !installed(desktop) {
             continue;
         }
         let ok = Command::new("xdg-mime")
@@ -60,8 +66,8 @@ mod tests {
     #[test]
     fn respects_existing_choices() {
         let list = "[Added Associations]\nimage/png=a.desktop\n\n[Default Applications]\ntext/plain=b.desktop\n";
-        assert!(chosen(list, "text/plain"));
-        assert!(!chosen(list, "image/png"));
-        assert!(!chosen("", "text/plain"));
+        assert_eq!(chosen(list, "text/plain"), Some("b.desktop"));
+        assert_eq!(chosen(list, "image/png"), None);
+        assert_eq!(chosen("", "text/plain"), None);
     }
 }

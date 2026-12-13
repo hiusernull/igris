@@ -60,7 +60,7 @@ Singleton {
 
             property bool clock24: true
             property bool barBottom: true
-            property list<string> pinned: ["brave-browser", "google-chrome", "org.telegram.desktop", "discord", "foot", "thunar", "org.neovim.nvim", "btop"]
+            property list<string> pinned: ["brave-browser", "google-chrome", "org.telegram.desktop", "discord", "foot", "pcmanfm-qt", "org.neovim.nvim", "btop"]
             property bool showDate: true
             property int lockMinutes: 5
             property int screenOffMinutes: 10

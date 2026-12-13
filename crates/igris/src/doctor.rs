@@ -24,11 +24,7 @@ const TOOLS: [(&str, &str, bool); 18] = [
         "screen sharing portal",
         false,
     ),
-    (
-        "gnome-keyring-daemon",
-        "secret storage for apps, unlocked at login",
-        false,
-    ),
+    ("pcmanfm-qt", "file manager", false),
 ];
 
 const FONTS: [&str; 4] = [
