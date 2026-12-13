@@ -14,7 +14,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
     let parts: Vec<f64> = args.iter().filter_map(|a| a.parse().ok()).collect();
     if parts.len() != 4 || parts.iter().any(|v| !(0.0..=1.0).contains(v)) {
-        return Err("usage: igris snap <x> <y> <width> <height> | tile (fractions of the screen)".into());
+        return Err(
+            "usage: igris snap <x> <y> <width> <height> | tile (fractions of the screen)".into(),
+        );
     }
     let area = focused(&sway::workspaces()?).ok_or("no focused workspace")?;
     let zone = place(&area, parts[0], parts[1], parts[2], parts[3], 6);
@@ -95,16 +97,31 @@ mod tests {
             {"num": 2, "focused": true, "rect": {"x": 1920, "y": 0, "width": 1536, "height": 816}}]"#;
         assert_eq!(
             focused(json),
-            Some(Rect { x: 1920, y: 0, width: 1536, height: 816 })
+            Some(Rect {
+                x: 1920,
+                y: 0,
+                width: 1536,
+                height: 816
+            })
         );
     }
 
     #[test]
     fn halves_leave_a_gap() {
-        let area = Rect { x: 0, y: 0, width: 1000, height: 800 };
+        let area = Rect {
+            x: 0,
+            y: 0,
+            width: 1000,
+            height: 800,
+        };
         assert_eq!(
             place(&area, 0.5, 0.0, 0.5, 1.0, 6),
-            Rect { x: 506, y: 6, width: 488, height: 788 }
+            Rect {
+                x: 506,
+                y: 6,
+                width: 488,
+                height: 788
+            }
         );
     }
 }
