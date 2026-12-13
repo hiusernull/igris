@@ -68,7 +68,17 @@ impl State {
 
         let mut vars = HashMap::new();
         vars.insert("mode".to_string(), self.mode.name().to_string());
+        vars.insert(
+            "icons".to_string(),
+            if self.mode == Mode::Dark {
+                "Papirus-Dark"
+            } else {
+                "Papirus-Light"
+            }
+            .to_string(),
+        );
         vars.insert("wallpaper".to_string(), self.wallpaper.clone());
+        vars.insert("config".to_string(), paths.config.display().to_string());
         let mut json = Vec::with_capacity(colors.len());
         for (name, rgb) in &colors {
             let hex = rgb.hex();

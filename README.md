@@ -31,8 +31,8 @@ igris/
 
 ```
 sudo pacman -S --needed sway swaybg quickshell qt6-declarative qt6-shadertools qt6-svg \
-  foot neovim fastfetch btop thunar imv mpv brightnessctl grim slurp wl-clipboard cliphist swappy \
-  network-manager-applet libnotify ripgrep wlsunset wf-recorder xdg-desktop-portal-wlr gnome-keyring \
+  foot neovim fastfetch btop pcmanfm-qt qt6ct imv mpv brightnessctl grim slurp wl-clipboard cliphist swappy \
+  network-manager-applet libnotify ripgrep wlsunset wf-recorder xdg-desktop-portal-wlr \
   inter-font ttf-jetbrains-mono ttf-material-symbols-variable noto-fonts-emoji unicode-emoji adw-gtk-theme papirus-icon-theme rustup
 rustup default stable
 ```
@@ -46,7 +46,7 @@ cargo run --release -- install
 igris wall ~/Pictures/Wallpapers/some.jpg
 ```
 
-Run `igris doctor` to see which tools and fonts are still missing. `install` also picks Thunar for folders, imv for images, mpv for audio and video and Neovim for text, but only for types you have not chosen an app for in `~/.config/mimeapps.list`.
+Run `igris doctor` to see which tools and fonts are still missing. `install` also picks pcmanfm-qt for folders, imv for images, mpv for audio and video and Neovim for text, but only for types you have not chosen an app for in `~/.config/mimeapps.list`.
 
 `install` adds one line to `~/.bashrc` that sources `config/bash/igris.bash`: a short prompt with the git branch and a red marker after failures, shared history and a few aliases. Everything else in your `.bashrc` stays as it is.
 
@@ -88,7 +88,7 @@ sway starts `sway-session.target`, which binds `graphical-session.target`, so us
 
 ## Session environment
 
-`config/environment/igris.conf` is linked into `~/.config/environment.d`. It makes Electron apps and Qt apps run natively on Wayland, and sets `_JAVA_AWT_WM_NONREPARENTING` so Java tools such as Burp Suite draw their windows under sway. Screen sharing in browsers, Discord and other apps goes through xdg-desktop-portal-wlr; when an app asks, click the output to share. gnome-keyring is the secret service editors and desktop apps store their sign-in in; SDDM's PAM stack unlocks it with the login password.
+`config/environment/igris.conf` is linked into `~/.config/environment.d`. It makes Electron apps and Qt apps run natively on Wayland, and sets `_JAVA_AWT_WM_NONREPARENTING` so Java tools such as Burp Suite draw their windows under sway. Screen sharing in browsers, Discord and other apps goes through xdg-desktop-portal-wlr; when an app asks, click the output to share. Qt apps such as pcmanfm-qt take the scheme through qt6ct, GTK apps through adw-gtk3 and the generated gtk.css; the shell itself ignores qt6ct. There is no GNOME or XFCE component: browsers keep their passwords in their own store.
 
 ## Login screen
 

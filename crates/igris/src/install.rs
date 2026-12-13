@@ -145,6 +145,14 @@ fn links(paths: &Paths) -> Vec<(PathBuf, PathBuf)> {
             config.join("systemd/user/sway-session.target"),
         ),
         (
+            paths.generated.join("qt6ct.conf"),
+            config.join("qt6ct/qt6ct.conf"),
+        ),
+        (
+            paths.generated.join("qt6ct-colors.conf"),
+            config.join("qt6ct/colors/igris.conf"),
+        ),
+        (
             paths.generated.join("gtk.css"),
             config.join("gtk-3.0/gtk.css"),
         ),

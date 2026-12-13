@@ -4,6 +4,7 @@ PartOf=graphical-session.target
 After=graphical-session.target
 
 [Service]
+Environment=QT_QPA_PLATFORMTHEME=
 Type=simple
 ExecStart=/bin/sh -c 'PATH="$HOME/.local/bin:$PATH" exec /usr/bin/qs -c igris'
 Restart=on-failure
