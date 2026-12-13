@@ -23,6 +23,7 @@ mod probe;
 mod procs;
 mod render;
 mod sddm;
+mod services;
 mod snap;
 mod startup;
 mod style;
@@ -78,6 +79,7 @@ helpers the shell calls:
                           show or choose default apps (browser, mail, music, video, photos, text, files)
   airplane [on|off|toggle] show or switch every radio off
   privacy                 list apps using the camera or microphone now
+  services [<action> <unit>] list user services or start, stop or restart one
   clock [zones | zone <name> | sync on|off]
                           show or change the time zone and time sync
   layouts [set <codes>]   show or choose keyboard layouts, such as tr,us
@@ -166,6 +168,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "clock" => clock::run(rest(1)),
         "airplane" => airplane::run(rest(1)),
         "privacy" => privacy::run(),
+        "services" => services::run(rest(1)),
         _ => return None,
     })
 }
