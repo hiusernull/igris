@@ -3,6 +3,7 @@ mod clip;
 mod color;
 mod defaults;
 mod doctor;
+mod files;
 mod gradient;
 mod hide;
 mod install;
@@ -61,6 +62,7 @@ helpers the shell calls:
   raise <app> <title>     focus a window, restoring it when minimized
   remove <app id>         remove the package or flatpak that provides an app
   locate <app id>         open the folder holding an app's desktop entry
+  files <query> [limit]   find files and folders in the home folder by name
   procs [watch <ms>|end <pid>...]
                           stream processes as JSON lines, or end processes";
 
@@ -137,6 +139,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "desktop" => windows::desktop(rest(1)),
         "raise" => windows::raise(rest(1)),
         "procs" => procs::run(rest(1)),
+        "files" => files::run(rest(1)),
         _ => return None,
     })
 }
