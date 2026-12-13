@@ -32,7 +32,7 @@ igris/
 ```
 sudo pacman -S --needed sway swaybg quickshell qt6-declarative qt6-shadertools qt6-svg \
   foot neovim fastfetch btop brightnessctl grim slurp wl-clipboard cliphist swappy \
-  network-manager-applet libnotify ripgrep wlsunset wf-recorder xdg-desktop-portal-wlr \
+  network-manager-applet libnotify ripgrep wlsunset wf-recorder xdg-desktop-portal-wlr gnome-keyring \
   inter-font ttf-jetbrains-mono ttf-material-symbols-variable papirus-icon-theme rustup
 rustup default stable
 ```
@@ -78,7 +78,7 @@ sway starts `sway-session.target`, which binds `graphical-session.target`, so us
 
 ## Session environment
 
-`config/environment/igris.conf` is linked into `~/.config/environment.d`. It makes Electron apps and Qt apps run natively on Wayland, and sets `_JAVA_AWT_WM_NONREPARENTING` so Java tools such as Burp Suite draw their windows under sway. Screen sharing in browsers, Discord and other apps goes through xdg-desktop-portal-wlr; when an app asks, click the output to share.
+`config/environment/igris.conf` is linked into `~/.config/environment.d`. It makes Electron apps and Qt apps run natively on Wayland, and sets `_JAVA_AWT_WM_NONREPARENTING` so Java tools such as Burp Suite draw their windows under sway. Screen sharing in browsers, Discord and other apps goes through xdg-desktop-portal-wlr; when an app asks, click the output to share. gnome-keyring is the secret service editors and desktop apps store their sign-in in; SDDM's PAM stack unlocks it with the login password.
 
 ## Login screen
 

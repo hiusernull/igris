@@ -2,7 +2,7 @@ use std::env;
 use std::path::Path;
 use std::process::Command;
 
-const TOOLS: [(&str, &str, bool); 17] = [
+const TOOLS: [(&str, &str, bool); 18] = [
     ("sway", "compositor", true),
     ("qs", "quickshell, the shell runtime", true),
     ("swaybg", "wallpaper", true),
@@ -22,6 +22,11 @@ const TOOLS: [(&str, &str, bool); 17] = [
     (
         "/usr/lib/xdg-desktop-portal-wlr",
         "screen sharing portal",
+        false,
+    ),
+    (
+        "gnome-keyring-daemon",
+        "secret storage for apps, unlocked at login",
         false,
     ),
 ];
