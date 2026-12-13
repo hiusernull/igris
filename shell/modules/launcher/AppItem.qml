@@ -31,7 +31,22 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         implicitSize: 32
         asynchronous: true
-        source: Quickshell.iconPath(root.entry?.icon ?? "", "application-x-executable")
+        visible: !root.entry?.glyph
+        source: root.entry?.glyph ? "" : Quickshell.iconPath(root.entry?.icon ?? "", "application-x-executable")
+    }
+
+    Rectangle {
+        anchors.fill: icon
+        visible: !!root.entry?.glyph
+        radius: Theme.size.round
+        color: root.selected ? Theme.c.secondary : Theme.c.surfaceContainerHighest
+
+        Icon {
+            anchors.centerIn: parent
+            text: root.entry?.glyph ?? ""
+            size: 18
+            color: root.selected ? Theme.c.onSecondary : Theme.c.onSurfaceVariant
+        }
     }
 
     Column {

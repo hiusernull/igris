@@ -16,15 +16,47 @@ Overlay {
             id: panel
 
             readonly property var apps: DesktopEntries.applications.values.filter(a => !a.noDisplay)
-            readonly property string mode: input.text.startsWith(">") ? "run" : input.text.startsWith("?") ? "web" : "apps"
+            readonly property string mode: input.text.startsWith(">") ? "run" : input.text.startsWith("?") ? "web" : input.text.startsWith(":") ? "actions" : "apps"
             readonly property string rest: input.text.slice(1).trim()
-            readonly property var results: mode === "apps" ? Fuzzy.rank(input.text, apps, Settings.launcherResults, Launches.counts) : []
+            readonly property var actions: [
+                { name: "Lock", comment: "Lock the session", glyph: "lock", run: () => Panels.locked = true },
+                { name: "Dark mode", comment: "Switch the scheme to dark", glyph: "dark_mode", run: () => Quickshell.execDetached(["igris", "mode", "dark"]) },
+                { name: "Light mode", comment: "Switch the scheme to light", glyph: "light_mode", run: () => Quickshell.execDetached(["igris", "mode", "light"]) },
+                { name: "Random wallpaper", comment: "From the wallpaper folder", glyph: "shuffle", run: () => Quickshell.execDetached(["igris", "wall", "random"]) },
+                { name: "Gradient wallpaper", comment: "Paint one from the scheme", glyph: "gradient", run: () => Quickshell.execDetached(["igris", "gradient"]) },
+                { name: "Pick a color", comment: "Copy a color from the screen", glyph: "colorize", run: () => Quickshell.execDetached(["igris", "pick"]) },
+                { name: "Screenshot region", comment: "Select an area", glyph: "crop", run: () => Shot.take("region") },
+                { name: "Screenshot output", comment: "The whole focused output", glyph: "fullscreen", run: () => Shot.take("screen") },
+                { name: "Record region", comment: "Until stopped from the bar", glyph: "videocam", run: () => Record.start("region") },
+                { name: "Record output", comment: "Until stopped from the bar", glyph: "screen_record", run: () => Record.start("screen") },
+                { name: "Do not disturb", comment: Settings.dnd ? "On" : "Off", glyph: "do_not_disturb_on", run: () => Settings.dnd = !Settings.dnd },
+                { name: "Awake", comment: Display.awake ? "On" : "Off", glyph: "coffee", run: () => Display.awake = !Display.awake },
+                { name: "Night light", comment: Settings.night ? "On" : "Off", glyph: "nightlight", run: () => Settings.night = !Settings.night },
+                { name: "Clipboard", comment: "History", glyph: "content_paste", panel: "clipboard" },
+                { name: "Wi-Fi", comment: "Networks", glyph: "wifi", panel: "wifi" },
+                { name: "Bluetooth", comment: "Devices", glyph: "bluetooth", panel: "bluetooth" },
+                { name: "Sound", comment: "Outputs, inputs and apps", glyph: "volume_up", panel: "audio" },
+                { name: "Wallpapers", comment: "Choose an image", glyph: "wallpaper", panel: "walls" },
+                { name: "Preferences", comment: "Settings", glyph: "settings", panel: "preferences" },
+                { name: "Shortcuts", comment: "Every key binding", glyph: "keyboard", panel: "keys" },
+                { name: "Power", comment: "Suspend, log out, restart or shut down", glyph: "power_settings_new", panel: "session" }
+            ]
+            readonly property var results: mode === "apps" ? Fuzzy.rank(input.text, apps, Settings.launcherResults, Launches.counts) : mode === "actions" ? Fuzzy.rank(rest, actions, Settings.launcherResults, null) : []
             readonly property string answer: mode === "apps" ? Fuzzy.calc(input.text) ?? "" : ""
             property int index: 0
 
             function launch(entry) {
                 if (!entry)
                     return;
+                if (entry.glyph) {
+                    if (entry.panel) {
+                        Panels.toggle(entry.panel);
+                    } else {
+                        Panels.close();
+                        entry.run();
+                    }
+                    return;
+                }
                 Launches.record(entry.id);
                 entry.execute();
                 Panels.close();
@@ -70,7 +102,7 @@ Overlay {
                         anchors.left: parent.left
                         anchors.leftMargin: 16
                         anchors.verticalCenter: parent.verticalCenter
-                        text: panel.mode === "run" ? "terminal" : panel.mode === "web" ? "travel_explore" : panel.answer ? "calculate" : "search"
+                        text: panel.mode === "run" ? "terminal" : panel.mode === "web" ? "travel_explore" : panel.mode === "actions" ? "bolt" : panel.answer ? "calculate" : "search"
                         size: 20
                         color: Theme.c.onSurfaceVariant
                     }
@@ -99,7 +131,7 @@ Overlay {
 
                         Label {
                             visible: !input.text
-                            text: "Search apps, math, > command, ? web"
+                            text: "Search apps, math, > run, ? web, : actions"
                             color: Theme.c.onSurfaceVariant
                             font.pixelSize: Theme.font.title
                             anchors.verticalCenter: parent.verticalCenter
@@ -134,7 +166,7 @@ Overlay {
                 }
 
                 Rectangle {
-                    visible: panel.mode !== "apps"
+                    visible: panel.mode === "run" || panel.mode === "web"
                     width: parent.width
                     height: 52
                     radius: Theme.size.radius

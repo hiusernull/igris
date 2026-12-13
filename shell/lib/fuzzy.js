@@ -33,6 +33,8 @@ function score(query, text) {
 function rank(query, entries, limit, counts) {
     const q = query.trim();
     const used = entry => counts?.[entry.id] ?? 0;
+    if (!q && !counts)
+        return entries.slice(0, limit);
     if (!q)
         return entries.slice().sort((a, b) => used(b) - used(a) || a.name.localeCompare(b.name)).slice(0, limit);
     const scored = [];

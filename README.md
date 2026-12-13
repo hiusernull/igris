@@ -122,7 +122,7 @@ Wi-Fi lists networks while open and stops scanning when closed. Click a network 
 
 Clipboard history is recorded by `cliphist`, two `wl-paste --watch` processes of about 2 MB each. The panel reads it only when opened, previews the selected image, and asks once more before clearing everything. Screenshots go to `~/Pictures/Screenshots`, are copied to the clipboard, and can be opened in swappy with Edit last. Recordings go to `~/Videos/Recordings`; while one runs, the bar shows its time and stops it on click.
 
-Sound lists outputs and inputs to switch between, and a slider for every app that plays audio. The launcher ranks apps by how often you open them, evaluates math, runs a shell command after `>` and searches the web after `?`. The session menu takes L, S, E, R and P, and asks twice before logging out, restarting or shutting down.
+Sound lists outputs and inputs to switch between, and a slider for every app that plays audio. The launcher ranks apps by how often you open them, evaluates math, runs a shell command after `>`, searches the web after `?` and lists shell actions after `:`, from locking and toggling night light to recording or opening any panel. The session menu takes L, S, E, R and P, and asks twice before logging out, restarting or shutting down.
 
 The dashboard shows the weather from wttr.in, fetched only while it is open and at most every 30 minutes; set a city in preferences or turn it off.
 
