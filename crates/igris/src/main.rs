@@ -17,6 +17,7 @@ mod outputs;
 mod palette;
 mod paths;
 mod pick;
+mod pointer;
 mod probe;
 mod procs;
 mod render;
@@ -79,6 +80,7 @@ helpers the shell calls:
                           show or change the time zone and time sync
   layouts [set <codes>]   show or choose keyboard layouts, such as tr,us
   account [face [<image>]] show the account or set or clear its picture
+  pointer [<size>]        show or set the mouse pointer size
   updates [check|install] show, look for or install system updates
   startup [set <id> on|off]
                           list or switch apps that start with the session
@@ -178,6 +180,7 @@ fn execute(args: &[String]) -> Result<(), String> {
         Some("startup") => startup::run(&paths.config, &args[1..]),
         Some("layouts") => layouts::run(&paths, &args[1..]),
         Some("account") => account::run(&paths.home, &args[1..]),
+        Some("pointer") => pointer::run(&paths, &args[1..]),
         Some("updates") => updates::run(&paths, &args[1..]),
         Some("install") => {
             install::run(&paths)?;
