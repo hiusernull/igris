@@ -20,6 +20,26 @@ Singleton {
         return steps[Math.min(7, Math.floor(level * 8))];
     }
 
+    property int warned: 100
+
+    function warn() {
+        if (!present || charging) {
+            warned = 100;
+            return;
+        }
+        const percent = Math.round(level * 100);
+        if (percent <= 5 && warned > 5) {
+            warned = 5;
+            Quickshell.execDetached(["notify-send", "-a", "Battery", "-u", "critical", "-i", "battery-caution", "Battery critical", percent + "% left. Plug in now."]);
+        } else if (percent <= 15 && warned > 15) {
+            warned = 15;
+            Quickshell.execDetached(["notify-send", "-a", "Battery", "-i", "battery-low", "Battery low", percent + "% left."]);
+        }
+    }
+
+    onLevelChanged: warn()
+    onChargingChanged: warn()
+
     readonly property string profile: PowerProfiles.profile === PowerProfile.PowerSaver ? "Saver" : PowerProfiles.profile === PowerProfile.Performance ? "Performance" : "Balanced"
 
     function cycleProfile() {
