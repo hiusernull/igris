@@ -12,6 +12,27 @@ shadow_color #00000070
 shadow_inactive_color #00000040
 layer_effects "igris-bar" "shadows enable"
 layer_effects "igris-dock" "blur enable; shadows enable"
+layer_effects "igris-launcher" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-dashboard" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-center" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-audio" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-battery" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-bluetooth" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-wifi" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-layouts" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-cpu" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-memory" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-temp" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-weather" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-capture" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-clipboard" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-keys" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-session" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-walls" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-preferences" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-notifications" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-osd" "blur enable; blur_ignore_transparent enable"
+layer_effects "igris-polkit" "blur enable; blur_ignore_transparent enable"
 blur enable
 blur_passes 2
 blur_radius 6

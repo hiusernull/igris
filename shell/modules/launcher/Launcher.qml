@@ -9,7 +9,7 @@ import "../../lib/fuzzy.js" as Fuzzy
 Overlay {
     name: "launcher"
     when: Theme.style === "windows"
-    dim: true
+    dim: !Theme.fluent
 
     content: FocusScope {
         focus: true
@@ -68,10 +68,10 @@ Overlay {
             width: fluent ? 660 : 600
             height: column.implicitHeight + Theme.size.pad * 2
             focus: true
-            color: fluent ? Theme.alpha(Theme.c.surfaceContainer, 0.97) : Theme.c.surfaceContainerLow
-            radius: fluent ? 10 : Theme.size.radius + 6
+            color: Theme.acrylic
+            radius: Theme.size.overlay
             border.width: fluent ? 1 : 0
-            border.color: Theme.alpha(Theme.c.outlineVariant, 0.8)
+            border.color: fluent ? Theme.stroke : Theme.alpha(Theme.c.outlineVariant, 0.8)
             Component.onCompleted: Recent.refresh()
 
             Column {
@@ -83,9 +83,21 @@ Overlay {
 
                 Rectangle {
                     width: parent.width
-                    height: 48
-                    radius: Theme.size.round
-                    color: Theme.c.surfaceContainerHigh
+                    height: panel.fluent ? 36 : 48
+                    radius: panel.fluent ? Theme.size.control : Theme.size.round
+                    color: panel.fluent ? Theme.alpha(Theme.c.surfaceContainerLowest, 0.7) : Theme.c.surfaceContainerHigh
+                    border.width: panel.fluent ? 1 : 0
+                    border.color: Theme.stroke
+
+                    Rectangle {
+                        visible: panel.fluent
+                        anchors.bottom: parent.bottom
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: parent.width - 2
+                        height: input.activeFocus ? 2 : 1
+                        radius: 1
+                        color: input.activeFocus ? Theme.c.primary : Theme.alpha(Theme.c.onSurface, 0.4)
+                    }
 
                     Icon {
                         id: glass
@@ -111,7 +123,7 @@ Overlay {
                         selectionColor: Theme.c.primary
                         selectedTextColor: Theme.c.onPrimary
                         font.family: Theme.font.sans
-                        font.pixelSize: Theme.font.title
+                        font.pixelSize: panel.fluent ? Theme.font.body + 1 : Theme.font.title
                         clip: true
                         onTextChanged: panel.index = 0
                         Component.onCompleted: {

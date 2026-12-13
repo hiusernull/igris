@@ -16,7 +16,7 @@ Rectangle {
 
     implicitHeight: 32
     implicitWidth: row.implicitWidth + (text ? 24 : 0) + (text ? 0 : 32 - iconSize)
-    radius: Theme.size.round
+    radius: Theme.fluent ? Theme.size.control : Theme.size.round
     color: active ? Theme.c.primary : hovered ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
 
     Behavior on color {

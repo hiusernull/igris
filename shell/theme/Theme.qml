@@ -82,11 +82,23 @@ Singleton {
         readonly property int gap: 8
         readonly property int pad: 12
         readonly property int radius: ({
-                windows: 10,
+                windows: 8,
                 macos: 14,
                 gnome: 16,
                 kde: 8
             })[root.style] ?? 12
+        readonly property int overlay: ({
+                windows: 8,
+                macos: 20,
+                gnome: 22,
+                kde: 14
+            })[root.style] ?? 18
+        readonly property int control: ({
+                windows: 4,
+                macos: 6,
+                gnome: 8,
+                kde: 3
+            })[root.style] ?? 6
         readonly property int round: 999
         readonly property int border: 1
     }
@@ -96,6 +108,10 @@ Singleton {
         readonly property int normal: Settings.animations ? 200 : 0
         readonly property int slow: Settings.animations ? 320 : 0
     }
+
+    readonly property bool fluent: style === "windows"
+    readonly property color stroke: mode === "light" ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.09)
+    readonly property color acrylic: fluent ? alpha(c.surfaceContainer, mode === "light" ? 0.88 : 0.84) : c.surfaceContainerLow
 
     function alpha(color, value) {
         return Qt.alpha(color, value);
