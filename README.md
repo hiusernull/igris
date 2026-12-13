@@ -20,7 +20,8 @@ igris/
 │   │                    preferences, session, lock, wallpaper, keys, polkit
 │   ├── lib/             fuzzy.js, keys.js
 │   └── shaders/         frost.frag, used by the lock screen in GPU mode
-├── config/              sway, foot, nvim (Lua), fastfetch, btop, systemd, environment.d
+├── config/              sway, foot, nvim (Lua), fastfetch, btop, systemd, environment.d,
+│                        xdg-desktop-portal-wlr
 ├── sddm/                login screen theme (QML)
 ├── tests/               tests for the shell's JavaScript
 └── templates/           sway, foot.ini, gtk.css, nvim.lua, btop.theme, sddm.conf
@@ -31,7 +32,7 @@ igris/
 ```
 sudo pacman -S --needed sway swaybg quickshell qt6-declarative qt6-shadertools qt6-svg \
   foot neovim fastfetch btop brightnessctl grim slurp wl-clipboard cliphist swappy \
-  network-manager-applet libnotify ripgrep wlsunset wf-recorder \
+  network-manager-applet libnotify ripgrep wlsunset wf-recorder xdg-desktop-portal-wlr \
   inter-font ttf-jetbrains-mono ttf-material-symbols-variable papirus-icon-theme rustup
 rustup default stable
 ```
@@ -77,7 +78,7 @@ sway starts `sway-session.target`, which binds `graphical-session.target`, so us
 
 ## Session environment
 
-`config/environment/igris.conf` is linked into `~/.config/environment.d`. It makes Electron apps and Qt apps run natively on Wayland, and sets `_JAVA_AWT_WM_NONREPARENTING` so Java tools such as Burp Suite draw their windows under sway.
+`config/environment/igris.conf` is linked into `~/.config/environment.d`. It makes Electron apps and Qt apps run natively on Wayland, and sets `_JAVA_AWT_WM_NONREPARENTING` so Java tools such as Burp Suite draw their windows under sway. Screen sharing in browsers, Discord and other apps goes through xdg-desktop-portal-wlr; when an app asks, click the output to share.
 
 ## Login screen
 

@@ -2,7 +2,7 @@ use std::env;
 use std::path::Path;
 use std::process::Command;
 
-const TOOLS: [(&str, &str, bool); 16] = [
+const TOOLS: [(&str, &str, bool); 17] = [
     ("sway", "compositor", true),
     ("qs", "quickshell, the shell runtime", true),
     ("swaybg", "wallpaper", true),
@@ -19,11 +19,19 @@ const TOOLS: [(&str, &str, bool); 16] = [
     ("wf-recorder", "screen recording", false),
     ("fastfetch", "system summary", false),
     ("gsettings", "GTK dark mode", false),
+    (
+        "/usr/lib/xdg-desktop-portal-wlr",
+        "screen sharing portal",
+        false,
+    ),
 ];
 
 const FONTS: [&str; 3] = ["Inter", "JetBrains Mono", "Material Symbols Rounded"];
 
 fn found(name: &str) -> bool {
+    if name.starts_with('/') {
+        return Path::new(name).is_file();
+    }
     env::var_os("PATH")
         .is_some_and(|path| env::split_paths(&path).any(|dir| dir.join(name).is_file()))
 }

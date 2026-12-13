@@ -94,6 +94,10 @@ pub fn run(paths: &Paths) -> Result<(), String> {
         (root.join("config/nvim"), config.join("nvim")),
         (root.join("config/fastfetch"), config.join("fastfetch")),
         (
+            root.join("config/xdg-desktop-portal-wlr"),
+            config.join("xdg-desktop-portal-wlr"),
+        ),
+        (
             root.join("config/environment/igris.conf"),
             config.join("environment.d/igris.conf"),
         ),
