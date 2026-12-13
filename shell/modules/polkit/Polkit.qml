@@ -41,8 +41,47 @@ Scope {
 
                 Panel {
                     anchors.centerIn: parent
-                    width: 420
-                    height: column.implicitHeight + Theme.size.pad * 2
+                    width: Theme.fluent ? 456 : 420
+                    height: column.implicitHeight + Theme.size.pad * 2 + (Theme.fluent ? 92 : 0)
+
+                    Rectangle {
+                        visible: Theme.fluent
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.margins: 1
+                        height: 80
+                        color: Theme.alpha(Theme.c.onSurface, 0.04)
+                        bottomLeftRadius: Theme.size.overlay
+                        bottomRightRadius: Theme.size.overlay
+
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: Theme.stroke
+                        }
+
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 8
+
+                            Button {
+                                width: 200
+                                implicitHeight: 34
+                                text: "Yes"
+                                active: true
+                                onClicked: submit.clicked()
+                            }
+
+                            Button {
+                                width: 200
+                                implicitHeight: 34
+                                text: "No"
+                                color: Theme.alpha(Theme.c.onSurface, 0.08)
+                                onClicked: window.flow?.cancelAuthenticationRequest()
+                            }
+                        }
+                    }
 
                     Column {
                         id: column
@@ -53,7 +92,24 @@ Scope {
                         anchors.margins: Theme.size.pad
                         spacing: 12
 
+                        Label {
+                            visible: Theme.fluent
+                            text: "User Account Control"
+                            font.pixelSize: Theme.font.small
+                            color: Theme.c.onSurfaceVariant
+                        }
+
+                        Label {
+                            visible: Theme.fluent
+                            width: parent.width
+                            text: "Do you want to allow this app to make changes to your device?"
+                            wrapMode: Text.Wrap
+                            font.pixelSize: 20
+                            font.weight: Font.DemiBold
+                        }
+
                         Row {
+                            visible: !Theme.fluent
                             spacing: 12
 
                             Icon {
@@ -90,13 +146,41 @@ Scope {
                             wrapMode: Text.Wrap
                         }
 
+                        Row {
+                            visible: Theme.fluent
+                            spacing: 12
+
+                            Icon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "shield_person"
+                                size: 28
+                                fill: 1
+                                color: Theme.c.primary
+                            }
+
+                            Label {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "To continue, enter the password for " + (window.flow?.selectedIdentity?.displayName || "an administrator")
+                                color: Theme.c.onSurfaceVariant
+                            }
+                        }
+
                         Rectangle {
                             width: parent.width
-                            height: 44
-                            radius: Theme.size.round
-                            color: Theme.c.surfaceContainerHigh
-                            border.width: window.flow?.supplementaryIsError ? 2 : 0
-                            border.color: Theme.c.error
+                            height: Theme.fluent ? 36 : 44
+                            radius: Theme.fluent ? Theme.size.control : Theme.size.round
+                            color: Theme.fluent ? Theme.alpha(Theme.c.onSurface, 0.05) : Theme.c.surfaceContainerHigh
+                            border.width: window.flow?.supplementaryIsError ? 2 : Theme.fluent ? 1 : 0
+                            border.color: window.flow?.supplementaryIsError ? Theme.c.error : Theme.stroke
+
+                            Rectangle {
+                                visible: Theme.fluent
+                                anchors.bottom: parent.bottom
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: parent.width - 2
+                                height: secret.activeFocus ? 2 : 1
+                                color: secret.activeFocus ? Theme.c.primary : Theme.alpha(Theme.c.onSurface, 0.35)
+                            }
 
                             TextInput {
                                 id: secret
@@ -110,7 +194,7 @@ Scope {
                                 echoMode: window.flow?.responseVisible ? TextInput.Normal : TextInput.Password
                                 color: Theme.c.onSurface
                                 font.family: Theme.font.sans
-                                font.pixelSize: Theme.font.title
+                                font.pixelSize: Theme.fluent ? Theme.font.body : Theme.font.title
                                 clip: true
                                 Keys.onReturnPressed: submit.clicked()
                                 Keys.onEnterPressed: submit.clicked()
@@ -120,7 +204,7 @@ Scope {
                                     visible: !secret.text
                                     text: (window.flow?.inputPrompt ?? "").replace(/:\s*$/, "") || "Password"
                                     color: Theme.c.onSurfaceVariant
-                                    font.pixelSize: Theme.font.title
+                                    font.pixelSize: Theme.fluent ? Theme.font.body : Theme.font.title
                                 }
                             }
                         }
@@ -134,6 +218,7 @@ Scope {
                         }
 
                         Row {
+                            visible: !Theme.fluent
                             anchors.right: parent.right
                             spacing: 6
 
