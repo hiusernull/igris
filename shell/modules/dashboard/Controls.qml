@@ -39,6 +39,7 @@ Island {
             }
 
             Tile {
+                width: tiles.cell
                 readonly property var adapter: Bluetooth.defaultAdapter
                 readonly property var device: Bluetooth.devices.values.find(d => d.connected)
 
