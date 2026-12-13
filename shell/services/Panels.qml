@@ -13,6 +13,7 @@ Singleton {
     property real at: 0
     property var target: null
     property var routes: ({})
+    property string page: ""
 
     function toggle(name) {
         if (locked)
@@ -22,6 +23,13 @@ Singleton {
 
     function close() {
         open = "";
+    }
+
+    function settings(name) {
+        if (locked)
+            return;
+        page = name;
+        open = "preferences";
     }
 
     function search(text) {
@@ -44,6 +52,10 @@ Singleton {
 
         function close(): void {
             root.close();
+        }
+
+        function settings(name: string): void {
+            root.settings(name);
         }
 
         function search(text: string): void {

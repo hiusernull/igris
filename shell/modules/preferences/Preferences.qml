@@ -15,6 +15,23 @@ Overlay {
             id: window
 
             property string page: Theme.fluent ? "home" : "themes"
+
+            function follow() {
+                if (Panels.page === "")
+                    return;
+                page = Panels.page;
+                Panels.page = "";
+            }
+
+            Component.onCompleted: follow()
+
+            Connections {
+                target: Panels
+
+                function onPageChanged() {
+                    window.follow();
+                }
+            }
             property string query: ""
             property bool max: false
             readonly property bool wide: width >= 1120
