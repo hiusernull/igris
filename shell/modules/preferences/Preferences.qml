@@ -148,19 +148,8 @@ Overlay {
                         topPadding: 6
                         leftPadding: 4
 
-                        Rectangle {
-                            width: 44
-                            height: 44
-                            radius: 22
-                            color: Theme.c.primaryContainer
-
-                            Icon {
-                                anchors.centerIn: parent
-                                name: "person"
-                                size: 26
-                                fill: 1
-                                color: Theme.c.onPrimaryContainer
-                            }
+                        Avatar {
+                            size: 44
                         }
 
                         Column {
@@ -743,6 +732,14 @@ Overlay {
                             visible: window.page === "personalization" && window.sub === "Taskbar"
                         }
 
+                        StartPage {
+                            width: parent.width
+                            visible: window.page === "personalization" && (window.sub === "Start" || window.sub === "Start › Folders")
+                            folders: window.sub === "Start › Folders"
+                            onFoldersChanged: if (folders)
+                                window.sub = "Start › Folders"
+                        }
+
                         Column {
                             width: parent.width
                             spacing: 6
@@ -755,6 +752,20 @@ Overlay {
                                 title: "Taskbar"
                                 detail: "Taskbar items, taskbar behaviors"
                                 onClicked: window.sub = "Taskbar"
+
+                                Icon {
+                                    name: "chevron_right"
+                                    size: 16
+                                }
+                            }
+
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "apps"
+                                title: "Start"
+                                detail: "Layout, recommendations, folders"
+                                onClicked: window.sub = "Start"
 
                                 Icon {
                                     name: "chevron_right"

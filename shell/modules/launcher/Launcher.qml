@@ -617,18 +617,8 @@ Overlay {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 10
 
-                        Rectangle {
-                            width: 30
-                            height: 30
-                            radius: 15
-                            color: Theme.c.primaryContainer
-
-                            Icon {
-                                anchors.centerIn: parent
-                                name: "person"
-                                fill: 1
-                                color: Theme.c.onPrimaryContainer
-                            }
+                        Avatar {
+                            size: 30
                         }
 
                         Label {
@@ -673,6 +663,22 @@ Overlay {
                             onClicked: {
                                 Panels.close();
                                 Quickshell.execDetached(["systemctl", "suspend"]);
+                            }
+                        }
+
+                        Repeater {
+                            model: panel.fluent ? Settings.startFolders : []
+
+                            Button {
+                                required property string modelData
+                                readonly property var place: Places.find(modelData)
+
+                                visible: place !== null
+                                icon: place?.icon ?? ""
+                                onClicked: {
+                                    Panels.close();
+                                    Places.open(modelData);
+                                }
                             }
                         }
 

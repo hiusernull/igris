@@ -19,6 +19,7 @@ Singleton {
     property alias taskbarView: data.taskbarView
     property alias taskbarLeft: data.taskbarLeft
     property alias taskbarCorner: data.taskbarCorner
+    property alias startFolders: data.startFolders
     property alias showDate: data.showDate
     property alias lockMinutes: data.lockMinutes
     property alias screenOffMinutes: data.screenOffMinutes
@@ -96,6 +97,7 @@ Singleton {
             property bool taskbarView: true
             property bool taskbarLeft: false
             property bool taskbarCorner: true
+            property list<string> startFolders: ["settings", "explorer"]
         }
     }
 }
