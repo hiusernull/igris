@@ -159,7 +159,7 @@ impl State {
     }
 }
 
-fn quiet(program: &str, args: &[&str]) {
+pub fn quiet(program: &str, args: &[&str]) {
     let _ = Command::new(program)
         .args(args)
         .stdout(Stdio::null())

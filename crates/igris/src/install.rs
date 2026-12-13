@@ -119,6 +119,18 @@ pub fn run(paths: &Paths) -> Result<(), String> {
         link(source, target)?;
     }
     binary(paths)?;
+    for (key, value) in [
+        ("font-name", "Inter 11"),
+        ("document-font-name", "Inter 11"),
+        ("monospace-font-name", "JetBrains Mono 11"),
+        ("cursor-theme", "Adwaita"),
+        ("cursor-size", "24"),
+    ] {
+        crate::theme::quiet(
+            "gsettings",
+            &["set", "org.gnome.desktop.interface", key, value],
+        );
+    }
     let _ = Command::new("systemctl")
         .args(["--user", "daemon-reload"])
         .status();
