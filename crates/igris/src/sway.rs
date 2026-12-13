@@ -5,12 +5,20 @@ use std::os::unix::net::UnixStream;
 const MAGIC: &[u8] = b"i3-ipc";
 
 pub fn run(command: &str) -> Result<String, String> {
+    request(0, command)
+}
+
+pub fn fx() -> bool {
+    request(7, "").is_ok_and(|reply| reply.contains("swayfx"))
+}
+
+fn request(kind: u32, command: &str) -> Result<String, String> {
     let socket = env::var("SWAYSOCK").map_err(|_| "SWAYSOCK is not set")?;
     let mut stream = UnixStream::connect(&socket).map_err(|e| format!("sway: {e}"))?;
     let mut message = Vec::with_capacity(14 + command.len());
     message.extend_from_slice(MAGIC);
     message.extend_from_slice(&(command.len() as u32).to_le_bytes());
-    message.extend_from_slice(&0u32.to_le_bytes());
+    message.extend_from_slice(&kind.to_le_bytes());
     message.extend_from_slice(command.as_bytes());
     stream
         .write_all(&message)

@@ -9,12 +9,7 @@ set $igris ~/.local/bin/igris
 
 include ~/.local/state/igris/generated/sway
 
-font pango:Inter 10
-default_border pixel 2
-default_floating_border pixel 2
 titlebar_padding 8 4
-gaps inner 6
-gaps outer 2
 smart_gaps off
 focus_follows_mouse yes
 mouse_warping none

@@ -2,6 +2,7 @@ use crate::color::Oklch;
 use crate::palette::{self, Mode};
 use crate::paths::Paths;
 use crate::render;
+use crate::style::Style;
 use crate::sway;
 use std::collections::HashMap;
 use std::fs;
@@ -11,6 +12,7 @@ use std::process::{Command, Stdio};
 pub struct State {
     pub seed: Oklch,
     pub mode: Mode,
+    pub style: Style,
     pub wallpaper: String,
 }
 
@@ -54,9 +56,13 @@ impl State {
             .and_then(|m| Mode::parse(&m))
             .unwrap_or(Mode::Dark);
         let wallpaper = read(&paths.state.join("wallpaper")).unwrap_or_default();
+        let style = read(&paths.state.join("style"))
+            .and_then(|s| Style::parse(&s))
+            .unwrap_or(Style::Windows);
         Self {
             seed,
             mode,
+            style,
             wallpaper,
         }
     }
@@ -78,6 +84,13 @@ impl State {
             .to_string(),
         );
         vars.insert("wallpaper".to_string(), self.wallpaper.clone());
+        vars.insert("style".to_string(), self.style.name().to_string());
+        vars.insert("radius".to_string(), self.style.radius().to_string());
+        vars.insert("control".to_string(), self.style.control().to_string());
+        vars.insert("gaps".to_string(), self.style.gaps().to_string());
+        vars.insert("pad".to_string(), (self.style.gaps() * 2).to_string());
+        vars.insert("font".to_string(), self.style.font().to_string());
+        vars.insert("spread".to_string(), self.style.shadow().to_string());
         vars.insert("config".to_string(), paths.config.display().to_string());
         let mut json = Vec::with_capacity(colors.len());
         for (name, rgb) in &colors {
@@ -108,8 +121,9 @@ impl State {
         }
 
         let scheme = format!(
-            "{{\n  \"mode\": {},\n  \"wallpaper\": {},\n  \"colors\": {{\n{}\n  }}\n}}\n",
+            "{{\n  \"mode\": {},\n  \"style\": {},\n  \"wallpaper\": {},\n  \"colors\": {{\n{}\n  }}\n}}\n",
             quote(self.mode.name()),
+            quote(self.style.name()),
             quote(&self.wallpaper),
             json.join(",\n")
         );
@@ -119,6 +133,7 @@ impl State {
             &format!("{} {} {}", self.seed.l, self.seed.c, self.seed.h),
         )?;
         write(&paths.state.join("mode"), self.mode.name())?;
+        write(&paths.state.join("style"), self.style.name())?;
         write(&paths.state.join("wallpaper"), &self.wallpaper)?;
 
         if let Ok(text) = fs::read_to_string(paths.generated.join("sway")) {
@@ -130,6 +145,18 @@ impl State {
             if !commands.is_empty() {
                 let _ = sway::run(&commands.join("; "));
             }
+        }
+        let gaps = self.style.gaps();
+        let _ = sway::run(&format!(
+            "gaps inner all set {gaps}; gaps outer all set {}",
+            gaps / 3
+        ));
+        if sway::fx() {
+            let _ = sway::run(&format!(
+                "corner_radius {}; shadow_blur_radius {}",
+                self.style.radius(),
+                self.style.shadow()
+            ));
         }
         let dark = self.mode == Mode::Dark;
         quiet("pkill", &["-USR1", "-x", "nvim"]);
@@ -157,6 +184,24 @@ impl State {
                     (true, false) => "Adwaita-dark",
                     (false, false) => "Adwaita",
                 },
+            ],
+        );
+        quiet(
+            "gsettings",
+            &[
+                "set",
+                "org.gnome.desktop.wm.preferences",
+                "button-layout",
+                self.style.buttons(),
+            ],
+        );
+        quiet(
+            "gsettings",
+            &[
+                "set",
+                "org.gnome.desktop.interface",
+                "font-name",
+                &format!("{} 10", self.style.font()),
             ],
         );
         let icons = if dark {

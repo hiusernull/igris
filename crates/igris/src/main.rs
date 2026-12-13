@@ -13,6 +13,7 @@ mod pick;
 mod probe;
 mod render;
 mod sddm;
+mod style;
 mod sway;
 mod theme;
 mod wallpaper;
@@ -34,6 +35,7 @@ commands:
   gradient [mode]         paint a wallpaper from the current scheme
   pick [theme]            copy a color from the screen, or theme from it
   mode [dark|light]       switch or toggle the theme mode
+  style [windows|macos|gnome|kde]  set the design, or print it
   restore                 show the saved wallpaper, used at login
   scheme                  print the current scheme path
   doctor                  check tools and fonts the desktop uses
@@ -199,6 +201,17 @@ fn execute(args: &[String]) -> Result<(), String> {
             }
             state.apply(&paths)
         }
+        Some("style") => match args.get(1) {
+            None => {
+                println!("{}", state.style.name());
+                Ok(())
+            }
+            Some(name) => {
+                state.style =
+                    style::Style::parse(name).ok_or_else(|| format!("unknown style: {name}"))?;
+                state.apply(&paths)
+            }
+        },
         Some("doctor") => doctor::run(&paths.root),
         Some("sddm") => {
             state.apply(&paths)?;

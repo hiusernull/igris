@@ -26,3 +26,46 @@
 @define-color theme_text_color {{onSurface}};
 @define-color theme_selected_bg_color {{primary}};
 @define-color theme_selected_fg_color {{onPrimary}};
+
+window.csd,
+window.csd > decoration,
+window.csd > .titlebar,
+dialog.csd > decoration {
+    border-radius: {{radius}}px;
+}
+
+headerbar,
+.titlebar {
+    border-top-left-radius: {{radius}}px;
+    border-top-right-radius: {{radius}}px;
+}
+
+button,
+entry,
+spinbutton,
+combobox button,
+dropdown > button,
+searchbar entry,
+.linked > button:first-child,
+.linked > entry:first-child {
+    border-radius: {{control}}px;
+}
+
+popover > contents,
+popover.menu > contents,
+menu,
+.menu,
+.context-menu,
+tooltip {
+    border-radius: {{radius}}px;
+}
+
+list.boxed-list,
+.card,
+frame > border {
+    border-radius: {{radius}}px;
+}
+
+* {
+    font-family: "{{font}}", "Inter", sans-serif;
+}
