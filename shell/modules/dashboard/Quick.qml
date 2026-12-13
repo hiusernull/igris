@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Widgets
+import Quickshell.Io
 import qs.theme
 import qs.components
 import qs.services
@@ -12,7 +13,43 @@ Overlay {
     when: Theme.fluent
 
     content: FocusScope {
+        id: quick
+
+        property bool editing: false
+        property bool airplane: false
+
+        function shows(key) {
+            return editing || Settings.quickTiles.includes(key);
+        }
+
+        function flip(key) {
+            const list = Settings.quickTiles;
+            Settings.quickTiles = list.includes(key) ? list.filter(k => k !== key) : list.concat([key]);
+        }
+
         focus: true
+        Keys.onEscapePressed: editing ? editing = false : Panels.close()
+        Component.onCompleted: radios.running = true
+
+        Process {
+            id: radios
+
+            command: ["igris", "airplane"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    try {
+                        quick.airplane = JSON.parse(text).on;
+                    } catch (e) {}
+                }
+            }
+        }
+
+        Process {
+            id: flipRadios
+
+            command: ["igris", "airplane", "toggle"]
+            onExited: radios.running = true
+        }
 
         Column {
             anchors.right: parent.right
@@ -129,6 +166,11 @@ Overlay {
                         rowSpacing: 4
 
                         Toggle {
+                            key: "wifi"
+                            visible: quick.shows(key)
+                            editing: quick.editing
+                            chosen: Settings.quickTiles.includes(key)
+                            onFlip: quick.flip(key)
                             readonly property bool on: Networking.wifiEnabled || Net.wired !== null
 
                             icon: Net.icon
@@ -139,6 +181,11 @@ Overlay {
                         }
 
                         Toggle {
+                            key: "bluetooth"
+                            visible: quick.shows(key)
+                            editing: quick.editing
+                            chosen: Settings.quickTiles.includes(key)
+                            onFlip: quick.flip(key)
                             readonly property var adapter: Bluetooth.defaultAdapter
                             readonly property var device: Bluetooth.devices.values.find(d => d.connected)
 
@@ -151,6 +198,11 @@ Overlay {
                         }
 
                         Toggle {
+                            key: "mic"
+                            visible: quick.shows(key)
+                            editing: quick.editing
+                            chosen: Settings.quickTiles.includes(key)
+                            onFlip: quick.flip(key)
                             icon: Audio.micMuted ? "mic_off" : "mic"
                             title: "Microphone"
                             active: !Audio.micMuted
@@ -158,6 +210,11 @@ Overlay {
                         }
 
                         Toggle {
+                            key: "energy"
+                            visible: quick.shows(key)
+                            editing: quick.editing
+                            chosen: Settings.quickTiles.includes(key)
+                            onFlip: quick.flip(key)
                             icon: "eco"
                             title: Power.present ? "Energy saver" : "Power mode"
                             active: Power.profile === "Saver"
@@ -165,6 +222,11 @@ Overlay {
                         }
 
                         Toggle {
+                            key: "night"
+                            visible: quick.shows(key)
+                            editing: quick.editing
+                            chosen: Settings.quickTiles.includes(key)
+                            onFlip: quick.flip(key)
                             icon: "nightlight"
                             title: "Night light"
                             active: Settings.night
@@ -173,6 +235,11 @@ Overlay {
                         }
 
                         Toggle {
+                            key: "dnd"
+                            visible: quick.shows(key)
+                            editing: quick.editing
+                            chosen: Settings.quickTiles.includes(key)
+                            onFlip: quick.flip(key)
                             icon: Settings.dnd ? "notifications_off" : "notifications"
                             title: "Do not disturb"
                             active: Settings.dnd
@@ -180,6 +247,11 @@ Overlay {
                         }
 
                         Toggle {
+                            key: "dark"
+                            visible: quick.shows(key)
+                            editing: quick.editing
+                            chosen: Settings.quickTiles.includes(key)
+                            onFlip: quick.flip(key)
                             icon: "dark_mode"
                             title: "Dark mode"
                             active: Theme.mode === "dark"
@@ -187,6 +259,11 @@ Overlay {
                         }
 
                         Toggle {
+                            key: "awake"
+                            visible: quick.shows(key)
+                            editing: quick.editing
+                            chosen: Settings.quickTiles.includes(key)
+                            onFlip: quick.flip(key)
                             icon: "coffee"
                             title: "Stay awake"
                             active: Display.awake
@@ -194,9 +271,26 @@ Overlay {
                         }
 
                         Toggle {
+                            key: "keyboard"
+                            visible: quick.shows(key)
+                            editing: quick.editing
+                            chosen: Settings.quickTiles.includes(key)
+                            onFlip: quick.flip(key)
                             icon: "keyboard"
                             title: Keyboard.layout && Keyboard.layout !== "Unknown" ? Keyboard.layout : "Keyboard"
                             onClicked: Keyboard.next()
+                        }
+
+                        Toggle {
+                            key: "airplane"
+                            visible: quick.shows(key)
+                            editing: quick.editing
+                            chosen: Settings.quickTiles.includes(key)
+                            onFlip: quick.flip(key)
+                            icon: "flight"
+                            title: "Airplane mode"
+                            active: quick.airplane
+                            onClicked: flipRadios.running = true
                         }
                     }
 
@@ -258,6 +352,19 @@ Overlay {
                         anchors.rightMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 4
+
+                        Button {
+                            visible: quick.editing
+                            text: "Done"
+                            active: true
+                            onClicked: quick.editing = false
+                        }
+
+                        Button {
+                            visible: !quick.editing
+                            icon: "edit"
+                            onClicked: quick.editing = true
+                        }
 
                         Button {
                             icon: "screenshot_region"
