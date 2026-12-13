@@ -53,7 +53,7 @@ Island {
         Item {
             width: 40
             height: 40
-            visible: image.source != "" || appIcon.source != ""
+            visible: String(image.source) !== "" || String(appIcon.source) !== ""
 
             ClippingRectangle {
                 anchors.fill: parent

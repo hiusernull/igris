@@ -10,7 +10,7 @@ Island {
     color: Theme.c.surfaceContainer
 
     Item {
-        id: header
+        id: heading
 
         anchors.top: parent.top
         anchors.left: parent.left
@@ -35,7 +35,7 @@ Island {
     }
 
     ListView {
-        anchors.top: header.bottom
+        anchors.top: heading.bottom
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
