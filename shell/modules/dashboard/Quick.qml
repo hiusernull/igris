@@ -18,8 +18,37 @@ Overlay {
         property bool editing: false
         property bool airplane: false
 
+        readonly property var all: ["wifi", "bluetooth", "mic", "energy", "night", "dnd", "dark", "awake", "keyboard", "airplane"]
+        readonly property var chosen: Settings.quickTiles.filter(k => all.includes(k))
+        readonly property var order: editing ? chosen.concat(all.filter(k => !chosen.includes(k))) : chosen
+        property string lifted: ""
+        property int over: -1
+
         function shows(key) {
             return editing || Settings.quickTiles.includes(key);
+        }
+
+        function slot(key) {
+            const shown = lifted !== "" && over >= 0 ? order.filter(k => k !== lifted) : order;
+            if (lifted !== "" && over >= 0)
+                shown.splice(over, 0, lifted);
+            const i = Math.max(0, shown.indexOf(key));
+            return Qt.point((i % 3) * 108, Math.floor(i / 3) * 80);
+        }
+
+        function drag(key, x, y) {
+            lifted = key;
+            over = Math.max(0, Math.min(chosen.length - 1, Math.floor(y / 80) * 3 + Math.floor(x / 108)));
+        }
+
+        function drop() {
+            if (lifted !== "" && over >= 0) {
+                const list = chosen.filter(k => k !== lifted);
+                list.splice(over, 0, lifted);
+                Settings.quickTiles = list;
+            }
+            lifted = "";
+            over = -1;
         }
 
         function flip(key) {
@@ -159,11 +188,10 @@ Overlay {
                     bottomPadding: 16
                     spacing: 14
 
-                    Grid {
+                    Item {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        columns: 3
-                        columnSpacing: 12
-                        rowSpacing: 4
+                        width: 3 * 108 - 12
+                        height: Math.ceil(quick.order.length / 3) * 80 - 4
 
                         Toggle {
                             key: "wifi"
@@ -171,6 +199,18 @@ Overlay {
                             editing: quick.editing
                             chosen: Settings.quickTiles.includes(key)
                             onFlip: quick.flip(key)
+                            x: quick.slot(key).x
+                            y: quick.slot(key).y
+                            onDragged: (px, py) => {
+                                x = px - width / 2;
+                                y = py - 24;
+                                quick.drag(key, px, py);
+                            }
+                            onDropped: {
+                                quick.drop();
+                                x = Qt.binding(() => quick.slot(key).x);
+                                y = Qt.binding(() => quick.slot(key).y);
+                            }
                             readonly property bool on: Networking.wifiEnabled || Net.wired !== null
 
                             icon: Net.icon
@@ -186,6 +226,18 @@ Overlay {
                             editing: quick.editing
                             chosen: Settings.quickTiles.includes(key)
                             onFlip: quick.flip(key)
+                            x: quick.slot(key).x
+                            y: quick.slot(key).y
+                            onDragged: (px, py) => {
+                                x = px - width / 2;
+                                y = py - 24;
+                                quick.drag(key, px, py);
+                            }
+                            onDropped: {
+                                quick.drop();
+                                x = Qt.binding(() => quick.slot(key).x);
+                                y = Qt.binding(() => quick.slot(key).y);
+                            }
                             readonly property var adapter: Bluetooth.defaultAdapter
                             readonly property var device: Bluetooth.devices.values.find(d => d.connected)
 
@@ -203,6 +255,18 @@ Overlay {
                             editing: quick.editing
                             chosen: Settings.quickTiles.includes(key)
                             onFlip: quick.flip(key)
+                            x: quick.slot(key).x
+                            y: quick.slot(key).y
+                            onDragged: (px, py) => {
+                                x = px - width / 2;
+                                y = py - 24;
+                                quick.drag(key, px, py);
+                            }
+                            onDropped: {
+                                quick.drop();
+                                x = Qt.binding(() => quick.slot(key).x);
+                                y = Qt.binding(() => quick.slot(key).y);
+                            }
                             icon: Audio.micMuted ? "mic_off" : "mic"
                             title: "Microphone"
                             active: !Audio.micMuted
@@ -215,6 +279,18 @@ Overlay {
                             editing: quick.editing
                             chosen: Settings.quickTiles.includes(key)
                             onFlip: quick.flip(key)
+                            x: quick.slot(key).x
+                            y: quick.slot(key).y
+                            onDragged: (px, py) => {
+                                x = px - width / 2;
+                                y = py - 24;
+                                quick.drag(key, px, py);
+                            }
+                            onDropped: {
+                                quick.drop();
+                                x = Qt.binding(() => quick.slot(key).x);
+                                y = Qt.binding(() => quick.slot(key).y);
+                            }
                             icon: "eco"
                             title: Power.present ? "Energy saver" : "Power mode"
                             active: Power.profile === "Saver"
@@ -227,6 +303,18 @@ Overlay {
                             editing: quick.editing
                             chosen: Settings.quickTiles.includes(key)
                             onFlip: quick.flip(key)
+                            x: quick.slot(key).x
+                            y: quick.slot(key).y
+                            onDragged: (px, py) => {
+                                x = px - width / 2;
+                                y = py - 24;
+                                quick.drag(key, px, py);
+                            }
+                            onDropped: {
+                                quick.drop();
+                                x = Qt.binding(() => quick.slot(key).x);
+                                y = Qt.binding(() => quick.slot(key).y);
+                            }
                             icon: "nightlight"
                             title: "Night light"
                             active: Settings.night
@@ -240,6 +328,18 @@ Overlay {
                             editing: quick.editing
                             chosen: Settings.quickTiles.includes(key)
                             onFlip: quick.flip(key)
+                            x: quick.slot(key).x
+                            y: quick.slot(key).y
+                            onDragged: (px, py) => {
+                                x = px - width / 2;
+                                y = py - 24;
+                                quick.drag(key, px, py);
+                            }
+                            onDropped: {
+                                quick.drop();
+                                x = Qt.binding(() => quick.slot(key).x);
+                                y = Qt.binding(() => quick.slot(key).y);
+                            }
                             icon: Settings.dnd ? "notifications_off" : "notifications"
                             title: "Do not disturb"
                             active: Settings.dnd
@@ -252,6 +352,18 @@ Overlay {
                             editing: quick.editing
                             chosen: Settings.quickTiles.includes(key)
                             onFlip: quick.flip(key)
+                            x: quick.slot(key).x
+                            y: quick.slot(key).y
+                            onDragged: (px, py) => {
+                                x = px - width / 2;
+                                y = py - 24;
+                                quick.drag(key, px, py);
+                            }
+                            onDropped: {
+                                quick.drop();
+                                x = Qt.binding(() => quick.slot(key).x);
+                                y = Qt.binding(() => quick.slot(key).y);
+                            }
                             icon: "dark_mode"
                             title: "Dark mode"
                             active: Theme.mode === "dark"
@@ -264,6 +376,18 @@ Overlay {
                             editing: quick.editing
                             chosen: Settings.quickTiles.includes(key)
                             onFlip: quick.flip(key)
+                            x: quick.slot(key).x
+                            y: quick.slot(key).y
+                            onDragged: (px, py) => {
+                                x = px - width / 2;
+                                y = py - 24;
+                                quick.drag(key, px, py);
+                            }
+                            onDropped: {
+                                quick.drop();
+                                x = Qt.binding(() => quick.slot(key).x);
+                                y = Qt.binding(() => quick.slot(key).y);
+                            }
                             icon: "coffee"
                             title: "Stay awake"
                             active: Display.awake
@@ -276,6 +400,18 @@ Overlay {
                             editing: quick.editing
                             chosen: Settings.quickTiles.includes(key)
                             onFlip: quick.flip(key)
+                            x: quick.slot(key).x
+                            y: quick.slot(key).y
+                            onDragged: (px, py) => {
+                                x = px - width / 2;
+                                y = py - 24;
+                                quick.drag(key, px, py);
+                            }
+                            onDropped: {
+                                quick.drop();
+                                x = Qt.binding(() => quick.slot(key).x);
+                                y = Qt.binding(() => quick.slot(key).y);
+                            }
                             icon: "keyboard"
                             title: Keyboard.layout && Keyboard.layout !== "Unknown" ? Keyboard.layout : "Keyboard"
                             onClicked: Keyboard.next()
@@ -287,6 +423,18 @@ Overlay {
                             editing: quick.editing
                             chosen: Settings.quickTiles.includes(key)
                             onFlip: quick.flip(key)
+                            x: quick.slot(key).x
+                            y: quick.slot(key).y
+                            onDragged: (px, py) => {
+                                x = px - width / 2;
+                                y = py - 24;
+                                quick.drag(key, px, py);
+                            }
+                            onDropped: {
+                                quick.drop();
+                                x = Qt.binding(() => quick.slot(key).x);
+                                y = Qt.binding(() => quick.slot(key).y);
+                            }
                             icon: "flight"
                             title: "Airplane mode"
                             active: quick.airplane

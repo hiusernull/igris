@@ -14,12 +14,31 @@ Item {
     property bool editing: false
     property bool chosen: true
 
+    property bool lifted: false
+    property point origin
+
     signal clicked
     signal flip
+    signal dragged(real x, real y)
+    signal dropped
+
+    Behavior on x {
+        enabled: !root.lifted
+        NumberAnimation {
+            duration: Theme.anim.fast
+        }
+    }
+
+    Behavior on y {
+        enabled: !root.lifted
+        NumberAnimation {
+            duration: Theme.anim.fast
+        }
+    }
 
     width: 96
     height: 76
-    opacity: editing && !chosen ? 0.55 : 1
+    opacity: lifted ? 0.6 : editing && !chosen ? 0.55 : 1
 
     Rectangle {
         id: face
@@ -52,7 +71,23 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton
-            onClicked: mouse => root.editing ? root.flip() : mouse.button === Qt.RightButton && root.more ? Panels.toggle(root.more) : root.clicked()
+            preventStealing: root.lifted
+            onPressed: mouse => root.origin = Qt.point(mouse.x, mouse.y)
+            onPositionChanged: mouse => {
+                if (!root.editing || !root.chosen || !pressed)
+                    return;
+                if (!root.lifted && Math.abs(mouse.x - root.origin.x) + Math.abs(mouse.y - root.origin.y) > 10)
+                    root.lifted = true;
+                if (root.lifted) {
+                    const at = mapToItem(root.parent, mouse.x, mouse.y);
+                    root.dragged(at.x, at.y);
+                }
+            }
+            onReleased: if (root.lifted) {
+                root.dropped();
+                Qt.callLater(() => root.lifted = false);
+            }
+            onClicked: mouse => root.lifted ? undefined : root.editing ? root.flip() : mouse.button === Qt.RightButton && root.more ? Panels.toggle(root.more) : root.clicked()
         }
 
         Rectangle {
