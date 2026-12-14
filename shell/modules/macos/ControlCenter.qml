@@ -16,246 +16,359 @@ Overlay {
             id: center
 
             readonly property var adapter: Bluetooth.defaultAdapter
-            readonly property real half: (width - 36) / 2
-            readonly property color tile: dark ? "#27ffffff" : "#baffffff"
-
+            readonly property real half: (stack.width - stack.spacing) / 2
+            readonly property color tile: dark ? "#80ffffff" : "#b9ffffff"
+            readonly property color ink: Theme.c.onSurface
             anchors.right: parent.right
-            width: Math.min(parent.width, 364)
-            height: Math.min(parent.height, stack.implicitHeight + 26)
-            tint: 0.82
+            anchors.rightMargin: 5
+            width: Math.min(parent.width - 5, 342)
+            height: Math.min(parent.height, stack.implicitHeight + 24)
+            tint: dark ? 0.91 : 0.9
+            radius: 35
 
-            component Toggle: Rectangle {
-                id: control
+            component Card: Rectangle {
+                radius: 24
+                color: center.dark ? "#26ffffff" : "#aaffffff"
+                border.color: center.dark ? "#26ffffff" : "#80ffffff"
+            }
+
+            component Toggle: Item {
+                id: toggle
+
                 required property string glyph
                 required property string label
                 required property bool selected
                 property string detail: ""
                 property string panel: ""
                 property bool available: true
-                signal toggle()
+                property color accent: "#0088ff"
+                signal change()
 
-                width: center.half
-                height: 58
-                radius: 24
-                color: action.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.15) : center.tile
+                width: parent.width
+                height: 45
+
                 MouseArea {
-                    id: action
                     anchors.fill: parent
-                    hoverEnabled: true
                     onClicked: {
-                        if (control.panel)
-                            Panels.toggle(control.panel);
-                        else if (control.available)
-                            control.toggle();
+                        if (toggle.panel)
+                            Panels.toggle(toggle.panel);
+                        else if (toggle.available)
+                            toggle.change();
                     }
                 }
 
                 Rectangle {
-                    x: 10
-                    y: 10
-                    width: 38
-                    height: 38
-                    radius: 19
-                    color: control.selected ? "#0879ed" : Theme.alpha(Theme.c.onSurface, 0.1)
+                    x: 9
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 34
+                    height: 34
+                    radius: width / 2
+                    color: toggle.selected ? toggle.accent : Theme.alpha(center.ink, hit.containsMouse ? 0.18 : 0.095)
+
                     Icon {
                         anchors.centerIn: parent
-                        name: control.glyph
-                        size: 21
+                        name: toggle.glyph
+                        size: 20
                         fill: 1
-                        color: control.selected ? "white" : Theme.c.onSurface
+                        color: toggle.selected ? "white" : center.ink
                     }
+
                     MouseArea {
+                        id: hit
                         anchors.fill: parent
-                        enabled: control.available
-                        onClicked: control.toggle()
+                        enabled: toggle.available
+                        hoverEnabled: true
+                        onClicked: toggle.change()
                     }
                 }
 
                 Column {
-                    x: 56
-                    width: parent.width - x - (control.panel ? 20 : 6)
+                    x: 50
+                    width: parent.width - x - 5
                     anchors.verticalCenter: parent.verticalCenter
                     Label {
-                        text: control.label
-                        width: parent.width
+                        text: toggle.label
                         font.weight: Font.DemiBold
+                        width: parent.width
                     }
                     Label {
-                        text: control.detail
-                        textFormat: Text.PlainText
+                        text: toggle.detail
                         visible: !!text
+                        textFormat: Text.PlainText
                         width: parent.width
                         font.pixelSize: Theme.font.small
-                        color: Theme.c.onSurfaceVariant
+                        opacity: 0.67
                     }
-                }
-
-                Icon {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 4
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !!control.panel
-                    name: "chevron_right"
-                    size: 17
                 }
             }
 
-            component Level: Rectangle {
+            component Level: Card {
                 id: level
+
                 required property bool audio
                 readonly property bool ready: audio ? Audio.ready : Brightness.available
-                width: stack.width
-                height: 76
-                color: center.tile
-                radius: 24
+                readonly property real value: audio ? Audio.muted ? 0 : Math.min(1, Audio.volume) : Brightness.value
 
+                function adjust(percent) {
+                    const n = Math.max(0, Math.min(1, percent));
+                    if (audio)
+                        Audio.setVolume(n);
+                    else
+                        Brightness.set(n);
+                }
+
+                width: stack.width
+                height: 75
                 Label {
                     x: 16
                     y: 9
                     text: level.audio ? "Sound" : "Display"
                     font.weight: Font.DemiBold
                 }
+
                 Button {
                     anchors.right: parent.right
                     anchors.rightMargin: 7
                     icon: "chevron_right"
                     onClicked: level.audio ? Panels.toggle("audio") : Panels.settings("display")
                 }
-                Slider {
+
+                Rectangle {
+                    id: rail
                     x: 12
                     y: 33
                     width: parent.width - 24
-                    height: 31
-                    visible: level.ready
-                    enabled: level.ready
-                    icon: level.audio ? Audio.icon : "brightness_6"
-                    value: level.audio ? (Audio.muted ? 0 : Audio.volume) : Brightness.value
-                    onMoved: v => level.audio ? Audio.setVolume(v) : Brightness.set(v)
-                }
-                Label {
-                    x: 16
-                    y: 39
-                    visible: !level.ready
-                    text: level.audio ? "No audio output" : "Brightness unavailable"
-                    color: Theme.c.onSurfaceVariant
+                    height: 30
+                    radius: 15
+                    color: center.dark ? "#66000000" : "#230f1931"
+
+                    Rectangle {
+                        visible: level.ready
+                        height: parent.height
+                        width: height + (parent.width - height) * level.value
+                        radius: height / 2
+                        color: "#ffffff"
+
+                        Rectangle {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.height
+                            height: width
+                            radius: width / 2
+                            color: "white"
+                            border.color: "#22000000"
+                        }
+                    }
+
+                    Icon {
+                        x: 7
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: level.audio ? Audio.icon : "light_mode"
+                        size: 17
+                        fill: 1
+                        color: level.ready ? "#646673" : center.ink
+                    }
+
+                    Label {
+                        visible: !level.ready
+                        anchors.centerIn: parent
+                        text: level.audio ? "No output device" : "Brightness unavailable"
+                        font.pixelSize: Theme.font.small
+                        opacity: 0.76
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: level.ready
+                        onPressed: mouse => level.adjust((mouse.x - 15) / Math.max(1, width - 30))
+                        onPositionChanged: mouse => {
+                            if (pressed)
+                                level.adjust((mouse.x - 15) / Math.max(1, width - 30));
+                        }
+                        onWheel: event => level.adjust(level.value + Math.sign(event.angleDelta.y) * 0.05)
+                    }
                 }
             }
 
             Flickable {
                 anchors.fill: parent
-                anchors.margins: 13
+                anchors.margins: 12
                 clip: true
                 contentHeight: stack.implicitHeight
                 boundsBehavior: Flickable.StopAtBounds
 
                 Column {
                     id: stack
-                    width: center.width - 26
-                    spacing: 10
+                    width: center.width - 24
+                    spacing: 9
 
-                    Grid {
-                        columns: 2
-                        spacing: 10
-                        Toggle {
-                            glyph: "wifi"
-                            label: "Wi-Fi"
-                            selected: Networking.wifiEnabled
-                            available: !!Net.wifi
-                            detail: available ? Net.label : "Unavailable"
-                            panel: "wifi"
-                            onToggle: Net.toggleWifi()
+                    Row {
+                        spacing: stack.spacing
+                        Card {
+                            width: center.half
+                            height: 153
+                            Column {
+                                y: 9
+                                width: parent.width
+                                Toggle {
+                                    glyph: "wifi"
+                                    label: "Wi-Fi"
+                                    selected: Networking.wifiEnabled
+                                    available: !!Net.wifi
+                                    detail: available ? Net.label : "Unavailable"
+                                    panel: "wifi"
+                                    onChange: Net.toggleWifi()
+                                }
+                                Toggle {
+                                    glyph: "bluetooth"
+                                    label: "Bluetooth"
+                                    available: !!center.adapter
+                                    selected: center.adapter?.enabled ?? false
+                                    detail: !available ? "Unavailable" : selected ? "On" : "Off"
+                                    panel: "bluetooth"
+                                    onChange: center.adapter.enabled = !selected
+                                }
+                                Toggle {
+                                    glyph: "wb_twilight"
+                                    label: "Night Light"
+                                    selected: Settings.night
+                                    detail: selected ? "On" : "Off"
+                                    accent: "#fc8b19"
+                                    onChange: Settings.night = !selected
+                                }
+                            }
                         }
-                        Toggle {
-                            glyph: "bluetooth"
-                            label: "Bluetooth"
-                            available: !!center.adapter
-                            selected: center.adapter?.enabled ?? false
-                            detail: !available ? "Unavailable" : selected ? "On" : "Off"
-                            panel: "bluetooth"
-                            onToggle: center.adapter.enabled = !selected
+
+                        Card {
+                            width: center.half
+                            height: 153
+                            Rectangle {
+                                x: 14
+                                y: 13
+                                width: 46
+                                height: 46
+                                radius: 11
+                                gradient: Gradient {
+                                    GradientStop { position: 0; color: "#ff6586" }
+                                    GradientStop { position: 1; color: "#e91340" }
+                                }
+                                Icon {
+                                    anchors.centerIn: parent
+                                    name: "music_note"
+                                    color: "white"
+                                    fill: 1
+                                    size: 35
+                                }
+                                Image {
+                                    anchors.fill: parent
+                                    source: Media.art
+                                    sourceSize: Qt.size(92, 92)
+                                    asynchronous: true
+                                    fillMode: Image.PreserveAspectCrop
+                                }
+                            }
+                            Button {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 10
+                                y: 12
+                                icon: "speaker_group"
+                                onClicked: Panels.toggle("audio")
+                            }
+                            Column {
+                                x: 15
+                                y: 69
+                                width: parent.width - 26
+                                Label {
+                                    text: Media.player ? Media.title : "Not Playing"
+                                    textFormat: Text.PlainText
+                                    font.weight: Font.DemiBold
+                                    width: parent.width
+                                }
+                                Label {
+                                    text: Media.artist
+                                    textFormat: Text.PlainText
+                                    font.pixelSize: Theme.font.small
+                                    opacity: 0.7
+                                    width: parent.width
+                                }
+                            }
+                            Row {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 10
+                                enabled: !!Media.player
+                                opacity: enabled ? 1 : 0.52
+                                spacing: 9
+                                Button { icon: "skip_previous"; iconSize: 23; onClicked: Media.player?.previous() }
+                                Button { icon: Media.live ? "pause" : "play_arrow"; iconSize: 28; onClicked: Media.player?.togglePlaying() }
+                                Button { icon: "skip_next"; iconSize: 23; onClicked: Media.player?.next() }
+                            }
                         }
-                        Toggle {
-                            glyph: "bedtime"
-                            label: "Focus"
-                            detail: selected ? "Do Not Disturb" : "Off"
-                            selected: Settings.dnd
-                            onToggle: Settings.dnd = !selected
+                    }
+
+                    Row {
+                        spacing: stack.spacing
+                        Card {
+                            width: center.half
+                            height: 57
+                            radius: height / 2
+                            Toggle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                glyph: "bedtime"
+                                label: "Focus"
+                                detail: selected ? "Do Not Disturb" : ""
+                                selected: Settings.dnd
+                                accent: "#7254f9"
+                                onChange: Settings.dnd = !selected
+                            }
                         }
-                        Toggle {
-                            glyph: "contrast"
-                            label: "Dark Mode"
-                            selected: Theme.mode === "dark"
-                            onToggle: Quickshell.execDetached(["igris", "mode"])
-                        }
-                        Toggle {
-                            glyph: "nightlight"
-                            label: "Night Light"
-                            selected: Settings.night
-                            onToggle: Settings.night = !selected
-                        }
-                        Toggle {
-                            glyph: "coffee"
-                            label: "Stay Awake"
-                            selected: Display.awake
-                            onToggle: Display.awake = !selected
+                        Repeater {
+                            model: ["contrast", "coffee"]
+                            Card {
+                                id: circle
+                                required property int index
+                                required property string modelData
+                                readonly property bool checked: index ? Display.awake : center.dark
+                                width: (center.half - stack.spacing) / 2
+                                height: 57
+                                radius: height / 2
+                                color: checked ? "#0879ee" : center.dark ? "#26ffffff" : center.tile
+                                Icon {
+                                    anchors.centerIn: parent
+                                    name: circle.modelData
+                                    color: circle.checked ? "white" : center.ink
+                                    size: 25
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        if (circle.index)
+                                            Display.awake = !Display.awake;
+                                        else
+                                            Quickshell.execDetached(["igris", "mode"]);
+                                    }
+                                }
+                            }
                         }
                     }
 
                     Level { audio: false }
                     Level { audio: true }
 
-                    Rectangle {
-                        width: stack.width
-                        height: 60
-                        radius: 24
-                        color: center.tile
-                        Icon {
-                            x: 15
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: "music_note"
-                            size: 26
-                        }
-                        Column {
-                            x: 50
-                            width: parent.width - 164
-                            anchors.verticalCenter: parent.verticalCenter
-                            Label {
-                                text: Media.title
-                                width: parent.width
-                                textFormat: Text.PlainText
-                                font.weight: Font.DemiBold
-                            }
-                            Label {
-                                text: Media.artist
-                                width: parent.width
-                                visible: !!text
-                                textFormat: Text.PlainText
-                                font.pixelSize: Theme.font.small
-                            }
+                    Item {
+                        width: parent.width
+                        height: 33
+                        Button {
+                            icon: "settings"
+                            text: "System Settings…"
+                            onClicked: Panels.toggle("preferences")
                         }
                         Row {
                             anchors.right: parent.right
-                            anchors.rightMargin: 9
-                            anchors.verticalCenter: parent.verticalCenter
-                            enabled: !!Media.player
-                            opacity: enabled ? 1 : 0.44
-                            Button { icon: "skip_previous"; onClicked: Media.player?.previous() }
-                            Button { icon: Media.live ? "pause" : "play_arrow"; onClicked: Media.player?.togglePlaying() }
-                            Button { icon: "skip_next"; onClicked: Media.player?.next() }
+                            anchors.rightMargin: 5
+                            Button { icon: "lock"; onClicked: Panels.locked = true }
+                            Button { icon: "power_settings_new"; onClicked: Panels.toggle("session") }
                         }
-                    }
-
-                    Row {
-                        width: parent.width
-                        Button {
-                            id: settingsButton
-                            icon: "settings"
-                            text: "System Settings"
-                            onClicked: Panels.toggle("preferences")
-                        }
-                        Item { width: stack.width - settingsButton.width - 72; height: 32 }
-                        Button { icon: "lock"; onClicked: Panels.locked = true }
-                        Button { icon: "power_settings_new"; onClicked: Panels.toggle("session") }
                     }
                 }
             }
