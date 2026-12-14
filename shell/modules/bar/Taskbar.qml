@@ -105,7 +105,7 @@ Row {
                 implicitSize: Settings.taskbarSmall ? 20 : 24
                 asynchronous: true
                 scale: area.pressed ? 0.86 : 1
-                source: Quickshell.iconPath(task.modelData.entry?.icon ?? task.modelData.appId, "application-x-executable")
+                source: Theme.fluent && task.modelData.entry?.id === "pcmanfm-qt" ? Qt.resolvedUrl("../../assets/windows/folder.svg") : Quickshell.iconPath(task.modelData.entry?.icon ?? task.modelData.appId, "application-x-executable")
 
                 Behavior on scale {
                     NumberAnimation {

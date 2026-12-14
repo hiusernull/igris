@@ -8,7 +8,7 @@ import qs.components
 import qs.services
 
 Variants {
-    model: Theme.fluent && Settings.desktopIcons ? Quickshell.screens : []
+    model: Theme.fluent ? Quickshell.screens : []
 
     PanelWindow {
         id: root
@@ -22,12 +22,12 @@ Variants {
         readonly property var fixed: [
             {
                 name: "This PC",
-                icon: "computer",
+                icon: "computer.svg",
                 path: home
             },
             {
                 name: "Recycle Bin",
-                icon: "user-trash",
+                icon: "bin.svg",
                 path: "trash:///"
             }
         ]
@@ -41,34 +41,51 @@ Variants {
             top: true
             bottom: true
             left: true
+            right: true
         }
-        implicitWidth: 280
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         WlrLayershell.namespace: "igris-desktop"
         WlrLayershell.layer: WlrLayer.Bottom
-        mask: Region {
-            item: spot.x >= 0 ? whole : strip
+        WlrLayershell.keyboardFocus: menuOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+        readonly property bool menuOpen: spot.x >= 0
+        property string submenu: ""
+        property int sortBy: FolderListModel.Name
+        readonly property var selected: picked >= 0 ? icons.itemAtIndex(picked) : null
+
+        function dismiss() {
+            spot = Qt.point(-1, -1);
+            submenu = "";
         }
 
-        Item {
-            id: whole
-
-            anchors.fill: parent
+        function terminal(path) {
+            Quickshell.execDetached(["footclient", "--working-directory", path]);
         }
 
-        Item {
-            id: strip
+        function createFolder() {
+            const base = folder + "/New folder";
+            let path = base;
+            for (let i = 2; files.indexOf("file://" + path) >= 0; ++i)
+                path = base + " (" + i + ")";
+            Quickshell.execDetached(["mkdir", "-p", path]);
+        }
 
-            width: Math.ceil(icons.count / Math.max(1, Math.floor(icons.height / icons.cellHeight))) * icons.cellWidth + 8
-            height: parent.height
+        Connections {
+            target: Panels
+            function onOpenChanged() {
+                root.dismiss();
+            }
         }
 
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton | Qt.RightButton
+            focus: root.menuOpen
+            Keys.onEscapePressed: root.dismiss()
             onClicked: mouse => {
                 root.picked = -1;
+                root.submenu = "";
                 root.spot = mouse.button === Qt.RightButton ? Qt.point(mouse.x, mouse.y) : Qt.point(-1, -1);
             }
         }
@@ -90,21 +107,21 @@ Variants {
             folder: root.present ? "file://" + root.folder : ""
             showDirsFirst: true
             showHidden: false
-            sortField: FolderListModel.Name
+            sortField: root.sortBy
         }
 
         GridView {
             id: icons
 
             x: 4
-            y: 8
+            y: Theme.bottom ? 8 : Theme.size.bar + 8
             width: root.width - 8
             height: root.height - Theme.size.bar - 16
             flow: GridView.FlowTopToBottom
             interactive: false
-            cellWidth: root.cell + 12
-            cellHeight: root.cell + 34
-            model: root.fixed.length + (root.present ? files.count : 0)
+            cellWidth: root.cell + 2
+            cellHeight: root.cell + 10
+            model: Settings.desktopIcons ? root.fixed.length + (root.present ? files.count : 0) : 0
 
             delegate: Item {
                 id: tile
@@ -133,9 +150,9 @@ Variants {
 
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 6
-                    implicitSize: root.cell * 0.55
+                    implicitSize: root.cell * 0.49
                     asynchronous: true
-                    source: Quickshell.iconPath(tile.own ? root.fixed[tile.index].icon : tile.dir ? "folder" : tile.name.endsWith(".desktop") ? "application-x-executable" : "text-x-generic", "text-x-generic")
+                    source: tile.own || tile.dir ? Qt.resolvedUrl("../../assets/windows/" + (tile.own ? root.fixed[tile.index].icon : "folder.svg")) : Quickshell.iconPath(tile.name.endsWith(".desktop") ? "application-x-executable" : "text-x-generic", "text-x-generic")
                 }
 
                 Text {
@@ -162,10 +179,13 @@ Variants {
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onClicked: mouse => {
+                        root.submenu = "";
                         root.picked = tile.index;
                         root.spot = mouse.button === Qt.RightButton ? mapToItem(root.contentItem, mouse.x, mouse.y) : Qt.point(-1, -1);
                     }
-                    onDoubleClicked: {
+                    onDoubleClicked: mouse => {
+                        if (mouse.button !== Qt.LeftButton)
+                            return;
                         root.picked = -1;
                         root.open(tile.path);
                     }
@@ -173,12 +193,13 @@ Variants {
             }
         }
 
-        Panel {
-            visible: root.spot.x >= 0
-            x: Math.min(root.spot.x, root.width - width - 4)
-            y: Math.min(root.spot.y, root.height - height - Theme.size.bar - 4)
-            width: 240
+        component Menu: Panel {
+            id: card
+
+            required property var items
+            width: 238
             height: menu.implicitHeight + 8
+            visible: root.menuOpen && items.length > 0
 
             Column {
                 id: menu
@@ -188,25 +209,94 @@ Variants {
                 width: parent.width - 8
 
                 Repeater {
-                    model: root.picked >= 0 ? [["open_in_new", "Open", () => root.open(icons.itemAtIndex(root.picked).path)], ["terminal", "Open in Terminal", () => Quickshell.execDetached(["footclient", "--working-directory", icons.itemAtIndex(root.picked).dir ? icons.itemAtIndex(root.picked).path.replace("trash:///", root.home) : root.folder])]] : [["view_module", ["Small icons", "Medium icons", "Large icons"][(Settings.desktopIconSize + 1) % 3], () => Settings.desktopIconSize = (Settings.desktopIconSize + 1) % 3], ["refresh", "Refresh", () => {
-                                    probe.folder = "";
-                                    probe.folder = "file://" + root.home;
-                                }], ["create_new_folder", "New folder", () => Quickshell.execDetached(["mkdir", "-p", root.folder + "/New folder"])], ["terminal", "Open in Terminal", () => Quickshell.execDetached(["footclient", "--working-directory", root.home])], ["monitor", "Display settings", () => Panels.settings("display")], ["palette", "Personalize", () => Panels.settings("personalization")]]
+                    model: card.visible ? card.items : []
 
-                    Entry {
+                    Item {
+                        id: row
+
                         required property var modelData
+                        readonly property bool branch: !!modelData && !modelData[2]
 
                         width: menu.width
-                        implicitHeight: 32
-                        icon: modelData[0]
-                        title: modelData[1]
-                        onClicked: {
-                            root.spot = Qt.point(-1, -1);
-                            modelData[2]();
+                        height: modelData ? 33 : 9
+
+                        Rectangle {
+                            visible: !row.modelData
+                            anchors.centerIn: parent
+                            width: parent.width - 12
+                            height: 1
+                            color: Theme.stroke
+                        }
+
+                        Entry {
+                            visible: !!row.modelData
+                            anchors.fill: parent
+                            icon: row.modelData?.[0] ?? ""
+                            title: row.modelData?.[1] ?? ""
+                            onClicked: {
+                                if (row.branch) {
+                                    root.submenu = title;
+                                } else {
+                                    const run = row.modelData[2];
+                                    root.dismiss();
+                                    run();
+                                }
+                            }
+
+                            Icon {
+                                visible: row.branch
+                                name: "chevron_right"
+                                size: 14
+                            }
+                        }
+
+                        HoverHandler {
+                            onHoveredChanged: if (hovered && card === main && row.modelData)
+                                root.submenu = row.branch ? row.modelData[1] : ""
                         }
                     }
                 }
             }
+        }
+
+        Menu {
+            id: main
+
+            x: Math.max(4, Math.min(root.spot.x, root.width - width - 4))
+            y: Math.max(Theme.bottom ? 4 : Theme.size.bar + 4, Math.min(root.spot.y, root.height - height - (Theme.bottom ? Theme.size.bar : 0) - 4))
+            items: root.selected ? [
+                ["open_in_new", "Open", () => root.open(root.selected.path)],
+                ["terminal", "Open in Terminal", () => root.terminal(root.selected.dir ? root.selected.path.replace("trash:///", root.home) : root.folder)],
+                ...(root.picked === 0 ? [["info", "Properties", () => Panels.settings("about")]] : root.picked === 1 ? [] : [["folder_open", "Open file location", () => root.open(root.folder)]])
+            ] : [
+                ["view_module", "View"], ["sort", "Sort by"],
+                ["refresh", "Refresh", () => {
+                    probe.folder = "";
+                    probe.folder = "file://" + root.home;
+                    files.folder = "";
+                    files.folder = Qt.binding(() => root.present ? "file://" + root.folder : "");
+                }],
+                null,
+                ["create_new_folder", "New folder", () => root.createFolder()],
+                null,
+                ["desktop_windows", "Display settings", () => Panels.settings("display")],
+                ["palette", "Personalize", () => Panels.settings("personalization")],
+                null,
+                ["terminal", "Open in Terminal", () => root.terminal(root.present ? root.folder : root.home)]
+            ]
+        }
+
+        Menu {
+            width: 210
+            x: main.x + main.width + width + 6 < root.width ? main.x + main.width - 1 : main.x - width + 1
+            y: main.y + (root.submenu === "Sort by" ? 33 : 0)
+            items: root.submenu === "View" ? [
+                ...["Small icons", "Medium icons", "Large icons"].map((label, i) => [Settings.desktopIconSize === i ? "check" : "", label, () => Settings.desktopIconSize = i]).reverse(),
+                null,
+                [Settings.desktopIcons ? "check" : "", "Show desktop icons", () => Settings.desktopIcons = !Settings.desktopIcons]
+            ] : root.submenu === "Sort by" ? [
+                ["Name", FolderListModel.Name], ["Size", FolderListModel.Size], ["Date modified", FolderListModel.Time]
+            ].map(pair => [root.sortBy === pair[1] ? "check" : "", pair[0], () => root.sortBy = pair[1]]) : []
         }
     }
 }

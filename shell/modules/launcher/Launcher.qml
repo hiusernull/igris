@@ -656,15 +656,15 @@ Overlay {
                                         y: 8
                                         implicitSize: 32
                                         asynchronous: true
-                                        source: tile.modelData.folder ? "" : Quickshell.iconPath(tile.modelData.icon ?? "", "application-x-executable")
+                                        source: tile.modelData.folder ? "" : tile.modelData.id === "pcmanfm-qt" ? Qt.resolvedUrl("../../assets/windows/folder.svg") : Quickshell.iconPath(tile.modelData.icon ?? "", "application-x-executable")
                                     }
 
                                     Rectangle {
                                         visible: tile.modelData.folder === true
                                         anchors.horizontalCenter: parent.horizontalCenter
-                                        y: 10
-                                        width: 44
-                                        height: 44
+                                        y: 4
+                                        width: 38
+                                        height: 38
                                         radius: Theme.size.control
                                         color: Theme.alpha(Theme.c.onSurface, 0.08)
                                         border.width: 1
