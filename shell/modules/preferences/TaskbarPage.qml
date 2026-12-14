@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.theme
 import qs.components
 import qs.services
@@ -98,6 +99,34 @@ Column {
         Switch {
             checked: Settings.taskbarCorner
             onToggled: value => Settings.taskbarCorner = value
+        }
+    }
+
+    Entry {
+        width: root.width
+        card: true
+        icon: "desktop_windows"
+        title: "Show my taskbar on all displays"
+        detail: Quickshell.screens.length + (Quickshell.screens.length === 1 ? " display connected" : " displays connected")
+        interactive: false
+
+        Switch {
+            checked: Settings.taskbarAll
+            onToggled: value => Settings.taskbarAll = value
+        }
+    }
+
+    Entry {
+        width: root.width
+        card: true
+        icon: "apps"
+        title: "When using multiple displays, show my taskbar apps on"
+        interactive: false
+
+        Choice {
+            options: ["All taskbars", "Main taskbar and taskbar where window is open", "Taskbar where window is open"]
+            current: Settings.taskbarWhere
+            onPicked: index => Settings.taskbarWhere = index
         }
     }
 }

@@ -33,7 +33,7 @@ ShellRoot {
     settings.watchFiles: false
 
     Variants {
-        model: Theme.layout === "taskbar" ? Quickshell.screens : []
+        model: Theme.layout === "taskbar" ? (Settings.taskbarAll || !Theme.fluent ? Quickshell.screens : Quickshell.screens.slice(0, 1)) : []
 
         Bar {}
     }

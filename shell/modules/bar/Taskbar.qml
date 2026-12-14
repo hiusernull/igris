@@ -10,7 +10,8 @@ Row {
     id: root
 
     required property var window
-    readonly property var items: Windows.items
+    readonly property bool main: window.screen === Quickshell.screens[0]
+    readonly property var items: Settings.taskbarWhere === 0 || (Settings.taskbarWhere === 1 && main) ? Windows.items : Windows.items.filter(i => i.pinned || Windows.group(i).some(t => t.screens.some(s => s.name === window.screen?.name)))
     property var peek: null
     property real peekAt: 0
     property int dragged: -1

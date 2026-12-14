@@ -98,7 +98,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | `Win+1..9` ile sabitlenen uygulamayı açma | Var | | |
 | Görev çubuğu sağ tık → Görev çubuğu ayarları, Görev Yöneticisi | Var | | Arama, Görev Görünümü, widget ve köşe seçenekleri |
 | Otomatik gizleme | Var | | Alt kenara gelince ya da bir panel açılınca görünür |
-| Küçük görev çubuğu, birden çok ekranda görev çubuğu seçenekleri | Kısmi | P2 | Her ekranda çubuk var, seçenek yok |
+| Küçük görev çubuğu, birden çok ekranda görev çubuğu seçenekleri | Kısmi | P3 | Tüm ekranlarda göster ve uygulamaların hangi çubukta görüneceği var; küçük çubuk yok |
 | Tepsi taşma paneli | Var | | Sürükleyerek tepsiye alma yok (P2) |
 | Hızlı ayarlar düğmesi (ağ, ses, pil) | Var | | |
 | Saat ve tarih iki satır, bildirim zili | Var | | |
