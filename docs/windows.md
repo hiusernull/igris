@@ -81,6 +81,7 @@ Kronolojik sırayla, hepsi yerel commit (push yok):
 | Küçült (minimize) | Var | Küçült = scratchpad. Görev çubuğu ve `igris raise` geri getiriyor. |
 | Pencere başlık çubuğu düğmeleri | Yok | sway başlık çubuğuna düğme koymuyor. Seçenekler: başlıkları gizleyip uygulamaların kendi başlığına (CSD) izin vermek, ya da pencere üstünde açılan kendi başlık katmanımız. |
 | Klavye düzeni göstergesi | Düzeltildi | Windows gibi iki satır; tek düzende gizli. |
+| Renkler | Var | Windows stilinde yüzeyler nötr gri (koyu: #202020, #2b2b2b; açık: #f3f3f3), vurgu rengi tohumdan gelir. Diğer stiller duvar kâğıdı tonlu paleti korur. |
 | Yazı tipi | Kısmi | Segoe UI Variable lisanslı, Selawik depolarda yok. Inter kullanılıyor. |
 | İkonlar | Var | Fluent System Icons (MIT) Windows tasarımında; karşılığı olmayanlar Material'e düşüyor. |
 | Bellek | Yüksek | Yazılımla çizimde ~212 MB. Kapalı panellerin bellekten atılması ve resim önbellekleri incelenmeli. |
