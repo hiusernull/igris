@@ -149,7 +149,7 @@ Overlay {
                 spacing: 2
 
                 Repeater {
-                    model: [["processes", "apps", "Processes"], ["performance", "monitoring", "Performance"], ["history", "history", "App history"], ["startup", "speed", "Startup apps"], ["services", "extension", "Services"]]
+                    model: [["processes", "apps", "Processes"], ["performance", "monitoring", "Performance"], ["history", "history", "App history"], ["startup", "speed", "Startup apps"], ["users", "people", "Users"], ["details", "list", "Details"], ["services", "extension", "Services"]]
 
                     Entry {
                         required property var modelData
@@ -410,6 +410,30 @@ Overlay {
 
                         onExited: startupTable.refresh()
                     }
+                }
+
+                Table {
+                    id: detailTable
+
+                    visible: window.page === "details"
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    heading: "Details"
+                    command: ["igris", "procs", "details"]
+                    every: 3000
+                    columns: [["name", "Name", 0], ["pid", "PID", 0.34], ["status", "Status", 0.44], ["user", "User name", 0.57], ["cpu", "CPU", 0.72, v => Math.round(v) + "%"], ["memory", "Memory", 0.82, v => (v / 1048576).toFixed(1) + " MB"]]
+                    actions: [["end", "remove", "End task"]]
+                    onAct: (action, row) => Quickshell.execDetached(["igris", "procs", "end", String(row.pid)])
+                }
+
+                Table {
+                    visible: window.page === "users"
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    heading: "Users"
+                    command: ["igris", "procs", "users"]
+                    every: 3000
+                    columns: [["user", "User", 0], ["count", "Processes", 0.45], ["cpu", "CPU", 0.62, v => Math.round(v) + "%"], ["memory", "Memory", 0.78, v => (v / 1048576).toFixed(1) + " MB"]]
                 }
 
                 Table {

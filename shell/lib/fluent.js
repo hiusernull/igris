@@ -152,6 +152,7 @@ const glyphs = {
     "partly_cloudy_night": [63620, 63644],
     "password": [62878, 62888],
     "pause": [62882, 62892],
+    "people": [62889, 62899],
     "person": [62910, 62920],
     "pets": [61729, 61729],
     "photo": [62601, 62608],

@@ -295,9 +295,105 @@ fn history() -> Result<(), String> {
     Ok(())
 }
 
+pub fn users_map(text: &str) -> HashMap<u32, String> {
+    text.lines()
+        .filter_map(|l| {
+            let mut f = l.split(':');
+            let name = f.next()?;
+            let uid = f.nth(1)?.parse().ok()?;
+            Some((uid, name.to_string()))
+        })
+        .collect()
+}
+
+pub fn status(letter: &str) -> &'static str {
+    match letter {
+        "R" => "Running",
+        "S" | "I" => "Sleeping",
+        "D" => "Waiting",
+        "T" | "t" => "Suspended",
+        "Z" => "Zombie",
+        _ => "Unknown",
+    }
+}
+
+fn details(by_user: bool) -> Result<(), String> {
+    use std::os::unix::fs::MetadataExt;
+    let page = 4096;
+    let sample = || {
+        let total = total_ticks(&fs::read_to_string("/proc/stat").unwrap_or_default());
+        let ticks: HashMap<u32, u64> = scan(page)
+            .into_iter()
+            .map(|p| (p.pid, p.stat.ticks))
+            .collect();
+        (total, ticks)
+    };
+    let (before_total, before) = sample();
+    thread::sleep(Duration::from_millis(400));
+    let total = total_ticks(&fs::read_to_string("/proc/stat").unwrap_or_default());
+    let span = total.saturating_sub(before_total).max(1) as f64;
+    let names = users_map(&fs::read_to_string("/etc/passwd").unwrap_or_default());
+    let mut rows = Vec::new();
+    let mut users: BTreeMap<String, (f64, u64, u32)> = BTreeMap::new();
+    for p in scan(page) {
+        let base = format!("/proc/{}", p.pid);
+        let uid = fs::metadata(&base).map(|m| m.uid()).unwrap_or(0);
+        let user = names.get(&uid).cloned().unwrap_or_else(|| uid.to_string());
+        let cpu = before.get(&p.pid).map_or(0.0, |b| {
+            p.stat.ticks.saturating_sub(*b) as f64 / span * 100.0
+        });
+        let entry = users.entry(user.clone()).or_default();
+        entry.0 += cpu;
+        entry.1 += p.rss;
+        entry.2 += 1;
+        if by_user {
+            continue;
+        }
+        let state = fs::read_to_string(format!("{base}/stat"))
+            .ok()
+            .and_then(|t| {
+                Some(
+                    t[t.rfind(')')? + 2..]
+                        .split_whitespace()
+                        .next()?
+                        .to_string(),
+                )
+            })
+            .unwrap_or_default();
+        rows.push((p.rss, format!(
+            "{{\"name\":{},\"pid\":{},\"status\":{},\"user\":{},\"cpu\":{cpu:.1},\"memory\":{},\"threads\":{}}}",
+            quote(&p.name),
+            p.pid,
+            quote(status(&state)),
+            quote(&user),
+            p.rss,
+            p.stat.threads
+        )));
+    }
+    if by_user {
+        let body: Vec<String> = users
+            .iter()
+            .map(|(user, (cpu, memory, count))| {
+                format!(
+                    "{{\"user\":{},\"cpu\":{cpu:.1},\"memory\":{memory},\"count\":{count}}}",
+                    quote(user)
+                )
+            })
+            .collect();
+        println!("[{}]", body.join(","));
+        return Ok(());
+    }
+    rows.sort_by(|a, b| b.0.cmp(&a.0));
+    let body: Vec<String> = rows.into_iter().map(|(_, r)| r).collect();
+    println!("[{}]", body.join(","));
+    Ok(())
+}
+
 pub fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("history") => history(),
+        Some("details") => details(false),
+        Some("users") => details(true),
         Some("end") => {
             let pids: Vec<&String> = args[1..]
                 .iter()
@@ -339,6 +435,14 @@ pub fn run(args: &[String]) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_users_and_states() {
+        let map = users_map("root:x:0:0::/root:/bin/bash\nnull:x:1000:1000::/home/null:/bin/zsh\n");
+        assert_eq!(map.get(&1000).map(String::as_str), Some("null"));
+        assert_eq!(status("S"), "Sleeping");
+        assert_eq!(status("Z"), "Zombie");
+    }
 
     #[test]
     fn reads_proc_stat_with_spaces_in_the_name() {

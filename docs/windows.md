@@ -169,7 +169,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Kapat iletişim kutusu | Var | | Masaüstünde `Alt+F4` açar |
 | `Win+X` hızlı bağlantı menüsü | Var | | |
 | `Win+R` Çalıştır kutusu | Var | | Geçmiş listesi; `igris open` kabuk kullanmadan çalıştırır |
-| Görev Yöneticisi (`Ctrl+Shift+Esc`) | Var | | Processes, Performance, App history, Startup apps, Services; Users ve Details yok (P2) |
+| Görev Yöneticisi (`Ctrl+Shift+Esc`) | Var | | Processes, Performance, App history, Startup apps, Users, Details, Services |
 | `Win+P` ekran yansıtma seçimi | Var | | Çoğaltma sway'de yok |
 | Ekran alıntısı aracı | Var | | Serbest çizim, metin tanıma ve düzenleyici yok (P2) |
 | Emoji paneli | Var | | Emoji, kaomoji, semboller; imlece doğrudan yazma yok (P2) |

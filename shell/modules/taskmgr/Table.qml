@@ -12,6 +12,7 @@ Item {
     property var rows: []
     property int picked: -1
     property var actions: []
+    property int every: 0
 
     signal act(string action, var row)
 
@@ -23,6 +24,13 @@ Item {
         refresh()
     Component.onCompleted: if (visible)
         refresh()
+
+    Timer {
+        interval: root.every
+        running: root.every > 0 && root.visible
+        repeat: true
+        onTriggered: root.refresh()
+    }
 
     Process {
         id: read
