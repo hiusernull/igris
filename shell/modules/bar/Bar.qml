@@ -88,7 +88,7 @@ PanelWindow {
 
         Rectangle {
             anchors.fill: parent
-            color: Theme.alpha(Theme.c.surfaceContainer, 0.96)
+            color: Settings.accentBars && Theme.fluent ? Theme.alpha(Theme.tinted, 0.96) : Theme.alpha(Theme.c.surfaceContainer, 0.96)
 
             Rectangle {
                 anchors.left: parent.left

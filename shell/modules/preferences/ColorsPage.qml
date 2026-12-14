@@ -201,4 +201,30 @@ Column {
             }
         }
     }
+
+    Entry {
+        width: root.width
+        card: true
+        icon: "window"
+        title: "Show accent color on Start and taskbar"
+        interactive: false
+
+        Switch {
+            checked: Settings.accentBars
+            onToggled: value => Settings.accentBars = value
+        }
+    }
+
+    Entry {
+        width: root.width
+        card: true
+        icon: "crop_square"
+        title: "Show accent color on title bars and window borders"
+        interactive: false
+
+        Switch {
+            checked: Settings.accentFrames
+            onToggled: value => Settings.accentFrames = value
+        }
+    }
 }

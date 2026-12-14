@@ -97,6 +97,8 @@ ShellRoot {
     WindowMenu {}
     Assist {}
     Desktop {}
+
+    Frames {}
     TaskManager {}
     Picker {}
 

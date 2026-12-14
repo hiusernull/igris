@@ -17,6 +17,8 @@ Overlay {
         Panel {
             id: panel
 
+            color: Settings.accentBars && Theme.fluent ? Theme.tinted : Theme.acrylic
+
             readonly property var apps: Search.apps
             readonly property string mode: Search.mode(input.text)
             readonly property string rest: Search.rest(input.text)
@@ -198,7 +200,6 @@ Overlay {
             width: searching ? 820 : fluent ? 660 : 600
             height: column.implicitHeight + Theme.size.pad * 2
             focus: true
-            color: Theme.acrylic
             radius: Theme.size.overlay
             border.width: fluent ? 1 : 0
             border.color: fluent ? Theme.stroke : Theme.alpha(Theme.c.outlineVariant, 0.8)
