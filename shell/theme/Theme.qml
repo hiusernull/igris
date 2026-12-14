@@ -17,9 +17,10 @@ Singleton {
             windows: "taskbar",
             macos: "dock",
             gnome: "gnome",
-            kde: "panel"
+            kde: "panel",
+            xp: "xp"
         })[style] ?? "taskbar"
-    readonly property bool bottom: (layout === "taskbar" || layout === "panel") && Settings.barBottom
+    readonly property bool bottom: (layout === "taskbar" || layout === "panel" || layout === "xp") && Settings.barBottom
     property string wallpaper: ""
     property var scheme: ({
         primary: "#a8c7fa",
@@ -76,7 +77,8 @@ Singleton {
     readonly property QtObject font: QtObject {
         readonly property string sans: ({
                 gnome: "Adwaita Sans",
-                kde: "Noto Sans"
+                kde: "Noto Sans",
+                xp: "Liberation Sans"
             })[root.style] ?? "Inter"
         readonly property string mono: "JetBrains Mono"
         readonly property string icon: "Material Symbols Rounded"
@@ -92,7 +94,8 @@ Singleton {
                 windows: Settings.taskbarSmall ? 36 : 48,
                 macos: 30,
                 gnome: 32,
-                kde: 42
+                kde: 42,
+                xp: 32
             })[root.style] ?? 38
         readonly property int gap: 8
         readonly property int pad: 12
@@ -100,19 +103,22 @@ Singleton {
                 windows: 8,
                 macos: 14,
                 gnome: 16,
-                kde: 8
+                kde: 8,
+                xp: 6
             })[root.style] ?? 12
         readonly property int overlay: ({
                 windows: 8,
                 macos: 20,
                 gnome: 22,
-                kde: 14
+                kde: 14,
+                xp: 6
             })[root.style] ?? 18
         readonly property int control: ({
                 windows: 4,
                 macos: 6,
                 gnome: 8,
-                kde: 3
+                kde: 3,
+                xp: 3
             })[root.style] ?? 6
         readonly property int round: 999
         readonly property int border: 1

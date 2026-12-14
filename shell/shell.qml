@@ -25,6 +25,7 @@ import qs.modules.preferences
 import qs.modules.clipboard
 import qs.modules.capture
 import qs.modules.flyouts
+import qs.modules.xp
 import qs.services
 
 ShellRoot {
@@ -62,11 +63,18 @@ ShellRoot {
         Dock {}
     }
 
+    Variants {
+        model: Theme.layout === "xp" ? Quickshell.screens : []
+
+        XpBar {}
+    }
+
     Popups {}
     Osd {}
     Launcher {}
     Grid {}
     Kickoff {}
+    XpStart {}
     Dashboard {}
     Quick {}
     Snap {}
@@ -74,6 +82,7 @@ ShellRoot {
     Switcher {}
     Picker {}
     Session {}
+    XpSession {}
     Wifi {}
     Devices {}
     Mixer {}
@@ -93,12 +102,14 @@ ShellRoot {
     Links {}
     Project {}
     Run {}
+    XpRun {}
 
     WindowMenu {}
 
     TrayMenu {}
     Assist {}
     Desktop {}
+    XpDesktop {}
 
     Frames {}
     TaskManager {}

@@ -6,6 +6,7 @@ import qs.services
 
 Overlay {
     name: "session"
+    when: Theme.style !== "xp"
     dim: true
 
     content: Item {

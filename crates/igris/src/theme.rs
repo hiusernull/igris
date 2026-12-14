@@ -130,7 +130,7 @@ impl State {
 
         crate::outputs::ensure(paths);
         crate::layouts::ensure(paths);
-        crate::pointer::ensure(paths, self.style == Style::Windows);
+        crate::pointer::ensure(paths, matches!(self.style, Style::Windows | Style::Xp));
         crate::mouse::ensure(paths);
         let keys = paths.root.join("config/sway/keys");
         let profile = fs::read_to_string(keys.join(self.style.name()))
@@ -251,4 +251,69 @@ pub fn quiet(program: &str, args: &[&str]) {
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    #[test]
+    fn xp_templates_render_without_unresolved_tokens() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..");
+        let templates = root.join("templates");
+        for mode in [Mode::Light, Mode::Dark] {
+            let colors = palette::build(palette::FALLBACK, mode);
+            let mut vars = HashMap::new();
+            vars.insert("mode".to_string(), mode.name().to_string());
+            vars.insert("icons".to_string(), "Papirus-Light".to_string());
+            vars.insert("wallpaper".to_string(), String::new());
+            vars.insert("style".to_string(), Style::Xp.name().to_string());
+            vars.insert("radius".to_string(), Style::Xp.radius().to_string());
+            vars.insert("control".to_string(), Style::Xp.control().to_string());
+            vars.insert("gaps".to_string(), Style::Xp.gaps().to_string());
+            vars.insert("pad".to_string(), (Style::Xp.gaps() * 2).to_string());
+            vars.insert("font".to_string(), Style::Xp.font().to_string());
+            vars.insert("spread".to_string(), Style::Xp.shadow().to_string());
+            vars.insert("config".to_string(), "/tmp/igris-test/config".to_string());
+            vars.insert(
+                "generated".to_string(),
+                "/tmp/igris-test/generated".to_string(),
+            );
+            for (name, rgb) in &colors {
+                let hex = rgb.hex();
+                vars.insert(format!("{name}.strip"), hex[1..].to_string());
+                vars.insert(
+                    format!("{name}.rgb"),
+                    format!("{}, {}, {}", rgb.0, rgb.1, rgb.2),
+                );
+                vars.insert(name.clone(), hex);
+            }
+            for entry in fs::read_dir(&templates).unwrap().flatten() {
+                let path = entry.path();
+                if !path.is_file() {
+                    continue;
+                }
+                let name = path.file_name().unwrap();
+                let mut text = fs::read_to_string(&path).unwrap();
+                if let Ok(extra) = fs::read_to_string(templates.join("xp").join(name)) {
+                    text.push('\n');
+                    text.push_str(&extra);
+                }
+                let rendered = render::fill(&text, &vars);
+                assert!(
+                    !rendered.contains("{{"),
+                    "unresolved placeholder in {:?}: {}",
+                    name,
+                    rendered
+                );
+            }
+        }
+        assert!(root.join("config/sway/keys/xp").is_file());
+        assert!(templates.join("xp/sway").is_file());
+        assert!(templates.join("xp/gtk.css").is_file());
+        assert!(templates.join("xp/qt.qss").is_file());
+    }
 }

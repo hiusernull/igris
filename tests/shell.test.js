@@ -11,6 +11,7 @@ function load(name, exports) {
 const fuzzy = load("fuzzy.js", ["rank", "calc", "score"]);
 const keys = load("keys.js", ["parse", "key"]);
 const emoji = load("emoji.js", ["parse"]);
+const xp = load("xp.js", ["palette", "groupTasks", "frequentApps", "categorizeApps"]);
 let failed = 0;
 
 function test(name, body) {
@@ -138,6 +139,105 @@ test("qml runs no inline shell scripts", () => {
     const shell = path.join(__dirname, "..", "shell");
     const offenders = walk(shell).filter(f => f.endsWith(".qml")).filter(f => /\["(sh|bash)",\s*"-c"/.test(fs.readFileSync(f, "utf8")));
     assert.deepStrictEqual(offenders, []);
+});
+
+test("xp palette returns light, dark and contrast colors", () => {
+    const light = xp.palette("light", "", null);
+    const dark = xp.palette("dark", "", null);
+    const hc = xp.palette("dark", "night", {
+        primary: "#ffee32",
+        onPrimary: "#000000",
+        surface: "#000000",
+        surfaceContainerLowest: "#000000",
+        surfaceContainerLow: "#000000",
+        surfaceContainer: "#000000",
+        surfaceContainerHigh: "#101010",
+        surfaceContainerHighest: "#1a1a1a",
+        onSurface: "#ffffff",
+        onSurfaceVariant: "#8080ff",
+        outline: "#ffffff",
+        outlineVariant: "#ffffff",
+        error: "#ff6060",
+        tertiary: "#3ff23f"
+    });
+    assert.strictEqual(light.barMid, "#245edb");
+    assert.strictEqual(light.startMid, "#3c9e3d");
+    assert.strictEqual(light.rightBg, "#d3e5fa");
+    assert.notStrictEqual(dark.leftBg, light.leftBg);
+    assert.strictEqual(hc.selectBg, "#ffee32");
+    assert.strictEqual(hc.selectText, "#000000");
+});
+
+test("xp groups taskbar windows by app and tracks active state", () => {
+    const entries = {
+        foot: { id: "foot", name: "Foot", icon: "foot" },
+        brave: { id: "brave-browser", name: "Brave", icon: "brave" }
+    };
+    const wins = [
+        { appId: "foot", title: "shell 1", activated: false },
+        { appId: "brave", title: "Igris docs", activated: false },
+        { appId: "foot", title: "shell 2", activated: true }
+    ];
+    const groups = xp.groupTasks(wins, id => entries[id] || null);
+    assert.strictEqual(groups.length, 2);
+    assert.strictEqual(groups[0].count, 2);
+    assert.strictEqual(groups[0].label, "Foot");
+    assert.strictEqual(groups[0].active, true);
+    assert.strictEqual(groups[1].count, 1);
+    assert.strictEqual(groups[1].label, "Igris docs");
+    assert.strictEqual(groups[1].active, false);
+});
+
+test("xp start separates pinned and frequent apps without duplicates", () => {
+    const sample = [
+        { id: "a", name: "Alpha" },
+        { id: "b", name: "Bravo" },
+        { id: "c", name: "Charlie" },
+        { id: "d", name: "Delta" }
+    ];
+    const out = xp.frequentApps(sample, { d: 9, b: 2 }, ["a", "c"], 2, 4);
+    assert.deepStrictEqual(out.pinned.map(x => x.id), ["a", "c"]);
+    assert.deepStrictEqual(out.recent.map(x => x.id), ["d", "b"]);
+});
+
+test("xp All Programs groups apps into classic folders and omits empty ones", () => {
+    const sample = [
+        { id: "foot", name: "Foot", categories: ["System", "TerminalEmulator"] },
+        { id: "brave", name: "Brave", categories: ["Network", "WebBrowser"] },
+        { id: "calc", name: "Calculator", categories: ["Utility", "Calculator"] },
+        { id: "custom", name: "Custom Tool", categories: [] }
+    ];
+    const tree = xp.categorizeApps(sample);
+    assert.deepStrictEqual(tree.folders.map(f => f.name), ["Accessories", "Internet", "System Tools"]);
+    assert.strictEqual(tree.loose.length, 1);
+    assert.strictEqual(tree.loose[0].id, "custom");
+});
+
+test("xp sway keybindings have no duplicates with base config and parse cleanly", () => {
+    const base = fs.readFileSync(path.join(__dirname, "..", "config", "sway", "config"), "utf8");
+    const xpKeys = fs.readFileSync(path.join(__dirname, "..", "config", "sway", "keys", "xp"), "utf8");
+    const extract = text => {
+        const out = [];
+        let depth = 0;
+        for (const raw of text.split("\n")) {
+            const line = raw.trim();
+            if (line.endsWith("{")) depth++;
+            if (line === "}") depth = Math.max(0, depth - 1);
+            if (depth > 0) continue;
+            const m = line.match(/^bindsym\s+(?:--\S+\s+)*(\S+)\s+/);
+            if (m) out.push(m[1]);
+        }
+        return out;
+    };
+    const baseSet = new Set(extract(base));
+    const xpBinds = extract(xpKeys);
+    const dupes = xpBinds.filter(k => baseSet.has(k));
+    assert.deepStrictEqual(dupes, []);
+    assert.strictEqual(new Set(xpBinds).size, xpBinds.length);
+    const parsed = keys.parse(base + "\n" + xpKeys);
+    assert.ok(parsed.some(b => b.text === "Run dialog"));
+    assert.ok(parsed.some(b => b.text === "Task Manager"));
+    assert.ok(parsed.some(b => b.text === "Keyboard shortcuts"));
 });
 
 process.exit(failed ? 1 : 0);

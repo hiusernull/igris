@@ -688,10 +688,94 @@ Overlay {
                                         }
                                     }
                                 }
+
+                                Preview {
+                                    title: "Windows XP"
+                                    detail: "Luna taskbar, green Start and classic groups"
+                                    chosen: Theme.style === "xp"
+                                    onPicked: Quickshell.execDetached(["igris", "style", "xp"])
+
+                                    Rectangle {
+                                        anchors.bottom: parent.bottom
+                                        width: parent.width
+                                        height: 14
+                                        color: "#245edb"
+
+                                        Rectangle {
+                                            anchors.left: parent.left
+                                            width: 28
+                                            height: parent.height
+                                            topRightRadius: 6
+                                            bottomRightRadius: 6
+                                            color: "#3c9e3d"
+                                        }
+
+                                        Row {
+                                            x: 34
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            spacing: 3
+
+                                            Repeater {
+                                                model: 2
+
+                                                Rectangle {
+                                                    width: 34
+                                                    height: 9
+                                                    radius: 2
+                                                    color: index === 0 ? "#1a4ab0" : "#3d81f3"
+                                                }
+                                            }
+                                        }
+
+                                        Rectangle {
+                                            anchors.right: parent.right
+                                            width: 30
+                                            height: parent.height
+                                            color: "#128ce6"
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        x: 4
+                                        anchors.bottom: parent.bottom
+                                        anchors.bottomMargin: 15
+                                        width: 88
+                                        height: 84
+                                        topLeftRadius: 5
+                                        topRightRadius: 5
+                                        color: "#1f5bd4"
+                                        border.width: 1
+                                        border.color: "#164fb5"
+
+                                        Rectangle {
+                                            x: 2
+                                            y: 14
+                                            width: 44
+                                            height: 58
+                                            color: "#ffffff"
+                                        }
+
+                                        Rectangle {
+                                            x: 46
+                                            y: 14
+                                            width: 40
+                                            height: 58
+                                            color: "#d3e5fa"
+                                        }
+
+                                        Rectangle {
+                                            x: 2
+                                            y: 13
+                                            width: 84
+                                            height: 2
+                                            color: "#e58931"
+                                        }
+                                    }
+                                }
                             }
 
                             Entry {
-                                visible: Theme.layout === "taskbar" || Theme.layout === "panel"
+                                visible: Theme.layout === "taskbar" || Theme.layout === "panel" || Theme.layout === "xp"
                                 width: parent.width
                                 card: true
                                 icon: "vertical_align_bottom"

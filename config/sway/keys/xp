@@ -1,0 +1,39 @@
+bindsym --release Super_L exec $qs panel toggle launcher
+bindsym Ctrl+Escape exec $qs panel toggle launcher
+bindsym $mod+s exec $qs panel seek
+bindsym $mod+d exec $igris desktop show
+bindsym $mod+e exec xdg-open $HOME
+bindsym $mod+r exec $qs panel toggle run
+bindsym $mod+i exec $qs panel toggle preferences
+bindsym $mod+comma exec $qs panel toggle preferences
+bindsym $mod+l exec $qs lock lock
+bindsym $mod+Ctrl+l exec $qs lock lock
+bindsym $mod+v exec $qs panel toggle clipboard
+bindsym $mod+Shift+v exec $qs panel toggle clipboard
+bindsym $mod+m [workspace=__focused__] move scratchpad
+bindsym $mod+Shift+m exec $igris desktop restore
+bindsym $mod+n exec $qs panel toggle center
+bindsym $mod+w exec $qs panel toggle walls
+bindsym $mod+b exec $qs panel toggle tray
+bindsym $mod+p exec $qs panel toggle project
+bindsym $mod+Pause exec $qs panel settings about
+bindsym Ctrl+Shift+Escape exec $qs panel toggle taskmgr
+bindsym Mod1+F4 exec $igris desktop quit
+bindsym $mod+$left focus left
+bindsym $mod+$down focus down
+bindsym $mod+$up focus up
+bindsym $mod+$right focus right
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10

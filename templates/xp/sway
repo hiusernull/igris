@@ -1,0 +1,8 @@
+default_border normal 3
+default_floating_border normal 3
+titlebar_border_thickness 1
+client.focused          #0054e3 #0054e3 #ffffff #3c81f3 #0054e3
+client.focused_inactive #7a96df #7a96df #eff4fd #7a96df #7a96df
+client.focused_tab_title #245edb #245edb #ffffff
+client.unfocused        #7a96df #7a96df #d8e4f8 #7a96df #7a96df
+client.urgent           #d96f0b #e58931 #ffffff #e58931 #d96f0b

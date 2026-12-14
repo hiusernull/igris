@@ -62,7 +62,7 @@ Rectangle {
         id: round
 
         anchors.fill: parent
-        radius: width / 2
+        radius: root.radius
         visible: false
         layer.enabled: true
     }

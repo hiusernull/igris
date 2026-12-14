@@ -2,6 +2,7 @@
 
 const names = {
     Mod4: "Super",
+    Super_L: "Super",
     Mod1: "Alt",
     Return: "Enter",
     comma: ",",
@@ -60,7 +61,14 @@ const labels = {
     "Media previous": "Previous track",
     "Shot region": "Screenshot a region",
     "Shot window": "Screenshot a window",
-    "Shot screen": "Screenshot the output"
+    "Shot screen": "Screenshot the output",
+    "Seek": "Search",
+    "Run": "Run dialog",
+    "Taskmgr": "Task Manager",
+    "Desktop show": "Show desktop",
+    "Desktop restore": "Restore minimized windows",
+    "Desktop quit": "Close window or shut down",
+    "Xdg-open": "Open personal folder"
 };
 
 function words(text) {
