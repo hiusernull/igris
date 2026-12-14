@@ -1,3 +1,4 @@
+bindsym $mod+a exec $qs panel toggle dashboard
 bindsym --release Super_L exec $qs panel toggle launcher
 bindsym Ctrl+Escape exec $qs panel toggle launcher
 bindsym $mod+s exec $qs panel toggle lunafind

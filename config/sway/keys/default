@@ -1,3 +1,4 @@
+bindsym $mod+a exec $qs panel toggle dashboard
 bindsym $mod+d exec $qs panel toggle launcher
 bindsym $mod+w exec $qs panel toggle walls
 bindsym $mod+n exec $qs notifications dnd

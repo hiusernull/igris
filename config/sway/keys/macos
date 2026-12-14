@@ -1,3 +1,4 @@
+bindsym $mod+a exec $qs panel toggle dashboard
 bindsym $mod+d exec $qs panel toggle apps
 bindsym $mod+w kill
 bindsym $mod+m move scratchpad
