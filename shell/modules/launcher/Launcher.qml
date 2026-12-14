@@ -35,7 +35,7 @@ Overlay {
             property string menu: ""
             property var target: null
             property point spot: Qt.point(0, 0)
-            readonly property var choices: menu === "power" ? [["lock", "Lock"], ["bedtime", "Sleep"], ["power_settings_new", "Shut down"], ["restart_alt", "Restart"]] : menu === "account" ? [["manage_accounts", "Change account settings"], ["lock", "Lock"], ["logout", "Sign out"]] : menu === "app" && target ? [["open_in_new", "Open"], ["keep", Settings.pinned.includes(target.id) ? "Unpin from Start" : "Pin to Start"], ["push_pin", Settings.taskbar.includes(target.id) ? "Unpin from taskbar" : "Pin to taskbar"], ["folder_open", "Open file location"]].concat(Settings.pinned.indexOf(target.id) > 0 ? [["arrow_upward", "Move to front"]] : []).concat([["delete", "Uninstall"]]) : []
+            readonly property var choices: menu === "power" ? [["lock", "Lock"], ["bedtime", "Sleep"], ["power_settings_new", "Shut down"], ["restart_alt", "Restart"]] : menu === "account" ? [["manage_accounts", "Change account settings"], ["lock", "Lock"], ["logout", "Sign out"]] : menu === "app" && target ? [["open_in_new", "Open"], ["settings", "App settings"], ["keep", Settings.pinned.includes(target.id) ? "Unpin from Start" : "Pin to Start"], ["push_pin", Settings.taskbar.includes(target.id) ? "Unpin from taskbar" : "Pin to taskbar"], ["folder_open", "Open file location"]].concat(Settings.pinned.indexOf(target.id) > 0 ? [["arrow_upward", "Move to front"]] : []).concat([["delete", "Uninstall"]]) : []
             readonly property var everything: apps.slice().sort((a, b) => a.name.localeCompare(b.name))
             readonly property var grouped: Settings.pinned.filter(id => id.startsWith("folder:")).reduce((all, id) => all.concat(id.split("|").slice(1)), [])
             readonly property var pinned: {
@@ -142,6 +142,8 @@ Overlay {
                     pin(entry);
                 } else if (what.endsWith("taskbar")) {
                     Settings.taskbar = Settings.taskbar.includes(entry.id) ? Settings.taskbar.filter(i => i !== entry.id) : Settings.taskbar.concat([entry.id]);
+                } else if (what === "App settings") {
+                    Panels.settings("apps/Installed apps");
                 } else if (what === "Move to front") {
                     move(entry, 0);
                 } else if (what === "Open file location") {

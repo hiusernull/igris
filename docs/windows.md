@@ -112,7 +112,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | --- | --- | --- | --- |
 | Sabitlenenler ızgarası | Var | | Sayfalama yok (P2) |
 | Sabitlenenleri sürükleyerek sıralama, klasör oluşturma | Var | | Bir simgeyi ötekinin ortasına bırakınca klasör olur; ad değiştirilebilir |
-| Uygulama sağ tık: Pin to Start, Pin to taskbar, App settings, Uninstall, Open file location | Var | | App settings yok |
+| Uygulama sağ tık: Pin to Start, Pin to taskbar, App settings, Uninstall, Open file location | Var | | |
 | Önerilenler (son dosyalar, yeni yüklenen uygulamalar) | Kısmi | P1 | Yalnızca son dosyalar |
 | All: Kategori, Izgara, Liste | Var | | |
 | Hesap menüsü, güç menüsü | Var | | Profil resmi `~/.face` |
@@ -135,7 +135,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | --- | --- | --- | --- |
 | Hızlı ayar kutuları ve alt sayfalar | Var | | |
 | Kutuları düzenleme (kalem: ekle, kaldır, sırala) | Var | | Düzenleme modunda sürükleyerek sıralama |
-| Uçak modu, VPN, mobil erişim noktası, yayınlama, erişilebilirlik kutuları | Kısmi | P1 | Uçak modu var (rfkill) |
+| Uçak modu, VPN, mobil erişim noktası, yayınlama, erişilebilirlik kutuları | Kısmi | P2 | Uçak modu, VPN ve Erişilebilirlik var; erişim noktası ve yayınlama yok |
 | Ses çıkışı seçimi, uygulama başına ses | Var | | Ses sayfasında |
 | Bildirimleri uygulamaya göre gruplama | Var | | |
 | Uygulama başına bildirim ayarları | Var | | Notifications sayfasında uygulama listesi |
@@ -152,7 +152,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Kenara sürükleyince yaslama ve üstte snap çubuğu | Yok | P1 | sway'de sürükleme olayı sınırlı |
 | Snap Assist (boş yarıya pencere önerisi) | Var | | Multitasking'den kapatılabilir |
 | Snap grupları | Yok | P2 | |
-| Görev Görünümü, masaüstleri | Var | | Masaüstü adlandırma ve sıralama yok (P1) |
+| Görev Görünümü, masaüstleri | Var | | Ada tıklayıp yeniden adlandırma; sıralama yok (P2) |
 | `Win+Ctrl+D`, `Win+Ctrl+Sol/Sağ`, `Win+Ctrl+F4` | Var | | |
 | Alt+Tab | Var | | Önizleme yok (§3); yalnızca bu masaüstü seçeneği var |
 | Küçült ve geri getir | Var | | `Win+M`, `Win+Shift+M`, görev çubuğu |

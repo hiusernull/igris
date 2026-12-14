@@ -18,7 +18,8 @@ Overlay {
         property bool editing: false
         property bool airplane: false
 
-        readonly property var all: ["wifi", "bluetooth", "mic", "energy", "night", "dnd", "dark", "awake", "keyboard", "airplane"]
+        readonly property var all: ["wifi", "bluetooth", "mic", "energy", "night", "dnd", "dark", "awake", "keyboard", "airplane", "vpn", "access"]
+        property var vpn: null
         readonly property var chosen: Settings.quickTiles.filter(k => all.includes(k))
         readonly property var order: editing ? chosen.concat(all.filter(k => !chosen.includes(k))) : chosen
         property string lifted: ""
@@ -59,6 +60,27 @@ Overlay {
         focus: true
         Keys.onEscapePressed: editing ? editing = false : Panels.close()
         Component.onCompleted: radios.running = true
+
+        Process {
+            id: tunnels
+
+            running: true
+            command: ["igris", "net"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    try {
+                        const list = JSON.parse(text).connections.filter(c => c.type === "vpn");
+                        quick.vpn = list.find(c => c.active) ?? list[0] ?? null;
+                    } catch (e) {}
+                }
+            }
+        }
+
+        Process {
+            id: tunnel
+
+            onExited: tunnels.running = true
+        }
 
         Process {
             id: radios
@@ -439,6 +461,60 @@ Overlay {
                             title: "Airplane mode"
                             active: quick.airplane
                             onClicked: flipRadios.running = true
+                        }
+
+                        Toggle {
+                            key: "vpn"
+                            visible: quick.shows(key)
+                            editing: quick.editing
+                            chosen: Settings.quickTiles.includes(key)
+                            onFlip: quick.flip(key)
+                            x: quick.slot(key).x
+                            y: quick.slot(key).y
+                            onDragged: (px, py) => {
+                                x = px - width / 2;
+                                y = py - 24;
+                                quick.drag(key, px, py);
+                            }
+                            onDropped: {
+                                quick.drop();
+                                x = Qt.binding(() => quick.slot(key).x);
+                                y = Qt.binding(() => quick.slot(key).y);
+                            }
+                            icon: "vpn_key"
+                            title: quick.vpn ? quick.vpn.name : "VPN"
+                            active: quick.vpn?.active ?? false
+                            onClicked: {
+                                if (!quick.vpn) {
+                                    Panels.settings("network/VPN");
+                                    return;
+                                }
+                                tunnel.command = ["igris", "net", quick.vpn.active ? "down" : "up", quick.vpn.uuid];
+                                tunnel.running = true;
+                            }
+                        }
+
+                        Toggle {
+                            key: "access"
+                            visible: quick.shows(key)
+                            editing: quick.editing
+                            chosen: Settings.quickTiles.includes(key)
+                            onFlip: quick.flip(key)
+                            x: quick.slot(key).x
+                            y: quick.slot(key).y
+                            onDragged: (px, py) => {
+                                x = px - width / 2;
+                                y = py - 24;
+                                quick.drag(key, px, py);
+                            }
+                            onDropped: {
+                                quick.drop();
+                                x = Qt.binding(() => quick.slot(key).x);
+                                y = Qt.binding(() => quick.slot(key).y);
+                            }
+                            icon: "accessibility"
+                            title: "Accessibility"
+                            onClicked: Panels.settings("access")
                         }
                     }
 

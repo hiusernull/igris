@@ -219,10 +219,31 @@ Overlay {
                             }
                         }
 
-                        Label {
+                        TextInput {
+                            readonly property string key: String(desk.modelData.number > 0 ? desk.modelData.number : desk.modelData.name)
+                            readonly property string saved: (Settings.desktopNames.find(n => n.split("\t")[0] === key) ?? "").split("\t")[1] ?? ""
+
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Desktop " + (desk.modelData.number > 0 ? desk.modelData.number : desk.modelData.name)
+                            width: 150
+                            horizontalAlignment: TextInput.AlignHCenter
+                            text: saved || "Desktop " + key
+                            color: Theme.c.onSurface
+                            selectByMouse: true
+                            maximumLength: 32
+                            font.family: Theme.font.sans
                             font.pixelSize: Theme.font.small + 1
+                            onActiveFocusChanged: if (activeFocus)
+                                selectAll()
+                            onEditingFinished: {
+                                const name = text.trim().replace(/\t/g, " ");
+                                const rest = Settings.desktopNames.filter(n => n.split("\t")[0] !== key);
+                                Settings.desktopNames = name && name !== "Desktop " + key ? rest.concat([key + "\t" + name]) : rest;
+                                text = Qt.binding(() => saved || "Desktop " + key);
+                            }
+                            Keys.onEscapePressed: event => {
+                                text = Qt.binding(() => saved || "Desktop " + key);
+                                focus = false;
+                            }
                         }
                     }
                 }
