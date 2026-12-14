@@ -149,7 +149,7 @@ Overlay {
                 spacing: 2
 
                 Repeater {
-                    model: [["processes", "apps", "Processes"], ["performance", "monitoring", "Performance"], ["startup", "speed", "Startup apps"], ["services", "extension", "Services"]]
+                    model: [["processes", "apps", "Processes"], ["performance", "monitoring", "Performance"], ["history", "history", "App history"], ["startup", "speed", "Startup apps"], ["services", "extension", "Services"]]
 
                     Entry {
                         required property var modelData
@@ -379,6 +379,15 @@ Overlay {
                             }
                         }
                     }
+                }
+
+                Table {
+                    visible: window.page === "history"
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    heading: "App history"
+                    command: ["igris", "procs", "history"]
+                    columns: [["name", "Name", 0], ["cpu", "CPU time", 0.5, v => Math.floor(v / 3600) + ":" + String(Math.floor(v / 60) % 60).padStart(2, "0") + ":" + String(v % 60).padStart(2, "0")], ["memory", "Memory now", 0.75, v => v > 0 ? (v / 1048576).toFixed(1) + " MB" : "Not running"]]
                 }
 
                 Table {
