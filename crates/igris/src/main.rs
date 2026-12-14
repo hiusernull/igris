@@ -7,6 +7,7 @@ mod color;
 mod defaults;
 mod doctor;
 mod files;
+mod fonts;
 mod gradient;
 mod hide;
 mod install;
@@ -64,7 +65,7 @@ helpers the shell calls:
   record <file> region|screen [output]
   clip decode <id> <file> | copy <id> | delete <line> | store | history [on|off]
   clip pin <id> | unpin <n> | paste <n>
-  sensors | top cpu|memory | recent | jump <app id>
+  sensors | top cpu|memory | recent | jump <app id> | fonts
   net [up|down|forget <uuid> | files | import <file> | device connect|disconnect <name>]
   run <dir> <command...>  run with no stdin from a directory
   focus <app_id> <command...>  focus a window or start the app
@@ -147,6 +148,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "clip" => clip::run(rest(1)),
         "jump" => jump::run(arg(1)),
         "net" => net::run(rest(1)),
+        "fonts" => fonts::run(),
         "sensors" => {
             probe::sensors();
             Ok(())
