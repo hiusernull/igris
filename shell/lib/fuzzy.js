@@ -1,6 +1,6 @@
 .pragma library
 
-function score(query, text) {
+function score(query, text, exact) {
     if (!text)
         return 0;
     const q = query.toLowerCase();
@@ -15,6 +15,8 @@ function score(query, text) {
     const sub = t.indexOf(q);
     if (sub >= 0)
         return 400 - sub;
+    if (exact)
+        return 0;
     let i = 0;
     let run = 0;
     let total = 0;
@@ -39,7 +41,7 @@ function rank(query, entries, limit, counts) {
         return entries.slice().sort((a, b) => used(b) - used(a) || a.name.localeCompare(b.name)).slice(0, limit);
     const scored = [];
     for (const entry of entries) {
-        const s = Math.max(score(q, entry.name) * 1.5, score(q, entry.genericName), score(q, String(entry.keywords ?? "")) * 0.8, score(q, entry.comment) * 0.4);
+        const s = Math.max(score(q, entry.name) * 1.5, score(q, entry.genericName), score(q, String(entry.keywords ?? ""), true) * 0.8, score(q, entry.comment, true) * 0.4);
         if (s > 0)
             scored.push({
                 entry,

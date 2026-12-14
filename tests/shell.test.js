@@ -49,6 +49,12 @@ test("rank prefers name prefixes", () => {
     assert.strictEqual(fuzzy.rank("brow", apps, 10, {}).length, 2);
 });
 
+test("rank ignores scattered letters in keywords and comments", () => {
+    const noisy = [{ id: "v", name: "Volume Control", genericName: "", keywords: "pulseaudio fader mixer recording", comment: "Adjust the volume level of inputs and recordings" }];
+    assert.strictEqual(fuzzy.rank("fire", noisy.concat(apps), 10, {}).length, 1);
+    assert.strictEqual(fuzzy.rank("mixer", noisy, 10, {}).length, 1);
+});
+
 test("rank boosts often used apps", () => {
     const top = fuzzy.rank("f", apps, 10, { c: 20 })[0];
     assert.strictEqual(top.name, "Foot");
