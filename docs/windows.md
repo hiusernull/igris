@@ -215,7 +215,7 @@ Sol menü Windows sırasındadır; Display, Sound, Notifications, Power, Storage
 | Dosya gezgini Windows Gezgini'ne benzesin | Kısmi | P2 | pcmanfm-qt için Fluent QSS: araç çubuğu, yol çubuğu, yan bölme, sekmeler, başlıklar, durum çubuğu; komut çubuğu ve ayrıntı bölmesi yok |
 | Terminal (foot) Windows Terminal hissi | Kısmi | P2 | Renkler şemadan, sekme yok |
 | İmleç seti | Yok | P2 | Kendi imleçlerimiz |
-| Sistem sesleri | Yok | P2 | Kendi seslerimiz, isteğe bağlı |
+| Sistem sesleri | Kısmi | P3 | Bildirim sesi (freedesktop ses teması, `pw-play`), Bildirimler ayarından kapatılabilir; kendi ses setimiz yok |
 
 ### 4.9 Kişiselleştirme
 

@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
+import qs.theme
 import qs.services
 
 Singleton {
@@ -76,8 +77,11 @@ Singleton {
             if (!notification.transient && Panels.open !== "dashboard")
                 root.unread++;
             notification.closed.connect(() => root.hide(notification));
-            if (!Settings.dnd || notification.urgency === NotificationUrgency.Critical)
+            if (!Settings.dnd || notification.urgency === NotificationUrgency.Critical) {
                 root.popups = [notification, ...root.popups].slice(0, 4);
+                if (Settings.sounds && Theme.fluent && !notification.hints["suppress-sound"])
+                    Quickshell.execDetached(["pw-play", "/usr/share/sounds/freedesktop/stereo/" + (notification.urgency === NotificationUrgency.Critical ? "dialog-warning.oga" : "message-new-instant.oga")]);
+            }
             const all = server.trackedNotifications.values;
             if (all.length > 50)
                 all[0].dismiss();

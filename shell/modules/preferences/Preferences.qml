@@ -1273,6 +1273,19 @@ Overlay {
                             Entry {
                                 width: parent.width
                                 card: true
+                                icon: "volume_up"
+                                title: "Allow notifications to play sounds"
+                                interactive: false
+
+                                Switch {
+                                    checked: Settings.sounds
+                                    onToggled: value => Settings.sounds = value
+                                }
+                            }
+
+                            Entry {
+                                width: parent.width
+                                card: true
                                 icon: "timer"
                                 title: "Popup time"
                                 interactive: false
