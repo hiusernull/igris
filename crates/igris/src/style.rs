@@ -4,6 +4,7 @@ pub enum Style {
     Macos,
     Gnome,
     Kde,
+    Xp,
 }
 
 impl Style {
@@ -13,6 +14,7 @@ impl Style {
             "macos" | "mac" => Some(Self::Macos),
             "gnome" => Some(Self::Gnome),
             "kde" | "plasma" => Some(Self::Kde),
+            "xp" | "windowsxp" | "luna" => Some(Self::Xp),
             _ => None,
         }
     }
@@ -23,6 +25,7 @@ impl Style {
             Self::Macos => "macos",
             Self::Gnome => "gnome",
             Self::Kde => "kde",
+            Self::Xp => "xp",
         }
     }
 
@@ -32,6 +35,7 @@ impl Style {
             Self::Macos => 12,
             Self::Gnome => 12,
             Self::Kde => 6,
+            Self::Xp => 8,
         }
     }
 
@@ -41,6 +45,7 @@ impl Style {
             Self::Macos => 6,
             Self::Gnome => 8,
             Self::Kde => 3,
+            Self::Xp => 3,
         }
     }
 
@@ -50,6 +55,7 @@ impl Style {
             Self::Macos => 10,
             Self::Gnome => 8,
             Self::Kde => 4,
+            Self::Xp => 4,
         }
     }
 
@@ -57,7 +63,7 @@ impl Style {
         match self {
             Self::Windows | Self::Macos => "Inter",
             Self::Gnome => "Adwaita Sans",
-            Self::Kde => "Noto Sans",
+            Self::Kde | Self::Xp => "Noto Sans",
         }
     }
 
@@ -65,7 +71,7 @@ impl Style {
         match self {
             Self::Macos => "close,minimize,maximize:",
             Self::Gnome => "appmenu:close",
-            Self::Windows | Self::Kde => "appmenu:minimize,maximize,close",
+            Self::Windows | Self::Kde | Self::Xp => "appmenu:minimize,maximize,close",
         }
     }
 
@@ -75,6 +81,7 @@ impl Style {
             Self::Macos => 34,
             Self::Gnome => 24,
             Self::Kde => 16,
+            Self::Xp => 8,
         }
     }
 }
@@ -83,7 +90,13 @@ impl Style {
 mod tests {
     use super::*;
 
-    const ALL: [Style; 4] = [Style::Windows, Style::Macos, Style::Gnome, Style::Kde];
+    const ALL: [Style; 5] = [
+        Style::Windows,
+        Style::Macos,
+        Style::Gnome,
+        Style::Kde,
+        Style::Xp,
+    ];
 
     #[test]
     fn names_round_trip_and_corners_are_never_square() {
@@ -92,6 +105,9 @@ mod tests {
             assert!(style.radius() >= 6 && style.control() >= 3);
         }
         assert_eq!(Style::parse("Mac"), Some(Style::Macos));
+        assert_eq!(Style::parse("windowsxp"), Some(Style::Xp));
+        assert_eq!(Style::parse("luna"), Some(Style::Xp));
+        assert_eq!(Style::parse("win"), Some(Style::Windows));
         assert_eq!(Style::parse("beos"), None);
     }
 }

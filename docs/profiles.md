@@ -13,7 +13,7 @@ This document distinguishes project goals from released behavior. A feature list
 | GNOME | Top bar and shared grid | Overview-first navigation and coherent Adwaita surfaces | Planned refinement |
 | KDE Plasma | Panel and Kickoff | Configurable Plasma workspace with Breeze controls and KRunner | Planned refinement |
 | Hyprland-inspired | No profile | Keyboard-first tiling and a restrained, wallpaper-aware bar on Sway | Planned |
-| Windows XP | No profile | Luna desktop, two-column Start and period-specific controls | Planned |
+| Windows XP | No profile | Luna desktop, two-column Start and period-specific controls | Desktop team |
 | Windows 2000 | No profile | Compact classic desktop, cascading menus and beveled controls | Planned |
 | Terminal | Foot configuration only | Direct terminal session without the graphical shell | Planned |
 

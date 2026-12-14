@@ -7,6 +7,7 @@ import QtQuick
 import Quickshell
 import qs.theme
 import qs.modules.bar
+import qs.modules.luna
 import qs.modules.desktop
 import qs.modules.polkit
 import qs.modules.keys
@@ -62,6 +63,12 @@ ShellRoot {
         Dock {}
     }
 
+    Variants {
+        model: Theme.layout === "luna" ? Quickshell.screens : []
+
+        LunaBar {}
+    }
+
     Popups {}
     Osd {}
     Launcher {}
@@ -73,7 +80,13 @@ ShellRoot {
     TaskView {}
     Switcher {}
     Picker {}
-    Session {}
+    Session {
+        when: Theme.layout !== "luna"
+    }
+
+    LunaStart {}
+    LunaGroup {}
+    LunaOff {}
     Wifi {}
     Devices {}
     Mixer {}

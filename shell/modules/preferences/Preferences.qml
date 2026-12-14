@@ -688,6 +688,84 @@ Overlay {
                                         }
                                     }
                                 }
+
+                                Preview {
+                                    title: "Windows XP"
+                                    detail: "Luna taskbar, Start and labeled tasks"
+                                    chosen: Theme.style === "xp"
+                                    onPicked: Quickshell.execDetached(["igris", "style", "xp"])
+
+                                    Rectangle {
+                                        anchors.bottom: parent.bottom
+                                        width: parent.width
+                                        height: 16
+                                        gradient: Gradient {
+                                            GradientStop { position: 0; color: "#3f92f3" }
+                                            GradientStop { position: 1; color: "#0a4eae" }
+                                        }
+
+                                        Rectangle {
+                                            x: 3
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 28
+                                            height: 11
+                                            radius: 5
+                                            color: "#3e9e2e"
+                                        }
+
+                                        Row {
+                                            x: 36
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            spacing: 3
+
+                                            Repeater {
+                                                model: 3
+
+                                                Rectangle {
+                                                    width: 28
+                                                    height: 10
+                                                    radius: 2
+                                                    color: index === 0 ? "#163f86" : "#2f74d0"
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        x: 4
+                                        anchors.bottom: parent.bottom
+                                        anchors.bottomMargin: 20
+                                        width: 108
+                                        height: 78
+                                        color: "#0831d9"
+
+                                        Rectangle {
+                                            anchors.left: parent.left
+                                            anchors.right: parent.right
+                                            anchors.top: parent.top
+                                            height: 16
+                                            color: "#1668d4"
+                                        }
+
+                                        Rectangle {
+                                            anchors.left: parent.left
+                                            anchors.bottom: parent.bottom
+                                            anchors.margins: 3
+                                            anchors.topMargin: 18
+                                            width: parent.width * 0.5
+                                            color: "#ffffff"
+                                        }
+
+                                        Rectangle {
+                                            anchors.right: parent.right
+                                            anchors.bottom: parent.bottom
+                                            anchors.margins: 3
+                                            anchors.topMargin: 18
+                                            width: parent.width * 0.42
+                                            color: "#d3e5fa"
+                                        }
+                                    }
+                                }
                             }
 
                             Entry {

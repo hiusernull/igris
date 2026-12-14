@@ -1,0 +1,3 @@
+bindsym --release Super_L exec $qs panel toggle start
+bindsym Ctrl+Escape exec $qs panel toggle start
+bindsym $mod+e exec xdg-open $HOME

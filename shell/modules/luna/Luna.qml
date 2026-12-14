@@ -1,0 +1,52 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import qs.theme
+
+QtObject {
+    id: root
+
+    readonly property string face: "Noto Sans"
+    readonly property int text: Math.max(11, Math.round(11 * Theme.font.zoom))
+    readonly property color blueTop: "#3f92f3"
+    readonly property color blue: "#1668d4"
+    readonly property color blueBottom: "#0a4eae"
+    readonly property color blueEdge: "#0831d9"
+    readonly property color ink: "#0a246a"
+    readonly property color paper: "#ffffff"
+    readonly property color pane: "#d3e5fa"
+    readonly property color highlight: "#316ac5"
+    readonly property color greenTop: "#8bdc62"
+    readonly property color green: "#3e9e2e"
+    readonly property color greenBottom: "#2a7a1e"
+    readonly property color greenEdge: "#1c5c12"
+    readonly property color task: "#2f74d0"
+    readonly property color taskHot: "#4c97ea"
+    readonly property color taskDown: "#163f86"
+    readonly property color well: "#082f6b"
+    property string intent: "turnoff"
+    property string key: ""
+    property string title: ""
+
+    function tasks() {
+        const order = [];
+        const byKey = {};
+        for (const top of ToplevelManager.toplevels.values) {
+            const entry = DesktopEntries.heuristicLookup(top.appId);
+            const id = entry && entry.id ? entry.id : (top.appId || top.title || "window");
+            if (!byKey[id]) {
+                byKey[id] = {
+                    key: id,
+                    entry,
+                    name: entry && entry.name ? entry.name : (top.appId || "Window"),
+                    windows: []
+                };
+                order.push(byKey[id]);
+            }
+            byKey[id].windows.push(top);
+        }
+        return order;
+    }
+}

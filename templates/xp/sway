@@ -1,0 +1,5 @@
+client.focused          #0054e3 #0a246a #ffffff #3c8cff #0054e3
+client.focused_inactive #3a6ea5 #24508a #ffffff #7aa2d4 #3a6ea5
+client.focused_tab_title #0a246a #0a246a #ffffff
+client.unfocused        #8eacc8 #d6e4f5 #0a246a #8eacc8 #8eacc8
+client.urgent           #c00000 #c00000 #ffffff #c00000 #c00000
