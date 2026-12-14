@@ -13,6 +13,16 @@ Row {
     readonly property var items: Windows.items
     property var peek: null
     property real peekAt: 0
+    property int dragged: -1
+    property int over: -1
+
+    function move(item, to) {
+        if (!item.entry)
+            return;
+        const list = Array.from(Settings.taskbar).filter(id => id !== item.entry.id);
+        list.splice(Math.max(0, Math.min(list.length, to)), 0, item.entry.id);
+        Settings.taskbar = list;
+    }
 
     spacing: 2
 
@@ -42,6 +52,7 @@ Row {
             id: task
 
             required property var modelData
+            required property int index
             readonly property var list: Windows.group(modelData)
             readonly property bool active: list.some(t => t.activated)
             readonly property bool calling: Windows.calling(modelData)
@@ -51,6 +62,9 @@ Row {
             width: 44
             height: 40
             radius: Theme.size.control
+            opacity: root.dragged === index ? 0.4 : 1
+            border.width: root.dragged >= 0 && root.over === index && root.dragged !== index ? 2 : 0
+            border.color: Theme.c.primary
             color: calling ? Theme.alpha("#f7630c", blink ? 0.45 : 0.25) : area.pressed ? Theme.alpha(Theme.c.onSurface, 0.05) : active || area.containsMouse ? Theme.alpha(Theme.c.onSurface, active && area.containsMouse ? 0.12 : 0.08) : "transparent"
 
             Behavior on color {
@@ -117,6 +131,28 @@ Row {
                 anchors.fill: parent
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+                preventStealing: root.dragged >= 0
+
+                property real origin: 0
+
+                onPressed: mouse => origin = mouse.x
+                onPositionChanged: mouse => {
+                    if (!pressed || !(mouse.buttons & Qt.LeftButton) || !task.modelData.pinned)
+                        return;
+                    if (root.dragged < 0 && Math.abs(mouse.x - origin) > 10) {
+                        root.dragged = task.index;
+                        root.peek = null;
+                        show.stop();
+                    }
+                    if (root.dragged >= 0)
+                        root.over = Math.max(0, Math.min(root.items.length - 1, Math.floor(mapToItem(root, mouse.x, 0).x / (task.width + root.spacing))));
+                }
+                onReleased: {
+                    if (root.dragged >= 0 && root.over >= 0 && root.over !== root.dragged)
+                        root.move(task.modelData, root.over);
+                    root.over = -1;
+                    Qt.callLater(() => root.dragged = -1);
+                }
                 onEntered: {
                     hide.stop();
                     if (task.list.length === 0)
@@ -133,6 +169,8 @@ Row {
                     hide.restart();
                 }
                 onClicked: mouse => {
+                    if (root.dragged >= 0)
+                        return;
                     root.peek = null;
                     show.stop();
                     if (mouse.button === Qt.RightButton) {
