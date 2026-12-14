@@ -15,10 +15,10 @@ Item {
     Button {
         id: arrow
 
-        visible: Theme.fluent && root.back !== ""
+        visible: (Theme.fluent || Theme.mac) && root.back !== ""
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        icon: "arrow_back"
+        icon: Theme.mac ? "chevron_left" : "arrow_back"
         onClicked: Panels.toggle(root.back)
     }
 

@@ -30,8 +30,8 @@ Overlay {
 
             anchors.right: parent.right
             anchors.bottom: Theme.bottom ? parent.bottom : undefined
-            width: 420
-            height: Math.min(parent.height, column.implicitHeight + Theme.size.pad * 2)
+            width: Theme.mac ? Math.min(376, parent.width) : 420
+            height: Math.min(parent.height - (Theme.mac ? 84 : 0), column.implicitHeight + Theme.size.pad * 2)
             focus: true
 
             PwObjectTracker {
@@ -60,6 +60,7 @@ Overlay {
                         Button {
                             anchors.verticalCenter: parent.verticalCenter
                             icon: Audio.icon
+                            visible: !Theme.mac || Audio.ready
                             active: !Audio.muted
                             onClicked: Audio.toggleMute()
                         }
@@ -68,11 +69,13 @@ Overlay {
                     Slider {
                         width: parent.width
                         icon: Audio.icon
+                        visible: !Theme.mac || Audio.ready
                         value: Audio.muted ? 0 : Audio.volume
                         onMoved: v => Audio.setVolume(v)
                     }
 
                     Label {
+                        visible: !Theme.mac || panel.outputs.length > 0
                         text: "Output"
                         topPadding: 10
                         leftPadding: 6
@@ -96,7 +99,7 @@ Overlay {
                     }
 
                     Label {
-                        text: "Input"
+                        text: Theme.mac && !panel.inputs.length ? "No input devices" : "Input"
                         topPadding: 10
                         leftPadding: 6
                         color: Theme.c.primary
@@ -160,6 +163,12 @@ Overlay {
                                 }
                             }
                         }
+                    }
+
+                    Button {
+                        visible: Theme.mac
+                        text: "Sound Settings…"
+                        onClicked: Panels.settings("sound")
                     }
                 }
             }

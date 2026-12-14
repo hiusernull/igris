@@ -28,13 +28,13 @@ Island {
     }
 
     implicitHeight: body.implicitHeight + Theme.size.pad * 2 + lift
-    color: critical ? Theme.c.errorContainer : Theme.fluent ? (popup ? Theme.acrylic : Theme.alpha(Theme.c.onSurface, 0.04)) : popup ? Theme.c.surfaceContainer : Theme.c.surfaceContainerHigh
-    radius: Theme.fluent ? Theme.size.overlay : Theme.size.radius
-    border.width: Theme.fluent ? 1 : 0
+    color: critical ? Theme.c.errorContainer : Theme.mac ? (popup ? Theme.macSurface : Theme.macCard) : Theme.fluent ? (popup ? Theme.acrylic : Theme.alpha(Theme.c.onSurface, 0.04)) : popup ? Theme.c.surfaceContainer : Theme.c.surfaceContainerHigh
+    radius: Theme.mac ? 17 : Theme.fluent ? Theme.size.overlay : Theme.size.radius
+    border.width: Theme.fluent || Theme.mac ? 1 : 0
     border.color: Theme.stroke
 
     Shade {
-        visible: Theme.fluent && root.popup
+        visible: (Theme.fluent || Theme.mac) && root.popup
         radius: root.radius
         depth: 10
     }

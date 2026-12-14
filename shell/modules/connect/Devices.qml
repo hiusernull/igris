@@ -46,8 +46,8 @@ Overlay {
 
             anchors.right: parent.right
             anchors.bottom: Theme.bottom ? parent.bottom : undefined
-            width: 400
-            height: Math.min(parent.height, column.implicitHeight + Theme.size.pad * 2)
+            width: Theme.mac ? Math.min(376, parent.width) : 400
+            height: Math.min(parent.height - (Theme.mac ? 84 : 0), column.implicitHeight + Theme.size.pad * 2)
             focus: true
             Component.onDestruction: if (adapter?.discovering)
                 adapter.discovering = false
@@ -94,7 +94,7 @@ Overlay {
 
                 ListView {
                     width: parent.width
-                    height: Math.min(contentHeight, 420)
+                    height: Math.min(contentHeight, Theme.mac ? Math.max(56, Math.min(panel.parent.height - 208, 420)) : 420)
                     visible: panel.on
                     clip: true
                     spacing: 2
@@ -138,6 +138,12 @@ Overlay {
                     padding: 6
                     text: "No devices. Press search to scan."
                     color: Theme.c.onSurfaceVariant
+                }
+
+                Button {
+                    visible: Theme.mac
+                    text: "Bluetooth Settings…"
+                    onClicked: Panels.settings("bluetooth")
                 }
             }
         }
