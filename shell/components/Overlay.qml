@@ -16,6 +16,7 @@ Scope {
     readonly property bool open: Panels.open === name && when
     property bool loaded: false
 
+    Component.onCompleted: if (open) loaded = true
     onOpenChanged: {
         if (open) {
             unload.stop();

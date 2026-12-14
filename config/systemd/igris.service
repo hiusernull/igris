@@ -5,6 +5,7 @@ After=graphical-session.target
 
 [Service]
 Environment=QT_QPA_PLATFORMTHEME=
+Environment=MALLOC_CONF=narenas:2,background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0
 Type=simple
 ExecStart=/bin/sh -c 'PATH="$HOME/.local/bin:$PATH" exec /usr/bin/qs -c igris'
 Restart=on-failure

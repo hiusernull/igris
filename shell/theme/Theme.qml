@@ -91,6 +91,7 @@ Singleton {
     readonly property QtObject font: QtObject {
         readonly property string sans: ({
                 "2000": "Liberation Sans",
+                windows: "Inter Variable",
                 gnome: "Adwaita Sans",
                 kde: "Noto Sans",
                 xp: "Liberation Sans"

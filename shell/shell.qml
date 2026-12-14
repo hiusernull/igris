@@ -31,13 +31,13 @@ import qs.modules.macos as MacOS
 import qs.services
 
 ShellRoot {
-    readonly property var eager: [Shot, Settings, Record]
+    readonly property var eager: [Shot, Settings, Record, Panels]
 
     settings.watchFiles: false
 
     LazyLoader {
-        active: Theme.classic
-        ClassicShell {}
+        active: source !== ""
+        source: Theme.classic ? "modules/classic/ClassicShell.qml" : ""
     }
 
     Variants {
@@ -46,91 +46,84 @@ ShellRoot {
         Bar {}
     }
 
-    Variants {
-        model: Theme.layout === "dock" ? Quickshell.screens : []
-
-        MenuBar {}
-    }
-
-    Variants {
-        model: Theme.layout === "gnome" ? Quickshell.screens : []
-
-        TopBar {}
-    }
-
-    Variants {
-        model: Theme.layout === "panel" ? Quickshell.screens : []
-
-        Panel {}
-    }
-
-    Variants {
-        model: Theme.layout === "dock" ? Quickshell.screens : []
-
-        Dock {}
+    LazyLoader {
+        active: source !== ""
+        source: ["dock", "gnome", "panel"].includes(Theme.layout) ? "modules/bar/AlternateBars.qml" : ""
     }
 
     LazyLoader {
-        active: Theme.style === "macos"
-        MacOS.Surfaces {}
+        active: source !== ""
+        source: Theme.mac ? "modules/macos/Surfaces.qml" : ""
     }
 
     LazyLoader {
-        active: Theme.layout === "luna"
-
-        LunaProfile {}
+        active: source !== ""
+        source: Theme.layout === "luna" ? "modules/luna/LunaProfile.qml" : ""
     }
 
     LazyLoader {
         active: Theme.fluent
 
         Scope {
-            Launcher {}
-            Quick {}
-            Widgets {}
-            Links {}
-            Project {}
-            Run {}
-            WindowMenu {}
-            TrayMenu {}
             Assist {}
             Desktop {}
             Frames {}
-            Picker {}
         }
     }
 
-    Popups {}
-    Osd {}
-    Grid {}
-    Kickoff {}
-    Dashboard {}
-    Snap {}
-    TaskView {}
-    Switcher {}
-    Wallpaper.Picker {}
-    Session {
-        when: !Theme.classic && Theme.layout !== "luna"
+    component Surface: LazyLoader {
+        required property string panel
+        required property string file
+        property bool available: true
+        readonly property bool requested: available && Panels.open === panel
+
+        source: requested || linger.running ? "modules/" + file + ".qml" : ""
+        active: source !== ""
+        onRequestedChanged: {
+            if (requested)
+                linger.stop();
+            else
+                linger.restart();
+        }
+
+        readonly property Timer linger: Timer {
+            interval: Theme.anim.slow + 30
+        }
     }
 
-    Connect.Wifi {}
-    Connect.Devices {}
-    Connect.Mixer {}
+    Surface { panel: "launcher"; file: "launcher/Launcher"; available: Theme.fluent }
+    Surface { panel: "launcher"; file: "launcher/Kickoff"; available: Theme.style === "kde" }
+    Surface { panel: Theme.mac ? "apps" : "launcher"; file: "launcher/Grid"; available: Theme.mac || Theme.style === "gnome" }
+    Surface { panel: "dashboard"; file: Theme.fluent ? "dashboard/Quick" : "dashboard/Dashboard"; available: !Theme.mac }
+    Surface { panel: "weather"; file: Theme.fluent ? "flyouts/Widgets" : "flyouts/Forecast" }
+    Surface { panel: "winx"; file: "flyouts/Links"; available: Theme.fluent }
+    Surface { panel: "project"; file: "flyouts/Project"; available: Theme.fluent }
+    Surface { panel: "run"; file: "flyouts/Run"; available: Theme.fluent }
+    Surface { panel: "winmenu"; file: "flyouts/WindowMenu"; available: Theme.fluent }
+    Surface { panel: "traymenu"; file: "flyouts/TrayMenu"; available: Theme.fluent }
+    Surface { panel: "emoji"; file: "flyouts/Picker"; available: Theme.fluent }
+    Surface { panel: "session"; file: "session/Session"; available: !Theme.classic && Theme.layout !== "luna" }
+    Surface { panel: "keys"; file: "keys/Keys"; available: Theme.layout !== "luna" }
+    Surface { panel: Theme.classic ? "properties" : "preferences"; file: "preferences/Preferences"; available: !Theme.mac }
+    Surface { panel: "snap"; file: "snap/Snap" }
+    Surface { panel: "taskview"; file: "taskview/TaskView" }
+    Surface { panel: "switcher"; file: "taskview/Switcher" }
+    Surface { panel: "walls"; file: "wallpaper/Picker" }
+    Surface { panel: "wifi"; file: "connect/Wifi" }
+    Surface { panel: "bluetooth"; file: "connect/Devices" }
+    Surface { panel: "audio"; file: "connect/Mixer" }
+    Surface { panel: "clipboard"; file: "clipboard/Clipboard" }
+    Surface { panel: "capture"; file: "capture/Capture" }
+    Surface { panel: "battery"; file: "flyouts/Battery" }
+    Surface { panel: "center"; file: "flyouts/Center" }
+    Surface { panel: "layouts"; file: "flyouts/Layouts" }
+    Surface { panel: "tray"; file: "flyouts/Overflow" }
+    Surface { panel: "jump"; file: "flyouts/Jump" }
+    Surface { panel: "taskmgr"; file: "taskmgr/TaskManager" }
+
+    Popups {}
+    Osd {}
     Polkit {}
-    Keys { when: Theme.layout !== "luna" }
-    Preferences { when: Theme.style !== "macos" }
-    Clipboard {}
-    Capture {}
-    Battery {}
-    Center {}
-    Layouts {}
-    Sidebar {}
-    Forecast {}
-    Overflow {}
-    Jump {}
-
-    TaskManager {}
-
     System {
         kind: "cpu"
     }
