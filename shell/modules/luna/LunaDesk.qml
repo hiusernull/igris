@@ -1,8 +1,9 @@
 import QtQuick
-import Quickshell
+import QtCore as Core
 import Quickshell.Io
+import Qt.labs.folderlistmodel
+import Quickshell
 import Quickshell.Wayland
-import Quickshell.Widgets
 import qs.theme
 import qs.services
 
@@ -10,195 +11,237 @@ Variants {
     model: Theme.layout === "luna" ? Quickshell.screens : []
 
     PanelWindow {
-        id: desk
+        id: root
 
         required property ShellScreen modelData
+        readonly property url folder: Core.StandardPaths.writableLocation(Core.StandardPaths.DesktopLocation)
+        readonly property int cell: [56, 68, 92][Settings.desktopIconSize] ?? 68
         property int picked: -1
-        property bool menu: false
+        property point spot: Qt.point(-1, -1)
         property string problem: ""
-        readonly property var icons: [
-            { name: "My Documents", icon: "folder-documents", place: "documents" },
-            { name: "My Computer", icon: "computer", place: "computer" },
-            { name: "Recycle Bin", icon: "user-trash", place: "trash" }
+        readonly property var fixed: [
+            { name: "My Documents", icon: "folder-documents", path: Luna.place("documents"), reveal: true },
+            { name: "My Computer", icon: "computer", path: "/" },
+            { name: "My Network Places", icon: "network-workgroup", page: "lunanet" },
+            { name: "Recycle Bin", icon: "user-trash", path: "trash:///" }
         ]
 
-        function open(place) {
-            let path = "";
-            if (place === "trash")
-                path = "trash:///";
-            else if (place === "computer")
-                path = "/";
-            else
-                path = (Places.find(place) || {}).path || "";
-            if (!path) {
-                problem = "That folder is not available";
+        function openItem(item) {
+            problem = "";
+            if (item.page) {
+                Panels.toggle(item.page);
                 return;
             }
-            problem = "";
-            opener.command = ["xdg-open", path];
+            opener.command = item.reveal ? ["igris", "reveal", item.path] : ["xdg-open", item.path];
             opener.running = true;
         }
-
-        screen: modelData
-        anchors.top: true
-        anchors.bottom: true
-        anchors.left: true
-        implicitWidth: 150
-        exclusionMode: ExclusionMode.Ignore
-        color: "transparent"
-        WlrLayershell.namespace: "igris-lunadesk"
-        WlrLayershell.layer: WlrLayer.Bottom
 
         Process {
             id: opener
 
             onExited: code => {
                 if (code !== 0)
-                    desk.problem = "Could not open that folder";
+                    root.problem = "Could not open this item.";
             }
         }
 
-        Column {
-            x: 8
-            y: 8
-            spacing: 6
+        screen: modelData
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+        exclusionMode: ExclusionMode.Ignore
+        color: "transparent"
+        WlrLayershell.namespace: "igris-desktop"
+        WlrLayershell.layer: WlrLayer.Bottom
 
-            Repeater {
-                model: desk.icons
+        Connections {
+            target: Panels
 
-                Item {
-                    id: icon
-
-                    required property var modelData
-                    required property int index
-                    width: 132
-                    height: 78
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 2
-                        color: desk.picked === icon.index ? "#0a246a" : "transparent"
-                        opacity: 0.55
-                    }
-
-                    IconImage {
-                        id: glyph
-
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: 4
-                        implicitSize: 36
-                        source: Quickshell.iconPath(icon.modelData.icon, "folder")
-                    }
-
-                    Text {
-                        id: label
-
-                        anchors.top: glyph.bottom
-                        anchors.topMargin: 4
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        text: icon.modelData.name
-                        color: "#ffffff"
-                        style: Text.Outline
-                        styleColor: "#001a44"
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.Wrap
-                        font.family: Luna.face
-                        font.pixelSize: Luna.text
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        onClicked: mouse => {
-                            desk.picked = icon.index;
-                            desk.menu = mouse.button === Qt.RightButton;
-                            desk.problem = "";
-                        }
-                        onDoubleClicked: {
-                            desk.menu = false;
-                            desk.open(icon.modelData.place);
-                        }
-                    }
-                }
+            function onOpenChanged() {
+                root.spot = Qt.point(-1, -1);
             }
+        }
 
-            Rectangle {
-                visible: desk.menu
-                width: 132
-                height: 52
-                color: "#ece9d8"
-                border.width: 1
-                border.color: Luna.blueEdge
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: mouse => {
+                root.picked = -1;
+                root.problem = "";
+                root.spot = mouse.button === Qt.RightButton ? Qt.point(mouse.x, mouse.y) : Qt.point(-1, -1);
+            }
+        }
+
+        Text {
+            anchors.centerIn: parent
+            visible: root.problem.length > 0
+            text: root.problem
+            color: "white"
+            style: Text.Raised
+            styleColor: "black"
+            font.family: Luna.face
+            font.pixelSize: Luna.text
+        }
+
+        FolderListModel {
+            id: files
+
+            folder: root.folder
+            showDirsFirst: true
+            showHidden: false
+            sortField: FolderListModel.Name
+        }
+
+        GridView {
+            id: icons
+
+            x: 6
+            y: 5
+            width: root.width - 12
+            height: root.height - Theme.size.bar - 20
+            flow: GridView.FlowTopToBottom
+            interactive: true
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            cellWidth: root.cell + 10
+            cellHeight: root.cell + 12
+            model: Settings.desktopIcons ? root.fixed.length + (files.folder.toString() === root.folder.toString() ? files.count : 0) : 0
+
+            delegate: Item {
+                id: tile
+
+                required property int index
+                readonly property bool own: index < root.fixed.length
+                readonly property int at: index - root.fixed.length
+                readonly property string name: own ? root.fixed[index].name : files.get(at, "fileName")
+                readonly property string path: own ? (root.fixed[index].path ?? "") : files.get(at, "filePath")
+                readonly property bool dir: own || files.get(at, "fileIsDir")
+                readonly property bool selected: root.picked === index
+
+                width: icons.cellWidth
+                height: icons.cellHeight
 
                 Column {
-                    anchors.fill: parent
+                    anchors.centerIn: parent
+                    width: parent.width - 8
+                    spacing: 4
 
-                    Rectangle {
-                        width: parent.width
-                        height: 26
-                        color: openArea.containsMouse ? Luna.highlight : "transparent"
-
-                        Text {
-                            anchors.left: parent.left
-                            anchors.leftMargin: 8
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: "Open"
-                            color: openArea.containsMouse ? "#ffffff" : Luna.ink
-                            font.family: Luna.face
-                            font.pixelSize: Luna.text
-                        }
-
-                        MouseArea {
-                            id: openArea
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: {
-                                desk.menu = false;
-                                if (desk.picked >= 0)
-                                    desk.open(desk.icons[desk.picked].place);
-                            }
-                        }
+                    LunaIcon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        size: Math.round(root.cell * 0.48)
+                        name: tile.own ? root.fixed[tile.index].icon : tile.dir ? "folder" : "text-x-generic"
                     }
 
                     Rectangle {
-                        width: parent.width
-                        height: 26
-                        color: propArea.containsMouse ? Luna.highlight : "transparent"
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: Math.min(parent.width, label.implicitWidth + 8)
+                        height: label.implicitHeight + 4
+                        color: tile.selected ? Luna.highlight : "transparent"
+                        border.width: tile.selected ? 1 : 0
+                        border.color: Qt.rgba(1, 1, 1, 0.5)
 
                         Text {
-                            anchors.left: parent.left
-                            anchors.leftMargin: 8
+                            id: label
+
+                            anchors.centerIn: parent
+                            width: Math.min(parent.parent.width - 6, implicitWidth)
+                            horizontalAlignment: Text.AlignHCenter
+                            text: tile.name
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                            color: "#ffffff"
+                            font.family: Theme.font.sans
+                            font.pixelSize: Math.round(11 * Theme.font.zoom)
+                            style: tile.selected ? Text.Normal : Text.Raised
+                            styleColor: Qt.rgba(0, 0, 0, 0.85)
+                        }
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: mouse => {
+                        root.picked = tile.index;
+                        root.spot = mouse.button === Qt.RightButton ? mapToItem(root.contentItem, mouse.x, mouse.y) : Qt.point(-1, -1);
+                    }
+                    onDoubleClicked: mouse => {
+                        if (mouse.button !== Qt.LeftButton)
+                            return;
+                        if (tile.own)
+                            root.openItem(root.fixed[tile.index]);
+                        else
+                            root.openItem({ path: tile.path });
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            visible: root.spot.x >= 0
+            z: 2
+            x: Math.min(root.width - width - 4, Math.max(4, root.spot.x))
+            y: Math.min(root.height - height - Theme.size.bar - 4, Math.max(4, root.spot.y))
+            width: 176
+            height: deskMenuCol.implicitHeight + 8
+            color: "#ffffff"
+            border.width: 1
+            border.color: "#716f64"
+
+            Column {
+                id: deskMenuCol
+
+                x: 3
+                y: 4
+                width: parent.width - 6
+                spacing: 1
+
+                Repeater {
+                    model: (root.picked >= 0 ? [
+                        { label: "Open", run: () => root.openItem(root.fixed[root.picked] ?? { path: files.get(root.picked - root.fixed.length, "filePath") }) }
+                    ] : []).concat([
+                        { label: "Open Desktop Folder", run: () => root.openItem({ path: Luna.path(Core.StandardPaths.DesktopLocation), reveal: true }) },
+                        { label: "Open Terminal", run: () => Quickshell.execDetached(["igris", "open", "foot"]) },
+                        { label: Settings.desktopIcons ? "Hide Desktop Icons" : "Show Desktop Icons", run: () => Settings.desktopIcons = !Settings.desktopIcons },
+                        { label: "Control Panel", run: () => Panels.toggle("lunapanel") },
+                        { label: "Properties", run: () => Panels.toggle("lunadisplay") }
+                    ])
+
+                    Rectangle {
+                        id: dmRow
+
+                        required property var modelData
+
+                        width: parent.width
+                        height: 24
+                        color: dmHit.containsMouse ? Luna.highlight : "transparent"
+
+                        Text {
+                            x: 10
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "Properties"
-                            color: propArea.containsMouse ? "#ffffff" : Luna.ink
-                            font.family: Luna.face
-                            font.pixelSize: Luna.text
+                            text: dmRow.modelData.label
+                            color: dmHit.containsMouse ? "white" : "black"
+                            font.family: Theme.font.sans
+                            font.pixelSize: Math.round(12 * Theme.font.zoom)
                         }
 
                         MouseArea {
-                            id: propArea
+                            id: dmHit
 
                             anchors.fill: parent
                             hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                desk.menu = false;
-                                Panels.open = "lunadisplay";
+                                root.spot = Qt.point(-1, -1);
+                                dmRow.modelData.run();
                             }
                         }
                     }
                 }
-            }
-
-            Text {
-                width: 132
-                visible: desk.problem !== ""
-                text: desk.problem
-                color: "#ffffff"
-                wrapMode: Text.Wrap
-                font.family: Luna.face
-                font.pixelSize: Luna.text
             }
         }
     }

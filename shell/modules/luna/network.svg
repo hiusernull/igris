@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+ <defs>
+  <radialGradient id="ocean" cx=".32" cy=".27" r=".8"><stop stop-color="#b6f8ff"/><stop offset=".6" stop-color="#208eda"/><stop offset="1" stop-color="#0e4196"/></radialGradient>
+ </defs>
+ <circle cx="21" cy="14" r="13" fill="url(#ocean)" stroke="#1b5c94"/>
+ <path fill="#86bd35" stroke="#318458" stroke-width=".6" d="M11 7Q14 2 21 2L19 5L21 8L18 12L15 11L14 15L11 12ZM16 15L23 17L21 21L18 24L16 19ZM25 4L29 5L33 12L29 13L28 19L25 17L24 12L22 9L25 7Z"/>
+ <g stroke="#525d77" stroke-linejoin="round">
+  <path fill="#bac3dc" d="M1 15L12 13L17 15V28L5 31L1 28Z"/>
+  <path fill="#eeeef4" d="M5 17L17 15V28L5 31Z"/>
+  <path fill="#2069c8" d="M7 19L15 17V25L7 27Z"/>
+  <path fill="#8295b4" d="M3 31L16 28L19 31L6 34Z"/>
+ </g>
+ <path stroke="#eee" stroke-width="2" fill="none" d="M21 31H31V20"/>
+</svg>

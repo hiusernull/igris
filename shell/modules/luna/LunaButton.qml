@@ -4,23 +4,39 @@ Rectangle {
     id: root
 
     property string label: ""
-    property bool enabled: true
     signal clicked
 
     implicitWidth: Math.max(78, caption.implicitWidth + 22)
     implicitHeight: 24
-    radius: 2
-    color: !enabled ? "#e4e0d4" : area.containsMouse ? "#fffdf6" : "#f7f4ea"
+    radius: 3
+    activeFocusOnTab: true
+    Keys.onSpacePressed: clicked()
+    Keys.onReturnPressed: clicked()
+    Keys.onEnterPressed: clicked()
+    gradient: Gradient {
+        GradientStop { position: 0; color: area.pressed ? "#c8c5b5" : "#ffffff" }
+        GradientStop { position: 0.7; color: area.pressed ? "#edead9" : "#f5f4ee" }
+        GradientStop { position: 1; color: area.pressed ? "#ffffff" : "#dedbd0" }
+    }
     border.width: 1
     border.color: enabled ? "#003c74" : "#b0aa9a"
     opacity: enabled ? 1 : 0.7
+
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: 1
+        radius: 2
+        color: "transparent"
+        border.width: 2
+        border.color: area.containsMouse ? "#f1b553" : root.activeFocus ? "#7ab3f0" : "transparent"
+    }
 
     Text {
         id: caption
 
         anchors.centerIn: parent
         text: root.label
-        color: Luna.ink
+        color: "#000000"
         font.family: Luna.face
         font.pixelSize: Luna.text
     }

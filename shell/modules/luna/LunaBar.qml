@@ -155,10 +155,10 @@ PanelWindow {
             border.width: 1
             border.color: areaDesk.containsMouse ? "#a4c9ff" : "transparent"
 
-            IconImage {
+            LunaIcon {
                 anchors.centerIn: parent
-                implicitSize: 16
-                source: Quickshell.iconPath("user-desktop", "computer")
+                size: 16
+                name: "user-desktop"
             }
 
             MouseArea {

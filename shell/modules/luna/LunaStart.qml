@@ -54,7 +54,7 @@ Overlay {
         }
 
         function openPlace(key) {
-            const path = key === "computer" ? "/" : Places.find(key)?.path;
+            const path = Luna.place(key);
             if (path) {
                 opener.command = ["igris", "reveal", path];
                 opener.running = true;
@@ -136,7 +136,7 @@ Overlay {
         focus: true
         Component.onCompleted: {
             if (Panels.query || Panels.seeking)
-                Panels.open = "lunafind";
+                Qt.callLater(() => { if (Panels.open === "launcher") Panels.open = "lunafind"; });
             else
                 forceActiveFocus();
         }
@@ -473,11 +473,11 @@ Overlay {
                                     anchors.topMargin: place.rule ? 7 : 0
                                     color: place.hot ? Luna.highlight : "transparent"
 
-                                    IconImage {
+                                    LunaIcon {
                                         x: 4
                                         anchors.verticalCenter: parent.verticalCenter
-                                        implicitSize: Math.min(24, parent.height - 2)
-                                        source: Quickshell.iconPath(place.modelData.icon, "folder")
+                                        size: Math.min(24, parent.height - 2)
+                                        name: place.modelData.icon
                                     }
 
                                     Text {

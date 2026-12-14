@@ -8,7 +8,7 @@ import qs.services
 Overlay {
     name: "run"
     when: Theme.layout === "luna"
-    dim: true
+    dim: false
 
     content: FocusScope {
         id: scope
@@ -22,18 +22,24 @@ Overlay {
                 return;
             }
             problem = "";
-            opener.command = ["igris", "open", text];
+            const alias = text.toLowerCase();
+            const panel = ({control: "lunapanel", taskmgr: "taskmgr", winver: "lunaabout", "desk.cpl": "lunadisplay", "timedate.cpl": "lunadate"})[alias];
+            if (typeof panel === "string") {
+                Panels.toggle(panel);
+                return;
+            }
+            opener.command = ["igris", "open", alias === "cmd" ? "foot" : alias === "explorer" ? Places.home : text];
             opener.running = true;
         }
 
         function documents() {
-            const path = (Places.find("documents") || {}).path || "";
+            const path = Luna.place("documents");
             if (!path) {
                 problem = "That folder is not available";
                 return;
             }
             problem = "";
-            opener.command = ["igris", "open", path];
+            opener.command = ["igris", "reveal", path];
             opener.running = true;
         }
 
@@ -58,7 +64,8 @@ Overlay {
 
         LunaBox {
             title: "Run"
-            boxWidth: 440
+            boxWidth: 386
+            task: true
             boxHeight: scope.problem === "" ? 168 : 196
 
             Text {
@@ -74,11 +81,21 @@ Overlay {
                 font.pixelSize: Luna.text
             }
 
+            Text {
+                anchors.left: parent.left
+                anchors.verticalCenter: field.verticalCenter
+                text: "Open:"
+                color: "black"
+                font.family: Luna.face
+                font.pixelSize: Luna.text
+            }
+
             Rectangle {
                 id: field
 
                 anchors.top: prompt.bottom
                 anchors.topMargin: 12
+                anchors.leftMargin: 45
                 anchors.left: parent.left
                 anchors.right: parent.right
                 height: 26
@@ -124,6 +141,7 @@ Overlay {
 
                 LunaButton {
                     label: "OK"
+                    enabled: !!line.text.trim()
                     onClicked: scope.go()
                 }
 

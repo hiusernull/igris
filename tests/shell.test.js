@@ -140,4 +140,40 @@ test("qml runs no inline shell scripts", () => {
     assert.deepStrictEqual(offenders, []);
 });
 
+const luna = load("luna.js", ["groupTasks", "categorizeApps", "frequentApps"]);
+
+test("Luna groups windows by desktop entry without losing individual titles", () => {
+    const first = { appId: "foot", title: "First" };
+    const second = { appId: "footclient", title: "Second" };
+    const other = { appId: "constructor", title: "Separate" };
+    const groups = luna.groupTasks([first, other, second], id => id.startsWith("foot") ? { id: "foot", name: "Terminal" } : null);
+    assert.deepStrictEqual(groups.map(group => group.name), ["Terminal", "constructor"]);
+    assert.deepStrictEqual(groups[0].windows, [first, second]);
+    assert.deepStrictEqual(luna.groupTasks([], () => null), []);
+});
+
+test("Luna lists every program once, including uncategorized applications", () => {
+    const apps = [
+        { id: "editor", name: "Editor", categories: ["Utility", "Development"] },
+        { id: "extra", name: "Extra" },
+        { id: "calc", name: "Calculator", categories: ["Calculator"] }
+    ];
+    const catalog = luna.categorizeApps(apps);
+    assert.deepStrictEqual(catalog.folders.map(f => f.name), ["Accessories"]);
+    assert.deepStrictEqual(catalog.folders[0].apps.map(a => a.id), ["calc", "editor"]);
+    assert.deepStrictEqual(catalog.loose, [apps[1]]);
+    const menu = luna.frequentApps(apps, { extra: 7 }, ["missing", "editor", "editor"], 2, 2);
+    assert.deepStrictEqual(menu.pinned, [apps[0]]);
+    assert.deepStrictEqual(menu.recent, [apps[1], apps[2]]);
+});
+
+test("XP adds Run and Control Panel to the active shortcut guide", () => {
+    const config = path.join(__dirname, "..", "config", "sway");
+    const read = name => fs.readFileSync(path.join(config, name), "utf8");
+    const guide = keys.parse(read("config") + "\n" + read("keys/xp"));
+    assert(guide.some(b => b.text === "Run dialog" && b.keys === "Super + R"));
+    assert(guide.some(b => b.text === "Control Panel" && b.keys.includes("Super + I")));
+    assert(guide.some(b => b.text === "Launcher" && b.keys.includes("Ctrl + Esc")));
+});
+
 process.exit(failed ? 1 : 0);

@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import QtCore as Core
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -41,6 +42,20 @@ Singleton {
     property var pinned: []
     readonly property string pinDir: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/igris"
     readonly property string pinPath: pinDir + "/xp.json"
+
+    function path(location) {
+        return decodeURIComponent(Core.StandardPaths.writableLocation(location).toString().replace(/^file:\/\//, ""));
+    }
+
+    function place(key) {
+        switch (key) {
+        case "computer": return "/";
+        case "documents": return path(Core.StandardPaths.DocumentsLocation);
+        case "music": return path(Core.StandardPaths.MusicLocation);
+        case "pictures": return path(Core.StandardPaths.PicturesLocation);
+        default: return Places.home;
+        }
+    }
 
     function pin(id) {
         const list = (custom ? pinned : defaults).slice();

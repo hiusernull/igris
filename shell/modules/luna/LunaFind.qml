@@ -18,26 +18,25 @@ Overlay {
         property var files: []
         property bool pending: false
         property string problem: ""
-        readonly property var programs: {
-            const text = query.trim().toLocaleLowerCase();
-            if (text.length < 2)
-                return [];
-            return Search.apps.filter(app => app.name.toLocaleLowerCase().includes(text) || app.id.toLocaleLowerCase().includes(text)).slice(0, 8);
-        }
+        readonly property var programs: query.trim() ? Search.find(query, 8) : []
         readonly property var hits: programs.map(app => ({
                     kind: "app",
                     name: app.name,
-                    detail: app.id,
+                    detail: app.comment || app.id || "",
                     app
                 })).concat(files)
 
         function search() {
             problem = "";
             const text = query.trim();
-            if (text.length < 2) {
-                pending = false
+            if (text.length < 2 || Search.mode(text) !== "apps" || Search.answer(text)) {
+                pending = false;
                 files = [];
                 scan.running = false;
+                return;
+            }
+            if (scan.running) {
+                wait.restart();
                 return;
             }
             pending = true;
@@ -46,12 +45,12 @@ Overlay {
         }
 
         function openHit(hit) {
-            if (!hit)
+            if (!hit || Search.answer(query)) {
+                Search.accept(query, null);
                 return;
+            }
             if (hit.kind === "app") {
-                Launches.record(hit.app.id);
-                hit.app.execute();
-                Panels.close();
+                Search.launch(hit.app);
                 return;
             }
             opener.command = ["igris", "open", hit.path];
@@ -60,7 +59,12 @@ Overlay {
 
         anchors.fill: parent
         focus: true
-        Component.onCompleted: field.forceActiveFocus()
+        Component.onCompleted: {
+            field.text = Panels.query;
+            Panels.query = "";
+            Panels.seeking = false;
+            field.forceActiveFocus();
+        }
         onHitsChanged: if (index >= hits.length)
             index = 0
         Keys.onEscapePressed: Panels.close()
@@ -88,6 +92,8 @@ Overlay {
                 id: scanErrors
             }
             onExited: code => {
+                if (command[2] !== scope.query.trim())
+                    return;
                 scope.pending = false;
                 if (code !== 0) {
                     scope.files = [];
@@ -153,6 +159,8 @@ Overlay {
                     onTextChanged: {
                         scope.query = text;
                         scope.index = 0;
+                        scope.files = [];
+                        scope.pending = false;
                         wait.restart();
                     }
                     Keys.onUpPressed: scope.index = scope.hits.length === 0 ? 0 : (scope.index + scope.hits.length - 1) % scope.hits.length
@@ -169,7 +177,7 @@ Overlay {
                 anchors.topMargin: 8
                 anchors.left: parent.left
                 anchors.right: parent.right
-                text: scope.problem !== "" ? scope.problem : scope.query.trim().length < 2 ? "Type at least two letters" : scope.pending ? "Searching..." : scope.hits.length === 0 ? "No items match this search" : scope.hits.length + " found"
+                text: scope.problem !== "" ? scope.problem : Search.answer(scope.query) ? Search.answer(scope.query) + "   •   Enter to copy" : scope.query.trim() === "" ? "Search programs and files, or type > for a command and ? for the web" : Search.mode(scope.query) === "run" ? "Press Enter to run" : Search.mode(scope.query) === "web" ? "Press Enter to search the web" : scope.pending ? "Searching..." : scope.hits.length === 0 ? "No items match this search" : scope.hits.length + " found"
                 color: scope.problem !== "" ? "#7a1a1a" : Luna.ink
                 elide: Text.ElideRight
                 font.family: Luna.face
