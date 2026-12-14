@@ -23,13 +23,24 @@ Item {
             }))
     readonly property var settings: {
         const q = text.toLowerCase();
-        return Search.pages.filter(p => (p.name + " " + p.words).toLowerCase().includes(q)).slice(0, 6).map(p => ({
-                    kind: "setting",
-                    name: p.name,
-                    detail: "System settings",
-                    glyph: p.icon,
-                    key: p.key
-                }));
+        const named = list => list.filter(o => o.name.toLowerCase().includes(q));
+        const worded = list => list.filter(o => !o.name.toLowerCase().includes(q) && (o.name + " " + o.words).toLowerCase().includes(q));
+        const page = path => Search.pages.find(p => p.key === path.split("/")[0])?.name ?? "Settings";
+        const option = o => ({
+                kind: "setting",
+                name: o.name,
+                detail: "Settings › " + page(o.path),
+                glyph: o.icon,
+                key: o.path
+            });
+        const section = p => ({
+                kind: "setting",
+                name: p.name,
+                detail: "System settings",
+                glyph: p.icon,
+                key: p.key
+            });
+        return named(Search.options).map(option).concat(named(Search.pages).map(section), worded(Search.options).map(option), worded(Search.pages).map(section)).slice(0, 8);
     }
     readonly property var documents: found.filter(f => f.kind === "file")
     readonly property var folders: found.filter(f => f.kind === "folder")
@@ -50,7 +61,8 @@ Item {
             return [["Folders", folders]];
         if (tab === "Web")
             return [["Search the web", web]];
-        const best = apps[0] ?? settings[0] ?? documents[0] ?? folders[0];
+        const q = text.toLowerCase();
+        const best = [apps[0], settings[0], documents[0], folders[0]].find(x => x && x.name.toLowerCase().includes(q)) ?? apps[0] ?? settings[0] ?? documents[0] ?? folders[0];
         const skip = item => item !== best;
         return [["Best match", best ? [best] : []], ["Apps", apps.filter(skip).slice(0, 4)], ["Settings", settings.filter(skip).slice(0, 3)], ["Documents", documents.filter(skip).slice(0, 4)], ["Folders", folders.filter(skip).slice(0, 3)], ["Search the web", web]];
     }
