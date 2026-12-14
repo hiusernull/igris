@@ -185,7 +185,7 @@ Windows'un sol menüsü: Home, System, Bluetooth & devices, Network & internet, 
 | --- | --- | --- | --- |
 | Home | Home | Var | Hesap kartı, bulut kartları gereksiz |
 | System → Display | Display | Var | HDR yok (P2) |
-| System → Sound | Sound | Var | Aygıt seçimi sayfa içinde (P1) |
+| System → Sound | Sound | Var | Çıkış ve giriş aygıtı seçimi sayfada |
 | System → Notifications | Notifications | Var | |
 | System → Power & battery | Power & lock | Var | |
 | System → Storage | Storage | Var | Kategoriler, küçük resim, çöp ve paket önbelleği temizliği |

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
+import Quickshell.Services.Pipewire
 import qs.theme
 import qs.components
 import qs.services
@@ -261,13 +262,33 @@ Column {
     }
 
     Column {
+        id: sound
+
         width: parent.width
         spacing: 6
         visible: root.page === "sound"
 
+        readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
+        readonly property var sources: Pipewire.nodes.values.filter(n => !n.isSink && !n.isStream && n.audio && !(n.name ?? "").endsWith(".monitor"))
+
         Label {
             text: "Output"
             font.weight: Font.DemiBold
+        }
+
+        Entry {
+            width: parent.width
+            card: true
+            icon: "speaker"
+            title: "Choose where to play sound"
+            interactive: false
+
+            Choice {
+                options: sound.sinks.map(n => n.description || n.nickname || n.name)
+                current: sound.sinks.indexOf(Audio.sink)
+                placeholder: "No output devices"
+                onPicked: index => Pipewire.preferredDefaultAudioSink = sound.sinks[index]
+            }
         }
 
         Rectangle {
@@ -313,6 +334,21 @@ Column {
             text: "Input"
             font.weight: Font.DemiBold
             topPadding: 10
+        }
+
+        Entry {
+            width: parent.width
+            card: true
+            icon: "mic"
+            title: "Choose a device for speaking or recording"
+            interactive: false
+
+            Choice {
+                options: sound.sources.map(n => n.description || n.nickname || n.name)
+                current: sound.sources.indexOf(Audio.source)
+                placeholder: "No input devices"
+                onPicked: index => Pipewire.preferredDefaultAudioSource = sound.sources[index]
+            }
         }
 
         Entry {
