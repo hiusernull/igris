@@ -14,6 +14,7 @@ mod json;
 mod jump;
 mod launch;
 mod layouts;
+mod mouse;
 mod net;
 mod outputs;
 mod palette;
@@ -89,6 +90,7 @@ helpers the shell calls:
   layouts [set <codes>]   show or choose keyboard layouts, such as tr,us
   account [face [<image>]] show the account or set or clear its picture
   pointer [<size>]        show or set the mouse pointer size
+  mouse [set <key> <value>]  mouse and touchpad: left speed scroll pad tap natural padspeed dwt
   updates [check|install] show, look for or install system updates
   startup [set <id> on|off]
                           list or switch apps that start with the session
@@ -193,6 +195,7 @@ fn execute(args: &[String]) -> Result<(), String> {
         Some("layouts") => layouts::run(&paths, &args[1..]),
         Some("account") => account::run(&paths.home, &args[1..]),
         Some("pointer") => pointer::run(&paths, &args[1..]),
+        Some("mouse") => mouse::run(&paths, &args[1..]),
         Some("updates") => updates::run(&paths, &args[1..]),
         Some("install") => {
             install::run(&paths)?;
