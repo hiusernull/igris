@@ -22,6 +22,7 @@ Singleton {
     property alias startFolders: data.startFolders
     property alias quickTiles: data.quickTiles
     property alias snapAssist: data.snapAssist
+    property alias taskbarSmall: data.taskbarSmall
     property alias taskbarAll: data.taskbarAll
     property alias taskbarWhere: data.taskbarWhere
     property alias accentBars: data.accentBars
@@ -127,6 +128,7 @@ Singleton {
             property list<string> muted: []
             property int desktopIconSize: 1
             property bool snapAssist: true
+            property bool taskbarSmall: false
             property bool taskbarAll: true
             property int taskbarWhere: 0
             property bool accentBars: false

@@ -82,7 +82,7 @@ Singleton {
 
     readonly property QtObject size: QtObject {
         readonly property int bar: ({
-                windows: 48,
+                windows: Settings.taskbarSmall ? 36 : 48,
                 macos: 30,
                 gnome: 32,
                 kde: 42

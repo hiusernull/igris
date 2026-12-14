@@ -61,7 +61,7 @@ Row {
 
             anchors.verticalCenter: parent.verticalCenter
             width: 44
-            height: 40
+            height: Theme.size.bar - 8
             radius: Theme.size.control
             opacity: root.dragged === index ? 0.4 : 1
             border.width: root.dragged >= 0 && root.over === index && root.dragged !== index ? 2 : 0
@@ -96,7 +96,7 @@ Row {
             IconImage {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: -1
-                implicitSize: 24
+                implicitSize: Settings.taskbarSmall ? 20 : 24
                 asynchronous: true
                 scale: area.pressed ? 0.86 : 1
                 source: Quickshell.iconPath(task.modelData.entry?.icon ?? task.modelData.appId, "application-x-executable")

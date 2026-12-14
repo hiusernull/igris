@@ -8,7 +8,7 @@ Rectangle {
     id: root
 
     implicitWidth: row.implicitWidth + 20
-    implicitHeight: 40
+    implicitHeight: Theme.size.bar - 8
     radius: Theme.fluent ? Theme.size.control : 6
     color: Panels.open === "center" ? Theme.alpha(Theme.c.onSurface, 0.12) : area.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
 

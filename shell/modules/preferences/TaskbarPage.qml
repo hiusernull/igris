@@ -69,6 +69,18 @@ Column {
     Entry {
         width: root.width
         card: true
+        icon: "minimize"
+        title: "Show smaller taskbar buttons"
+
+        Switch {
+            checked: Settings.taskbarSmall
+            onToggled: value => Settings.taskbarSmall = value
+        }
+    }
+
+    Entry {
+        width: root.width
+        card: true
         icon: "notifications_unread"
         title: "Show badges on taskbar apps"
 
