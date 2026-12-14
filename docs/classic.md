@@ -14,8 +14,14 @@ Each window gets a labeled button, even when two windows have the same applicati
 
 Right-click an empty area of the taskbar and choose Properties to show or hide Quick Launch and the clock. Start → Settings → Control Panel opens the classic icon view. Double-click an applet or choose it with the arrows and press Enter. Display, Date/Time and Taskbar have classic property sheets. Advanced configuration opens the shared Igris settings pages. Desktop Themes returns to the profile picker.
 
-Super+Ctrl+L locks the session. Start → Shut Down opens the action chooser. Use Up or Down to select an action, then OK to confirm or Escape to cancel.
+Super+Ctrl+L locks the session. Start → Shut Down opens the action chooser. Use Up or Down to select an action, then OK to confirm or Escape to cancel. When the list is expanded, Escape discards the highlighted change first.
 
 ## Appearance
 
 The shell uses original SVG icons, compact square bevels and blue gradient captions. Application icons come from installed desktop entries. Sway provides native solid-color window titles. GTK and Qt styles apply to applications that honor those toolkits' theme settings. Client-drawn title bars and applications with custom rendering can retain their own appearance. The classic controls use a fixed gray palette in either Igris color mode.
+
+## Run and panel shortcuts
+
+Alt+F4 dismisses the active Igris panel. When no panel is open, it requests that the focused application close. In Run, Browse returns a path to the input field. Up and Down recall saved commands.
+
+See the [Windows review](windows-checks.md) for tested interactions and remaining checks.

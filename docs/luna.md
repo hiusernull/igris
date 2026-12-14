@@ -8,6 +8,12 @@ From a freshly opened Start menu, press **Right** for All Programs and **Right**
 
 Click a task group to choose a window. A single task toggles minimization and restoration. Middle-click a recognized application to launch another instance. Right-click an empty area of the taskbar for Task Manager. Right-click the desktop to show or hide icons or open Display Properties.
 
-**Super+I** opens Control Panel. Choose **Appearance and Themes → Themes** to switch profiles, or **All Settings** for the shared settings pages. **Super+F1** lists the active bindings. **Super+Ctrl+L** locks the computer. **Super+Esc** opens the power dialog. Select an action twice to confirm it.
+**Super+I** opens Control Panel. Choose **Appearance and Themes → Themes** to switch profiles, or **All Settings** for the shared settings pages. **Super+F1** lists the active bindings. **Super+Ctrl+L** locks the computer. **Super+Esc** opens the power dialog. Select an action twice within 4.5 seconds to confirm it. Holding Enter counts as one selection.
 
 Control Panel opens in category view. Use the arrows to select an item and Enter to open it. Tab switches between category and classic views. On wide windows the left column offers the same switch, help and system information. Start shows your account picture when available and a local chess illustration otherwise.
+
+## Run and panel shortcuts
+
+Alt+F4 dismisses the active Igris panel. When no panel is open, it requests that the focused application close. In Run, Browse returns a path to the input field. Up and Down recall saved commands.
+
+See the [Windows review](windows-checks.md) for tested interactions and remaining checks.
