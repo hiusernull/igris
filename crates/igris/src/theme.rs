@@ -108,6 +108,7 @@ impl State {
             vars.insert(name.clone(), hex);
         }
 
+        let effects = self.style != Style::Classic && sway::fx();
         let templates = paths.root.join("templates");
         let entries = fs::read_dir(&templates)
             .map_err(|e| format!("cannot read {}: {e}", templates.display()))?;
@@ -127,6 +128,15 @@ impl State {
                 }
                 text.push('\n');
                 text.push_str(&extra);
+            }
+            if name == "sway" && effects {
+                let folder = templates.join("effects");
+                for layer in ["common", self.style.name()] {
+                    if let Ok(extra) = fs::read_to_string(folder.join(layer)) {
+                        text.push('\n');
+                        text.push_str(&extra);
+                    }
+                }
             }
             write(&paths.generated.join(name), &render::fill(&text, &vars))?;
         }
@@ -180,7 +190,7 @@ impl State {
             "gaps inner all set {gaps}; gaps outer all set {}",
             gaps / 3
         ));
-        if sway::fx() && self.style != Style::Classic {
+        if effects {
             let _ = sway::run(&format!(
                 "corner_radius {}; shadow_blur_radius {}",
                 self.style.radius(),

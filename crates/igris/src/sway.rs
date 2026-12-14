@@ -25,7 +25,13 @@ pub fn inputs() -> Result<String, String> {
 }
 
 pub fn fx() -> bool {
-    request(7, "").is_ok_and(|reply| reply.contains("swayfx"))
+    if env::var_os("SWAYSOCK").is_some() {
+        return request(7, "").is_ok_and(|reply| reply.to_ascii_lowercase().contains("swayfx"));
+    }
+    std::process::Command::new("sway")
+        .arg("--version")
+        .output()
+        .is_ok_and(|out| out.status.success() && out.stdout.starts_with(b"swayfx "))
 }
 
 fn request(kind: u32, command: &str) -> Result<String, String> {
