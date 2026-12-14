@@ -19,22 +19,46 @@ Overlay {
             readonly property bool on: adapter?.enabled ?? false
             readonly property var devices: (adapter?.devices.values ?? []).filter(d => d.paired || d.name).slice().sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name))
             property var pending: null
+            property var rejected: null
+            property bool scanning: false
+
+            function completePair() {
+                const device = pending;
+                if (!device || !device.paired)
+                    return;
+                pending = null;
+                finish.stop();
+                device.trusted = true;
+                if (!device.connected && device.state !== BluetoothDeviceState.Connecting)
+                    device.connect();
+            }
 
             function choose(device) {
-                if (device.connected) {
+                if (!on || !device || (pending && pending !== device))
+                    return;
+                rejected = null;
+                if (device.pairing) {
+                    pending = null;
+                    finish.stop();
+                    device.cancelPair();
+                } else if (device.connected) {
                     device.disconnect();
                 } else if (device.paired) {
                     device.connect();
                 } else {
                     pending = device;
-                    device.trusted = true;
+                    finish.stop();
                     device.pair();
+                    if (pending && !device.pairing)
+                        finish.restart();
                 }
             }
 
             function status(device) {
                 if (device.pairing)
-                    return "Pairing";
+                    return "Pairing · Select to cancel";
+                if (device === rejected && !device.paired)
+                    return "Pairing failed · Select to retry";
                 if (device.state === BluetoothDeviceState.Connecting)
                     return "Connecting";
                 if (device.state === BluetoothDeviceState.Disconnecting)
@@ -49,17 +73,38 @@ Overlay {
             width: Theme.fluent ? 360 : Theme.mac ? Math.min(376, parent.width) : 400
             height: Math.min(parent.height - (Theme.mac ? 84 : 0), column.implicitHeight + Theme.size.pad * 2)
             focus: true
-            Component.onDestruction: if (adapter?.discovering)
+            onOnChanged: if (!on) {
+                pending = null;
+                rejected = null;
+                scanning = false;
+                finish.stop();
+            }
+            Component.onDestruction: if (scanning && adapter?.discovering)
                 adapter.discovering = false
+
+            Timer {
+                id: finish
+                interval: 180
+                onTriggered: {
+                    if (!panel.pending || panel.pending.pairing)
+                        return;
+                    if (panel.pending.paired)
+                        panel.completePair();
+                    else {
+                        panel.rejected = panel.pending;
+                        panel.pending = null;
+                    }
+                }
+            }
 
             Connections {
                 target: panel.pending
-
                 function onPairedChanged() {
-                    if (panel.pending.paired) {
-                        panel.pending.connect();
-                        panel.pending = null;
-                    }
+                    panel.completePair();
+                }
+                function onPairingChanged() {
+                    if (panel.pending && !panel.pending.pairing)
+                        finish.restart();
                 }
             }
 
@@ -81,7 +126,10 @@ Overlay {
                         anchors.verticalCenter: parent.verticalCenter
                         icon: panel.adapter?.discovering ? "stop" : "search"
                         active: panel.adapter?.discovering ?? false
-                        onClicked: panel.adapter.discovering = !panel.adapter.discovering
+                        onClicked: {
+                            panel.scanning = !panel.adapter.discovering;
+                            panel.adapter.discovering = panel.scanning;
+                        }
                     }
 
                     Switch {
@@ -111,6 +159,7 @@ Overlay {
                         title: modelData.name || modelData.address
                         detail: panel.status(modelData)
                         highlight: modelData.connected
+                        interactive: !panel.pending || panel.pending === modelData
                         onClicked: panel.choose(modelData)
 
                         IconImage {

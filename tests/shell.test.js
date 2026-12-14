@@ -140,6 +140,44 @@ test("qml runs no inline shell scripts", () => {
     assert.deepStrictEqual(offenders, []);
 });
 
+test("Bluetooth pairs before trusting and skips duplicate connection requests", () => {
+    const source = fs.readFileSync(path.join(__dirname, "../shell/modules/connect/Devices.qml"), "utf8");
+    const methods = source.match(/function completePair\(\)[\s\S]*?(?=function status\()/)[0];
+    const panel = new Function("finish", "BluetoothDeviceState", `
+        let pending = null, rejected = null, on = true;
+        ${methods}
+        return { choose, completePair };
+    `)({ stop() {}, restart() {} }, { Connecting: 1 });
+    const calls = [];
+    const device = {
+        pair() { calls.push("pair"); },
+        set trusted(value) { calls.push(["trust", value]); },
+        connect() { calls.push("connect"); },
+        cancelPair() { calls.push("cancel"); }
+    };
+    panel.choose(device);
+    panel.completePair();
+    assert.deepStrictEqual(calls, ["pair"]);
+    device.pairing = true;
+    panel.choose(device);
+    device.pairing = false;
+    device.paired = true;
+    panel.completePair();
+    assert.deepStrictEqual(calls, ["pair", "cancel"]);
+    device.paired = false;
+    panel.choose(device);
+    device.paired = true;
+    panel.completePair();
+    panel.completePair();
+    assert.deepStrictEqual(calls.slice(2), ["pair", ["trust", true], "connect"]);
+    device.paired = false;
+    panel.choose(device);
+    device.paired = true;
+    device.connected = true;
+    panel.completePair();
+    assert.deepStrictEqual(calls.slice(5), ["pair", ["trust", true]]);
+});
+
 const luna = load("luna.js", ["groupTasks", "categorizeApps", "frequentApps"]);
 
 test("Luna groups windows by desktop entry without losing individual titles", () => {

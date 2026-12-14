@@ -214,11 +214,11 @@ Column {
             card: true
             icon: "bluetooth"
             title: "Bluetooth"
-            detail: Theme.mac && !Bluetooth.defaultAdapter ? "No Bluetooth adapter" : Bluetooth.defaultAdapter?.enabled ? "Discoverable as " + (Bluetooth.defaultAdapter?.name ?? "this device") : "Off"
+            detail: !Bluetooth.defaultAdapter ? "No Bluetooth adapter" : Bluetooth.defaultAdapter.enabled ? Bluetooth.defaultAdapter.name || "On" : "Off"
             interactive: false
 
             Switch {
-                visible: !Theme.mac || !!Bluetooth.defaultAdapter
+                visible: !!Bluetooth.defaultAdapter
                 checked: Bluetooth.defaultAdapter?.enabled ?? false
                 onToggled: value => {
                     if (Bluetooth.defaultAdapter)
@@ -251,7 +251,7 @@ Column {
             width: parent.width
             card: true
             icon: "add"
-            visible: !Theme.mac || !!Bluetooth.defaultAdapter
+            visible: !!Bluetooth.defaultAdapter
             title: "Add device"
             detail: "Pair headphones, keyboards, mice and more"
             onClicked: Panels.toggle("bluetooth")
