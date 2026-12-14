@@ -43,7 +43,8 @@ Row {
         id: hide
 
         interval: 300
-        onTriggered: root.peek = null
+        onTriggered: if (!peekList.activeFocus)
+            root.peek = null
     }
 
     Repeater {
@@ -203,8 +204,11 @@ Row {
                 }
                 onEntered: {
                     hide.stop();
-                    if (task.list.length === 0)
+                    if (task.list.length === 0) {
+                        show.stop();
+                        root.peek = null;
                         return;
+                    }
                     show.item = task.modelData;
                     show.at = task.mapToItem(null, task.width / 2, 0).x;
                     if (root.peek)
@@ -238,24 +242,68 @@ Row {
         }
     }
 
+    onPeekChanged: peekWindow.select(-1)
+
     PanelWindow {
         id: peekWindow
 
+        readonly property var shown: root.peek ? Windows.group(root.peek) : []
+        readonly property real room: Math.max(196, (screen?.width ?? root.window.width) - 16)
+        readonly property real cell: Math.max(132, Math.min(200, (room - 10) / Math.max(1, shown.length) - 6))
+        property int pick: -1
+        property var picked: null
+
+        function select(at) {
+            pick = at >= 0 && at < shown.length ? at : -1;
+            picked = pick >= 0 ? shown[pick] : null;
+        }
+
+        function step(by) {
+            const n = shown.length;
+            if (n === 0)
+                return;
+            select(pick < 0 ? (by > 0 ? 0 : n - 1) : (pick + by + n) % n);
+            peekList.positionViewAtIndex(pick, ListView.Contain);
+        }
+
+        function choose(toplevel) {
+            if (!toplevel)
+                return;
+            show.stop();
+            hide.stop();
+            root.peek = null;
+            Windows.raise(toplevel);
+        }
+
+        function shut(toplevel) {
+            if (toplevel)
+                toplevel.close();
+        }
+
+        onShownChanged: {
+            if (root.peek && shown.length === 0) {
+                root.peek = null;
+                return;
+            }
+            const at = shown.indexOf(picked);
+            select(pick < 0 ? -1 : at >= 0 ? at : Math.min(pick, shown.length - 1));
+        }
+
         screen: root.window.screen
-        visible: root.peek !== null && Panels.open === ""
+        visible: root.peek !== null && shown.length > 0 && Panels.open === ""
         anchors.left: true
         anchors.bottom: Theme.bottom
         anchors.top: !Theme.bottom
-        margins.left: Math.max(8, root.peekAt - implicitWidth / 2)
+        margins.left: Math.max(8, Math.min(room + 8 - implicitWidth, root.peekAt - implicitWidth / 2))
         margins.bottom: Theme.bottom ? 6 : 0
         margins.top: Theme.bottom ? 0 : 6
-        implicitWidth: Math.max(180, peekRow.implicitWidth + 16)
+        implicitWidth: Math.min(room, Math.max(180, shown.length * (cell + 6) + 10))
         implicitHeight: 148
         color: "transparent"
         exclusionMode: ExclusionMode.Normal
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "igris-peek"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
         Rectangle {
             anchors.fill: parent
@@ -265,107 +313,166 @@ Row {
             border.color: Theme.stroke
 
             HoverHandler {
-                onHoveredChanged: hovered ? hide.stop() : hide.restart()
+                id: inside
+
+                onHoveredChanged: hovered ? hide.stop() : peekList.activeFocus ? null : hide.restart()
             }
 
-            Row {
-                id: peekRow
+            ListView {
+                id: peekList
 
                 x: 8
                 y: 8
+                width: parent.width - 16
+                height: 132
+                orientation: ListView.Horizontal
                 spacing: 6
+                clip: true
+                focus: true
+                interactive: contentWidth > width
+                boundsBehavior: Flickable.StopAtBounds
+                model: peekWindow.shown
+                Accessible.role: Accessible.List
+                Accessible.name: root.peek?.entry?.name ?? "Open windows"
 
-                Repeater {
-                    model: root.peek ? Windows.group(root.peek) : []
+                onActiveFocusChanged: {
+                    if (activeFocus) {
+                        hide.stop();
+                        if (peekWindow.pick < 0)
+                            peekWindow.select(Math.max(0, peekWindow.shown.findIndex(t => t.activated)));
+                        positionViewAtIndex(peekWindow.pick, ListView.Contain);
+                    } else if (!inside.hovered) {
+                        hide.restart();
+                    }
+                }
 
-                    Rectangle {
-                        id: thumb
+                Keys.onPressed: event => {
+                    const ctrl = event.modifiers & Qt.ControlModifier;
+                    const back = event.modifiers & Qt.ShiftModifier;
+                    if (event.key === Qt.Key_Right || event.key === Qt.Key_Down || (event.key === Qt.Key_Tab && !back))
+                        peekWindow.step(1);
+                    else if (event.key === Qt.Key_Left || event.key === Qt.Key_Up || event.key === Qt.Key_Backtab || (event.key === Qt.Key_Tab && back))
+                        peekWindow.step(-1);
+                    else if (event.key === Qt.Key_Home) {
+                        peekWindow.select(0);
+                        positionViewAtBeginning();
+                    } else if (event.key === Qt.Key_End) {
+                        peekWindow.select(peekWindow.shown.length - 1);
+                        positionViewAtEnd();
+                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)
+                        peekWindow.choose(peekWindow.picked);
+                    else if (event.key === Qt.Key_Delete || (ctrl && event.key === Qt.Key_W))
+                        peekWindow.shut(peekWindow.picked);
+                    else if (event.key === Qt.Key_Escape) {
+                        show.stop();
+                        hide.stop();
+                        root.peek = null;
+                    } else
+                        return;
+                    event.accepted = true;
+                }
 
-                        required property Toplevel modelData
+                delegate: Rectangle {
+                    id: thumb
 
-                        width: 200
-                        height: 132
-                        radius: Theme.size.control
-                        color: hit.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+                    required property Toplevel modelData
+                    required property int index
+                    readonly property bool chosen: peekWindow.pick === index
+                    readonly property string icon: Quickshell.iconPath(DesktopEntries.heuristicLookup(modelData.appId)?.icon ?? modelData.appId, "application-x-executable")
 
-                        Row {
-                            x: 8
-                            y: 8
-                            width: parent.width - 44
-                            spacing: 6
+                    width: peekWindow.cell
+                    height: 132
+                    radius: Theme.size.control
+                    color: chosen ? Theme.alpha(Theme.c.onSurface, hit.pressed ? 0.05 : 0.08) : "transparent"
+                    border.width: chosen && peekList.activeFocus ? 2 : 0
+                    border.color: Theme.c.onSurface
+                    Accessible.role: Accessible.Button
+                    Accessible.name: modelData.title
+                    Accessible.focused: chosen && peekList.activeFocus
+                    Accessible.onPressAction: peekWindow.choose(modelData)
 
-                            IconImage {
-                                implicitSize: 16
-                                asynchronous: true
-                                source: Quickshell.iconPath(DesktopEntries.heuristicLookup(thumb.modelData.appId)?.icon ?? thumb.modelData.appId, "application-x-executable")
-                            }
+                    HoverHandler {
+                        onHoveredChanged: {
+                            if (hovered)
+                                peekWindow.select(thumb.index);
+                            else if (thumb.chosen && !peekList.activeFocus)
+                                peekWindow.select(-1);
+                        }
+                    }
 
-                            Label {
-                                width: parent.width - 22
-                                text: thumb.modelData.title
-                                elide: Text.ElideRight
-                                font.pixelSize: Theme.font.small
-                            }
+                    Row {
+                        x: 8
+                        y: 8
+                        width: parent.width - 44
+                        spacing: 6
+
+                        IconImage {
+                            implicitSize: 16
+                            asynchronous: true
+                            source: thumb.icon
                         }
 
-                        Rectangle {
-                            x: 8
-                            y: 32
-                            width: parent.width - 16
-                            height: parent.height - 40
-                            radius: Theme.size.control
-                            color: Theme.alpha(Theme.c.onSurface, 0.05)
-                            border.width: thumb.modelData.activated ? 1 : 0
-                            border.color: Theme.c.primary
+                        Label {
+                            width: parent.width - 22
+                            text: thumb.modelData.title
+                            elide: Text.ElideRight
+                            font.pixelSize: Theme.font.small
+                        }
+                    }
 
-                            IconImage {
-                                anchors.centerIn: parent
-                                implicitSize: 44
-                                asynchronous: true
-                                source: Quickshell.iconPath(DesktopEntries.heuristicLookup(thumb.modelData.appId)?.icon ?? thumb.modelData.appId, "application-x-executable")
-                            }
+                    Rectangle {
+                        x: 8
+                        y: 32
+                        width: parent.width - 16
+                        height: parent.height - 40
+                        radius: Theme.size.control
+                        color: Theme.alpha(Theme.c.onSurface, 0.05)
+                        border.width: thumb.modelData.activated ? 1 : 0
+                        border.color: Theme.c.primary
+
+                        IconImage {
+                            anchors.centerIn: parent
+                            implicitSize: 44
+                            asynchronous: true
+                            source: thumb.icon
+                        }
+                    }
+
+                    MouseArea {
+                        id: hit
+
+                        anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                        onClicked: mouse => mouse.button === Qt.MiddleButton ? peekWindow.shut(thumb.modelData) : peekWindow.choose(thumb.modelData)
+                    }
+
+                    Rectangle {
+                        visible: thumb.chosen || closeHit.containsMouse
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: 4
+                        width: 26
+                        height: 24
+                        radius: Theme.size.control
+                        color: closeHit.containsMouse ? (closeHit.pressed ? "#a52618" : "#c42b1c") : "transparent"
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "Close " + thumb.modelData.title
+                        Accessible.onPressAction: peekWindow.shut(thumb.modelData)
+
+                        Icon {
+                            anchors.centerIn: parent
+                            name: "close"
+                            size: 14
+                            color: closeHit.containsMouse ? "#ffffff" : Theme.c.onSurface
                         }
 
                         MouseArea {
-                            id: hit
+                            id: closeHit
 
                             anchors.fill: parent
                             hoverEnabled: true
                             acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-                            onClicked: mouse => {
-                                if (mouse.button === Qt.MiddleButton) {
-                                    thumb.modelData.close();
-                                    return;
-                                }
-                                root.peek = null;
-                                Windows.raise(thumb.modelData);
-                            }
-                        }
-
-                        Rectangle {
-                            visible: hit.containsMouse || closeHit.containsMouse
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: 4
-                            width: 26
-                            height: 24
-                            radius: Theme.size.control
-                            color: closeHit.containsMouse ? "#c42b1c" : "transparent"
-
-                            Icon {
-                                anchors.centerIn: parent
-                                name: "close"
-                                size: 14
-                                color: closeHit.containsMouse ? "#ffffff" : Theme.c.onSurface
-                            }
-
-                            MouseArea {
-                                id: closeHit
-
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onClicked: thumb.modelData.close()
-                            }
+                            onClicked: peekWindow.shut(thumb.modelData)
                         }
                     }
                 }
