@@ -104,7 +104,14 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-        onClicked: mouse => mouse.button === Qt.MiddleButton ? Settings.dnd = !Settings.dnd : Panels.toggle("center")
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton && Theme.fluent)
+                Panels.settings("time");
+            else if (mouse.button === Qt.MiddleButton)
+                Settings.dnd = !Settings.dnd;
+            else if (mouse.button === Qt.LeftButton)
+                Panels.toggle("center");
+        }
     }
 }

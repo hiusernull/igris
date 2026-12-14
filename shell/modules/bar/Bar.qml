@@ -13,7 +13,7 @@ PanelWindow {
 
     required property ShellScreen modelData
     readonly property bool dock: Theme.layout === "dock"
-    readonly property int size: dock ? Theme.size.bar + 4 : Theme.size.bar + Theme.size.gap
+    readonly property int size: Theme.fluent ? Theme.size.bar : dock ? Theme.size.bar + 4 : Theme.size.bar + Theme.size.gap
 
     function toggle(name) {
         Panels.toggle(name);
@@ -88,7 +88,7 @@ PanelWindow {
 
         Rectangle {
             anchors.fill: parent
-            color: Settings.accentBars && Theme.fluent ? Theme.alpha(Theme.tinted, 0.96) : Theme.fluent ? Theme.alpha(Theme.c.surface, Settings.transparency ? 0.8 : 1) : Theme.alpha(Theme.c.surfaceContainer, 0.96)
+            color: Settings.accentBars && Theme.fluent ? Theme.alpha(Theme.tinted, 0.96) : Theme.fluent ? Theme.alpha(Theme.c.surface, Settings.transparency ? 0.89 : 1) : Theme.alpha(Theme.c.surfaceContainer, 0.96)
 
             Rectangle {
                 anchors.left: parent.left
@@ -103,22 +103,33 @@ PanelWindow {
         Row {
             id: left
 
-            anchors.left: parent.left
-            anchors.leftMargin: 6
+            readonly property bool monitoring: visible && Settings.meters
+            property bool subscribed: false
+
+            function sync() {
+                if (monitoring !== subscribed) {
+                    subscribed = monitoring;
+                    Stats.users += subscribed ? 1 : -1;
+                }
+            }
+
+            x: main.start ? main.x + main.width + 8 : 8
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 6
-            visible: root.width > 1000 && !root.dock
+            spacing: 4
+            visible: !root.dock && x + implicitWidth + 8 <= (main.start ? status.x : main.x)
+            onMonitoringChanged: sync()
             Component.onCompleted: {
-                Stats.users++;
+                sync();
                 Weather.refresh();
             }
-            Component.onDestruction: Stats.users--
+            Component.onDestruction: if (subscribed)
+                Stats.users--
 
             Slot {
                 id: weatherSlot
 
                 boxed: !Theme.fluent
-                visible: Settings.weather && Weather.ready
+                visible: Settings.weather && (Weather.ready || Theme.fluent)
                 open: Panels.open === "weather"
                 onClicked: root.toggleAt("weather", weatherSlot)
 
@@ -128,13 +139,14 @@ PanelWindow {
 
                     Icon {
                         anchors.verticalCenter: parent.verticalCenter
-                        name: Weather.icon
+                        name: Weather.ready ? Weather.icon : "widgets"
                         size: Theme.fluent ? 24 : 26
                         fill: 1
-                        color: Theme.c.tertiary
+                        color: Weather.ready ? Theme.c.tertiary : Theme.c.primary
                     }
 
                     Column {
+                        visible: Weather.ready && !Settings.taskbarLeft && root.width > 960
                         anchors.verticalCenter: parent.verticalCenter
 
                         Label {
@@ -144,6 +156,8 @@ PanelWindow {
                         }
 
                         Label {
+                            width: Math.min(implicitWidth, 124)
+                            elide: Text.ElideRight
                             text: Weather.condition
                             font.pixelSize: Theme.fluent ? 12 : Theme.font.small
                             color: Theme.c.onSurfaceVariant
@@ -203,18 +217,20 @@ PanelWindow {
         }
 
         Row {
-            readonly property bool start: root.dock || Settings.taskbarLeft
+            id: main
 
-            anchors.centerIn: start ? undefined : parent
-            anchors.left: start ? parent.left : undefined
-            anchors.leftMargin: Settings.taskbarLeft && !root.dock && left.visible ? left.width + 12 : 6
+            readonly property bool start: root.dock || Settings.taskbarLeft
+            readonly property int room: Math.max(0, status.x - 16)
+
+            x: start ? 6 : Math.max(6, Math.min(Math.round((parent.width - width) / 2), status.x - width - 8))
             anchors.verticalCenter: parent.verticalCenter
             spacing: 4
 
             Slot {
-                open: Panels.open === "launcher"
+                anchors.verticalCenter: parent.verticalCenter
+                open: Panels.open === "launcher" && !Panels.searchActive
                 marked: !Theme.fluent
-                onClicked: root.toggle("launcher")
+                onClicked: Panels.start()
                 onRightClicked: {
                     Panels.target = null;
                     Panels.at = mapToItem(null, 0, 0).x;
@@ -244,7 +260,7 @@ PanelWindow {
 
                             width: 11
                             height: 11
-                            radius: 1.5
+                            radius: 0.7
                             color: Qt.lighter(Theme.mode === "dark" ? "#35a8f0" : "#0a7cd6", 1 + (index % 2) * 0.12 - Math.floor(index / 2) * 0.06)
                         }
                     }
@@ -255,8 +271,12 @@ PanelWindow {
                 visible: !root.dock && Settings.taskbarSearch > 0
                 onClicked: Theme.fluent ? Panels.seek() : Panels.search("")
                 id: searchSlot
+                anchors.verticalCenter: parent.verticalCenter
 
-                readonly property bool pill: Theme.fluent && Settings.taskbarSearch === 2 && root.width > 1300
+                open: Panels.open === "launcher" && Panels.searchActive
+                marked: false
+
+                readonly property bool pill: Theme.fluent && Settings.taskbarSearch === 2 && main.room > tasks.implicitWidth + 440
 
                 pad: Settings.taskbarSearch === 2 ? 12 : 10
                 color: pill ? "transparent" : open ? Theme.alpha(Theme.c.onSurface, 0.12) : hovered ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
@@ -266,8 +286,8 @@ PanelWindow {
                     x: -8
                     anchors.verticalCenter: parent.verticalCenter
                     width: searchRow.width + 16
-                    height: 32
-                    radius: 16
+                    height: Settings.taskbarSmall ? 26 : 32
+                    radius: height / 2
                     color: Theme.mode === "dark" ? Theme.alpha(Theme.c.onSurface, searchSlot.hovered ? 0.12 : 0.08) : Theme.alpha("#ffffff", searchSlot.hovered ? 0.95 : 0.75)
                     border.width: 1
                     border.color: Theme.alpha(Theme.c.onSurface, 0.1)
@@ -282,21 +302,22 @@ PanelWindow {
                     Icon {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "search"
-                        size: Theme.fluent ? 16 : 20
+                        size: searchSlot.pill ? 17 : 21
                     }
 
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: root.width > 1300 && Settings.taskbarSearch === 2
+                        visible: Theme.fluent ? searchSlot.pill : root.width > 1300 && Settings.taskbarSearch === 2
                         text: "Search"
                         color: Theme.c.onSurfaceVariant
-                        rightPadding: searchSlot.pill ? 96 : 40
+                        rightPadding: searchSlot.pill ? 114 : 40
                     }
                 }
             }
 
             Slot {
                 id: viewSlot
+                anchors.verticalCenter: parent.verticalCenter
 
                 visible: Settings.taskbarView
                 pad: 10
@@ -314,9 +335,7 @@ PanelWindow {
                         width: 15
                         height: 15
                         radius: 3
-                        color: "transparent"
-                        border.width: 1.5
-                        border.color: Theme.c.onSurface
+                        color: Theme.mode === "light" ? "#484b50" : "#f4f4f5"
                     }
 
                     Rectangle {
@@ -325,9 +344,9 @@ PanelWindow {
                         width: 15
                         height: 15
                         radius: 3
-                        color: Theme.alpha(Theme.c.primary, 0.85)
-                        border.width: 1.5
-                        border.color: Theme.c.primary
+                        color: Theme.mode === "light" ? "#f9fafb" : "#73777f"
+                        border.width: 1
+                        border.color: Theme.stroke
                     }
                 }
 
@@ -337,10 +356,28 @@ PanelWindow {
                 }
             }
 
-            Taskbar {
-                visible: !root.dock
+            Flickable {
+                visible: !root.dock && tasks.implicitWidth > 0
                 anchors.verticalCenter: parent.verticalCenter
-                window: root
+                width: Math.max(0, Math.min(tasks.implicitWidth, main.room - x))
+                height: root.size
+                contentWidth: tasks.implicitWidth
+                contentHeight: height
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                flickableDirection: Flickable.HorizontalFlick
+
+                Taskbar {
+                    id: tasks
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    window: root
+                }
+
+                WheelHandler {
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onWheel: event => parent.contentX = Math.max(0, Math.min(parent.contentWidth - parent.width, parent.contentX - Math.sign(event.angleDelta.y) * 44))
+                }
             }
         }
 
@@ -382,6 +419,8 @@ PanelWindow {
         }
 
         Status {
+            id: status
+
             anchors.right: desktop.left
             anchors.rightMargin: 4
             anchors.verticalCenter: parent.verticalCenter

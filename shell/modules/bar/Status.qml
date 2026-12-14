@@ -115,23 +115,30 @@ Row {
 
     Slot {
         visible: status.grouped
-        open: Panels.open === "dashboard"
-        onClicked: Panels.toggle("dashboard")
+        open: ["dashboard", "audio", "wifi", "bluetooth", "battery"].includes(Panels.open)
+        marked: false
+        onClicked: open ? Panels.close() : Panels.toggle("dashboard")
+        onRightClicked: at => Panels.settings(at < volume.x - 5 ? "network" : Power.present && at > volume.x + volume.width + 5 ? "power" : "sound")
+        onMiddleClicked: Audio.toggleMute()
         onScrolled: delta => Audio.step(delta * 0.05)
 
         Row {
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 10
+            spacing: 8
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
+                size: 17
                 name: Net.icon
                 fill: Net.online ? 1 : 0
                 color: Net.online ? Theme.c.onSurface : Theme.c.onSurfaceVariant
             }
 
             Icon {
+                id: volume
+
                 anchors.verticalCenter: parent.verticalCenter
+                size: 17
                 name: Audio.icon
                 fill: 1
                 color: Audio.muted ? Theme.c.onSurfaceVariant : Theme.c.onSurface

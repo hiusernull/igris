@@ -24,6 +24,13 @@ Overlay {
             readonly property string rest: Search.rest(input.text)
             property bool seeker: false
             readonly property bool start: mode === "apps" && input.text === "" && !seeker
+            Binding {
+                target: Panels
+                property: "searchActive"
+                value: !panel.start
+                when: Panels.open === "launcher"
+            }
+
             readonly property bool seekHome: fluent && seeker && input.text === ""
             readonly property var favorites: Fuzzy.rank("", apps, 6, Launches.counts)
             readonly property bool fluent: Theme.style === "windows"
@@ -331,6 +338,13 @@ Overlay {
 
                         Connections {
                             target: Panels
+
+                            function onShowStart() {
+                                panel.seeker = false;
+                                input.text = "";
+                                panel.resetStart();
+                                input.forceActiveFocus();
+                            }
 
                             function onSeekingChanged() {
                                 if (!Panels.seeking)

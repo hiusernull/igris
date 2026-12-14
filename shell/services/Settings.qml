@@ -102,7 +102,7 @@ Singleton {
             property bool clock24: true
             property bool barBottom: true
             property list<string> taskbar: ["pcmanfm-qt", "brave-browser", "foot"]
-            property bool meters: true
+            property bool meters: false
             property list<string> pinned: ["brave-browser", "google-chrome", "org.telegram.desktop", "discord", "foot", "pcmanfm-qt", "org.neovim.nvim", "btop"]
             property bool showDate: true
             property int lockMinutes: 5

@@ -14,7 +14,7 @@ Rectangle {
 
     signal clicked
     signal middleClicked
-    signal rightClicked
+    signal rightClicked(real at)
     signal scrolled(int delta)
 
     implicitWidth: holder.childrenRect.width + pad * 2
@@ -61,7 +61,7 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-        onClicked: mouse => mouse.button === Qt.MiddleButton ? root.middleClicked() : mouse.button === Qt.RightButton ? root.rightClicked() : root.clicked()
+        onClicked: mouse => mouse.button === Qt.MiddleButton ? root.middleClicked() : mouse.button === Qt.RightButton ? root.rightClicked(mouse.x - root.pad) : root.clicked()
         onWheel: wheel => root.scrolled(wheel.angleDelta.y > 0 ? 1 : -1)
     }
 }

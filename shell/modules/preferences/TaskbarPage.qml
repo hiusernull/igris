@@ -32,16 +32,19 @@ Column {
         model: [["view_carousel", "Task view", "taskbarView"], ["partly_cloudy_day", "Widgets", "weather"], ["monitoring", "Usage meters", "meters"]]
 
         Entry {
+            id: option
+
             required property var modelData
 
             width: root.width
             card: true
             icon: modelData[0]
             title: modelData[1]
+            onClicked: Settings[modelData[2]] = !Settings[modelData[2]]
 
             Switch {
-                checked: Settings[parent.parent.modelData[2]]
-                onToggled: value => Settings[parent.parent.modelData[2]] = value
+                checked: Settings[option.modelData[2]]
+                onToggled: value => Settings[option.modelData[2]] = value
             }
         }
     }

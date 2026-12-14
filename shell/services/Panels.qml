@@ -15,6 +15,18 @@ Singleton {
     property var routes: ({})
     property string page: ""
     property bool seeking: false
+    property bool searchActive: false
+    signal showStart()
+
+    function start() {
+        if (locked)
+            return;
+        if (open === "launcher" && searchActive) {
+            showStart();
+            return;
+        }
+        toggle("launcher");
+    }
     property int sessionIndex: 0
 
     function confirmSession(index) {
@@ -55,6 +67,10 @@ Singleton {
     function seek() {
         if (locked)
             return;
+        if (open === "launcher" && searchActive) {
+            close();
+            return;
+        }
         query = "";
         seeking = true;
         open = "launcher";
