@@ -206,14 +206,14 @@ PanelWindow {
                     border.width: 1
                     border.color: urgent ? "#ffb000" : active ? "#08285c" : "#1a50b8"
 
-                    IconImage {
+                    LunaIcon {
                         id: mark
 
                         x: 4
                         anchors.verticalCenter: parent.verticalCenter
-                        implicitSize: 16
-                        source: Quickshell.iconPath(task.modelData.entry ? task.modelData.entry.icon : task.modelData.name, "application-x-executable")
-                        asynchronous: true
+                        size: 16
+                        name: task.modelData.entry?.icon || task.modelData.name
+                        app: task.modelData.entry?.id ?? ""
                     }
 
                     Text {
@@ -302,10 +302,10 @@ PanelWindow {
                     width: 18
                     height: 18
 
-                    IconImage {
+                    LunaIcon {
                         anchors.centerIn: parent
-                        implicitSize: 16
-                        source: Quickshell.iconPath(Audio.muted || Audio.volume <= 0 ? "audio-volume-muted" : "audio-volume-high", "audio-volume-high")
+                        size: 16
+                        name: Audio.muted || Audio.volume <= 0 ? "audio-volume-muted" : "audio-volume-high"
                     }
 
                     MouseArea {
@@ -323,10 +323,10 @@ PanelWindow {
                     width: 18
                     height: 18
 
-                    IconImage {
+                    LunaIcon {
                         anchors.centerIn: parent
-                        implicitSize: 16
-                        source: Quickshell.iconPath(Net.wired ? "network-wired" : Net.online ? "network-wireless" : "network-offline", "network-wired")
+                        size: 16
+                        name: Net.online ? "network-wired" : "network-offline"
                     }
 
                     MouseArea {

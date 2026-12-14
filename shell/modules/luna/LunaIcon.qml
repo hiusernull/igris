@@ -7,53 +7,51 @@ Item {
 
     required property string name
     required property int size
-    readonly property string art: name.startsWith("folder") ? "folder" : ({
-        "computer": "computer", "user-desktop": "computer", "network-workgroup": "network",
-        "network-wired": "network", "user-trash": "trash", "preferences-desktop-theme": "computer"
-    })[name] ?? ""
-    readonly property string symbol: ({
-        "folder-pictures": "photo", "folder-music": "music_note", "folder-recent": "schedule",
-        "folder-documents": "description", "printer": "print", "audio-volume-high": "volume_up",
-        "system-search": "search", "help-browser": "question_mark", "utilities-terminal": "open_in_new",
-        "preferences-system": "settings", "avatar-default": "person", "x-office-calendar": "calendar_month"
+    property string app: ""
+    readonly property string art: ({
+        computer: "computer", "user-desktop": "computer", "network-workgroup": "network",
+        "network-wired": "network", "network-offline": "network", "user-trash": "trash",
+        "preferences-desktop-theme": "appearance", "preferences-system": "control",
+        "folder-documents": "folder", "folder-recent": "folder", "folder-music": "folder",
+        "folder-pictures": "folder", "folder": "folder", "text-x-generic": "paper",
+        "audio-volume-high": "sound", "audio-volume-muted": "mute", "system-search": "find",
+        "utilities-terminal": "run", "help-browser": "help", "avatar-default": "people",
+        "x-office-calendar": "date", printer: "printer", foot: "terminal", footclient: "terminal",
+        "foot-server": "terminal", "pcmanfm-qt": "folder", "system-file-manager": "folder",
+        "nm-connection-editor": "network"
+    })[app || name] ?? ""
+    readonly property string badge: ({
+        "folder-pictures": "photo", "folder-music": "music", "folder-recent": "date", "folder-documents": "paper"
     })[name] ?? ""
 
     width: size
     height: size
 
-    Image {
-        anchors.fill: parent
-        source: root.art ? root.art + ".svg" : ""
-        sourceSize.width: root.size
-        sourceSize.height: root.size
-    }
-
     IconImage {
-        visible: !root.art && !root.symbol
         anchors.centerIn: parent
         implicitSize: root.size
-        source: visible ? Quickshell.iconPath(root.name, "text-x-generic") : ""
+        source: root.art ? Qt.resolvedUrl(root.art + ".svg") : Quickshell.iconPath(root.name, "application-x-executable")
     }
 
-    Rectangle {
-        visible: root.symbol !== ""
+    Image {
+        visible: root.badge !== ""
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        width: root.art ? Math.round(root.size * 0.53) : root.size - 1
+        width: Math.round(root.size * 0.62)
         height: width
-        radius: ["question_mark", "person", "schedule"].includes(root.symbol) ? width / 2 : 3
-        border.color: "#284d89"
-        gradient: Gradient {
-            GradientStop { position: 0; color: "#85cbff" }
-            GradientStop { position: 1; color: "#1050b8" }
-        }
+        sourceSize: Qt.size(width * 2, height * 2)
+        source: root.badge ? root.badge + ".svg" : ""
+    }
 
-        Text {
-            anchors.centerIn: parent
-            color: "white"
-            text: root.symbol
-            font.family: "Material Symbols Rounded"
-            font.pixelSize: Math.round(parent.width * 0.78)
-        }
+    Text {
+        visible: root.name === "network-offline"
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        text: "×"
+        font.pixelSize: Math.round(root.size * 0.8)
+        font.bold: true
+        color: "#ed1616"
+        style: Text.Outline
+        styleColor: "white"
     }
 }

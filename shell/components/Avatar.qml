@@ -8,6 +8,7 @@ Rectangle {
     id: root
 
     property int size: 32
+    property url fallback: ""
     readonly property string face: Quickshell.env("HOME") + "/.face"
 
     width: size
@@ -75,8 +76,16 @@ Rectangle {
         visible: picture.status === Image.Ready
     }
 
+    Image {
+        id: artwork
+
+        anchors.fill: parent
+        visible: picture.status !== Image.Ready && status === Image.Ready
+        source: root.fallback
+    }
+
     Icon {
-        visible: picture.status !== Image.Ready
+        visible: picture.status !== Image.Ready && !artwork.visible
         anchors.centerIn: parent
         name: "person"
         size: root.size * (Theme.fluent ? 0.69 : 0.58)

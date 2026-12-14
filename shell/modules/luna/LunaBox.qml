@@ -5,6 +5,7 @@ Item {
     id: root
 
     property string title: ""
+    property string icon: ""
     property int boxWidth: 440
     property int boxHeight: 360
     property bool task: false
@@ -49,9 +50,17 @@ Item {
                 GradientStop { position: 1; color: "#003dbd" }
             }
 
+            LunaIcon {
+                x: 6
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !!root.icon
+                name: root.icon
+                size: 17
+            }
+
             Text {
                 anchors.left: parent.left
-                anchors.leftMargin: 8
+                anchors.leftMargin: root.icon ? 28 : 8
                 anchors.right: parent.right
                 anchors.rightMargin: 30
                 anchors.verticalCenter: parent.verticalCenter

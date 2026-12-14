@@ -275,6 +275,7 @@ Overlay {
                     Avatar {
                         anchors.centerIn: parent
                         size: 42
+                        fallback: Qt.resolvedUrl("portrait.svg")
                         radius: 3
                     }
                 }
@@ -347,11 +348,12 @@ Overlay {
                                 anchors.bottomMargin: programRow.rule ? 6 : 0
                                 color: programRow.hot ? Luna.highlight : "transparent"
 
-                                IconImage {
+                                LunaIcon {
                                     x: 4
                                     anchors.verticalCenter: parent.verticalCenter
-                                    implicitSize: Math.min(32, parent.height - 2)
-                                    source: Quickshell.iconPath(programRow.modelData.icon, "application-x-executable")
+                                    size: Math.min(32, parent.height - 2)
+                                    name: programRow.modelData.icon || programRow.modelData.id
+                                    app: programRow.modelData.id
                                 }
 
                                 Column {
@@ -417,13 +419,24 @@ Overlay {
                         height: 26
                         color: hot ? Luna.highlight : "white"
 
-                        Text {
+                        Row {
                             anchors.centerIn: parent
-                            text: "All Programs    ▶"
-                            color: all.hot ? "white" : "#104010"
-                            font.family: Luna.face
-                            font.bold: true
-                            font.pixelSize: Luna.text
+                            spacing: 9
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "All Programs"
+                                color: all.hot ? "white" : "black"
+                                font.family: Luna.face
+                                font.bold: true
+                                font.pixelSize: Luna.text
+                            }
+
+                            Image {
+                                width: 18
+                                height: 18
+                                source: "arrow.svg"
+                            }
                         }
 
                         MouseArea {

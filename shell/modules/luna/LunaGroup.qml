@@ -103,13 +103,13 @@ Overlay {
                     radius: 2
                     color: scope.program === index ? Luna.highlight : "transparent"
 
-                    IconImage {
+                    LunaIcon {
                         id: icon
 
                         x: 4
                         anchors.verticalCenter: parent.verticalCenter
-                        implicitSize: 16
-                        source: Quickshell.iconPath(row.modelData.appId, "application-x-executable")
+                        size: 16
+                        name: row.modelData.appId
                     }
 
                     Text {

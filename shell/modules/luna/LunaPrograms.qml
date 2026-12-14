@@ -61,6 +61,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 size: 16
                 name: row.modelData.icon || "application-x-executable"
+                app: row.modelData.id ?? ""
             }
 
             Text {
