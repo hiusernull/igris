@@ -35,6 +35,9 @@ PanelWindow {
                 top && ["Minimize", () => I3.dispatch("move scratchpad"), "⌘ M"], close, ["Applications", () => Panels.toggle("apps")]];
         case "File":
             return [files, terminal, ["Applications", () => Panels.toggle("apps")], [], ["Take Screenshot…", () => Panels.toggle("capture"), "⇧ ⌘ S"], close];
+        case "Edit":
+            return [["Clipboard History", () => Panels.toggle("clipboard"), "⇧ ⌘ V"],
+                ["Emoji & Symbols", () => Panels.search("."), "⌘ ."]];
         case "View":
             return [overview, ["Control Center", () => Panels.toggle("dashboard"), "⌘ A"], ["Notification Center", () => Panels.toggle("center")], [],
                 ["Dock Magnification", () => Mac.magnify = !Mac.magnify, Mac.magnify ? "✓" : ""],
@@ -73,7 +76,7 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: Settings.transparency ? "#390a1020" : "#232632"
+        color: Settings.transparency && !Settings.contrast ? "transparent" : "#232632"
     }
 
     component ItemButton: Rectangle {
@@ -98,13 +101,41 @@ PanelWindow {
             text: control.caption
             color: "white"
             font.weight: control.bold ? Font.Bold : Font.Medium
+            style: Text.Raised
+            styleColor: "#60000000"
         }
 
         Icon {
             anchors.centerIn: parent
             name: control.glyph
+            visible: control.panel !== "dashboard" || control.glyph !== "toggle_on"
             fill: 1
             color: "white"
+        }
+
+        Column {
+            visible: control.glyph === "toggle_on"
+            anchors.centerIn: parent
+            spacing: 2
+            Repeater {
+                model: 2
+                Rectangle {
+                    required property int index
+                    width: 16
+                    height: 6
+                    radius: 3
+                    color: index ? "transparent" : "white"
+                    border.color: "white"
+                    Rectangle {
+                        x: parent.index ? 10 : 1
+                        y: 1
+                        width: 4
+                        height: 4
+                        radius: 2
+                        color: parent.index ? "white" : "#35425f"
+                    }
+                }
+            }
         }
 
         MouseArea {
@@ -121,7 +152,7 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
 
         Repeater {
-            model: ["Igris", "Application", "File", "View", "Go", "Window", "Help"]
+            model: ["Igris", "Application", "File", "Edit", "View", "Go", "Window", "Help"]
 
             ItemButton {
                 required property string modelData

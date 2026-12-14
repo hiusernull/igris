@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Widgets
 import qs.theme
 import qs.components
 import qs.services
@@ -13,8 +12,8 @@ PanelWindow {
     required property ShellScreen modelData
     readonly property var items: {
         const list = [
-            { name: "Home", glyph: "folder_open", color: "#1286f7", run: () => Mac.reveal(Settings.home) },
-            { name: "Applications", glyph: "apps", color: "#7960f5", run: () => Panels.toggle("apps") }
+            { name: "Home", art: "files", run: () => Mac.reveal(Settings.home) },
+            { name: "Applications", art: "apps", run: () => Panels.toggle("apps") }
         ];
         const apps = DesktopEntries.applications.values;
         for (const id of Mac.favorites) {
@@ -22,19 +21,22 @@ PanelWindow {
             if (entry)
                 list.push({ name: entry.name, entry, pinned: true });
         }
+        if (!list.some(i => i.entry?.id === "imv"))
+            list.splice(Math.min(4, list.length), 0, { name: "Pictures", art: "pictures", run: () => Mac.reveal(Settings.home + "/Pictures") });
+        list.splice(Math.min(5, list.length), 0, { name: "Calendar", art: "calendar", run: () => Panels.toggle("center") });
         for (const win of ToplevelManager.toplevels.values) {
             const entry = DesktopEntries.heuristicLookup(win.appId);
             if (!list.some(i => entry ? i.entry?.id === entry.id : i.appId === win.appId))
                 list.push({ name: entry?.name || win.appId || win.title, entry, appId: win.appId });
         }
         list.push(
-            { name: "System Settings", glyph: "settings", color: "#677486", run: () => Panels.toggle("preferences") },
-            { name: "Downloads", glyph: "download", color: "#2985cf", run: () => Mac.reveal(Settings.home + "/Downloads") },
-            { name: "Trash", glyph: "delete_outline", color: "#79828e", run: () => Mac.reveal("trash:///") }
+            { name: "System Settings", art: "settings", run: () => Panels.toggle("preferences") },
+            { name: "Downloads", art: "downloads", run: () => Mac.reveal(Settings.home + "/Downloads") },
+            { name: "Trash", art: "trash", run: () => Mac.reveal("trash:///") }
         );
         return list;
     }
-    readonly property int cell: Math.min(56, Math.floor((width - 56) / items.length))
+    readonly property int cell: Math.max(1, Math.min(62, Math.floor((width - 80) / items.length)))
 
     function open(item, group) {
         if (item.run)
@@ -65,7 +67,7 @@ PanelWindow {
 
     screen: modelData
     anchors { bottom: true; left: true; right: true }
-    implicitHeight: 140
+    implicitHeight: 155
     exclusiveZone: dock.height + 16
     color: "transparent"
     mask: Region { item: dock }
@@ -77,11 +79,11 @@ PanelWindow {
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 9
+        anchors.bottomMargin: 6
         width: row.width + 18
-        height: root.cell + 12
-        radius: height * 0.37
-        tint: 0.67
+        height: root.cell + 11
+        radius: height * 0.41
+        tint: dark ? 0.44 : 0.34
 
         Row {
             id: row
@@ -116,7 +118,7 @@ PanelWindow {
                         anchors.rightMargin: (root.cell - width) / 2
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: hit.pressed ? 8 : 12
-                        width: Math.round(root.cell * 0.83)
+                        width: Math.round(root.cell * 0.84)
                         height: width
                         transformOrigin: Item.Bottom
                         scale: hit.pressed ? 0.95 : tile.over && Mac.magnify ? 1.36 : 1
@@ -125,29 +127,9 @@ PanelWindow {
                             NumberAnimation { duration: Theme.anim.fast; easing.type: Easing.OutCubic }
                         }
 
-                        Rectangle {
-                            visible: !!tile.modelData.run
+                        DockIcon {
                             anchors.fill: parent
-                            radius: width * 0.25
-                            border.color: "#66ffffff"
-                            gradient: Gradient {
-                                GradientStop { position: 0; color: Qt.lighter(tile.modelData.color ?? "#808080", 1.42) }
-                                GradientStop { position: 1; color: tile.modelData.color ?? "#808080" }
-                            }
-
-                            Icon {
-                                anchors.centerIn: parent
-                                size: Math.round(parent.width * 0.75)
-                                name: tile.modelData.glyph ?? ""
-                                color: "white"
-                                fill: 1
-                            }
-                        }
-
-                        IconImage {
-                            anchors.centerIn: parent
-                            implicitSize: Math.round(icon.width * 1.1)
-                            source: tile.modelData.run ? "" : Quickshell.iconPath(tile.modelData.entry?.icon || tile.modelData.appId, "application-x-executable")
+                            item: tile.modelData
                         }
                     }
 
@@ -156,8 +138,8 @@ PanelWindow {
                         anchors.horizontalCenter: icon.horizontalCenter
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: 4
-                        width: 5
-                        height: 5
+                        width: 4
+                        height: 4
                         radius: 3
                         color: Theme.c.onSurface
                     }
