@@ -237,26 +237,26 @@ Bugünkü sway kısayolları Linux alışkanlıklarıyla Windows'unkiler arasın
 | Win | Başlat | Super+D / Super+Space | Win'e tek basış (bırakınca açılır) |
 | Win+A | Hızlı ayarlar | Super+A | Aynı |
 | Win+N | Bildirimler ve takvim | Super+N = rahatsız etmeyin | Değiştir |
-| Win+W | Widget'lar | Super+W = duvar kâğıdı | Değiştir |
-| Win+E | Dosya gezgini | Super+E = bölme düzeni | Değiştir |
-| Win+I | Ayarlar | Super+, | Ekle |
-| Win+L | Kilitle | Super+Ctrl+L | Ekle |
-| Win+D | Masaüstünü göster | Super+D = başlatıcı | Değiştir |
-| Win+V | Pano geçmişi | Super+Shift+V | Değiştir |
-| Win+Shift+S | Ekran alıntısı | Super+Shift+S | Aynı |
+| Win+W | Widget'lar | Super+W | Var |
+| Win+E | Dosya gezgini | Super+E | Var |
+| Win+I | Ayarlar | Super+I | Var |
+| Win+L | Kilitle | Super+L | Var |
+| Win+D | Masaüstünü göster | Super+D | Var |
+| Win+V | Pano geçmişi | Super+V | Var |
+| Win+Shift+S | Ekran alıntısı | Super+Shift+S | Var |
 | Win+. | Emoji | Super+. | Aynı |
 | Win+Tab | Görev Görünümü | Super+Tab | Aynı |
 | Alt+Tab | Pencere değiştir | Alt+Tab | Aynı |
 | Win+Z | Snap düzenleri | Super+Z | Aynı |
-| Win+Ok tuşları | Yaslama, büyütme, küçültme | Odak taşıma | Değiştir |
-| Win+Ctrl+D / Ok / F4 | Masaüstü ekle, geç, kapat | Yok | Ekle |
-| Win+1..9 | Sabitlenen uygulama | Çalışma alanı | Değiştir (çalışma alanı Win+Ctrl+Ok ile) |
-| Win+X | Hızlı bağlantı menüsü | Yok | Ekle |
+| Win+Ok tuşları | Yaslama, büyütme, küçültme | `igris snap` | Var |
+| Win+Ctrl+D / Ok / F4 | Masaüstü ekle, geç, kapat | Super+Ctrl+D/Sol/Sağ/F4 | Var |
+| Win+1..9 | Sabitlenen uygulama | Görev çubuğu sırası | Var |
+| Win+X | Hızlı bağlantı menüsü | Super+X | Var |
 | Win+R | Çalıştır | Super+R | Var |
 | Win+P | Yansıtma | Super+P | Var |
-| Ctrl+Shift+Esc | Görev Yöneticisi | Yok | Ekle |
+| Ctrl+Shift+Esc | Görev Yöneticisi | Ctrl+Shift+Esc | Var |
 | Alt+F4 | Pencereyi kapat / Kapat iletişim kutusu | Alt+F4 | Var |
-| Win+M / Win+Home | Hepsini küçült / diğerlerini küçült | Yok | Küçült kararından sonra |
+| Win+M / Win+Home | Hepsini küçült / diğerlerini küçült | Super+M / Super+Home | Var |
 
 ## 6. Yol haritası
 

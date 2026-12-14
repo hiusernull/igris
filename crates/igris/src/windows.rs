@@ -175,6 +175,21 @@ pub fn desktop(args: &[String]) -> Result<(), String> {
             "[workspace=__focused__] move container to workspace prev_on_output; workspace prev_on_output".to_string()
         }
         Some("restore") => return restore(),
+        Some("others") => {
+            let all = list()?;
+            let Some(me) = all.iter().find(|w| w.focused) else {
+                return Ok(());
+            };
+            let moves: Vec<String> = all
+                .iter()
+                .filter(|w| w.workspace == me.workspace && w.id != me.id && !w.minimized)
+                .map(|w| format!("[con_id={}] move scratchpad", w.id))
+                .collect();
+            if moves.is_empty() {
+                return Ok(());
+            }
+            moves.join("; ")
+        }
         Some("quit") => {
             if list()?.iter().any(|w| w.focused) {
                 "kill".to_string()
@@ -186,7 +201,7 @@ pub fn desktop(args: &[String]) -> Result<(), String> {
                 return Ok(());
             }
         }
-        _ => return Err("usage: igris desktop show|new|close|restore|quit".into()),
+        _ => return Err("usage: igris desktop show|new|close|restore|others|quit".into()),
     };
     sway::run(&command).map(|_| ())
 }
