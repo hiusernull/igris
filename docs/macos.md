@@ -23,7 +23,21 @@ Use `igris style macos` in an installed Igris checkout containing this profile. 
 
 The menu symbol ⌘ maps to Super. Type an app, a settings page, a filename or arithmetic into Spotlight. Use the arrow keys to select an item, Enter to open it or copy a result, and Escape to dismiss. The prefixes `:`, `.`, `?` and `>` select actions, emoji, web search and command mode. Use the grid button in an empty search to browse applications.
 
-System Settings opens on Appearance. Choose Light, Dark or Liquid Glass, set the accent, reduce transparency or motion, and turn Dock magnification on or off. Open Desktop profiles to change the desktop style. The arrows in the header navigate the pages visited in this window.
+## System Settings
+
+System Settings opens on Appearance. Choose Light, Dark or Liquid Glass, set the accent and panel opacity, or reduce transparency and motion. Open Desktop Profiles to change the desktop style. Pages load on the first visit and stay available until the window closes. This keeps in-progress controls alive while navigating and avoids starting checks for pages you never open.
+
+The sidebar contains 21 pages. Spotlight and the search field also find 12 subpages under Wi-Fi & Network, Bluetooth, Applications and Wallpaper. General links to common tasks including Login Items, Fonts and Lock Screen. Desktop & Dock lets you show the Dock, adjust magnification, reorder pinned apps and choose which spaces appear in the app switcher. The View menu can also restore a hidden Dock.
+
+| Control | Action |
+| --- | --- |
+| Ctrl + F | Search settings. Use the arrow keys and Return to open a result. |
+| Alt + Left or Right | Go back or forward, including nested pages. |
+| Page Up or Page Down | Scroll the open page. |
+| Escape | Dismiss a menu or search, leave a subpage, or close the window. |
+| Red, yellow and green controls | Close, remember the current page on reopening, or toggle the window size. |
+
+The yellow control remembers the route for one reopen within this shell session. It does not create a separate Sway window. Software Update reads cached results when opened. Choose Check Now to request a new check. The Weather card in Notification Center appears when a forecast is available and there is space above the Dock.
 
 The calendar icon follows the system date and opens Notification Center. The folder opens Downloads. Pictures opens the user's picture directory when no image viewer is pinned. The file, settings, downloads and trash icons use local vector artwork. Other desktop entries keep their installed icons inside a common tile.
 
@@ -47,6 +61,8 @@ Open Control Center with Super + A. The layout uses 62-pixel rows and 11-pixel g
 Use [the shared test queue](../CONTRIBUTING.md). The development run used a private D-Bus session, a temporary home, a minimal headless Sway 1.12 configuration, software rendering and a separate validation of the generated SwayFX configuration. It covered the menu bar, right-click removal of a pinned application, Spotlight input and arithmetic, the application grid, Control Center, notifications, settings and the workspace strip. Screenshots used 1440 × 900 light and dark sessions and a 1280 × 720 light session. The dark session also verified opening Desktop Profiles and returning to Appearance with the back button. These are functional checks, not a performance benchmark.
 
 Liquid Glass checks covered switching from Dark and back, preference persistence, opening Sharing and dismissing it with Escape, toggling Focus and Dock visibility, reduced transparency, the wallpaper file argument, and a native 2× capture at 2304 × 1440. The test session had no audio output, Bluetooth adapter, Wi-Fi device or controllable backlight.
+
+The System Settings review opened all 21 top-level pages and 12 nested pages in each of the three appearances. The test session used 1280 × 720 for Light and 1440 × 900 for Dark and Liquid Glass. A separate 1024 × 768 pass checked nine pages at 150% text size with transparency disabled. Keyboard checks covered settings search, opening a VPN page, history navigation, Escape, a scrollable choice menu and a Spotlight search for mouse speed. The Dock test added, reordered and removed favorites in a temporary configuration. These checks cover rendering and selected interactions. They do not exercise every button or hardware state.
 
 Hardware actions, real audio playback, real network changes, multi-monitor scaling, lock transitions, installation and idle resource targets still need verification. This branch uses icon previews in the workspace overview. The controls simulate translucent glass with gradients and opacity. Application-owned decorations and blur depend on the app and compositor.
 
