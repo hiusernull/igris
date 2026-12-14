@@ -102,6 +102,17 @@ pub fn run() -> Result<(), String> {
         .spawn()
         .map_err(|e| format!("dbus-monitor: {e}"))?;
     let stdout = child.stdout.take().ok_or("no output")?;
+    let monitor = child.id();
+    let parent = std::os::unix::process::parent_id();
+    std::thread::spawn(move || {
+        loop {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            if std::os::unix::process::parent_id() != parent {
+                let _ = Command::new("kill").arg(monitor.to_string()).status();
+                std::process::exit(0);
+            }
+        }
+    });
     let mut reader = Reader::default();
     let mut out = std::io::stdout();
     for line in BufReader::new(stdout).lines().map_while(Result::ok) {
