@@ -1,0 +1,47 @@
+QMenu, QToolTip {
+    background-color: {{surfaceContainerHigh}};
+    color: {{onSurface}};
+    border: 1px solid rgba({{onSurface.rgb}}, 0.16);
+    border-radius: 12px;
+    padding: 5px;
+}
+
+QMenu::item {
+    padding: 5px 26px 5px 12px;
+    border-radius: 6px;
+}
+
+QMenu::item:selected, QPushButton:default, QAbstractItemView::item:selected {
+    background: #087ff5;
+    color: white;
+}
+
+QMenu::separator {
+    height: 1px;
+    background: rgba({{onSurface.rgb}}, 0.14);
+    margin: 4px 10px;
+}
+
+QPushButton, QLineEdit, QComboBox {
+    background: rgba({{onSurface.rgb}}, 0.07);
+    border: 1px solid rgba({{onSurface.rgb}}, 0.12);
+    border-radius: 9px;
+    padding: 4px 10px;
+    min-height: 18px;
+}
+
+QLineEdit:focus {
+    border-color: #087ff5;
+}
+
+QToolBar {
+    border: none;
+    spacing: 5px;
+    padding: 5px;
+    background: {{surfaceContainer}};
+}
+
+QToolButton:hover {
+    border-radius: 9px;
+    background: rgba({{onSurface.rgb}}, 0.09);
+}
