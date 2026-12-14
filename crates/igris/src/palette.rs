@@ -1,4 +1,5 @@
 use crate::color::{Oklch, Rgb, oklab};
+use crate::style::Style;
 use std::path::Path;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -75,6 +76,64 @@ pub fn extract(path: &Path) -> Result<Oklch, String> {
 fn drift(hue: f32, seed: f32) -> f32 {
     let delta = (seed - hue + 540.0).rem_euclid(360.0) - 180.0;
     hue + delta * 0.15
+}
+
+pub fn desktop(seed: Oklch, mode: Mode, style: Style) -> Vec<(String, Rgb)> {
+    let mut colors = build(seed, mode, style == Style::Windows);
+    let index = match (style, mode) {
+        (Style::Gnome, Mode::Light) => 0,
+        (Style::Gnome, Mode::Dark) => 1,
+        (Style::Kde, Mode::Light) => 2,
+        (Style::Kde, Mode::Dark) => 3,
+        _ => return colors,
+    };
+    for (role, variants) in [
+        ("background", [0xfafafb, 0x222226, 0xeff0f1, 0x1b1e20]),
+        ("surface", [0xfafafb, 0x222226, 0xeff0f1, 0x1b1e20]),
+        (
+            "surfaceContainerLowest",
+            [0xffffff, 0x1c1c20, 0xffffff, 0x141719],
+        ),
+        (
+            "surfaceContainerLow",
+            [0xfafafb, 0x28282c, 0xeff0f1, 0x202326],
+        ),
+        ("surfaceContainer", [0xffffff, 0x353539, 0xfcfcfc, 0x2a2e32]),
+        (
+            "surfaceContainerHigh",
+            [0xebebed, 0x414145, 0xe3e5e7, 0x31363b],
+        ),
+        (
+            "surfaceContainerHighest",
+            [0xdedee2, 0x515155, 0xd6d9db, 0x464b50],
+        ),
+        ("onSurface", [0x242428, 0xffffff, 0x232629, 0xeff0f1]),
+        ("onBackground", [0x242428, 0xffffff, 0x232629, 0xeff0f1]),
+        ("onSurfaceVariant", [0x56565c, 0xc6c6cb, 0x52595f, 0xb7bec5]),
+        ("outlineVariant", [0xdcdce0, 0x49494e, 0xc2c7ca, 0x4f575f]),
+        ("outline", [0x85858a, 0x929297, 0x858e96, 0x88929a]),
+        ("primary", [0x1c71d8, 0x78aeed, 0x006da9, 0x58bafa]),
+        ("onPrimary", [0xffffff, 0x102749, 0xffffff, 0x082738]),
+        ("primaryContainer", [0xdceaff, 0x22466e, 0xcae8fb, 0x174966]),
+        (
+            "onPrimaryContainer",
+            [0x0c315e, 0xdeebff, 0x092e45, 0xdaf3ff],
+        ),
+        (
+            "secondaryContainer",
+            [0xe2e2e6, 0x48484e, 0xcde9fc, 0x224b64],
+        ),
+        (
+            "onSecondaryContainer",
+            [0x222226, 0xffffff, 0x192e3c, 0xf0faff],
+        ),
+    ] {
+        if let Some((_, value)) = colors.iter_mut().find(|(name, _)| name == role) {
+            let code = variants[index];
+            *value = Rgb((code >> 16) as u8, (code >> 8) as u8, code as u8);
+        }
+    }
+    colors
 }
 
 pub fn build(seed: Oklch, mode: Mode, flat: bool) -> Vec<(String, Rgb)> {
@@ -184,6 +243,26 @@ pub fn build(seed: Oklch, mode: Mode, flat: bool) -> Vec<(String, Rgb)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn desktop_roles_follow_profile_and_mode() {
+        for (style, mode, primary) in [
+            (Style::Gnome, Mode::Light, "#1c71d8"),
+            (Style::Gnome, Mode::Dark, "#78aeed"),
+            (Style::Kde, Mode::Light, "#006da9"),
+            (Style::Kde, Mode::Dark, "#58bafa"),
+        ] {
+            let colors = desktop(FALLBACK, mode, style);
+            let color = |key: &str| colors.iter().find(|(k, _)| k == key).unwrap().1.hex();
+            assert_eq!(color("primary"), primary);
+            assert_ne!(color("primary"), color("onPrimary"));
+            assert_ne!(color("surface"), color("onSurface"));
+        }
+        assert_eq!(
+            desktop(FALLBACK, Mode::Light, Style::Windows),
+            build(FALLBACK, Mode::Light, true)
+        );
+    }
 
     fn luminance(rgb: Rgb) -> f32 {
         let f = |v: u8| {
