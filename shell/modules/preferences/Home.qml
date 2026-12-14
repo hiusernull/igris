@@ -69,7 +69,7 @@ Column {
                 }
 
                 Label {
-                    text: "igris · " + Theme.style.charAt(0).toUpperCase() + Theme.style.slice(1) + " design"
+                    text: "igris · " + (Theme.style === "xp" ? "Windows XP" : Theme.style.charAt(0).toUpperCase() + Theme.style.slice(1)) + " design"
                     color: Theme.c.onSurfaceVariant
                 }
 

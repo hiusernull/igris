@@ -1,0 +1,180 @@
+QMenu {
+    background: {{surfaceContainerLowest}};
+    border: 1px solid #aca899;
+    border-radius: 0px;
+    padding: 2px;
+}
+
+QMenu::item {
+    padding: 5px 22px 5px 10px;
+    border-radius: 0px;
+}
+
+QMenu::item:selected {
+    background: #316ac5;
+    color: #ffffff;
+}
+
+QMenu::separator {
+    height: 1px;
+    background: #aca899;
+    margin: 3px 2px;
+}
+
+QPushButton {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {{surfaceContainerLowest}}, stop:1 {{surfaceContainerHigh}});
+    border: 1px solid #003c74;
+    border-radius: 3px;
+    padding: 4px 14px;
+    min-height: 20px;
+}
+
+QPushButton:hover {
+    border: 1px solid #e59700;
+}
+
+QPushButton:pressed {
+    background: {{surfaceContainerHigh}};
+}
+
+QPushButton:default {
+    border: 2px solid #316ac5;
+}
+
+QLineEdit,
+QComboBox,
+QSpinBox,
+QAbstractSpinBox {
+    background: {{surfaceContainerLowest}};
+    border: 1px solid #7f9db9;
+    border-radius: 2px;
+    padding: 3px 6px;
+    min-height: 20px;
+}
+
+QLineEdit:focus,
+QComboBox:focus,
+QAbstractSpinBox:focus {
+    border: 1px solid #316ac5;
+}
+
+QComboBox QAbstractItemView {
+    background: {{surfaceContainerLowest}};
+    border: 1px solid #7f9db9;
+    selection-background-color: #316ac5;
+    selection-color: #ffffff;
+}
+
+QToolTip {
+    background: #ffffe1;
+    color: #000000;
+    border: 1px solid #000000;
+    border-radius: 0px;
+    padding: 3px 6px;
+}
+
+QScrollBar:vertical {
+    background: {{surfaceContainerLow}};
+    width: 14px;
+    margin: 0;
+}
+
+QScrollBar:horizontal {
+    background: {{surfaceContainerLow}};
+    height: 14px;
+    margin: 0;
+}
+
+QScrollBar::handle {
+    background: #b9d0f6;
+    border: 1px solid #8ca8d8;
+    border-radius: 2px;
+    min-height: 24px;
+    min-width: 24px;
+}
+
+QScrollBar::handle:hover {
+    background: #cfe0fc;
+}
+
+QScrollBar::add-line,
+QScrollBar::sub-line,
+QScrollBar::add-page,
+QScrollBar::sub-page {
+    background: transparent;
+    width: 0;
+    height: 0;
+}
+
+QTabBar::tab {
+    background: {{surfaceContainerHigh}};
+    border: 1px solid #919b9c;
+    border-bottom: none;
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    padding: 4px 12px;
+    margin-right: 2px;
+}
+
+QTabBar::tab:selected {
+    background: {{surfaceContainerLowest}};
+    border-top: 2px solid #e68b2c;
+}
+
+QTreeView::item:selected,
+QListView::item:selected {
+    background: #316ac5;
+    color: #ffffff;
+}
+
+QMainWindow > QToolBar,
+QToolBar {
+    background: {{surfaceContainer}};
+    border-bottom: 1px solid #aca899;
+    padding: 3px 4px;
+    spacing: 3px;
+}
+
+QToolButton {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    padding: 4px;
+}
+
+QToolButton:hover {
+    background: rgba(49, 106, 197, 0.14);
+    border: 1px solid #316ac5;
+}
+
+Fm--SidePane,
+Fm--PlacesView,
+Fm--DirTreeView {
+    background: {{surfaceContainer}};
+    border-right: 1px solid #7f9db9;
+}
+
+Fm--PlacesView::item:selected,
+Fm--DirTreeView::item:selected {
+    background: #316ac5;
+    color: #ffffff;
+}
+
+Fm--FolderViewListView,
+Fm--FolderViewTreeView {
+    background: {{surfaceContainerLowest}};
+    border: none;
+}
+
+QHeaderView::section {
+    background: {{surfaceContainer}};
+    border: none;
+    border-right: 1px solid #aca899;
+    border-bottom: 1px solid #aca899;
+    padding: 4px 8px;
+}
+
+QStatusBar {
+    background: {{surfaceContainer}};
+    border-top: 1px solid #aca899;
+}

@@ -130,7 +130,7 @@ impl State {
 
         crate::outputs::ensure(paths);
         crate::layouts::ensure(paths);
-        crate::pointer::ensure(paths, self.style == Style::Windows);
+        crate::pointer::ensure(paths, matches!(self.style, Style::Windows | Style::Xp));
         crate::mouse::ensure(paths);
         let keys = paths.root.join("config/sway/keys");
         let profile = fs::read_to_string(keys.join(self.style.name()))
