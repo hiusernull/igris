@@ -36,10 +36,8 @@ bindsym $mod+Shift+Left move container to output left, focus output left
 bindsym $mod+Shift+Right move container to output right, focus output right
 bindsym $mod+Print exec $qs shot screen
 bindsym $mod+Pause exec $qs panel settings about
-bindsym $mod+a exec $qs panel toggle dashboard
 bindsym $mod+b exec $qs panel toggle tray
 bindsym Mod1+space exec $qs panel toggle winmenu
 bindsym $mod+Home exec $igris desktop others
-bindsym $mod+Ctrl+Left workspace prev_on_output
-bindsym $mod+Ctrl+Right workspace next_on_output
 bindsym $mod+Mod1+r exec $qs record screen
+bindsym $mod+Shift+Mod1+r exec $igris wall random

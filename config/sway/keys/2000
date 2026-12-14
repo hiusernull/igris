@@ -13,3 +13,6 @@ bindsym $mod+Shift+m exec $igris desktop restore
 bindsym $mod+v exec $qs panel toggle clipboard
 bindsym Ctrl+Shift+Escape exec $qs panel toggle taskmgr
 bindsym Mod1+F4 exec $igris desktop quit
+bindsym $mod+Alt+r exec $igris wall random
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Right move right

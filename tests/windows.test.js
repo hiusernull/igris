@@ -24,3 +24,32 @@ for (const screen of [800, 1280, 1920]) {
     }
 }
 console.log("Windows layout checks passed");
+
+const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+const common = read("config/sway/config");
+const keys = new Function(read("shell/lib/keys.js").replace(".pragma library", "") + "\nreturn {parse};")();
+const aliases = { alt: "mod1", control: "ctrl" };
+for (const profile of ["windows", "xp", "2000", "default"]) {
+    const config = common + "\n" + read("config/sway/keys/" + profile);
+    const variables = Object.fromEntries([...config.matchAll(/^set (\$\w+) (\S+)$/gm)].map(m => [m[1], m[2]]));
+    const bindings = new Map();
+    for (const [line, chord] of config.matchAll(/^bindsym (?:--\S+ )*(\S+) .+$/gm)) {
+        const parts = chord.replace(/\$\w+/g, v => variables[v] ?? v).toLowerCase().split("+");
+        const key = parts.pop();
+        const id = parts.map(p => aliases[p] ?? p).sort().concat(key).join("+");
+        assert.ok(!bindings.has(id), profile + ": " + line + " conflicts with " + bindings.get(id));
+        bindings.set(id, line);
+    }
+    const guide = keys.parse(config);
+    const expect = (label, chord) => assert.ok(guide.some(b => b.text === label && b.keys.split("  ·  ").includes(chord)), profile + ": missing " + label + " on " + chord);
+    expect("Terminal", "Super + Enter");
+    expect("Random wallpaper", profile === "windows" ? "Super + Shift + Alt + R" : "Super + Alt + R");
+    if (profile !== "default") {
+        expect("Run dialog", "Super + R");
+        expect("Home folder", "Super + E");
+        expect("Search", "Super + S");
+    }
+    if (profile === "windows")
+        expect("Record screen", "Super + Alt + R");
+    console.log("ok    " + profile + " bindings and keyboard guide");
+}

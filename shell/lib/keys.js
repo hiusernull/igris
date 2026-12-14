@@ -67,6 +67,9 @@ const labels = {
     "Lunapanel": "Control Panel",
     "Lunaabout": "System Properties",
     "Run": "Run dialog",
+    "Winx": "Quick Link menu",
+    "Record region": "Record a region",
+    "Wallpaper random": "Random wallpaper",
     "Taskmgr": "Task Manager",
     "Desktop show": "Show desktop",
     "Desktop restore": "Restore minimized windows",
@@ -102,7 +105,9 @@ function describe(cmd) {
         return { group: "Windows", text: "Close window" };
     if (cmd === "reload")
         return { group: "Sway", text: "Reload configuration" };
-    if (cmd === 'exec xdg-open "$HOME"')
+    if (cmd === "exec sh -c 'footclient || foot'" || cmd === "exec footclient")
+        return { group: "Apps", text: "Terminal" };
+    if (cmd === 'exec xdg-open "$HOME"' || cmd === "exec xdg-open $HOME")
         return { group: "Apps", text: "Home folder" };
     if (cmd === 'exec xdg-open "$HOME/Downloads"')
         return { group: "Apps", text: "Downloads" };

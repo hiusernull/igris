@@ -59,7 +59,6 @@ bindsym $mod+Shift+n exec $qs notifications clear
 bindsym $mod+Shift+t exec $igris mode
 bindsym $mod+Alt+Right exec $igris wall next
 bindsym $mod+Alt+Left exec $igris wall prev
-bindsym $mod+Alt+r exec $igris wall random
 bindsym $mod+q kill
 bindsym $mod+Shift+c reload
 bindsym $mod+Shift+e exec $qs panel toggle session
@@ -86,10 +85,8 @@ bindsym Print exec $qs shot region
 bindsym Ctrl+Print exec $qs shot window
 bindsym Shift+Print exec $qs shot screen
 
-bindsym $mod+Shift+Left move left
 bindsym $mod+Shift+Down move down
 bindsym $mod+Shift+Up move up
-bindsym $mod+Shift+Right move right
 
 bindsym $mod+Shift+1 move container to workspace number 1
 bindsym $mod+Shift+2 move container to workspace number 2
