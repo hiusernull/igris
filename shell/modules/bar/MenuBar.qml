@@ -40,6 +40,7 @@ PanelWindow {
                 ["Emoji & Symbols", () => Panels.search("."), "⌘ ."]];
         case "View":
             return [overview, ["Control Center", () => Panels.toggle("dashboard"), "⌘ A"], ["Notification Center", () => Panels.toggle("center")], [],
+                Mac.liquid && ["Show Dock", () => Mac.showDock = !Mac.showDock, Mac.showDock ? "✓" : ""],
                 ["Dock Magnification", () => Mac.magnify = !Mac.magnify, Mac.magnify ? "✓" : ""],
                 ["Dark Mode", () => Quickshell.execDetached(["igris", "mode"]), Theme.mode === "dark" ? "✓" : ""],
                 ["Change Wallpaper…", () => Panels.toggle("walls")]];
@@ -88,9 +89,9 @@ PanelWindow {
         property bool bold: false
         signal clicked
         height: root.implicitHeight - 4
-        width: glyph ? 32 : Math.min(label.implicitWidth, bold ? 158 : 194) + 18
-        radius: 8
-        color: hit.containsMouse || (panel && Panels.open === panel) ? "#36ffffff" : "transparent"
+        width: Mac.liquid && glyph === "toggle_on" ? 44 : glyph ? 32 : Math.min(label.implicitWidth, bold ? 158 : 194) + 18
+        radius: Mac.liquid ? height / 2 : 8
+        color: Mac.liquid && panel === "dashboard" && Panels.open === panel ? "#5adbbba4" : hit.containsMouse || (panel && Panels.open === panel) ? "#36ffffff" : "transparent"
         onClicked: if (panel) Panels.toggle(panel)
 
         Label {
@@ -181,11 +182,21 @@ PanelWindow {
         ItemButton { visible: Keyboard.names.length > 1; caption: Keyboard.short; panel: "layouts" }
         ItemButton { visible: Power.present; glyph: Power.icon; panel: "battery"; rotation: 90 }
         ItemButton { visible: root.width > 510; glyph: Net.icon; panel: "wifi" }
-        ItemButton { glyph: "search"; panel: "launcher" }
+        ItemButton { visible: !Mac.liquid; glyph: "search"; panel: "launcher" }
         ItemButton { glyph: "toggle_on"; panel: "dashboard" }
+        ItemButton { visible: Mac.liquid; glyph: "search"; panel: "launcher" }
         ItemButton {
             caption: Qt.formatDateTime(clock.date, (Settings.showDate && root.width > 680 ? "ddd MMM d   " : "") + (Settings.clock24 ? "HH:mm" : "h:mm AP"))
             panel: "center"
+        }
+        Rectangle {
+            visible: Mac.liquid && !!Mac.activity
+            anchors.verticalCenter: parent.verticalCenter
+            width: 7
+            height: 7
+            radius: 4
+            color: Mac.recording ? "#c297ff" : "#ffab28"
+            border.color: "#52000000"
         }
     }
 }

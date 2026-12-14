@@ -65,6 +65,7 @@ PanelWindow {
         Mac.menu(item.name, rows, tile, screen, true);
     }
 
+    visible: !Mac.liquid || Mac.showDock
     screen: modelData
     anchors { bottom: true; left: true; right: true }
     implicitHeight: 155

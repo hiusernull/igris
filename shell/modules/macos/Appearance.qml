@@ -99,15 +99,16 @@ Column {
             spacing: 15
 
             Repeater {
-                model: ["Light", "Dark"]
+                model: ["Light", "Dark", "Liquid Glass"]
                 Column {
                     id: choice
                     required property string modelData
                     readonly property bool night: modelData === "Dark"
-                    readonly property bool chosen: night === root.dark
+                    readonly property bool liquid: modelData === "Liquid Glass"
+                    readonly property bool chosen: liquid ? Mac.liquid : !Mac.liquid && night === root.dark
                     spacing: 6
                     Rectangle {
-                        width: Math.min(99, (root.width - 155) / 2)
+                        width: Math.min(99, Math.max(48, (root.width - 165) / 3))
                         height: 63
                         radius: 12
                         border.width: 3
@@ -119,8 +120,8 @@ Column {
                             anchors.margins: 5
                             radius: 7
                             gradient: Gradient {
-                                GradientStop { position: 0; color: choice.night ? "#1a2464" : "#47bafa" }
-                                GradientStop { position: 1; color: choice.night ? "#4e358c" : "#b3c2ff" }
+                                GradientStop { position: 0; color: choice.liquid ? "#55443b" : choice.night ? "#1a2464" : "#47bafa" }
+                                GradientStop { position: 1; color: choice.liquid ? "#e4dacf" : choice.night ? "#4e358c" : "#b3c2ff" }
                             }
                             Rectangle {
                                 x: 7
@@ -128,7 +129,7 @@ Column {
                                 width: parent.width * 0.66
                                 height: 35
                                 radius: 5
-                                color: choice.night ? "#565867" : "#eff1f5"
+                                color: choice.liquid ? "#69544655" : choice.night ? "#565867" : "#eff1f5"
                                 Row {
                                     x: 4
                                     y: 4
@@ -152,8 +153,8 @@ Column {
                                 width: parent.width * 0.63
                                 height: 30
                                 radius: 5
-                                color: choice.night ? "#21222a" : "#ffffff"
-                                border.color: "#23000000"
+                                color: choice.liquid ? "#60ffffff" : choice.night ? "#21222a" : "#ffffff"
+                                border.color: choice.liquid ? "#d0ffffff" : "#23000000"
                                 Rectangle {
                                     y: 6
                                     x: 5
@@ -174,7 +175,11 @@ Column {
                         }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: Quickshell.execDetached(["igris", "mode", choice.modelData.toLowerCase()])
+                            onClicked: {
+                                Mac.liquid = choice.liquid;
+                                if (!choice.liquid && root.dark !== choice.night)
+                                    Quickshell.execDetached(["igris", "mode", choice.modelData.toLowerCase()]);
+                            }
                         }
                     }
                     Label {
@@ -257,6 +262,17 @@ Column {
                 label: "Dock magnification"
                 checked: Mac.magnify
                 onChange: Mac.magnify = !Mac.magnify
+            }
+            Option {
+                visible: Mac.liquid
+                label: "Show Dock"
+                checked: Mac.showDock
+                onChange: Mac.showDock = !Mac.showDock
+            }
+            Link {
+                visible: Mac.liquid
+                label: "Use Dune wallpaper"
+                onFollow: Mac.backdrop("dune")
             }
             Link {
                 label: "Wallpaper"
