@@ -29,7 +29,7 @@ Choose **Shut down**, **Restart** or **Sign out** to enter the session dialog. E
 
 ## Implementation limits
 
-Igris implements shell controls, menus, desktop icons and settings on Sway. The Linux file manager, application icons and client-drawn title bars come from installed software. Some system controls need the corresponding device, service or permission. A disconnected audio or network service limits the available actions. Advanced XP and 2000 settings reuse Igris pages.
+Igris implements shell controls, menus, desktop icons and settings on Sway. The Linux file manager, application icons and client-drawn title bars come from installed software. Some system controls need the corresponding device, service or permission. A disconnected audio or network service limits the available actions. XP and Windows 2000 share the settings logic and provide separate navigation, window frames and controls.
 
 The two local Fluent System Icons fonts retain the 200 code points per face used by `shell/lib/fluent.js`. The [Microsoft license](../shell/assets/fonts/LICENSE.fluent) accompanies the files. Extend a subset from the full upstream face before adding a new code point.
 
@@ -41,11 +41,9 @@ For a manual pass, open Search from Start, switch to Quick Settings and the cale
 
 ## Observed results on the integration branch
 
-The complete configurations for Windows 11, XP, 2000, macOS, GNOME and KDE passed validation with Sway 1.12 and SwayFX 0.6.1. A separate 1440 × 900 headless Sway session switched from Windows 11 through XP, 2000 and macOS and back to Windows 11. The corresponding launcher opened after each switch. A second Windows 11 pass checked Start, Settings, Quick Settings, the calendar and the Quick Link submenu at 800 × 600.
+The complete configurations for Windows 11, XP, 2000, macOS, GNOME and KDE passed validation with Sway 1.12 and SwayFX 0.6.1. A headless session switched through all six profiles and back to Windows 11, opening the launcher and settings on each desktop.
 
-With one 1440 × 900 output at scale 1 and software rendering, Windows 11 dark mode used 218.2 MiB RSS and 161.2 MiB PSS for Quickshell after a minute without opening panels. Early samples before opening Start were 168.3 MiB RSS on XP and 154.7 MiB on 2000. These early samples do not represent steady-state use. The graphical memory target remains open. Helpers and the compositor are excluded.
-
-The private session had no real PipeWire, system bus, network or Bluetooth devices. Power commands were isolated. Hardware operations, power transitions, multi-output layouts, fractional scaling and long-run memory retention need separate checks.
+Before the loading and allocator changes, the Windows 11 dark desktop used 218.2 MiB RSS and 161.2 MiB PSS after one minute at 1440 × 900. The repeat measurement was 107.2 MiB RSS and 61.6 MiB PSS. Both measurements cover Quickshell alone. See the [review conditions and limitations](windows-checks.md#memory-and-lifecycle) for the light desktop, panel cycles and profile changes.
 
 ## Windows artwork
 

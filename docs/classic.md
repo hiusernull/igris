@@ -12,7 +12,9 @@ Super+R opens Run. Enter a command, document, folder or URL. The shortcuts `cmd`
 
 Each window gets a labeled button, even when two windows have the same application ID. Click the active button to minimize it to the Sway scratchpad, then click again to restore it as a tiled window. Right-click a task for additional window commands. Super+D switches to the desktop workspace and back.
 
-Right-click an empty area of the taskbar and choose Properties to show or hide Quick Launch and the clock. Start → Settings → Control Panel opens the classic icon view. Double-click an applet or choose it with the arrows and press Enter. Display, Date/Time and Taskbar have classic property sheets. Advanced configuration opens the shared Igris settings pages. Desktop Themes returns to the profile picker.
+Right-click an empty area of the taskbar and choose Properties to show or hide Quick Launch and the clock. Start → Settings → Control Panel opens the classic icon view. Double-click an applet or choose it with the arrows and press Enter. Display, Date/Time and Taskbar have classic property sheets. Advanced settings open in a classic window with an applet list and tabs. Use Ctrl+F to search and Ctrl+Tab to cycle tabs. Desktop Themes returns to the profile picker.
+
+In Personalization, open Start to change the recent programs and documents lists. Taskbar controls Quick Launch, clock visibility and 24-hour time.
 
 Super+Ctrl+L locks the session. Start → Shut Down opens the action chooser. Use Up or Down to select an action, then OK to confirm or Escape to cancel. When the list is expanded, Escape discards the highlighted change first.
 
