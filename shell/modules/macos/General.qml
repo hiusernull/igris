@@ -60,11 +60,10 @@ Column {
                             height: 1
                             color: Theme.stroke
                         }
-                        MouseArea {
+                        ActionArea {
                             id: hit
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: Panels.settings(row.modelData)
+                            label: row.entry.name
+                            onInvoke: Panels.settings(row.modelData)
                         }
                     }
                 }

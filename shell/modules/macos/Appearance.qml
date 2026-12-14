@@ -68,9 +68,9 @@ Column {
             name: "chevron_right"
             color: Theme.c.onSurfaceVariant
         }
-        MouseArea {
-            anchors.fill: parent
-            onClicked: parent.follow()
+        ActionArea {
+            label: parent.label
+            onInvoke: parent.follow()
         }
     }
 
@@ -165,9 +165,9 @@ Column {
                                 }
                             }
                         }
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: {
+                        ActionArea {
+                            label: choice.modelData
+                            onInvoke: {
                                 Mac.liquid = choice.liquid;
                                 if (!choice.liquid && root.dark !== choice.night)
                                     Quickshell.execDetached(["igris", "mode", choice.modelData.toLowerCase()]);
@@ -218,9 +218,9 @@ Column {
                                 radius: width / 2
                                 color: "white"
                             }
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: {
+                            ActionArea {
+                                label: "Accent " + swatch.modelData
+                                onInvoke: {
                                     const hex = swatch.modelData;
                                     Settings.accent = hex;
                                     Settings.accentRecent = [hex].concat(Settings.accentRecent.filter(c => c !== hex)).slice(0, 5);

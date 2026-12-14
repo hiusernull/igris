@@ -33,11 +33,10 @@ Column {
                         asynchronous: true
                         clip: true
                     }
-                    MouseArea {
+                    ActionArea {
                         id: hit
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: Mac.backdrop(sample.modelData[1])
+                        label: sample.modelData[0]
+                        onInvoke: Mac.backdrop(sample.modelData[1])
                     }
                 }
                 Label { anchors.horizontalCenter: parent.horizontalCenter; text: sample.modelData[0] }

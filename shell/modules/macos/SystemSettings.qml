@@ -25,7 +25,7 @@ Overlay {
             readonly property var results: Mac.results(find.text)
             readonly property bool glass: Theme.glass
             readonly property int stride: Math.max(32, Theme.font.body + 16)
-            readonly property real reserve: expanded || !Mac.showDock ? 0 : Math.min(90, parent.height * 0.15)
+            readonly property real reserve: !Mac.showDock ? 0 : Math.min(90, parent.height * 0.15)
 
             function navigate(value) {
                 const target = Mac.route(value);
@@ -107,7 +107,7 @@ Overlay {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -reserve / 2
             width: expanded ? parent.width : Math.min(parent.width, Math.max(828, 58 * Theme.font.body))
-            height: expanded ? parent.height : Math.min(parent.height - reserve, 652)
+            height: expanded ? parent.height - reserve : Math.min(parent.height - reserve, 652)
             color: Theme.macSurface
             border.color: glass ? "#55ffffff" : Theme.stroke
             radius: glass ? 26 : 19
@@ -216,6 +216,7 @@ Overlay {
                         onTextChanged: {
                             sidebar.currentIndex = 0;
                             sidebar.positionViewAtBeginning();
+                            if (!text) Qt.callLater(window.reveal);
                         }
                         Keys.onDownPressed: sidebar.incrementCurrentIndex()
                         Keys.onUpPressed: sidebar.decrementCurrentIndex()
