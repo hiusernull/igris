@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.theme
 
@@ -29,6 +30,22 @@ QtObject {
     property string intent: "turnoff"
     property string key: ""
     property string title: ""
+    property bool custom: false
+    property var pinned: []
+    readonly property string pinDir: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/igris"
+    readonly property string pinPath: pinDir + "/xp.json"
+
+    function pin(id) {
+        const list = (custom ? pinned : ["pcmanfm-qt", "foot", "brave-browser", "firefox", "org.mozilla.firefox"]).slice();
+        const at = list.indexOf(id);
+        if (at >= 0)
+            list.splice(at, 1);
+        else
+            list.unshift(id);
+        custom = true;
+        pinned = list.slice(0, 8);
+        mkdir.running = true;
+    }
 
     function tasks() {
         const order = [];
@@ -48,5 +65,32 @@ QtObject {
             byKey[id].windows.push(top);
         }
         return order;
+    }
+
+    FileView {
+        id: pins
+
+        path: root.pinPath
+        printErrors: false
+        onLoaded: {
+            try {
+                const data = JSON.parse(text());
+                root.pinned = Array.isArray(data.pinned) ? data.pinned : [];
+                root.custom = true;
+            } catch (e) {
+                root.custom = false;
+            }
+        }
+        onLoadFailed: root.custom = false
+    }
+
+    Process {
+        id: mkdir
+
+        command: ["mkdir", "-p", root.pinDir]
+        onExited: code => {
+            if (code === 0)
+                pins.setText(JSON.stringify({ pinned: root.pinned }) + "\n");
+        }
     }
 }

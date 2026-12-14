@@ -145,9 +145,23 @@ PanelWindow {
                     }
 
                     Text {
+                        id: count
+
+                        visible: task.modelData.windows.length > 1
+                        anchors.right: parent.right
+                        anchors.rightMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: task.modelData.windows.length
+                        color: "#ffffff"
+                        font.family: Luna.face
+                        font.pixelSize: Luna.text
+                        font.bold: true
+                    }
+
+                    Text {
                         anchors.left: mark.right
                         anchors.leftMargin: 4
-                        anchors.right: parent.right
+                        anchors.right: count.visible ? count.left : parent.right
                         anchors.rightMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.labeled(task.modelData)
@@ -178,19 +192,60 @@ PanelWindow {
             anchors.right: clockWell.left
             anchors.rightMargin: 4
             anchors.verticalCenter: parent.verticalCenter
-            width: visible ? Math.max(8, trayRow.implicitWidth + 8) : 0
+            width: Math.max(8, trayRow.implicitWidth + 8)
             height: 22
             radius: 2
             color: Luna.well
             border.width: 1
             border.color: "#041e45"
-            visible: SystemTray.items.values.length > 0
 
             Row {
                 id: trayRow
 
                 anchors.centerIn: parent
-                spacing: 1
+                spacing: 2
+
+                Item {
+                    id: speaker
+
+                    width: 18
+                    height: 18
+
+                    IconImage {
+                        anchors.centerIn: parent
+                        implicitSize: 16
+                        source: Quickshell.iconPath(Audio.muted || Audio.volume <= 0 ? "audio-volume-muted" : "audio-volume-high", "audio-volume-high")
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            Panels.at = speaker.mapToItem(null, speaker.width / 2, 0).x;
+                            Panels.toggle("lunasound");
+                        }
+                    }
+                }
+
+                Item {
+                    id: link
+
+                    width: 18
+                    height: 18
+
+                    IconImage {
+                        anchors.centerIn: parent
+                        implicitSize: 16
+                        source: Quickshell.iconPath(Net.wired ? "network-wired" : Net.online ? "network-wireless" : "network-offline", "network-wired")
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            Panels.at = link.mapToItem(null, link.width / 2, 0).x;
+                            Panels.toggle("lunanet");
+                        }
+                    }
+                }
 
                 Repeater {
                     model: SystemTray.items

@@ -87,6 +87,9 @@ ShellRoot {
     LunaStart {}
     LunaGroup {}
     LunaOff {}
+    LunaDesk {}
+    LunaSound {}
+    LunaLink {}
     Wifi {}
     Devices {}
     Mixer {}

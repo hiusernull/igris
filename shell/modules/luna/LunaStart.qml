@@ -21,23 +21,39 @@ Overlay {
         property string typed: ""
         property string problem: ""
 
-        readonly property var frequent: {
+        readonly property var defaults: ["pcmanfm-qt", "foot", "brave-browser", "firefox", "org.mozilla.firefox"]
+        readonly property var pinnedApps: {
             const apps = Search.apps;
-            const picked = [];
+            const ids = Luna.custom ? Luna.pinned : defaults;
+            const found = [];
             const seen = {};
-            for (const recent of Launches.recent) {
-                const app = apps.find(entry => entry.id === recent.id);
+            for (const id of ids) {
+                const app = apps.find(entry => entry.id === id);
                 if (app && !seen[app.id]) {
                     seen[app.id] = true;
+                    found.push(app);
+                }
+            }
+            return found.slice(0, 6);
+        }
+        readonly property var frequent: {
+            const apps = Search.apps;
+            const skip = {};
+            for (const app of pinnedApps)
+                skip[app.id] = true;
+            const picked = [];
+            for (const recent of Launches.recent) {
+                const app = apps.find(entry => entry.id === recent.id);
+                if (app && !skip[app.id]) {
+                    skip[app.id] = true;
                     picked.push(app);
                 }
-                if (picked.length === 6)
+                if (picked.length === 4)
                     break;
             }
-            if (picked.length > 0)
-                return picked;
-            return apps.slice().sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6);
+            return picked;
         }
+        readonly property var shown: pinnedApps.concat(frequent)
         readonly property var places: [
             { name: "My Documents", place: "documents", icon: "folder-documents" },
             { name: "My Pictures", place: "pictures", icon: "folder-pictures" },
@@ -48,7 +64,7 @@ Overlay {
         readonly property var catalog: Search.apps.slice().sort((a, b) => a.name.localeCompare(b.name))
         readonly property var rows: {
             const list = [{ kind: "personal", id: "personal", name: person || "Personal folder" }];
-            for (const app of frequent)
+            for (const app of shown)
                 list.push({ kind: "app", id: "app:" + app.id, name: app.name, app });
             list.push({ kind: "programs", id: "programs", name: "All Programs" });
             for (const place of places)
@@ -60,6 +76,12 @@ Overlay {
 
         function lit(id) {
             return !programs && rows[index] && rows[index].id === id;
+        }
+
+        function pin(id) {
+            const had = (Luna.custom ? Luna.pinned : defaults).indexOf(id) >= 0;
+            Luna.pin(id);
+            problem = had ? "Removed from the Start menu" : "Pinned to the Start menu";
         }
 
         function launch(entry) {
@@ -307,7 +329,7 @@ Overlay {
                         spacing: 1
 
                         Repeater {
-                            model: scope.frequent
+                            model: scope.shown
 
                             Rectangle {
                                 id: programRow
@@ -342,14 +364,15 @@ Overlay {
 
                                 MouseArea {
                                     anchors.fill: parent
-                                    onClicked: scope.choose("app:" + programRow.modelData.id)
+                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                    onClicked: mouse => mouse.button === Qt.RightButton ? scope.pin(programRow.modelData.id) : scope.choose("app:" + programRow.modelData.id)
                                 }
                             }
                         }
 
                         Item {
                             width: 1
-                            height: Math.max(0, leftPane.height - 8 - programsButton.height - scope.frequent.length * 29)
+                            height: Math.max(0, leftPane.height - 8 - programsButton.height - scope.shown.length * 29)
                         }
 
                         Rectangle {
@@ -387,7 +410,23 @@ Overlay {
 
                             MouseArea {
                                 anchors.fill: parent
+                                hoverEnabled: true
+                                onEntered: programHover.restart()
+                                onExited: programHover.stop()
                                 onClicked: scope.choose("programs")
+                            }
+
+                            Timer {
+                                id: programHover
+
+                                interval: 280
+                                onTriggered: {
+                                    const at = scope.rows.findIndex(row => row.id === "programs");
+                                    if (at >= 0)
+                                        scope.index = at;
+                                    scope.programs = true;
+                                    scope.program = 0;
+                                }
                             }
                         }
                     }
@@ -558,6 +597,7 @@ Overlay {
 
                 anchors.fill: parent
                 anchors.margins: 4
+                anchors.bottomMargin: 22
                 visible: scope.catalog.length > 0
                 clip: true
                 model: scope.catalog
@@ -600,12 +640,28 @@ Overlay {
 
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: {
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: mouse => {
                             scope.program = catalogRow.index;
-                            scope.launch(catalogRow.modelData);
+                            if (mouse.button === Qt.RightButton)
+                                scope.pin(catalogRow.modelData.id);
+                            else
+                                scope.launch(catalogRow.modelData);
                         }
                     }
                 }
+            }
+
+            Text {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.margins: 4
+                text: "Right-click a program to pin it"
+                color: Luna.ink
+                elide: Text.ElideRight
+                font.family: Luna.face
+                font.pixelSize: Math.max(10, Luna.text - 1)
             }
         }
     }
