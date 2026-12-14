@@ -73,11 +73,6 @@ Overlay {
                         window.follow();
                 }
             }
-            readonly property var iconColors: ({
-                home: "#2584d7", system: "#4289ba", bluetooth: "#1684e1", network: "#1b97c5",
-                personalization: "#b46aba", apps: "#3987cc", accounts: "#307dca", time: "#3289bd",
-                gaming: "#299348", access: "#448aca", privacy: "#297bd1", update: "#3189d9"
-            })
             property string query: ""
             property bool max: false
             readonly property bool wide: !Theme.fluent && width >= 1120
@@ -369,11 +364,23 @@ Overlay {
                                     spacing: 14
                                     width: parent.width - 20
 
+                                    Image {
+                                        id: badge
+
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: 20
+                                        height: 20
+                                        sourceSize: Qt.size(40, 40)
+                                        source: Theme.fluent && !Settings.contrast && !window.query ? WinArt.section(item.modelData.key) : ""
+                                        visible: status === Image.Ready
+                                    }
+
                                     Icon {
+                                        visible: !badge.visible
                                         name: item.modelData.icon
                                         size: 20
                                         fill: item.chosen ? 1 : 0
-                                        color: Theme.fluent && !Settings.contrast ? window.iconColors[item.modelData.key] ?? Theme.c.primary : item.chosen ? Theme.c.primary : Theme.c.onSurface
+                                        color: item.chosen ? Theme.c.primary : Theme.c.onSurface
                                     }
 
                                     Label {

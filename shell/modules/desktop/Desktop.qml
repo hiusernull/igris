@@ -152,7 +152,7 @@ Variants {
                     y: 6
                     implicitSize: root.cell * 0.49
                     asynchronous: true
-                    source: tile.own || tile.dir ? Qt.resolvedUrl("../../assets/windows/" + (tile.own ? root.fixed[tile.index].icon : "folder.svg")) : Quickshell.iconPath(tile.name.endsWith(".desktop") ? "application-x-executable" : "text-x-generic", "text-x-generic")
+                    source: tile.own ? Qt.resolvedUrl("../../assets/windows/" + root.fixed[tile.index].icon) : tile.dir ? WinArt.asset("directory") : WinArt.file(tile.name)
                 }
 
                 Text {

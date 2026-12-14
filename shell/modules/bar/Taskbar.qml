@@ -118,7 +118,7 @@ Row {
                 implicitSize: Settings.taskbarSmall ? 20 : 24
                 asynchronous: true
                 scale: area.pressed ? 0.86 : 1
-                source: Theme.fluent && task.modelData.entry?.id === "pcmanfm-qt" ? Qt.resolvedUrl("../../assets/windows/folder.svg") : Quickshell.iconPath(task.modelData.entry?.icon ?? task.modelData.appId, "application-x-executable")
+                source: WinArt.app(task.modelData.entry, task.modelData.appId)
 
                 Behavior on scale {
                     NumberAnimation {
@@ -415,7 +415,7 @@ Row {
                                         implicitSize: Math.min(24, parent.height - 6)
                                         visible: !piece.ready
                                         asynchronous: true
-                                        source: Quickshell.iconPath(Windows.entry(parent.modelData)?.icon ?? parent.modelData.app, "application-x-executable")
+                                        source: WinArt.app(Windows.entry(parent.modelData), parent.modelData.app)
                                     }
 
                                     Thumb {
@@ -465,7 +465,7 @@ Row {
                                 IconImage {
                                     implicitSize: 16
                                     asynchronous: true
-                                    source: Quickshell.iconPath(DesktopEntries.heuristicLookup(thumb.modelData.appId)?.icon ?? thumb.modelData.appId, "application-x-executable")
+                                    source: WinArt.app(DesktopEntries.heuristicLookup(thumb.modelData.appId), thumb.modelData.appId)
                                 }
 
                                 Label {
@@ -491,7 +491,7 @@ Row {
                                     implicitSize: 44
                                     asynchronous: true
                                     visible: !shot.ready
-                                    source: Quickshell.iconPath(DesktopEntries.heuristicLookup(thumb.modelData.appId)?.icon ?? thumb.modelData.appId, "application-x-executable")
+                                    source: WinArt.app(DesktopEntries.heuristicLookup(thumb.modelData.appId), thumb.modelData.appId)
                                 }
 
                                 Thumb {

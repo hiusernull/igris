@@ -1,9 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
- <defs>
-  <linearGradient id="glass"><stop stop-color="#bdd2df"/><stop offset=".25" stop-color="#fff"/><stop offset=".65" stop-color="#e5f1fb"/><stop offset="1" stop-color="#abbfcf"/></linearGradient>
- </defs>
- <path d="M8 12h48l-6 43c-1 7-35 7-36 0z" fill="url(#glass)" stroke="#d0dfe9"/>
- <ellipse cx="32" cy="12" rx="24" ry="7" fill="#94a7bc" stroke="#f6fdff" stroke-width="3"/>
- <path d="M25 32l5-8h5l5 8m-14 6-4 7 3 3h6m10-10 4 7-3 3h-6" fill="none" stroke="#1684ce" stroke-width="4" stroke-linejoin="round"/>
- <path fill="#1684ce" d="M34 32l9-5-1 9zm-14 6 10-2 1 9zm19 15-7-5 7-5z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<linearGradient id="metal">
+<stop stop-color="#b7c4d2"/>
+<stop offset=".2" stop-color="#fff"/>
+<stop offset=".55" stop-color="#edf5fd"/>
+<stop offset="1" stop-color="#98adc1"/>
+</linearGradient>
+<linearGradient id="rim" x2="0" y2="1">
+<stop stop-color="#687d98"/>
+<stop offset="1" stop-color="#d0e5f0"/>
+</linearGradient>
+<path d="M7 12h50l-6 42c-1 8-37 8-38 0z" fill="url(#metal)" stroke="#cddce7"/>
+<ellipse cx="32" cy="12" rx="25.5" ry="8.5" fill="url(#rim)" stroke="#f6fdff" stroke-width="3.4"/>
+<path fill="#1787cf" d="M25 30l3-5q4-5 8 0l4 7 4-2-3 9-10-2 4-2-5-8zm17 11 3 5q2 5-4 5h-8v4l-6-7 6-7v4h10zm-16 9h-4q-7-1-4-7l4-7-4-2 9-1 3 9-4-2-5 8z"/>
 </svg>

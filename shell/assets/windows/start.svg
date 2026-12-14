@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<linearGradient id="azure" x2="0.68" y2="1">
+<stop stop-color="#39c9ff"/>
+<stop offset="1" stop-color="#0479e9"/>
+</linearGradient>
+<linearGradient id="royal" x2="0.8" y2="1">
+<stop stop-color="#139cff"/>
+<stop offset="1" stop-color="#0056d1"/>
+</linearGradient>
+<path fill="url(#azure)" d="M1 1h22v22H1zM25 1h22v22H25z"/>
+<path fill="url(#royal)" d="M1 25h22v22H1zM25 25h22v22H25z"/>
+</svg>

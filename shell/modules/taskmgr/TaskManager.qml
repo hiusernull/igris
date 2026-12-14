@@ -37,7 +37,8 @@ Overlay {
                     const entry = g.app ? DesktopEntries.heuristicLookup(g.name) : null;
                     return Object.assign({
                         label: entry?.name ?? g.name,
-                        icon: entry?.icon ?? ""
+                        icon: entry?.icon ?? "",
+                        desktopId: entry?.id ?? g.name
                     }, g);
                 }).filter(g => q === "" || g.label.toLowerCase().includes(q) || g.name.toLowerCase().includes(q) || g.pids.some(p => String(p).startsWith(q)));
                 const key = sort;
@@ -343,7 +344,7 @@ Overlay {
                                     anchors.verticalCenter: parent.verticalCenter
                                     implicitSize: 16
                                     asynchronous: true
-                                    source: row.modelData.section ? "" : Quickshell.iconPath(row.modelData.icon || row.modelData.name, "application-x-executable")
+                                    source: row.modelData.section ? "" : WinArt.app({ id: row.modelData.desktopId, icon: row.modelData.icon }, row.modelData.name)
                                 }
 
                                 Label {

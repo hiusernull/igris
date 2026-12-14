@@ -1,14 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
- <defs>
-  <linearGradient id="sky" x2=".85" y2="1"><stop stop-color="#b7eeff"/><stop offset=".46" stop-color="#35bfff"/><stop offset="1" stop-color="#0c48cc"/></linearGradient>
-  <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#7d8b9d"/><stop offset="1" stop-color="#e5edf4"/></linearGradient>
- </defs>
- <path fill="url(#metal)" d="M24 45h16l2 10H22z"/>
- <rect x="14" y="54" width="36" height="4" rx="2" fill="#c7d4e0"/>
- <rect x="2" y="7" width="60" height="42" rx="4" fill="#273145"/>
- <rect x="5" y="10" width="54" height="34" rx="1" fill="url(#sky)"/>
- <path fill="#0e4be0" d="M5 37Q17 36 30 26T59 17V44H5Z"/>
- <path fill="#77e2ff" d="M5 43Q17 43 34 31T59 25V44H5Z"/>
- <path fill="#1087ef" d="M13 44Q21 43 38 34T59 32V44Z"/>
- <circle cx="56" cy="46.5" r="1" fill="#bbf9ff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<linearGradient id="monitor" x2="0" y2="1">
+<stop stop-color="#2f3e4b"/>
+<stop offset="1" stop-color="#101a25"/>
+</linearGradient>
+<linearGradient id="blue" x2="0.88" y2="1">
+<stop stop-color="#64e3ff"/>
+<stop offset="1" stop-color="#124adb"/>
+</linearGradient>
+<linearGradient id="fold" x2="0.36" y2="1">
+<stop stop-color="#9af2ff"/>
+<stop offset="1" stop-color="#0079f4"/>
+</linearGradient>
+<linearGradient id="aluminum" x2="0" y2="1">
+<stop stop-color="#8395ab"/>
+<stop offset="1" stop-color="#edf2fc"/>
+</linearGradient>
+<path fill="url(#aluminum)" d="M18 46h16l2 10H16z"/>
+<rect x="9" y="54" width="33" height="5" rx="2" fill="#bdcede"/>
+<rect x="1" y="8" width="55" height="41" rx="3" fill="url(#monitor)"/>
+<rect x="4" y="11" width="49" height="32" fill="url(#blue)"/>
+<path fill="#0956cb" d="M4 35q9 1 12-13t11 1q2 9 17-6v26H4z"/>
+<path fill="url(#fold)" d="M4 39q16 0 20-12t10-3l11 15v4H4z"/>
+<path d="M12 43Q26 27 39 31t2 12" fill="#0960e5"/>
+<rect x="41" y="4" width="21" height="56" rx="3" fill="url(#monitor)"/>
+<rect x="43" y="6" width="17" height="51" rx="2" fill="#435060"/>
+<path stroke="#101826" stroke-width="2" d="M45 12h13m-13 5h13m-12 29h11m-11 4h11"/>
+<circle cx="51.5" cy="31" r="3" fill="#17263b" stroke="#61dafa" stroke-width="1.7"/>
 </svg>

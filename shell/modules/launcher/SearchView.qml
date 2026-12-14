@@ -274,12 +274,12 @@ Item {
                             IconImage {
                                 id: art
 
-                                visible: line.modelData.kind === "app" && !line.modelData.entry.glyph
+                                visible: source.toString() !== ""
                                 x: 12
                                 anchors.verticalCenter: parent.verticalCenter
                                 implicitSize: line.large ? 36 : 22
                                 asynchronous: true
-                                source: visible ? Quickshell.iconPath(line.modelData.entry.icon, "application-x-executable") : ""
+                                source: WinArt.result(line.modelData)
                             }
 
                             Icon {
@@ -359,11 +359,11 @@ Item {
                 IconImage {
                     id: big
 
-                    visible: root.current?.kind === "app" && !root.current.entry.glyph
+                    visible: source.toString() !== ""
                     anchors.centerIn: parent
                     implicitSize: 64
                     asynchronous: true
-                    source: visible ? Quickshell.iconPath(root.current.entry.icon, "application-x-executable") : ""
+                    source: WinArt.result(root.current)
                 }
 
                 Icon {

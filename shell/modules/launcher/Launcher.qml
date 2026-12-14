@@ -510,7 +510,7 @@ Overlay {
                                     y: 14
                                     implicitSize: 36
                                     asynchronous: true
-                                    source: Quickshell.iconPath(topTile.modelData.icon ?? "", "application-x-executable")
+                                    source: WinArt.app(topTile.modelData)
                                 }
 
                                 Label {
@@ -654,7 +654,7 @@ Overlay {
                                         y: 8
                                         implicitSize: 32
                                         asynchronous: true
-                                        source: tile.modelData.folder ? "" : tile.modelData.id === "pcmanfm-qt" ? Qt.resolvedUrl("../../assets/windows/folder.svg") : Quickshell.iconPath(tile.modelData.icon ?? "", "application-x-executable")
+                                        source: tile.modelData.folder ? "" : WinArt.app(tile.modelData)
                                     }
 
                                     Rectangle {
@@ -681,7 +681,7 @@ Overlay {
 
                                                     implicitSize: 16
                                                     asynchronous: true
-                                                    source: Quickshell.iconPath(modelData.icon ?? "", "application-x-executable")
+                                                    source: WinArt.app(modelData)
                                                 }
                                             }
                                         }
@@ -803,7 +803,7 @@ Overlay {
                                         anchors.verticalCenter: parent.verticalCenter
                                         implicitSize: 30
                                         asynchronous: true
-                                        source: Quickshell.iconPath(pick.modelData.app ? pick.modelData.icon ?? "" : /\.(png|jpe?g|webp|gif)$/i.test(pick.modelData.name) ? "image-x-generic" : /\.(mp4|mkv|webm)$/i.test(pick.modelData.name) ? "video-x-generic" : /\.pdf$/i.test(pick.modelData.name) ? "application-pdf" : "text-x-generic", "text-x-generic")
+                                        source: pick.modelData.app ? WinArt.app(pick.modelData.app) : WinArt.file(pick.modelData.name)
                                     }
 
                                     Column {
@@ -914,7 +914,7 @@ Overlay {
                             y: panel.listing ? 9 : 12
                             implicitSize: panel.listing ? 28 : 32
                             asynchronous: true
-                            source: Quickshell.iconPath(app.modelData.icon ?? "", "application-x-executable")
+                            source: WinArt.app(app.modelData)
                         }
 
                         Label {
@@ -1134,7 +1134,7 @@ Overlay {
                                     y: 12
                                     implicitSize: 32
                                     asynchronous: true
-                                    source: Quickshell.iconPath(inner.modelData.icon ?? "", "application-x-executable")
+                                    source: WinArt.app(inner.modelData)
                                 }
 
                                 Label {

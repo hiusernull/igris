@@ -46,3 +46,9 @@ The complete configurations for Windows 11, XP, 2000, macOS, GNOME and KDE passe
 With one 1440 × 900 output at scale 1 and software rendering, Windows 11 dark mode used 218.2 MiB RSS and 161.2 MiB PSS for Quickshell after a minute without opening panels. Early samples before opening Start were 168.3 MiB RSS on XP and 154.7 MiB on 2000. These early samples do not represent steady-state use. The graphical memory target remains open. Helpers and the compositor are excluded.
 
 The private session had no real PipeWire, system bus, network or Bluetooth devices. Power commands were isolated. Hardware operations, power transitions, multi-output layouts, fractional scaling and long-run memory retention need separate checks.
+
+## Windows artwork
+
+The shell resolves application artwork through `WinArt` so Start, Search, the taskbar and window previews share the same local assets. Applications without a Igris override retain their installed icon. The Settings sidebar uses separate color artwork and falls back to monochrome glyphs in high contrast.
+
+The home, settings, picture, document, video, cloud, sun and clock SVGs in `shell/assets/windows` use [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) from `@fluentui/svg-icons` 1.1.348. The settings gear has an added blue ring. See the [MIT license](../shell/assets/fonts/LICENSE.fluent).

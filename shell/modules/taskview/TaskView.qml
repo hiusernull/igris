@@ -98,7 +98,7 @@ Overlay {
                             IconImage {
                                 implicitSize: 18
                                 asynchronous: true
-                                source: Quickshell.iconPath(Windows.entry(card.modelData)?.icon ?? card.modelData.app, "application-x-executable")
+                                source: WinArt.app(Windows.entry(card.modelData), card.modelData.app)
                             }
 
                             Label {
@@ -121,7 +121,7 @@ Overlay {
                                 implicitSize: Math.min(96, parent.height * 0.5)
                                 asynchronous: true
                                 visible: !shot.ready
-                                source: Quickshell.iconPath(Windows.entry(card.modelData)?.icon ?? card.modelData.app, "application-x-executable")
+                                source: WinArt.app(Windows.entry(card.modelData), card.modelData.app)
                             }
 
                             Thumb {
@@ -227,7 +227,7 @@ Overlay {
 
                                         implicitSize: 24
                                         asynchronous: true
-                                        source: Quickshell.iconPath(Windows.entry(modelData)?.icon ?? modelData.app, "application-x-executable")
+                                        source: WinArt.app(Windows.entry(modelData), modelData.app)
                                     }
                                 }
                             }

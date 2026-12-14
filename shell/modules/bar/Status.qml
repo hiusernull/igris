@@ -128,29 +128,62 @@ Row {
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                size: 17
-                name: Net.icon
-                fill: Net.online ? 1 : 0
-                color: Net.online ? Theme.c.onSurface : Theme.c.onSurfaceVariant
+                size: 19
+                name: Net.online ? Net.icon : "public"
             }
 
             Icon {
                 id: volume
 
                 anchors.verticalCenter: parent.verticalCenter
-                size: 17
+                size: 19
                 name: Audio.icon
-                fill: 1
-                color: Audio.muted ? Theme.c.onSurfaceVariant : Theme.c.onSurface
             }
 
-            Icon {
+            Item {
+                id: battery
+
                 visible: Power.present
                 anchors.verticalCenter: parent.verticalCenter
-                name: Power.icon
-                rotation: 90
-                fill: 1
-                color: Power.low ? Theme.c.error : Theme.c.onSurface
+                width: 23
+                height: 12
+                readonly property color ink: Settings.contrast ? Theme.c.onSurface : Power.charging ? "#16a34a" : Power.low ? Theme.c.error : Power.profile === "Saver" ? "#da9700" : Theme.c.onSurface
+
+                Rectangle {
+                    width: 20
+                    height: 12
+                    radius: 3
+                    color: "transparent"
+                    border.color: battery.ink
+
+                    Rectangle {
+                        x: 2
+                        y: 2
+                        width: Math.round(16 * Math.max(0, Math.min(1, Power.level)))
+                        height: 8
+                        radius: 1
+                        color: battery.ink
+                    }
+                }
+
+                Rectangle {
+                    x: 21
+                    y: 4
+                    width: 2
+                    height: 4
+                    radius: 1
+                    color: battery.ink
+                }
+
+                Icon {
+                    visible: Power.charging
+                    x: 3
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "bolt"
+                    fill: 1
+                    size: 14
+                    color: Power.level > 0.6 ? "#ffffff" : Theme.c.onSurface
+                }
             }
         }
     }

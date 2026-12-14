@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+<linearGradient id="b" x2="0.7" y2="1">
+<stop stop-color="#58d7ff"/>
+<stop offset="1" stop-color="#0059df"/>
+</linearGradient>
+<linearGradient id="skin" x2="0" y2="1">
+<stop stop-color="#ffe1a6"/>
+<stop offset="1" stop-color="#e09156"/>
+</linearGradient>
+<circle cx="16" cy="9" r="7" fill="url(#skin)"/>
+<path d="M3 24q0-6 6-6h14q6 0 6 6c0 9-26 9-26 0" fill="url(#b)"/>
+</svg>

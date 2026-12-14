@@ -137,7 +137,20 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 8
 
+                    Image {
+                        id: forecast
+
+                        readonly property string art: !Weather.ready ? "widgets" : Weather.icon === "cloud" ? "cloud" : Weather.icon === "clear_day" ? "sun" : Weather.icon === "partly_cloudy_day" ? "weather" : ""
+                        visible: forecast.status === Image.Ready
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 24
+                        height: width
+                        sourceSize: Qt.size(48, 48)
+                        source: Theme.fluent ? WinArt.asset(art) : ""
+                    }
+
                     Icon {
+                        visible: !forecast.visible
                         anchors.verticalCenter: parent.verticalCenter
                         name: Weather.ready ? Weather.icon : "widgets"
                         size: Theme.fluent ? 24 : 26
@@ -238,24 +251,13 @@ PanelWindow {
                     color: Theme.c.primary
                 }
 
-                Grid {
+                Image {
                     visible: Theme.fluent
                     anchors.verticalCenter: parent.verticalCenter
-                    columns: 2
-                    spacing: 1
-
-                    Repeater {
-                        model: 4
-
-                        Rectangle {
-                            required property int index
-
-                            width: 11
-                            height: 11
-                            radius: 0.7
-                            color: Qt.lighter(Theme.mode === "dark" ? "#35a8f0" : "#0a7cd6", 1 + (index % 2) * 0.12 - Math.floor(index / 2) * 0.06)
-                        }
-                    }
+                    width: Settings.taskbarSmall ? 20 : 24
+                    height: width
+                    sourceSize: Qt.size(48, 48)
+                    source: WinArt.asset("start")
                 }
             }
 
@@ -316,30 +318,12 @@ PanelWindow {
                 open: Panels.open === "taskview"
                 onClicked: root.toggle("taskview")
 
-                Item {
+                Image {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 22
-                    height: 20
-
-                    Rectangle {
-                        x: 0
-                        y: 5
-                        width: 15
-                        height: 15
-                        radius: 3
-                        color: Theme.mode === "light" ? "#484b50" : "#f4f4f5"
-                    }
-
-                    Rectangle {
-                        x: 6
-                        y: 0
-                        width: 15
-                        height: 15
-                        radius: 3
-                        color: Theme.mode === "light" ? "#f9fafb" : "#73777f"
-                        border.width: 1
-                        border.color: Theme.stroke
-                    }
+                    width: Settings.taskbarSmall ? 20 : 24
+                    height: width
+                    sourceSize: Qt.size(48, 48)
+                    source: WinArt.asset("view")
                 }
 
                 WheelHandler {
@@ -357,11 +341,12 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: Panels.toggle(modelData)
 
-                    Icon {
+                    Image {
                         anchors.verticalCenter: parent.verticalCenter
-                        name: modelData === "preferences" ? "settings" : "monitoring"
-                        size: 22
-                        color: Theme.c.primary
+                        width: Settings.taskbarSmall ? 20 : 24
+                        height: width
+                        sourceSize: Qt.size(48, 48)
+                        source: WinArt.asset(modelData === "preferences" ? "settings" : "tasks")
                     }
 
                     Rectangle {

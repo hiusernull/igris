@@ -97,7 +97,7 @@ Scope {
 
                                 IconImage {
                                     implicitSize: 16
-                                    source: Quickshell.iconPath(card.entry?.icon ?? card.modelData.app, "application-x-executable")
+                                    source: WinArt.app(card.entry, card.modelData.app)
                                 }
 
                                 Label {
@@ -113,7 +113,7 @@ Scope {
                                 anchors.verticalCenterOffset: 12
                                 implicitSize: 56
                                 asynchronous: true
-                                source: Quickshell.iconPath(card.entry?.icon ?? card.modelData.app, "application-x-executable")
+                                source: WinArt.app(card.entry, card.modelData.app)
                             }
 
                             MouseArea {

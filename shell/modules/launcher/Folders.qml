@@ -98,7 +98,7 @@ Item {
 
                                 implicitSize: 34
                                 asynchronous: true
-                                source: Quickshell.iconPath(modelData.icon ?? "", "application-x-executable")
+                                source: WinArt.app(modelData)
 
                                 MouseArea {
                                     anchors.fill: parent
@@ -129,7 +129,7 @@ Item {
 
                                         implicitSize: 14
                                         asynchronous: true
-                                        source: Quickshell.iconPath(modelData.icon ?? "", "application-x-executable")
+                                        source: WinArt.app(modelData)
                                     }
                                 }
                             }
