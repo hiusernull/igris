@@ -17,6 +17,7 @@ mod launch;
 mod layouts;
 mod mouse;
 mod net;
+mod open;
 mod outputs;
 mod palette;
 mod paths;
@@ -68,6 +69,7 @@ helpers the shell calls:
   clip pin <id> | unpin <n> | paste <n>
   sensors | top cpu|memory | recent | jump <app id> | fonts
   storage [clean temp|trash|packages]
+  open <text>             open a program, folder, document or website like Run
   net [up|down|forget <uuid> | files | import <file> | device connect|disconnect <name>]
   run <dir> <command...>  run with no stdin from a directory
   focus <app_id> <command...>  focus a window or start the app
@@ -151,6 +153,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "jump" => jump::run(arg(1)),
         "net" => net::run(rest(1)),
         "fonts" => fonts::run(),
+        "open" => open::run(&rest(1).join(" ")),
         "storage" => storage::run(rest(1)),
         "sensors" => {
             probe::sensors();
