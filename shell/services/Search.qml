@@ -39,6 +39,26 @@ Singleton {
             icon: "home"
         },
         {
+            key: "system",
+            words: "system display sound notifications power storage multitasking clipboard about sistem",
+            name: "System",
+            icon: "desktop_windows"
+        },
+        {
+            key: "multitasking",
+            group: "system",
+            words: "snap windows alt tab desktops multitasking pencere yasla çoklu görev",
+            name: "Multitasking",
+            icon: "splitscreen"
+        },
+        {
+            key: "clipboard",
+            group: "system",
+            words: "clipboard history pin paste copy pano geçmiş sabitle",
+            name: "Clipboard",
+            icon: "content_paste"
+        },
+        {
             key: "network",
             words: "wifi wi-fi ethernet internet network ağ kablosuz",
             name: "Network & internet",
@@ -52,12 +72,14 @@ Singleton {
         },
         {
             key: "sound",
+            group: "system",
             words: "sound volume audio microphone mic output input ses mikrofon",
             name: "Sound",
             icon: "volume_up"
         },
         {
             key: "themes",
+            group: "personalization",
             words: "design windows macos gnome kde dark light tema tasarım",
             name: "Themes",
             icon: "style"
@@ -70,6 +92,7 @@ Singleton {
         },
         {
             key: "display",
+            group: "system",
             words: "brightness night light screen scale ekran parlaklık",
             name: "Display",
             icon: "desktop_windows"
@@ -88,12 +111,14 @@ Singleton {
         },
         {
             key: "power",
+            group: "system",
             words: "battery lock sleep idle suspend pil kilit uyku",
             name: "Power & lock",
             icon: "battery_full"
         },
         {
             key: "notifications",
+            group: "system",
             words: "dnd do not disturb bildirim",
             name: "Notifications",
             icon: "notifications"
@@ -112,6 +137,7 @@ Singleton {
         },
         {
             key: "storage",
+            group: "system",
             words: "folders screenshots recordings klasör",
             name: "Storage",
             icon: "folder"
@@ -136,6 +162,7 @@ Singleton {
         },
         {
             key: "about",
+            group: "system",
             words: "version system doctor hakkında sürüm",
             name: "About",
             icon: "info"

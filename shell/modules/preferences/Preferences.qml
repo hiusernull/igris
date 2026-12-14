@@ -41,15 +41,25 @@ Overlay {
             property string query: ""
             property bool max: false
             readonly property bool wide: width >= 1120
-            readonly property var shown: pages.filter(p => query === "" || (p.name + " " + p.words).toLowerCase().includes(query.toLowerCase()))
-            readonly property var pages: Search.pages
+            readonly property var pages: Search.pages.filter(p => Theme.fluent || p.key !== "system")
+            readonly property var order: ["home", "system", "bluetooth", "network", "personalization", "apps", "accounts", "time", "weather", "access", "privacy", "update"]
+            readonly property var shown: query !== "" ? pages.filter(p => (p.name + " " + p.words).toLowerCase().includes(query.toLowerCase())) : Theme.fluent ? order.map(k => pages.find(p => p.key === k)).filter(p => p) : pages
+            readonly property var current: pages.find(p => p.key === page) ?? null
+            readonly property var parentPage: Theme.fluent && current?.group ? pages.find(p => p.key === current.group) ?? null : null
+
+            function step(by) {
+                const at = shown.findIndex(p => p.key === page || p.key === current?.group);
+                const next = shown[Math.max(0, Math.min(shown.length - 1, at + by))];
+                if (next)
+                    page = next.key;
+            }
 
             anchors.centerIn: parent
             width: max ? parent.width : Math.min(parent.width, 1240)
             height: max ? parent.height : Math.min(parent.height, 760)
             focus: true
-            Keys.onUpPressed: page = pages[Math.max(0, pages.findIndex(p => p.key === page) - 1)].key
-            Keys.onDownPressed: page = pages[Math.min(pages.length - 1, pages.findIndex(p => p.key === page) + 1)].key
+            Keys.onUpPressed: step(-1)
+            Keys.onDownPressed: step(1)
 
             Caption {
                 id: titlebar
@@ -243,7 +253,7 @@ Overlay {
                                 id: item
 
                                 required property var modelData
-                                readonly property bool chosen: window.page === modelData.key
+                                readonly property bool chosen: window.page === modelData.key || window.parentPage?.key === modelData.key
 
                                 width: parent.width
                                 height: 36
@@ -324,7 +334,28 @@ Overlay {
                     spacing: 12
 
                     Label {
-                        text: window.pages.find(p => p.key === window.page)?.name ?? ""
+                        visible: window.parentPage !== null
+                        text: window.parentPage?.name ?? ""
+                        font.pixelSize: 28
+                        font.weight: Font.DemiBold
+                        color: Theme.c.onSurfaceVariant
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: window.page = window.parentPage.key
+                        }
+                    }
+
+                    Icon {
+                        visible: window.parentPage !== null
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "chevron_right"
+                        size: 20
+                    }
+
+                    Label {
+                        text: window.current?.name ?? ""
                         font.pixelSize: 28
                         font.weight: Font.DemiBold
                         color: window.sub ? Theme.c.onSurfaceVariant : Theme.c.onSurface
@@ -368,6 +399,23 @@ Overlay {
 
                         width: parent.width
                         spacing: 6
+
+                        System {
+                            width: parent.width
+                            visible: window.page === "system"
+                            pages: window.pages
+                            onGo: key => window.page = key
+                        }
+
+                        Multitasking {
+                            width: parent.width
+                            visible: window.page === "multitasking"
+                        }
+
+                        ClipboardPage {
+                            width: parent.width
+                            visible: window.page === "clipboard"
+                        }
 
                         Home {
                             width: parent.width
@@ -753,6 +801,21 @@ Overlay {
                             width: parent.width
                             spacing: 6
                             visible: window.page === "personalization" && window.sub === ""
+
+                            Entry {
+                                visible: Theme.fluent
+                                width: parent.width
+                                card: true
+                                icon: "style"
+                                title: "Themes"
+                                detail: "Design, dark and light mode, colors"
+                                onClicked: window.page = "themes"
+
+                                Icon {
+                                    name: "chevron_right"
+                                    size: 16
+                                }
+                            }
 
                             Entry {
                                 width: parent.width

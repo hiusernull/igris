@@ -17,6 +17,8 @@ Scope {
         target: "snap"
 
         function assist(side: string): void {
+            if (!Settings.snapAssist)
+                return;
             root.side = side;
             Windows.refresh();
             if (Panels.open !== "assist")

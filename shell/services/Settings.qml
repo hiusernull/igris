@@ -21,6 +21,8 @@ Singleton {
     property alias taskbarCorner: data.taskbarCorner
     property alias startFolders: data.startFolders
     property alias quickTiles: data.quickTiles
+    property alias snapAssist: data.snapAssist
+    property alias switcherAll: data.switcherAll
     property alias textSize: data.textSize
     property alias desktopIcons: data.desktopIcons
     property alias senders: data.senders
@@ -109,6 +111,8 @@ Singleton {
             property list<string> senders: []
             property list<string> muted: []
             property int desktopIconSize: 1
+            property bool snapAssist: true
+            property bool switcherAll: true
             property list<string> quickTiles: ["wifi", "bluetooth", "airplane", "energy", "night", "dnd", "mic", "dark", "keyboard"]
         }
     }

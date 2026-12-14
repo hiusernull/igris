@@ -19,7 +19,8 @@ Singleton {
             const at = recent.indexOf(id);
             return at < 0 ? 1e6 + id : at;
         };
-        return list.slice().sort((a, b) => rank(a.id) - rank(b.id));
+        const here = I3.focusedWorkspace?.name ?? "";
+        return list.filter(w => Settings.switcherAll || w.workspace === here).sort((a, b) => rank(a.id) - rank(b.id));
     }
 
     readonly property var running: ToplevelManager.toplevels.values
