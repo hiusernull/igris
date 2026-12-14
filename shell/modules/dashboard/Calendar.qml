@@ -101,7 +101,9 @@ Island {
             width: parent.width
 
             Repeater {
-                model: ["S", "M", "T", "W", "T", "F", "S"].slice(Settings.weekStart).concat(["S", "M", "T", "W", "T", "F", "S"].slice(0, Settings.weekStart))
+                readonly property var names: Theme.fluent ? ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] : ["S", "M", "T", "W", "T", "F", "S"]
+
+                model: names.slice(Settings.weekStart).concat(names.slice(0, Settings.weekStart))
 
                 Label {
                     required property string modelData
