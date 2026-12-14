@@ -803,6 +803,16 @@ Overlay {
                             visible: window.page === "personalization" && window.sub === "Taskbar"
                         }
 
+                        LockPage {
+                            width: parent.width
+                            visible: window.page === "personalization" && window.sub === "Lock screen"
+                        }
+
+                        FontsPage {
+                            width: parent.width
+                            visible: window.page === "personalization" && window.sub === "Fonts"
+                        }
+
                         StartPage {
                             width: parent.width
                             visible: window.page === "personalization" && (window.sub === "Start" || window.sub === "Start › Folders")
@@ -834,6 +844,20 @@ Overlay {
                             Entry {
                                 width: parent.width
                                 card: true
+                                icon: "lock"
+                                title: "Lock screen"
+                                detail: "Lock screen status, media controls, timeout"
+                                onClicked: window.sub = "Lock screen"
+
+                                Icon {
+                                    name: "chevron_right"
+                                    size: 16
+                                }
+                            }
+
+                            Entry {
+                                width: parent.width
+                                card: true
                                 icon: "window"
                                 title: "Taskbar"
                                 detail: "Taskbar items, taskbar behaviors"
@@ -852,6 +876,20 @@ Overlay {
                                 title: "Start"
                                 detail: "Layout, recommendations, folders"
                                 onClicked: window.sub = "Start"
+
+                                Icon {
+                                    name: "chevron_right"
+                                    size: 16
+                                }
+                            }
+
+                            Entry {
+                                width: parent.width
+                                card: true
+                                icon: "text_fields"
+                                title: "Fonts"
+                                detail: "Install, manage"
+                                onClicked: window.sub = "Fonts"
 
                                 Icon {
                                     name: "chevron_right"

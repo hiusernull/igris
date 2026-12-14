@@ -172,7 +172,7 @@ WlSessionLockSurface {
         }
 
         Rectangle {
-            visible: Settings.weather && Weather.ready
+            visible: Settings.lockWeather && Settings.weather && Weather.ready
             anchors.horizontalCenter: parent.horizontalCenter
             width: sky.implicitWidth + 32
             height: 44
@@ -358,7 +358,7 @@ WlSessionLockSurface {
         spacing: 18
 
         Row {
-            visible: Notifs.history.length > 0
+            visible: Settings.lockStatus && Notifs.history.length > 0
             anchors.verticalCenter: parent.verticalCenter
             spacing: 6
 
@@ -399,7 +399,7 @@ WlSessionLockSurface {
         spacing: 10
 
         Rectangle {
-            visible: Media.player !== null
+            visible: Media.player !== null && Settings.lockMedia
             height: 44
             width: tune.implicitWidth + 24
             radius: Theme.size.round

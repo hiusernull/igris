@@ -86,7 +86,7 @@ Singleton {
         },
         {
             key: "personalization",
-            words: "color colour wallpaper transparency opacity animations renk duvar saydamlık",
+            words: "color colour wallpaper transparency opacity animations lock screen fonts typeface taskbar start renk duvar saydamlık kilit ekranı yazı tipi",
             name: "Personalization",
             icon: "palette"
         },
