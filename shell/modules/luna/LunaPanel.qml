@@ -28,7 +28,7 @@ Overlay {
         function open(page) {
             Panels.at = parent ? parent.width / 2 : 0;
             if (page === "preferences")
-                Panels.settings("themes");
+                Panels.settings("home");
             else
                 Panels.open = page;
         }
@@ -155,9 +155,21 @@ Overlay {
                 color: scope.classic ? "#ffffff" : "#637ed1"
                 border.color: "#92b1f4"
 
+                LunaButton {
+                    id: viewButton
+                    visible: !links.visible
+                    anchors.right: parent.right
+                    anchors.rightMargin: 12
+                    y: 16
+                    label: scope.classic ? "Category View" : "Classic View"
+                    onClicked: scope.classic = !scope.classic
+                }
+
                 Text {
                     x: 18
                     y: 16
+                    width: parent.width - x - (viewButton.visible ? viewButton.width + 18 : 8)
+                    elide: Text.ElideRight
                     text: scope.classic ? "Control Panel" : "Pick a category"
                     color: scope.classic ? Luna.ink : "#ffffff"
                     font.family: Luna.face

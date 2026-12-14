@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.I3
 import qs.theme
 import qs.components
 import qs.services
@@ -12,7 +13,7 @@ Overlay {
     content: FocusScope {
         id: scope
 
-        readonly property var screen: Quickshell.screens[0]
+        readonly property var screen: Quickshell.screens.find(s => s.name === I3.focusedMonitor?.name) ?? Quickshell.screens[0]
         readonly property string wallpaper: Theme.wallpaper || ""
 
         anchors.fill: parent

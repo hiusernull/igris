@@ -209,7 +209,7 @@ Variants {
                         { label: "Open Terminal", run: () => Quickshell.execDetached(["igris", "open", "foot"]) },
                         { label: Settings.desktopIcons ? "Hide Desktop Icons" : "Show Desktop Icons", run: () => Settings.desktopIcons = !Settings.desktopIcons },
                         { label: "Control Panel", run: () => Panels.toggle("lunapanel") },
-                        { label: "Properties", run: () => Panels.toggle("lunadisplay") }
+                        { label: "Display Properties", run: () => Panels.toggle("lunadisplay") }
                     ])
 
                     Rectangle {

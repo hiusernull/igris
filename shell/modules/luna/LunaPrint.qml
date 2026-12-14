@@ -92,6 +92,8 @@ Overlay {
             onExited: code => {
                 if (code !== 0)
                     scope.problem = jobErrors.text.trim() || "That printer action could not be completed";
+                else if (command[2] === "add")
+                    Panels.close();
                 else
                     scope.reload();
             }
@@ -102,12 +104,26 @@ Overlay {
             boxWidth: 480
             boxHeight: 320
 
+            LunaButton {
+                id: add
+                anchors.right: parent.right
+                anchors.top: parent.top
+                label: "Add a printer"
+                enabled: !job.running && !list.running
+                onClicked: {
+                    scope.confirm = "";
+                    job.command = ["igris", "printers", "add"];
+                    job.running = true;
+                }
+            }
+
             Text {
                 id: status
 
                 anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
+                anchors.right: add.left
+                anchors.rightMargin: 6
+                anchors.verticalCenter: add.verticalCenter
                 text: scope.problem !== "" ? scope.problem : scope.printers.length === 0 ? "No printers are installed" : scope.printers.length + " printer" + (scope.printers.length === 1 ? "" : "s")
                 color: scope.problem !== "" ? "#7a1a1a" : Luna.ink
                 elide: Text.ElideRight
@@ -118,7 +134,7 @@ Overlay {
             ListView {
                 id: view
 
-                anchors.top: status.bottom
+                anchors.top: add.bottom
                 anchors.topMargin: 8
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -177,19 +193,19 @@ Overlay {
 
                 LunaButton {
                     label: "Default"
-                    enabled: scope.current !== null
+                    enabled: !job.running && scope.current !== null && !scope.current.default
                     onClicked: scope.act("default")
                 }
 
                 LunaButton {
                     label: "Test page"
-                    enabled: scope.current !== null
+                    enabled: !job.running && scope.current !== null
                     onClicked: scope.act("test")
                 }
 
                 LunaButton {
                     label: "Cancel jobs"
-                    enabled: scope.current !== null
+                    enabled: !job.running && scope.current !== null && scope.current.jobs > 0
                     onClicked: scope.act("cancel")
                 }
 

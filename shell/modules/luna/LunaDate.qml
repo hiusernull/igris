@@ -15,11 +15,13 @@ Overlay {
 
         property string zone: ""
         property bool sync: false
+        property bool known: false
         property string problem: ""
 
         property string job: "read"
 
         function load() {
+            known = false;
             job = "read";
             clock.command = ["igris", "clock"];
             clock.running = true;
@@ -67,6 +69,7 @@ Overlay {
                     const data = JSON.parse(out.text);
                     scope.zone = data.zone || "";
                     scope.sync = !!data.sync;
+                    scope.known = typeof data.sync === "boolean";
                     scope.problem = "";
                 } catch (e) {
                     scope.problem = "The system clock could not be read";
@@ -84,7 +87,7 @@ Overlay {
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
-                text: Qt.formatDateTime(now.date, "dddd, d MMMM yyyy  h:mm:ss AP")
+                text: Qt.formatTime(now.date, Settings.clock24 ? "HH:mm:ss" : "h:mm:ss AP")
                 color: Luna.ink
                 font.family: Luna.face
                 font.pixelSize: Luna.text + 1
@@ -112,7 +115,7 @@ Overlay {
                 anchors.topMargin: 6
                 anchors.left: parent.left
                 anchors.right: parent.right
-                text: scope.sync ? "Internet time is on" : "Internet time is off"
+                text: !scope.known ? "Internet time unavailable" : scope.sync ? "Internet time is on" : "Internet time is off"
                 color: Luna.ink
                 font.family: Luna.face
                 font.pixelSize: Luna.text
@@ -156,6 +159,7 @@ Overlay {
                 }
 
                 LunaButton {
+                    enabled: scope.known && !clock.running
                     label: scope.sync ? "Turn internet time off" : "Turn internet time on"
                     onClicked: scope.apply(scope.sync ? "off" : "on")
                 }

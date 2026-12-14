@@ -24,8 +24,8 @@ PanelWindow {
         return item.windows.some(top => Windows.urgent.includes(top.appId));
     }
 
-    function press(item, button) {
-        if (item.windows.length === 1) {
+    function press(item, button, menu = false) {
+        if (!menu && item.windows.length === 1) {
             const top = item.windows[0];
             if (top.activated)
                 I3.dispatch("move scratchpad");
@@ -250,15 +250,14 @@ PanelWindow {
                         hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                         onClicked: mouse => {
-                            if (mouse.button === Qt.MiddleButton && task.modelData.entry)
-                                Search.launch(task.modelData.entry);
-                            else if (mouse.button === Qt.RightButton) {
-                                Luna.key = task.modelData.key;
-                                Luna.title = task.modelData.name;
-                                Panels.at = task.mapToItem(null, task.width / 2, 0).x;
-                                Panels.toggle("group");
-                            } else
-                                root.press(task.modelData, task);
+                            if (mouse.button === Qt.MiddleButton) {
+                                if (task.modelData.entry) {
+                                    Panels.close();
+                                    Search.launch(task.modelData.entry);
+                                }
+                            } else {
+                                root.press(task.modelData, task, mouse.button === Qt.RightButton);
+                            }
                         }
                     }
 

@@ -608,7 +608,7 @@ Overlay {
             entries: scope.catalog
             selected: scope.program
             available: menu.height - footer.height
-            x: Math.max(0, Math.min(menu.width / 2 - 24, parent.width - width))
+            x: Math.max(0, Math.min(menu.width / 2 - 24, parent.width - 2 * width + 2))
             anchors.bottom: menu.bottom
             anchors.bottomMargin: footer.height
             onPoint: at => {

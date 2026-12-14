@@ -12,7 +12,7 @@ Rectangle {
     signal point(int index)
     signal choose(int index, bool pin)
 
-    width: 211
+    width: Math.min(211, Math.floor(parent.width / 2))
     height: Math.min(available, Math.max(1, entries.length) * rowHeight + 6)
     color: Luna.paper
     border.color: "#4282d6"
