@@ -270,7 +270,7 @@ Overlay {
                     anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: scope.person || "Personal folder"
-                    color: scope.lit("personal") ? Luna.highlight : "#ffffff"
+                    color: "#ffffff"
                     elide: Text.ElideRight
                     font.family: Luna.face
                     font.pixelSize: Luna.text + 3
