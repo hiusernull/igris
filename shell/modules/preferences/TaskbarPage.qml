@@ -68,6 +68,18 @@ Column {
     Entry {
         width: root.width
         card: true
+        icon: "notifications_unread"
+        title: "Show badges on taskbar apps"
+
+        Switch {
+            checked: Settings.taskbarBadges
+            onToggled: value => Settings.taskbarBadges = value
+        }
+    }
+
+    Entry {
+        width: root.width
+        card: true
         icon: "vertical_align_bottom"
         title: "Automatically hide the taskbar"
 

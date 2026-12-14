@@ -10,6 +10,15 @@ Singleton {
     id: root
 
     readonly property var history: server.trackedNotifications.values
+    readonly property var badges: {
+        const out = {};
+        for (const n of history) {
+            const entry = DesktopEntries.heuristicLookup(n?.desktopEntry || n?.appName || "");
+            if (entry)
+                out[entry.id] = (out[entry.id] ?? 0) + 1;
+        }
+        return out;
+    }
     property list<Notification> popups: []
     property int unread: 0
 

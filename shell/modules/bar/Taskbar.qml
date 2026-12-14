@@ -108,6 +108,31 @@ Row {
             }
 
             Rectangle {
+                readonly property int count: Settings.taskbarBadges && task.modelData.entry ? Notifs.badges[task.modelData.entry.id] ?? 0 : 0
+
+                visible: count > 0
+                x: parent.width / 2 + 3
+                y: 4
+                width: Math.max(16, badge.implicitWidth + 8)
+                height: 16
+                radius: 8
+                color: Theme.c.primary
+                border.width: 1
+                border.color: Theme.c.surfaceContainer
+
+                Text {
+                    id: badge
+
+                    anchors.centerIn: parent
+                    text: parent.count > 99 ? "99+" : parent.count
+                    color: Theme.c.onPrimary
+                    font.family: Theme.font.sans
+                    font.pixelSize: 10
+                    font.bold: true
+                }
+            }
+
+            Rectangle {
                 visible: task.list.length > 0
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
