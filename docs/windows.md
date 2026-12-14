@@ -212,7 +212,7 @@ Sol menü Windows sırasındadır; Display, Sound, Notifications, Power, Storage
 | GTK uygulamaları Fluent görünümde | Var | | `templates/windows/gtk.css` |
 | Qt uygulamaları Fluent görünümde | Var | | `templates/windows/qt.qss` |
 | Sağ tık menüleri (GTK, Qt, tepsi) Fluent görünümde | Var | | GTK ve Qt şablonlarda; tepsi menüleri kabuğun kendi menüsüyle (alt menüler dahil) |
-| Dosya gezgini Windows Gezgini'ne benzesin | Yok | P1 | pcmanfm-qt için QSS, ya da kendi gezginimiz (büyük iş) |
+| Dosya gezgini Windows Gezgini'ne benzesin | Kısmi | P2 | pcmanfm-qt için Fluent QSS: araç çubuğu, yol çubuğu, yan bölme, sekmeler, başlıklar, durum çubuğu; komut çubuğu ve ayrıntı bölmesi yok |
 | Terminal (foot) Windows Terminal hissi | Kısmi | P2 | Renkler şemadan, sekme yok |
 | İmleç seti | Yok | P2 | Kendi imleçlerimiz |
 | Sistem sesleri | Yok | P2 | Kendi seslerimiz, isteğe bağlı |
