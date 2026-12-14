@@ -4,6 +4,7 @@ import Quickshell.Widgets
 import qs.theme
 import qs.components
 import qs.services
+import "../../lib/winlayout.js" as Layout
 import "../../lib/fuzzy.js" as Fuzzy
 
 Overlay {
@@ -137,10 +138,7 @@ Overlay {
             property int over: -1
 
             function move(entry, to) {
-                const list = Array.from(Settings.pinned).filter(id => id !== entry.id);
-                const anchor = pinned.filter(item => item.id !== entry.id)[to];
-                list.splice(anchor ? list.indexOf(anchor.id) : list.length, 0, entry.id);
-                Settings.pinned = list;
+                Settings.pinned = Layout.movePin(Settings.pinned, pinned.map(item => item.id), entry.id, to);
             }
 
             function context(entry, item, x, y) {

@@ -7,6 +7,7 @@ import Quickshell.Io
 import qs.theme
 import qs.components
 import qs.services
+import "../../lib/winlayout.js" as Layout
 
 Overlay {
     name: "dashboard"
@@ -30,7 +31,7 @@ Overlay {
 
         readonly property var all: ["wifi", "bluetooth", "mic", "energy", "night", "dnd", "dark", "awake", "keyboard", "airplane", "vpn", "access"]
         property var vpn: null
-        readonly property var chosen: Settings.quickTiles.filter((k, i, list) => all.includes(k) && list.indexOf(k) === i)
+        readonly property var chosen: Layout.quickTiles(Settings.quickTiles, all)
         readonly property var order: editing ? chosen.concat(all.filter(k => !chosen.includes(k))) : chosen
         property string lifted: ""
         property int over: -1

@@ -6,6 +6,7 @@ import Quickshell.Widgets
 import qs.theme
 import qs.components
 import qs.services
+import "../../lib/winlayout.js" as Layout
 
 Row {
     id: root
@@ -16,9 +17,22 @@ Row {
     property var peek: null
 
     onPeekChanged: if (peek) {
+        peekWindow.index = -1;
         Windows.refresh();
         Thumbs.refresh();
     }
+    Connections {
+        target: Panels
+
+        function onOpenChanged() {
+            if (Panels.open !== "") {
+                show.stop();
+                hide.stop();
+                root.peek = null;
+            }
+        }
+    }
+
     property real peekAt: 0
     property int dragged: -1
     property int over: -1
@@ -26,9 +40,8 @@ Row {
     function move(item, to) {
         if (!item.entry)
             return;
-        const list = Array.from(Settings.taskbar).filter(id => id !== item.entry.id);
-        list.splice(Math.max(0, Math.min(list.length, to)), 0, item.entry.id);
-        Settings.taskbar = list;
+        const pinned = items.filter(i => i.pinned).map(i => i.entry.id);
+        Settings.taskbar = Layout.movePin(Settings.taskbar, pinned, item.entry.id, to);
     }
 
     spacing: Theme.fluent ? 4 : 2
@@ -48,7 +61,7 @@ Row {
     Timer {
         id: hide
 
-        interval: 300
+        interval: peekWindow.index < 0 ? 300 : 4500
         onTriggered: root.peek = null
     }
 
@@ -209,8 +222,11 @@ Row {
                 }
                 onEntered: {
                     hide.stop();
-                    if (task.list.length === 0)
+                    if (task.list.length === 0) {
+                        show.stop();
+                        root.peek = null;
                         return;
+                    }
                     show.item = task.modelData;
                     show.at = task.mapToItem(null, task.width / 2, 0).x;
                     if (root.peek)
@@ -225,16 +241,26 @@ Row {
                 onClicked: mouse => {
                     if (root.dragged >= 0)
                         return;
+                    const previous = peekWindow.index >= 0 ? root.peek : null;
                     root.peek = null;
                     show.stop();
+                    if (mouse.button !== Qt.RightButton)
+                        Panels.close();
                     if (mouse.button === Qt.RightButton) {
                         Panels.target = task.modelData;
                         Panels.at = task.mapToItem(null, task.width / 2, 0).x;
                         Panels.toggle("jump");
-                    } else if (mouse.button === Qt.MiddleButton || task.list.length === 0) {
+                    } else if (mouse.button === Qt.MiddleButton || (mouse.modifiers & Qt.ShiftModifier) || task.list.length === 0) {
                         if (task.modelData.entry) {
                             Launches.record(task.modelData.entry.id);
                             task.modelData.entry.execute();
+                        }
+                    } else if (task.list.length > 1 && Theme.fluent) {
+                        if (previous !== task.modelData) {
+                            root.peekAt = task.mapToItem(null, task.width / 2, 0).x;
+                            root.peek = task.modelData;
+                            peekWindow.index = 0;
+                            hide.restart();
                         }
                     } else {
                         Windows.open(task.modelData);
@@ -247,21 +273,43 @@ Row {
     PanelWindow {
         id: peekWindow
 
+        readonly property var group: root.peek ? Windows.group(root.peek) : []
+        property int index: -1
+
+        onGroupChanged: {
+            if (!group.length)
+                root.peek = null;
+            index = Math.min(index, group.length - 1);
+        }
+
+        function step(by) {
+            if (!group.length)
+                return;
+            hide.restart();
+            index = (index + by + group.length) % group.length;
+            const left = (snapGroup.visible ? 206 : 0) + index * 206;
+            viewport.contentX = Math.max(0, Math.min(left, Math.max(viewport.contentX, left + 200 - viewport.width)));
+        }
+
         screen: root.window.screen
-        visible: root.peek !== null && Panels.open === ""
+        visible: group.length > 0 && Panels.open === ""
+        onVisibleChanged: if (!visible) {
+            index = -1;
+            viewport.contentX = 0;
+        }
         anchors.left: true
         anchors.bottom: Theme.bottom
         anchors.top: !Theme.bottom
-        margins.left: Math.max(8, root.peekAt - implicitWidth / 2)
+        margins.left: Layout.previewLeft(root.peekAt, implicitWidth, root.window.width)
         margins.bottom: Theme.bottom ? 6 : 0
         margins.top: Theme.bottom ? 0 : 6
-        implicitWidth: Math.max(180, peekRow.implicitWidth + 16)
+        implicitWidth: Math.min(root.window.width - 16, Math.max(180, peekRow.implicitWidth + 16))
         implicitHeight: 148
         color: "transparent"
         exclusionMode: ExclusionMode.Normal
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "igris-peek"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: index >= 0 ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         Rectangle {
             anchors.fill: parent
@@ -274,201 +322,227 @@ Row {
                 onHoveredChanged: hovered ? hide.stop() : hide.restart()
             }
 
-            Row {
-                id: peekRow
+            Flickable {
+                id: viewport
 
-                x: 8
-                y: 8
-                spacing: 6
-
-                Rectangle {
-                    id: snapGroup
-
-                    readonly property var first: root.peek ? Windows.group(root.peek)[0] ?? null : null
-                    readonly property var members: first ? Windows.snapped(first) : []
-                    readonly property real originX: Math.min(...members.map(w => w.x))
-                    readonly property real originY: Math.min(...members.map(w => w.y))
-                    readonly property real span: Math.max(1, ...members.map(w => w.x + w.width)) - originX
-                    readonly property real drop: Math.max(1, ...members.map(w => w.y + w.height)) - originY
-                    readonly property real ratio: Math.min(stage.width / span, stage.height / drop)
-
-                    visible: members.length > 1
-                    width: 200
-                    height: 132
-                    radius: Theme.size.control
-                    color: groupHit.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
-
-                    Row {
-                        x: 8
-                        y: 8
-                        spacing: 6
-
-                        Icon {
-                            name: "grid_view"
-                            size: 16
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-
-                        Label {
-                            text: "Group"
-                            font.pixelSize: Theme.font.small
-                        }
-                    }
-
-                    Item {
-                        id: stage
-
-                        x: 8
-                        y: 32
-                        width: parent.width - 16
-                        height: parent.height - 40
-
-                        Repeater {
-                            model: snapGroup.members
-
-                            Rectangle {
-                                required property var modelData
-
-                                x: (stage.width - snapGroup.span * snapGroup.ratio) / 2 + (modelData.x - snapGroup.originX) * snapGroup.ratio
-                                y: (stage.height - snapGroup.drop * snapGroup.ratio) / 2 + (modelData.y - snapGroup.originY) * snapGroup.ratio
-                                width: modelData.width * snapGroup.ratio - 2
-                                height: modelData.height * snapGroup.ratio - 2
-                                radius: 3
-                                color: Theme.alpha(Theme.c.onSurface, 0.08)
-                                border.width: 1
-                                border.color: Theme.stroke
-
-                                IconImage {
-                                    anchors.centerIn: parent
-                                    implicitSize: Math.min(24, parent.height - 6)
-                                    visible: !piece.ready
-                                    asynchronous: true
-                                    source: Quickshell.iconPath(Windows.entry(parent.modelData)?.icon ?? parent.modelData.app, "application-x-executable")
-                                }
-
-                                Thumb {
-                                    id: piece
-
-                                    anchors.fill: parent
-                                    anchors.margins: 1
-                                    window: parent.modelData.id
-                                }
-                            }
-                        }
-                    }
-
-                    MouseArea {
-                        id: groupHit
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: {
-                            const name = snapGroup.members[0].workspace;
-                            root.peek = null;
-                            I3.dispatch(`workspace "${name.replace(/"/g, "")}"`);
-                        }
-                    }
+                anchors.fill: parent
+                anchors.margins: 8
+                clip: true
+                focus: true
+                contentWidth: peekRow.implicitWidth
+                contentHeight: height
+                flickableDirection: Flickable.HorizontalFlick
+                boundsBehavior: Flickable.StopAtBounds
+                Keys.onLeftPressed: peekWindow.step(-1)
+                Keys.onRightPressed: peekWindow.step(1)
+                Keys.onEscapePressed: root.peek = null
+                Keys.onReturnPressed: {
+                    const selected = peekWindow.group[peekWindow.index];
+                    root.peek = null;
+                    if (selected)
+                        Windows.raise(selected);
                 }
 
-                Repeater {
-                    model: root.peek ? Windows.group(root.peek) : []
+                WheelHandler {
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onWheel: event => viewport.contentX = Math.max(0, Math.min(viewport.contentWidth - viewport.width, viewport.contentX - Math.sign(event.angleDelta.y) * 206))
+                }
+
+                Row {
+                    id: peekRow
+
+                    spacing: 6
 
                     Rectangle {
-                        id: thumb
+                        id: snapGroup
 
-                        required property Toplevel modelData
+                        readonly property var first: root.peek ? Windows.group(root.peek)[0] ?? null : null
+                        readonly property var members: first ? Windows.snapped(first) : []
+                        readonly property real originX: Math.min(...members.map(w => w.x))
+                        readonly property real originY: Math.min(...members.map(w => w.y))
+                        readonly property real span: Math.max(1, ...members.map(w => w.x + w.width)) - originX
+                        readonly property real drop: Math.max(1, ...members.map(w => w.y + w.height)) - originY
+                        readonly property real ratio: Math.min(stage.width / span, stage.height / drop)
 
+                        visible: members.length > 1
                         width: 200
                         height: 132
                         radius: Theme.size.control
-                        color: hit.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+                        color: groupHit.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
 
                         Row {
                             x: 8
                             y: 8
-                            width: parent.width - 44
                             spacing: 6
 
-                            IconImage {
-                                implicitSize: 16
-                                asynchronous: true
-                                source: Quickshell.iconPath(DesktopEntries.heuristicLookup(thumb.modelData.appId)?.icon ?? thumb.modelData.appId, "application-x-executable")
+                            Icon {
+                                name: "grid_view"
+                                size: 16
+                                anchors.verticalCenter: parent.verticalCenter
                             }
 
                             Label {
-                                width: parent.width - 22
-                                text: thumb.modelData.title
-                                elide: Text.ElideRight
+                                text: "Group"
                                 font.pixelSize: Theme.font.small
                             }
                         }
 
-                        Rectangle {
+                        Item {
+                            id: stage
+
                             x: 8
                             y: 32
                             width: parent.width - 16
                             height: parent.height - 40
-                            radius: Theme.size.control
-                            color: Theme.alpha(Theme.c.onSurface, 0.05)
-                            border.width: thumb.modelData.activated ? 1 : 0
-                            border.color: Theme.c.primary
 
-                            IconImage {
-                                anchors.centerIn: parent
-                                implicitSize: 44
-                                asynchronous: true
-                                visible: !shot.ready
-                                source: Quickshell.iconPath(DesktopEntries.heuristicLookup(thumb.modelData.appId)?.icon ?? thumb.modelData.appId, "application-x-executable")
-                            }
+                            Repeater {
+                                model: snapGroup.members
 
-                            Thumb {
-                                id: shot
+                                Rectangle {
+                                    required property var modelData
 
-                                anchors.fill: parent
-                                anchors.margins: 1
-                                window: Windows.find(thumb.modelData)
+                                    x: (stage.width - snapGroup.span * snapGroup.ratio) / 2 + (modelData.x - snapGroup.originX) * snapGroup.ratio
+                                    y: (stage.height - snapGroup.drop * snapGroup.ratio) / 2 + (modelData.y - snapGroup.originY) * snapGroup.ratio
+                                    width: modelData.width * snapGroup.ratio - 2
+                                    height: modelData.height * snapGroup.ratio - 2
+                                    radius: 3
+                                    color: Theme.alpha(Theme.c.onSurface, 0.08)
+                                    border.width: 1
+                                    border.color: Theme.stroke
+
+                                    IconImage {
+                                        anchors.centerIn: parent
+                                        implicitSize: Math.min(24, parent.height - 6)
+                                        visible: !piece.ready
+                                        asynchronous: true
+                                        source: Quickshell.iconPath(Windows.entry(parent.modelData)?.icon ?? parent.modelData.app, "application-x-executable")
+                                    }
+
+                                    Thumb {
+                                        id: piece
+
+                                        anchors.fill: parent
+                                        anchors.margins: 1
+                                        window: parent.modelData.id
+                                    }
+                                }
                             }
                         }
 
                         MouseArea {
-                            id: hit
+                            id: groupHit
 
                             anchors.fill: parent
                             hoverEnabled: true
-                            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-                            onClicked: mouse => {
-                                if (mouse.button === Qt.MiddleButton) {
-                                    thumb.modelData.close();
-                                    return;
-                                }
+                            onClicked: {
+                                const name = snapGroup.members[0].workspace;
                                 root.peek = null;
-                                Windows.raise(thumb.modelData);
+                                I3.dispatch(`workspace "${name.replace(/"/g, "")}"`);
                             }
                         }
+                    }
+
+                    Repeater {
+                        model: peekWindow.group
 
                         Rectangle {
-                            visible: hit.containsMouse || closeHit.containsMouse
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: 4
-                            width: 26
-                            height: 24
-                            radius: Theme.size.control
-                            color: closeHit.containsMouse ? "#c42b1c" : "transparent"
+                            id: thumb
 
-                            Icon {
-                                anchors.centerIn: parent
-                                name: "close"
-                                size: 14
-                                color: closeHit.containsMouse ? "#ffffff" : Theme.c.onSurface
+                            required property Toplevel modelData
+                            required property int index
+
+                            width: 200
+                            height: 132
+                            radius: Theme.size.control
+                            color: hit.containsMouse || peekWindow.index === index ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+
+                            Row {
+                                x: 8
+                                y: 8
+                                width: parent.width - 44
+                                spacing: 6
+
+                                IconImage {
+                                    implicitSize: 16
+                                    asynchronous: true
+                                    source: Quickshell.iconPath(DesktopEntries.heuristicLookup(thumb.modelData.appId)?.icon ?? thumb.modelData.appId, "application-x-executable")
+                                }
+
+                                Label {
+                                    width: parent.width - 22
+                                    text: thumb.modelData.title
+                                    elide: Text.ElideRight
+                                    font.pixelSize: Theme.font.small
+                                }
+                            }
+
+                            Rectangle {
+                                x: 8
+                                y: 32
+                                width: parent.width - 16
+                                height: parent.height - 40
+                                radius: Theme.size.control
+                                color: Theme.alpha(Theme.c.onSurface, 0.05)
+                                border.width: thumb.modelData.activated ? 1 : 0
+                                border.color: Theme.c.primary
+
+                                IconImage {
+                                    anchors.centerIn: parent
+                                    implicitSize: 44
+                                    asynchronous: true
+                                    visible: !shot.ready
+                                    source: Quickshell.iconPath(DesktopEntries.heuristicLookup(thumb.modelData.appId)?.icon ?? thumb.modelData.appId, "application-x-executable")
+                                }
+
+                                Thumb {
+                                    id: shot
+
+                                    anchors.fill: parent
+                                    anchors.margins: 1
+                                    window: Windows.find(thumb.modelData)
+                                }
                             }
 
                             MouseArea {
-                                id: closeHit
+                                id: hit
 
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                onClicked: thumb.modelData.close()
+                                acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                                onClicked: mouse => {
+                                    if (mouse.button === Qt.MiddleButton) {
+                                        thumb.modelData.close();
+                                        return;
+                                    }
+                                    root.peek = null;
+                                    Windows.raise(thumb.modelData);
+                                }
+                            }
+
+                            Rectangle {
+                                visible: hit.containsMouse || closeHit.containsMouse
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.margins: 4
+                                width: 26
+                                height: 24
+                                radius: Theme.size.control
+                                color: closeHit.containsMouse ? "#c42b1c" : "transparent"
+
+                                Icon {
+                                    anchors.centerIn: parent
+                                    name: "close"
+                                    size: 14
+                                    color: closeHit.containsMouse ? "#ffffff" : Theme.c.onSurface
+                                }
+
+                                MouseArea {
+                                    id: closeHit
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onClicked: thumb.modelData.close()
+                                }
                             }
                         }
                     }

@@ -4,6 +4,7 @@ import Quickshell.Io
 import qs.theme
 import qs.components
 import qs.services
+import "../../lib/winlayout.js" as Layout
 
 Overlay {
     name: "preferences"
@@ -85,10 +86,7 @@ Overlay {
             readonly property var shown: {
                 if (query === "")
                     return Theme.fluent ? order.map(k => pages.find(p => p.key === k)).filter(p => p) : pages;
-                const words = query.toLowerCase().split(/\s+/);
-                const matches = text => words.every(w => text.toLowerCase().includes(w));
-                const entries = pages.concat(Search.options.map(o => ({ key: o.path, name: o.name, icon: o.icon, words: o.words })));
-                return entries.filter(p => matches(p.name + " " + p.words)).sort((a, b) => Number(matches(b.name)) - Number(matches(a.name)));
+                return Layout.settingsMatches(query, pages, Search.options);
             }
 
             function pick(item) {
