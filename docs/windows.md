@@ -77,7 +77,7 @@ Kronolojik sırayla, hepsi yerel commit (push yok):
 | Konu | Durum | Neden / çözüm yolu |
 | --- | --- | --- |
 | Canlı oturum eski sway'de | **Yeniden giriş gerekli** | swayfx kurulduktan önce başlamış bir oturum. Bulanıklık, köşe, gölge, yeni kısayollar, fare ayarları ve pano geçmişi anahtarı yeniden girişten sonra gelir. |
-| Pencere küçük resimleri (önizleme) | Yok | sway 1.12 toplevel yakalamayı destekliyor ama Quickshell 0.3.2'de `ScreencopyView` pencereyi "yakalanamaz" sayıyor. Quickshell güncellemesi beklenecek ya da Rust ile `ext-image-copy-capture` istemcisi yazılacak. |
+| Pencere küçük resimleri (önizleme) | Var | `igris thumbs` (`ext-image-copy-capture`) pencereleri JPEG olarak yakalar; Görev Görünümü, Alt+Tab ve görev çubuğu önizlemesi açılırken tazelenir. Görüntü canlı akış değil, açılış anındaki karedir. |
 | Küçült (minimize) | Var | Küçült = scratchpad. Görev çubuğu ve `igris raise` geri getiriyor. |
 | Pencere başlık çubuğu düğmeleri | Yok | sway başlık çubuğuna düğme koymuyor. Seçenekler: başlıkları gizleyip uygulamaların kendi başlığına (CSD) izin vermek, ya da pencere üstünde açılan kendi başlık katmanımız. |
 | Klavye düzeni göstergesi | Düzeltildi | Windows gibi iki satır; tek düzende gizli. |
@@ -98,7 +98,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Sola hizalama seçeneği | Var | | Personalization › Taskbar |
 | Uygulama gruplama, çalışma/etkin göstergesi | Var | | |
 | Sabitlenenleri sürükleyerek sıralama | Var | | |
-| Üzerine gelince canlı önizleme | Engel | P1 | Şu an simge ve başlık var (§3) |
+| Üzerine gelince önizleme | Var | | Pencerenin küçük resmi, başlık ve kapatma düğmesi; kare, üzerine gelindiğinde alınır |
 | Atlama listesi (son dosyalar, görevler) | Var | | `igris jump`: recently-used.xbel ve MIME türüne göre dosyalar, masaüstü eylemleri |
 | Simge üzerinde rozet (okunmamış sayısı) | Var | | Uygulamanın bildirim sayısı; Taskbar ayarından kapatılabilir |
 | Simge üzerinde ilerleme ve dikkat (turuncu yanıp sönme) | Var | | Dikkat sway `urgent`; ilerleme ve sayı Unity LauncherEntry (`igris progress`) |
@@ -285,7 +285,7 @@ Her aşama küçük commit'lerle ilerler. Her adımdan sonra gizli ekranda açı
 
 ### Aşama 2: Günlük kullanım (P1)
 
-Bitti. Kalanlar engelli: pencere küçük resimleri (Quickshell yakalama ya da Rust `ext-image-copy-capture` istemcisi) ve kenara sürükleyerek yaslama (sway sürükleme olayı vermiyor).
+Bitti. Engelli kalan: kenara sürükleyerek yaslama (sway sürükleme olayı vermiyor).
 
 ### Aşama 3: Cila (P2)
 

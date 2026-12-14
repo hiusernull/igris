@@ -104,6 +104,10 @@ Singleton {
         tree.running = true;
     }
 
+    function find(toplevel) {
+        return list.find(w => w.app === toplevel.appId && w.title === toplevel.title)?.id ?? -1;
+    }
+
     function on(workspace) {
         return list.filter(w => w.workspace === workspace);
     }

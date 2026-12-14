@@ -118,7 +118,15 @@ Overlay {
                                 anchors.centerIn: parent
                                 implicitSize: Math.min(96, parent.height * 0.5)
                                 asynchronous: true
+                                visible: !shot.ready
                                 source: Quickshell.iconPath(Windows.entry(card.modelData)?.icon ?? card.modelData.app, "application-x-executable")
+                            }
+
+                            Thumb {
+                                id: shot
+
+                                anchors.fill: parent
+                                window: card.modelData.id
                             }
                         }
 

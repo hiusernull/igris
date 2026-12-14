@@ -88,8 +88,17 @@ Overlay {
                                 IconImage {
                                     anchors.centerIn: parent
                                     implicitSize: 56
+                                    visible: !shot.ready
                                     asynchronous: true
                                     source: Quickshell.iconPath(Windows.entry(card.modelData)?.icon ?? card.modelData.app, "application-x-executable")
+                                }
+
+                                Thumb {
+                                    id: shot
+
+                                    anchors.fill: parent
+                                    anchors.margins: 1
+                                    window: card.modelData.id
                                 }
 
                                 Label {

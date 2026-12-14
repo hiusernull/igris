@@ -13,6 +13,11 @@ Row {
     readonly property bool main: window.screen === Quickshell.screens[0]
     readonly property var items: Settings.taskbarWhere === 0 || (Settings.taskbarWhere === 1 && main) ? Windows.items : Windows.items.filter(i => i.pinned || Windows.group(i).some(t => t.screens.some(s => s.name === window.screen?.name)))
     property var peek: null
+
+    onPeekChanged: if (peek) {
+        Windows.refresh();
+        Thumbs.refresh();
+    }
     property real peekAt: 0
     property int dragged: -1
     property int over: -1
@@ -322,7 +327,16 @@ Row {
                                 anchors.centerIn: parent
                                 implicitSize: 44
                                 asynchronous: true
+                                visible: !shot.ready
                                 source: Quickshell.iconPath(DesktopEntries.heuristicLookup(thumb.modelData.appId)?.icon ?? thumb.modelData.appId, "application-x-executable")
+                            }
+
+                            Thumb {
+                                id: shot
+
+                                anchors.fill: parent
+                                anchors.margins: 1
+                                window: Windows.find(thumb.modelData)
                             }
                         }
 
