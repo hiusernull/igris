@@ -37,10 +37,62 @@ Overlay {
             property point spot: Qt.point(0, 0)
             readonly property var choices: menu === "power" ? [["lock", "Lock"], ["bedtime", "Sleep"], ["power_settings_new", "Shut down"], ["restart_alt", "Restart"]] : menu === "account" ? [["manage_accounts", "Change account settings"], ["lock", "Lock"], ["logout", "Sign out"]] : menu === "app" && target ? [["open_in_new", "Open"], ["keep", Settings.pinned.includes(target.id) ? "Unpin from Start" : "Pin to Start"], ["push_pin", Settings.taskbar.includes(target.id) ? "Unpin from taskbar" : "Pin to taskbar"], ["folder_open", "Open file location"]].concat(Settings.pinned.indexOf(target.id) > 0 ? [["arrow_upward", "Move to front"]] : []).concat([["delete", "Uninstall"]]) : []
             readonly property var everything: apps.slice().sort((a, b) => a.name.localeCompare(b.name))
+            readonly property var grouped: Settings.pinned.filter(id => id.startsWith("folder:")).reduce((all, id) => all.concat(id.split("|").slice(1)), [])
             readonly property var pinned: {
-                const chosen = Settings.pinned.map(id => apps.find(a => a.id === id)).filter(a => a);
-                const rest = Fuzzy.rank("", apps.filter(a => !Settings.pinned.includes(a.id)), 18, Launches.counts);
+                const chosen = Settings.pinned.map(id => id.startsWith("folder:") ? folderOf(id) : apps.find(a => a.id === id)).filter(a => a);
+                const rest = Fuzzy.rank("", apps.filter(a => !Settings.pinned.includes(a.id) && !grouped.includes(a.id)), 18, Launches.counts);
                 return chosen.concat(rest).slice(0, 18);
+            }
+            property var folder: null
+            readonly property var opened: folder ? pinned.find(p => p.folder && p.id === folder) ?? null : null
+
+            function folderOf(id) {
+                const parts = id.slice(7).split("|");
+                const list = parts.slice(1).map(a => apps.find(e => e.id === a)).filter(e => e);
+                return list.length ? {
+                    id,
+                    folder: true,
+                    name: parts[0] || "Folder",
+                    apps: list
+                } : null;
+            }
+
+            function merge(source, target) {
+                if (source.folder || source.id === target.id)
+                    return;
+                const list = Array.from(Settings.pinned).filter(id => id !== source.id);
+                const at = list.indexOf(target.id);
+                if (target.folder) {
+                    list[at] = target.id + "|" + source.id;
+                    if (folder === target.id)
+                        folder = list[at];
+                } else if (at >= 0) {
+                    list[at] = "folder:Folder|" + target.id + "|" + source.id;
+                } else {
+                    list.push("folder:Folder|" + target.id + "|" + source.id);
+                }
+                Settings.pinned = list;
+            }
+
+            function unfold(entry, app) {
+                const parts = entry.id.split("|");
+                const rest = parts.filter((p, i) => i === 0 || p !== app.id);
+                const list = Array.from(Settings.pinned);
+                const at = list.indexOf(entry.id);
+                if (at < 0)
+                    return;
+                const kept = rest.length > 2 ? [rest.join("|")] : rest.slice(1);
+                list.splice(at, 1, ...kept, app.id);
+                Settings.pinned = list;
+                folder = rest.length > 2 ? rest.join("|") : null;
+            }
+
+            function rename(entry, name) {
+                const parts = entry.id.split("|");
+                parts[0] = "folder:" + (name.trim().replace(/\|/g, "") || "Folder");
+                const id = parts.join("|");
+                Settings.pinned = Settings.pinned.map(p => p === entry.id ? id : p);
+                folder = id;
             }
             readonly property var results: start ? (all ? everything : pinned) : Search.find(input.text, Settings.launcherResults)
             readonly property string answer: Search.answer(input.text)
@@ -69,6 +121,8 @@ Overlay {
             }
 
             function context(entry, item, x, y) {
+                if (entry.folder)
+                    return;
                 if (!fluent) {
                     pin(entry);
                     return;
@@ -114,6 +168,10 @@ Overlay {
             }
 
             function launch(entry) {
+                if (entry?.folder) {
+                    folder = entry.id;
+                    return;
+                }
                 Search.launch(entry);
             }
 
@@ -365,11 +423,42 @@ Overlay {
                             border.color: Theme.c.primary
 
                             IconImage {
+                                visible: !tile.modelData.folder
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 y: 14
                                 implicitSize: 36
                                 asynchronous: true
-                                source: Quickshell.iconPath(tile.modelData.icon ?? "", "application-x-executable")
+                                source: tile.modelData.folder ? "" : Quickshell.iconPath(tile.modelData.icon ?? "", "application-x-executable")
+                            }
+
+                            Rectangle {
+                                visible: tile.modelData.folder === true
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: 10
+                                width: 44
+                                height: 44
+                                radius: Theme.size.control
+                                color: Theme.alpha(Theme.c.onSurface, 0.08)
+                                border.width: 1
+                                border.color: Theme.stroke
+
+                                Grid {
+                                    anchors.centerIn: parent
+                                    columns: 2
+                                    spacing: 4
+
+                                    Repeater {
+                                        model: tile.modelData.folder ? tile.modelData.apps.slice(0, 4) : []
+
+                                        IconImage {
+                                            required property var modelData
+
+                                            implicitSize: 16
+                                            asynchronous: true
+                                            source: Quickshell.iconPath(modelData.icon ?? "", "application-x-executable")
+                                        }
+                                    }
+                                }
                             }
 
                             Icon {
@@ -418,8 +507,14 @@ Overlay {
                                         panel.over = Math.max(0, Math.min(panel.results.length - 1, Math.floor(at.y / tile.height) * pins.columns + Math.floor(at.x / tile.width)));
                                     }
                                 }
-                                onReleased: {
-                                    if (panel.dragged >= 0 && panel.over >= 0 && panel.over !== panel.dragged)
+                                onReleased: mouse => {
+                                    const at = mapToItem(pins, mouse.x, mouse.y);
+                                    const cx = at.x - Math.floor(at.x / tile.width) * tile.width;
+                                    const cy = at.y - Math.floor(at.y / tile.height) * tile.height;
+                                    const centered = cx > tile.width * 0.25 && cx < tile.width * 0.75 && cy > tile.height * 0.2 && cy < tile.height * 0.8;
+                                    if (panel.dragged >= 0 && panel.over >= 0 && panel.over !== panel.dragged && centered && panel.results[panel.over])
+                                        panel.merge(tile.modelData, panel.results[panel.over]);
+                                    else if (panel.dragged >= 0 && panel.over >= 0 && panel.over !== panel.dragged)
                                         panel.move(tile.modelData, Math.min(panel.over, Settings.pinned.filter(id => id !== tile.modelData.id).length));
                                     panel.over = -1;
                                     Qt.callLater(() => panel.dragged = -1);
@@ -743,6 +838,117 @@ Overlay {
                 visible: panel.menu !== ""
                 z: 9
                 onClicked: panel.menu = ""
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                visible: panel.opened !== null
+                z: 7
+                onClicked: panel.folder = null
+            }
+
+            Rectangle {
+                visible: panel.opened !== null
+                z: 8
+                anchors.centerIn: parent
+                width: 360
+                height: folderColumn.implicitHeight + 32
+                radius: Theme.size.radius
+                color: Theme.c.surfaceContainerHigh
+                border.width: 1
+                border.color: Theme.stroke
+
+                Shade {
+                    radius: parent.radius
+                    depth: 12
+                }
+
+                Column {
+                    id: folderColumn
+
+                    x: 16
+                    y: 16
+                    width: parent.width - 32
+                    spacing: 12
+
+                    TextInput {
+                        id: folderName
+
+                        width: parent.width
+                        horizontalAlignment: TextInput.AlignHCenter
+                        text: panel.opened?.name ?? ""
+                        color: Theme.c.onSurface
+                        selectByMouse: true
+                        font.family: Theme.font.sans
+                        font.pixelSize: Theme.font.title
+                        font.weight: Font.DemiBold
+                        onEditingFinished: if (panel.opened && text !== panel.opened.name)
+                            panel.rename(panel.opened, text)
+                    }
+
+                    Grid {
+                        columns: 4
+                        width: parent.width
+
+                        Repeater {
+                            model: panel.opened?.apps ?? []
+
+                            Rectangle {
+                                id: inner
+
+                                required property var modelData
+
+                                width: folderColumn.width / 4
+                                height: 84
+                                radius: Theme.size.control
+                                color: innerArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.06) : "transparent"
+
+                                IconImage {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    y: 12
+                                    implicitSize: 32
+                                    asynchronous: true
+                                    source: Quickshell.iconPath(inner.modelData.icon ?? "", "application-x-executable")
+                                }
+
+                                Label {
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.bottom: parent.bottom
+                                    anchors.margins: 4
+                                    anchors.bottomMargin: 10
+                                    horizontalAlignment: Text.AlignHCenter
+                                    text: inner.modelData.name
+                                    elide: Text.ElideRight
+                                    font.pixelSize: Theme.font.small
+                                }
+
+                                MouseArea {
+                                    id: innerArea
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                    onClicked: mouse => {
+                                        if (mouse.button === Qt.RightButton) {
+                                            panel.unfold(panel.opened, inner.modelData);
+                                        } else {
+                                            panel.folder = null;
+                                            Search.launch(inner.modelData);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Label {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "Right-click an app to move it out"
+                        font.pixelSize: Theme.font.small
+                        color: Theme.c.onSurfaceVariant
+                    }
+                }
             }
 
             Rectangle {

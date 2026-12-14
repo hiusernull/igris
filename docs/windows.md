@@ -110,8 +110,8 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 
 | Özellik | Durum | Öncelik | Not |
 | --- | --- | --- | --- |
-| Sabitlenenler ızgarası | Var | | Sayfalama ve klasör yok (P1) |
-| Sabitlenenleri sürükleyerek sıralama, klasör oluşturma | Kısmi | P1 | Sürükleme ve Move to front var, klasör yok |
+| Sabitlenenler ızgarası | Var | | Sayfalama yok (P2) |
+| Sabitlenenleri sürükleyerek sıralama, klasör oluşturma | Var | | Bir simgeyi ötekinin ortasına bırakınca klasör olur; ad değiştirilebilir |
 | Uygulama sağ tık: Pin to Start, Pin to taskbar, App settings, Uninstall, Open file location | Var | | App settings yok |
 | Önerilenler (son dosyalar, yeni yüklenen uygulamalar) | Kısmi | P1 | Yalnızca son dosyalar |
 | All: Kategori, Izgara, Liste | Var | | |
