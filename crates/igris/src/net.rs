@@ -142,6 +142,90 @@ fn files() -> Result<(), String> {
     Ok(())
 }
 
+pub fn proxy_ok(url: &str) -> bool {
+    let rest = url
+        .strip_prefix("http://")
+        .or_else(|| url.strip_prefix("https://"))
+        .or_else(|| url.strip_prefix("socks5://"));
+    rest.is_some_and(|r| {
+        !r.is_empty()
+            && r.chars()
+                .all(|c| c.is_ascii_alphanumeric() || "-._:@/[]".contains(c))
+    })
+}
+
+fn proxy(args: &[String]) -> Result<(), String> {
+    let paths = crate::paths::Paths::detect()?;
+    let file = paths.config.join("environment.d/90-igris-proxy.conf");
+    let keys = [
+        "http_proxy",
+        "https_proxy",
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "all_proxy",
+        "ALL_PROXY",
+    ];
+    match args.first().map(String::as_str) {
+        None => {
+            let text = std::fs::read_to_string(&file).unwrap_or_default();
+            let url = text
+                .lines()
+                .find_map(|l| l.strip_prefix("http_proxy="))
+                .unwrap_or("");
+            let skip = text
+                .lines()
+                .find_map(|l| l.strip_prefix("no_proxy="))
+                .unwrap_or("");
+            println!(
+                "{{\"url\":{},\"skip\":{}}}",
+                crate::json::quote(url),
+                crate::json::quote(skip)
+            );
+            Ok(())
+        }
+        Some("off") => {
+            let _ = std::fs::remove_file(&file);
+            let mut unset = vec!["unset-environment", "no_proxy", "NO_PROXY"];
+            unset.splice(1..1, keys);
+            let _ = Command::new("systemctl")
+                .arg("--user")
+                .args(&unset)
+                .status();
+            Ok(())
+        }
+        Some("set") => {
+            let url = args.get(1).map(String::as_str).unwrap_or("");
+            if !proxy_ok(url) {
+                return Err(format!("invalid proxy address '{url}'"));
+            }
+            let skip = args
+                .get(2)
+                .map(String::as_str)
+                .unwrap_or("localhost,127.0.0.1");
+            if !skip
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || "-._,*:/".contains(c))
+            {
+                return Err("invalid bypass list".into());
+            }
+            let mut lines: Vec<String> = keys.iter().map(|k| format!("{k}={url}")).collect();
+            lines.push(format!("no_proxy={skip}"));
+            lines.push(format!("NO_PROXY={skip}"));
+            if let Some(dir) = file.parent() {
+                std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+            }
+            std::fs::write(&file, lines.join("\n") + "\n").map_err(|e| e.to_string())?;
+            let _ = Command::new("systemctl")
+                .arg("--user")
+                .arg("set-environment")
+                .args(&lines)
+                .status();
+            Ok(())
+        }
+        _ => Err("usage: igris net proxy [set <url> [bypass]|off]".into()),
+    }
+}
+
 pub fn run(args: &[String]) -> Result<(), String> {
     let arg = |i: usize| args.get(i).map(String::as_str).unwrap_or("");
     match arg(0) {
@@ -150,6 +234,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         "down" => nmcli(&["connection", "down", "uuid", uuid(arg(1))?]).map(drop),
         "forget" => nmcli(&["connection", "delete", "uuid", uuid(arg(1))?]).map(drop),
         "files" => files(),
+        "proxy" => proxy(&args[1..]),
         "import" if !arg(1).is_empty() => import(arg(1)),
         "device"
             if matches!(arg(1), "connect" | "disconnect")
@@ -168,6 +253,15 @@ pub fn run(args: &[String]) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn checks_proxy_addresses() {
+        assert!(proxy_ok("http://10.0.0.1:3128"));
+        assert!(proxy_ok("socks5://user@proxy.local:1080"));
+        assert!(!proxy_ok("ftp://x"));
+        assert!(!proxy_ok("http://a b"));
+        assert!(!proxy_ok("http://$(x)"));
+    }
 
     #[test]
     fn splits_escaped_fields() {

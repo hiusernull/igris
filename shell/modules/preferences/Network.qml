@@ -17,6 +17,11 @@ Column {
     property var files: []
     property bool airplane: false
     property string error: ""
+    property var proxy: ({
+            url: "",
+            skip: ""
+        })
+    property bool proxyOn: false
     readonly property var vpns: info.connections.filter(c => c.type === "vpn")
     readonly property var saved: info.connections.filter(c => c.type !== "vpn")
     readonly property var wired: info.devices.find(d => d.type === "ethernet") ?? null
@@ -39,8 +44,50 @@ Column {
 
     onVisibleChanged: if (visible)
         refresh()
-    onSubChanged: if (sub === "VPN")
-        scan.running = true
+    onSubChanged: {
+        if (sub === "VPN")
+            scan.running = true;
+        if (sub === "Proxy")
+            proxyRead.running = true;
+    }
+
+    Process {
+        id: proxyRead
+
+        command: ["igris", "net", "proxy"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.proxy = JSON.parse(text);
+                    root.proxyOn = root.proxy.url !== "";
+                    const m = root.proxy.url.match(/^(\w+:\/\/[^:\/]+(?:\[[^\]]+\])?)(?::(\d+))?/);
+                    address.text = m ? m[1] : "";
+                    port.text = m && m[2] ? m[2] : "";
+                    bypass.text = root.proxy.skip;
+                } catch (e) {}
+            }
+        }
+    }
+
+    Process {
+        id: proxyWrite
+
+        stderr: StdioCollector {
+            onStreamFinished: root.error = text.trim()
+        }
+        onExited: proxyRead.running = true
+    }
+
+    function saveProxy() {
+        error = "";
+        let url = address.text.trim();
+        if (url !== "" && !/^\w+:\/\//.test(url))
+            url = "http://" + url;
+        if (port.text.trim() !== "")
+            url += ":" + port.text.trim();
+        proxyWrite.command = root.proxyOn && url !== "" ? ["igris", "net", "proxy", "set", url, bypass.text.trim() || "localhost,127.0.0.1"] : ["igris", "net", "proxy", "off"];
+        proxyWrite.running = true;
+    }
 
     Timer {
         running: root.visible
@@ -149,6 +196,20 @@ Column {
             title: "VPN"
             detail: root.vpns.some(v => v.active) ? "Connected to " + root.vpns.find(v => v.active).name : "Add, connect, manage"
             onClicked: root.opened("VPN")
+
+            Icon {
+                name: "chevron_right"
+                size: 16
+            }
+        }
+
+        Entry {
+            width: parent.width
+            card: true
+            icon: "public"
+            title: "Proxy"
+            detail: "Proxy server for Wi-Fi and Ethernet connections"
+            onClicked: root.opened("Proxy")
 
             Icon {
                 name: "chevron_right"
@@ -348,6 +409,115 @@ Column {
             wrapMode: Text.Wrap
             text: root.error
             color: Theme.c.error
+        }
+    }
+
+    Column {
+        width: root.width
+        spacing: 6
+        visible: root.sub === "Proxy"
+
+        Label {
+            bottomPadding: 4
+            text: "Manual proxy setup"
+            font.weight: Font.DemiBold
+        }
+
+        Entry {
+            width: root.width
+            card: true
+            icon: "public"
+            title: "Use a proxy server"
+            detail: "Applies to apps started after the change"
+            interactive: false
+
+            Switch {
+                checked: root.proxyOn
+                onToggled: value => {
+                    root.proxyOn = value;
+                    if (!value)
+                        root.saveProxy();
+                }
+            }
+        }
+
+        Rectangle {
+            visible: root.proxyOn
+            width: root.width
+            height: form.implicitHeight + 32
+            radius: Theme.size.radius
+            color: Theme.alpha(Theme.c.onSurface, 0.04)
+            border.width: 1
+            border.color: Theme.stroke
+
+            Column {
+                id: form
+
+                x: 16
+                y: 16
+                width: parent.width - 32
+                spacing: 8
+
+                Row {
+                    spacing: 12
+
+                    Column {
+                        spacing: 4
+
+                        Label {
+                            text: "Proxy IP address"
+                        }
+
+                        Field {
+                            id: address
+
+                            width: 260
+                            placeholder: "http://proxy.example.com"
+                        }
+                    }
+
+                    Column {
+                        spacing: 4
+
+                        Label {
+                            text: "Port"
+                        }
+
+                        Field {
+                            id: port
+
+                            width: 90
+                            placeholder: "8080"
+                        }
+                    }
+                }
+
+                Label {
+                    text: "Use the proxy server except for addresses that start with the following entries. Use commas to separate entries."
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    color: Theme.c.onSurfaceVariant
+                }
+
+                Field {
+                    id: bypass
+
+                    width: parent.width
+                    placeholder: "localhost,127.0.0.1"
+                }
+
+                Label {
+                    visible: root.error !== ""
+                    text: root.error
+                    color: Theme.c.error
+                }
+
+                Button {
+                    text: "Save"
+                    active: true
+                    onClicked: root.saveProxy()
+                }
+            }
         }
     }
 }

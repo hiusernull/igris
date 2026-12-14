@@ -192,6 +192,7 @@ Singleton {
         { name: "Pair a Bluetooth device", path: "bluetooth", icon: "bluetooth", words: "add device headphones eşleştir" },
         { name: "Wi-Fi", path: "network", icon: "wifi", words: "wireless network kablosuz" },
         { name: "VPN", path: "network/VPN", icon: "vpn_key", words: "wireguard openvpn tunnel" },
+        { name: "Proxy", path: "network/Proxy", icon: "public", words: "proxy server vekil sunucu" },
         { name: "Airplane mode", path: "network", icon: "airplanemode_active", words: "flight radio uçak modu" },
         { name: "Network adapters", path: "network/Advanced network settings", icon: "lan", words: "ethernet adapter disable ip saved forget ağ bağdaştırıcı" },
         { name: "Accent color", path: "personalization/Colors", icon: "palette", words: "color colour theme vurgu rengi" },
