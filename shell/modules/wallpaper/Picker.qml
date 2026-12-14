@@ -17,6 +17,12 @@ Overlay {
             id: panel
 
             readonly property string folder: Settings.wallpapers
+            readonly property var bundled: Theme.fluent ? ["folds", "hills"] : Theme.layout === "luna" ? ["hills", "folds"] : []
+
+            function bundledPath(name) {
+                const url = Qt.resolvedUrl("../../assets/windows/" + name + ".jpg").toString();
+                return url.startsWith("file:") ? decodeURIComponent(url.slice(7)) : Settings.home + "/.config/quickshell/igris/assets/windows/" + name + ".jpg";
+            }
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
@@ -31,8 +37,8 @@ Overlay {
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.margins: Theme.size.pad
-                width: Theme.mac ? parent.width - commands.width - 40 : implicitWidth
-                text: Theme.mac || files.count > 0 ? "Wallpapers" : "No images in " + panel.folder
+                width: parent.width - commands.width - 40
+                text: Theme.mac || grid.count > 0 ? "Wallpapers" : "No images in " + panel.folder
                 font.weight: Font.DemiBold
             }
 
@@ -46,9 +52,13 @@ Overlay {
                 Button {
                     icon: "shuffle"
                     text: "Random"
-                    enabled: files.count > 1
+                    enabled: grid.count > 1
                     opacity: enabled ? 1 : 0.4
-                    onClicked: Quickshell.execDetached(["igris", "wall", "random"])
+                    onClicked: {
+                        const index = (Math.max(0, grid.currentIndex) + 1 + Math.floor(Math.random() * (grid.count - 1))) % grid.count;
+                        grid.currentIndex = index;
+                        grid.apply(index);
+                    }
                 }
 
                 Button {
@@ -91,7 +101,18 @@ Overlay {
                 keyNavigationWraps: true
                 boundsBehavior: Flickable.StopAtBounds
                 cacheBuffer: 0
-                model: FolderListModel {
+                model: panel.bundled.length + files.count
+
+                function pathAt(at) {
+                    return at < panel.bundled.length ? panel.bundledPath(panel.bundled[at]) : files.get(at - panel.bundled.length, "filePath");
+                }
+
+                function apply(at) {
+                    if (at >= 0 && at < count)
+                        Quickshell.execDetached(["igris", "wall", pathAt(at)]);
+                }
+
+                FolderListModel {
                     id: files
 
                     folder: "file://" + panel.folder
@@ -99,23 +120,20 @@ Overlay {
                     showDirs: false
                     sortField: FolderListModel.Name
                 }
-                Keys.onReturnPressed: currentItem?.apply()
+                Keys.onReturnPressed: apply(currentIndex)
 
                 delegate: Item {
                     id: cell
 
-                    required property string filePath
+                    readonly property string filePath: grid.pathAt(index)
                     required property int index
                     readonly property bool active: Theme.wallpaper === filePath
 
-                    function apply() {
-                        Quickshell.execDetached(["igris", "wall", filePath]);
-                    }
 
                     width: grid.cellWidth
                     height: grid.cellHeight
 
-                    ClippingRectangle {
+                    Rectangle {
                         anchors.fill: parent
                         anchors.margins: 6
                         radius: Theme.size.radius
@@ -124,9 +142,8 @@ Overlay {
                         border.color: Theme.mac && (cell.active || grid.currentIndex === cell.index) ? Theme.macAccent : cell.active ? Theme.c.primary : Theme.c.outline
 
                         Image {
-                            Component.onCompleted: if (Theme.mac) parent = cell
-                            anchors.margins: Theme.mac ? 11 : 0
-                            clip: Theme.mac
+                            anchors.margins: 5
+                            clip: true
                             anchors.fill: parent
                             source: "file://" + cell.filePath
                             sourceSize: Qt.size(440, 440)
@@ -140,7 +157,7 @@ Overlay {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onEntered: grid.currentIndex = cell.index
-                        onClicked: cell.apply()
+                        onClicked: grid.apply(cell.index)
                     }
                 }
             }
