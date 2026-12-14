@@ -12,6 +12,8 @@ ClassicDialog {
     property var matches: []
     readonly property bool calculating: !files && !web && result !== ""
     readonly property var entries: files ? matches : web || calculating ? [] : Search.find(text, 80)
+    readonly property bool canOpen: web ? !!text : files ? !scan.running && !!entries[list.currentIndex]
+        : calculating || !!entries[list.currentIndex] || (["run", "web"].includes(Search.mode(text)) && !!Search.rest(text))
     property string status: ""
 
     title: files ? "Search for Files or Folders" : web ? "Search the Internet" : "Search"
@@ -20,6 +22,8 @@ ClassicDialog {
     frameHeight: web ? 104 : 369
 
     function accept() {
+        if (!canOpen)
+            return;
         if (web) {
             if (text)
                 Search.accept("?" + text, null);
@@ -114,6 +118,7 @@ ClassicDialog {
         anchors.rightMargin: 10
         y: 26
         text: search.web ? "Search" : search.calculating ? "Copy" : "Open"
+        enabled: search.canOpen
         onClicked: search.accept()
     }
     Bevel {

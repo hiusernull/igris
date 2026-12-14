@@ -53,7 +53,7 @@ ClassicDialog {
     Keys.onUpPressed: step(-1)
     Keys.onReturnPressed: event => { if (!event.isAutoRepeat) confirm(); }
     Keys.onEnterPressed: event => { if (!event.isAutoRepeat) confirm(); }
-    Keys.onEscapePressed: listing ? listing = false : Panels.close()
+    dismiss: () => listing ? listing = false : Panels.close()
     onChoiceChanged: error = ""
 
     Process {

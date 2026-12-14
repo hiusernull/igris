@@ -32,8 +32,15 @@ Scope {
         ClassicDesk { controller: shell }
     }
 
+    function redirectSearch() {
+        if (Panels.open === "launcher" && (Panels.seeking || Panels.query))
+            Panels.open = "classicSearch";
+    }
+
     Connections {
         target: Panels
+        function onQueryChanged() { Qt.callLater(shell.redirectSearch); }
+        function onSeekingChanged() { Qt.callLater(shell.redirectSearch); }
         function onOpenChanged() {
             if (Panels.open === "preferences") {
                 if (Panels.page && Panels.page !== "home")
@@ -41,8 +48,7 @@ Scope {
                 else
                     Panels.page = "";
             }
-            if (Panels.open === "launcher" && (Panels.seeking || Panels.query))
-                Panels.open = "classicSearch";
+            shell.redirectSearch();
         }
     }
 
@@ -58,6 +64,13 @@ Scope {
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
+            mask: ["launcher", "classicContext"].includes(Panels.open) ? workspace : null
+            Region {
+                id: workspace
+                width: stage.width
+                height: stage.height
+            }
+
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -65,6 +78,7 @@ Scope {
             }
 
             Loader {
+                id: stage
                 anchors.fill: parent
                 anchors.bottomMargin: Theme.size.bar
                 focus: true
@@ -99,9 +113,10 @@ Scope {
                 id: contextMenu
                 Item {
                     focus: true
-                    Keys.onUpPressed: popup.picked = (popup.picked + shell.items.length - 1) % shell.items.length
+                    Keys.onUpPressed: popup.picked = popup.picked < 0 ? shell.items.length - 1 : (popup.picked + shell.items.length - 1) % shell.items.length
                     Keys.onDownPressed: popup.picked = (popup.picked + 1) % shell.items.length
                     Keys.onReturnPressed: popup.activated(popup.picked)
+                    Keys.onEnterPressed: popup.activated(popup.picked)
 
                     ClassicMenu {
                         id: popup

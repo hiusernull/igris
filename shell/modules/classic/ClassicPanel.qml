@@ -10,8 +10,8 @@ ClassicDialog {
     frameHeight: 453
     readonly property var tools: [
         ["Accessibility Options", "access", "access"],
-        ["Add/Remove Programs", "programs", "apps"],
-        ["Administrative Tools", "settings", "@taskmgr"],
+        ["Add/Remove Programs", "programs", "apps/Installed apps"],
+        ["Task Manager", "settings", "@taskmgr"],
         ["Date/Time", "time", "@classicDate"],
         ["Display", "desktop", "@classicDisplay"],
         ["Storage", "folder", "storage"],

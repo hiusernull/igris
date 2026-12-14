@@ -12,7 +12,8 @@ FocusScope {
     default property alias contents: body.data
 
     focus: true
-    Keys.onEscapePressed: Panels.close()
+    property var dismiss: () => Panels.close()
+    Keys.onEscapePressed: dismiss()
 
     Bevel {
         id: frame

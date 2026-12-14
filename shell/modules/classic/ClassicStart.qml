@@ -123,7 +123,7 @@ FocusScope {
             ] },
             { name: "Search", key: "f", icon: "search", children: [
                 { name: "For Files or Folders...", icon: "search", run: () => Panels.open = "classicFiles" },
-                { name: "For Applications...", icon: "programs", run: () => Panels.open = "classicSearch" },
+                { name: "For Applications...", key: "a", icon: "programs", run: () => Panels.open = "classicSearch" },
                 { name: "On the Internet...", icon: "globe", run: () => Panels.open = "classicWeb" }
             ] },
             { name: "Help", icon: "help", run: () => Panels.open = "keys" },
@@ -140,7 +140,7 @@ FocusScope {
         entries: main.current?.children ?? []
         x: main.width - 3
         y: Math.max(0, Math.min(start.height - height, main.y + main.offset - 3))
-        width: Math.min(223, Math.floor((start.width - main.width) / 2))
+        width: Math.min(250, Math.floor((start.width - main.width) / (entries.some(e => e.children) ? 2 : 1)))
         onHighlighted: item => start.choose(1, item, true)
         onActivated: item => start.choose(1, item, false)
     }

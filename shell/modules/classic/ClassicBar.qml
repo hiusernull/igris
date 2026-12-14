@@ -86,7 +86,10 @@ PanelWindow {
                     id: hit
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: parent.modelData.run()
+                    onClicked: {
+                        Panels.close();
+                        parent.modelData.run();
+                    }
                 }
             }
         }
@@ -133,13 +136,15 @@ PanelWindow {
                 anchors.fill: parent
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                 onClicked: mouse => {
+                    if (mouse.button !== Qt.RightButton)
+                        Panels.close();
                     const id = task.windowId;
                     const minimize = () => I3.dispatch("[con_id=" + id + "] move scratchpad");
                     if (mouse.button === Qt.RightButton) {
-                        const items = [{name: "Restore", run: () => Windows.focus(id)}];
+                        const items = [{name: task.modelData.minimized ? "Restore" : "Switch To", run: () => Windows.focus(id)}];
                         if (!task.modelData.minimized)
                             items.push({name: "Minimize", run: minimize},
-                                {name: "Maximize", run: () => I3.dispatch("[con_id=" + id + "] fullscreen toggle")},
+                                {name: "Full Screen", run: () => I3.dispatch("[con_id=" + id + "] fullscreen toggle")},
                                 {name: task.modelData.floating ? "Tile" : "Float", run: () => I3.dispatch("[con_id=" + id + "] floating toggle")});
                         const app = task.app;
                         if (app)
