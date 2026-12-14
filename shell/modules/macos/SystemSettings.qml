@@ -23,8 +23,7 @@ Overlay {
             readonly property string sub: path.split("/")[1] ?? ""
             readonly property var current: Mac.catalog.find(p => p.path === path)
             readonly property var results: Mac.results(find.text)
-            readonly property bool glass: Mac.liquid && Settings.transparency && !Settings.contrast
-            readonly property bool dark: Theme.mode === "dark"
+            readonly property bool glass: Theme.glass
             readonly property int stride: Math.max(32, Theme.font.body + 16)
             readonly property real reserve: expanded || !Mac.showDock ? 0 : Math.min(90, parent.height * 0.15)
 
@@ -89,7 +88,7 @@ Overlay {
             anchors.verticalCenterOffset: -reserve / 2
             width: expanded ? parent.width : Math.min(parent.width, Math.max(828, 58 * Theme.font.body))
             height: expanded ? parent.height : Math.min(parent.height - reserve, 652)
-            color: Settings.contrast ? Theme.c.surface : glass ? (dark ? "#e0262529" : "#e8f5f5f7") : dark ? "#272729" : "#f4f4f6"
+            color: Theme.macSurface
             border.color: glass ? "#55ffffff" : Theme.stroke
             radius: glass ? 26 : 19
             focus: true
@@ -112,7 +111,7 @@ Overlay {
                 event.accepted = true;
             }
 
-            Shade { radius: window.radius; depth: 22 }
+            shadowDepth: 22
 
             Rectangle {
                 id: rail

@@ -13,8 +13,8 @@ Rectangle {
     signal saved(string text)
 
     implicitHeight: 84
-    radius: 8
-    color: Theme.c.surfaceContainer
+    radius: Theme.mac ? 13 : 8
+    color: Theme.mac ? Theme.macCard : Theme.c.surfaceContainer
 
     Icon {
         id: glyph
@@ -42,10 +42,10 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 6
         height: 36
-        radius: Theme.size.round
-        color: Theme.c.surfaceContainerHigh
+        radius: Theme.mac ? 9 : Theme.size.round
+        color: Theme.mac ? Theme.alpha(Theme.c.onSurface, 0.07) : Theme.c.surfaceContainerHigh
         border.width: field.activeFocus ? 1 : 0
-        border.color: Theme.c.primary
+        border.color: Theme.mac ? Theme.macAccent : Theme.c.primary
 
         TextInput {
             id: field
@@ -64,6 +64,7 @@ Rectangle {
 
             Label {
                 visible: !field.text
+                width: parent.width
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.fallback
                 color: Theme.c.onSurfaceVariant

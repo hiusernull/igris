@@ -10,6 +10,14 @@ Item {
 
     signal moved(real value)
 
+    readonly property bool thin: Theme.fluent || Theme.mac
+    activeFocusOnTab: Theme.mac
+    Keys.onPressed: event => {
+        if (Theme.mac && [Qt.Key_Left, Qt.Key_Right].includes(event.key)) {
+            moved(Math.max(0, Math.min(1, value + (event.key === Qt.Key_Left ? -0.05 : 0.05))));
+            event.accepted = true;
+        }
+    }
     implicitHeight: 36
 
     function pick(x) {
@@ -17,7 +25,7 @@ Item {
     }
 
     Rectangle {
-        visible: !Theme.fluent
+        visible: !root.thin
         anchors.fill: parent
         radius: Theme.size.round
         color: Theme.c.surfaceContainerHighest
@@ -26,7 +34,7 @@ Item {
             width: Math.max(height, parent.width * root.level)
             height: parent.height
             radius: Theme.size.round
-            color: Theme.c.primary
+            color: Theme.mac ? Theme.macAccent : Theme.c.primary
 
             Behavior on width {
                 enabled: !area.pressed
@@ -49,7 +57,7 @@ Item {
     Icon {
         id: glyph
 
-        visible: Theme.fluent && root.icon !== ""
+        visible: root.thin && root.icon !== ""
         anchors.verticalCenter: parent.verticalCenter
         name: root.icon
         size: 18
@@ -59,7 +67,7 @@ Item {
     Item {
         id: rail
 
-        visible: Theme.fluent
+        visible: root.thin
         x: glyph.visible ? glyph.width + 14 : 10
         width: parent.width - x - 10
         height: parent.height
@@ -69,7 +77,7 @@ Item {
             width: parent.width
             height: 4
             radius: 2
-            color: Theme.alpha(Theme.c.onSurface, 0.45)
+            color: Theme.alpha(Theme.c.onSurface, Theme.mac ? 0.18 : 0.45)
         }
 
         Rectangle {
@@ -77,7 +85,7 @@ Item {
             width: parent.width * root.level
             height: 4
             radius: 2
-            color: Theme.c.primary
+            color: Theme.mac ? Theme.macAccent : Theme.c.primary
         }
 
         Rectangle {
@@ -86,16 +94,17 @@ Item {
             width: 20
             height: 20
             radius: 10
-            color: Theme.c.surfaceContainerHigh
-            border.width: 1
-            border.color: Theme.stroke
+            color: Theme.mac ? "white" : Theme.c.surfaceContainerHigh
+            border.width: Theme.mac && root.activeFocus ? 2 : 1
+            border.color: Theme.mac && root.activeFocus ? Theme.macAccent : Theme.stroke
 
             Rectangle {
+                visible: !Theme.mac
                 anchors.centerIn: parent
                 width: area.pressed ? 10 : area.containsMouse ? 14 : 12
                 height: width
                 radius: width / 2
-                color: Theme.c.primary
+                color: Theme.mac ? Theme.macAccent : Theme.c.primary
 
                 Behavior on width {
                     NumberAnimation {
@@ -112,8 +121,8 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onPressed: mouse => Theme.fluent ? root.pick(mouse.x) : root.moved(Math.max(0, Math.min(1, mouse.x / width)))
-        onPositionChanged: mouse => pressed && (Theme.fluent ? root.pick(mouse.x) : root.moved(Math.max(0, Math.min(1, mouse.x / width))))
+        onPressed: mouse => root.thin ? root.pick(mouse.x) : root.moved(Math.max(0, Math.min(1, mouse.x / width)))
+        onPositionChanged: mouse => pressed && (root.thin ? root.pick(mouse.x) : root.moved(Math.max(0, Math.min(1, mouse.x / width))))
         onWheel: wheel => root.moved(Math.max(0, Math.min(1, root.value + (wheel.angleDelta.y > 0 ? 0.05 : -0.05))))
     }
 }

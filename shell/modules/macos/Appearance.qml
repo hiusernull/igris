@@ -9,13 +9,13 @@ Column {
 
     signal navigate(string page)
     readonly property bool dark: Theme.mode === "dark"
-    readonly property color active: Settings.accent || "#087afb"
+    readonly property color active: Theme.macAccent
     spacing: 15
 
     component Group: Rectangle {
         width: root.width
         radius: 15
-        color: Settings.contrast ? Theme.c.surface : root.dark ? "#37373a" : "#ffffff"
+        color: Theme.macCard
         border.color: Theme.stroke
     }
 
@@ -23,7 +23,7 @@ Column {
         required property string label
         property bool last: false
         width: parent.width
-        height: 43
+        height: Math.max(43, Theme.font.body + 19)
         Label {
             x: 15
             height: parent.height
@@ -44,24 +44,12 @@ Column {
         required property bool checked
         signal change()
 
-        Rectangle {
+        Switch {
             anchors.right: parent.right
             anchors.rightMargin: 15
             anchors.verticalCenter: parent.verticalCenter
-            width: 35
-            height: 21
-            radius: 11
-            color: option.checked ? root.active : Theme.alpha(Theme.c.onSurface, 0.21)
-
-            Rectangle {
-                x: option.checked ? 16 : 2
-                y: 2
-                width: 17
-                height: 17
-                radius: 9
-                color: "white"
-                Behavior on x { NumberAnimation { duration: Theme.anim.fast } }
-            }
+            checked: option.checked
+            onToggled: option.change()
         }
         MouseArea {
             anchors.fill: parent
@@ -239,6 +227,21 @@ Column {
                 checked: !Settings.transparency
                 onChange: Settings.transparency = !Settings.transparency
             }
+            Line {
+                visible: Settings.transparency
+                label: "Panel opacity"
+                Stepper {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    value: Settings.opacity
+                    from: 50
+                    to: 100
+                    step: 2
+                    suffix: "%"
+                    onMoved: v => Settings.opacity = v
+                }
+            }
             Option {
                 label: "Reduce motion"
                 checked: !Settings.animations
@@ -264,7 +267,6 @@ Column {
                 onChange: Mac.magnify = !Mac.magnify
             }
             Option {
-                visible: Mac.liquid
                 label: "Show Dock"
                 checked: Mac.showDock
                 onChange: Mac.showDock = !Mac.showDock
@@ -276,7 +278,7 @@ Column {
             }
             Link {
                 label: "Wallpaper"
-                onFollow: Panels.toggle("walls")
+                onFollow: root.navigate("personalization")
             }
             Link {
                 label: "Desktop profiles"
