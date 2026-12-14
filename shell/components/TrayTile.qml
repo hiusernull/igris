@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 import qs.theme
+import qs.services
 
 Rectangle {
     id: slot
@@ -33,7 +34,11 @@ Rectangle {
             if (mouse.button === Qt.MiddleButton) {
                 slot.modelData.secondaryActivate();
             } else if (mouse.button === Qt.RightButton || slot.modelData.onlyMenu) {
-                if (slot.modelData.hasMenu) {
+                if (slot.modelData.hasMenu && Theme.fluent) {
+                    Panels.target = slot.modelData;
+                    Panels.at = slot.mapToItem(null, slot.width / 2, 0).x;
+                    Panels.open = "traymenu";
+                } else if (slot.modelData.hasMenu) {
                     const pos = slot.host.contentItem.mapFromItem(slot, 0, slot.height);
                     slot.modelData.display(slot.host, pos.x, pos.y + 6);
                 }

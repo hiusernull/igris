@@ -44,6 +44,7 @@ const glyphs = {
     "check_circle": [62105, 62105],
     "chevron_left": [62123, 62123],
     "chevron_right": [62129, 62129],
+    "circle": [62140, 62140],
     "clear_all": [62318, 62318],
     "clear_day": [63650, 63674],
     "clear_night": [63614, 63638],

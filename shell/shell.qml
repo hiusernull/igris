@@ -95,6 +95,8 @@ ShellRoot {
     Run {}
 
     WindowMenu {}
+
+    TrayMenu {}
     Assist {}
     Desktop {}
 
