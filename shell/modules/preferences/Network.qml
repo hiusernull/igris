@@ -430,6 +430,59 @@ Column {
         Label {
             topPadding: 14
             bottomPadding: 4
+            text: "Data usage since startup"
+            font.weight: Font.DemiBold
+        }
+
+        Repeater {
+            model: root.info.devices.filter(d => d.type === "wifi" || d.type === "ethernet")
+
+            Entry {
+                id: usage
+
+                required property var modelData
+
+                function size(bytes) {
+                    const n = parseFloat(bytes) || 0;
+                    return n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB" : (n / 1048576).toFixed(1) + " MB";
+                }
+
+                width: parent.width
+                card: true
+                icon: "data_usage"
+                title: modelData.name
+                detail: "Received " + size(received.text()) + " · Sent " + size(sent.text())
+                interactive: false
+
+                FileView {
+                    id: received
+
+                    path: "/sys/class/net/" + usage.modelData.name + "/statistics/rx_bytes"
+                    printErrors: false
+                }
+
+                FileView {
+                    id: sent
+
+                    path: "/sys/class/net/" + usage.modelData.name + "/statistics/tx_bytes"
+                    printErrors: false
+                }
+
+                Timer {
+                    running: usage.visible
+                    interval: 3000
+                    repeat: true
+                    onTriggered: {
+                        received.reload();
+                        sent.reload();
+                    }
+                }
+            }
+        }
+
+        Label {
+            topPadding: 14
+            bottomPadding: 4
             text: "Saved networks"
             font.weight: Font.DemiBold
         }

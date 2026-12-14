@@ -64,6 +64,7 @@ const glyphs = {
     "crop_square": [59372, 59386],
     "dark_mode": [62268, 62268],
     "dashboard": [61923, 61923],
+    "data_usage": [62281, 62281],
     "date_range": [62015, 62015],
     "delete": [62285, 62285],
     "delete_sweep": [61954, 61954],
