@@ -35,7 +35,7 @@ Overlay {
             property string menu: ""
             property var target: null
             property point spot: Qt.point(0, 0)
-            readonly property var choices: menu === "power" ? [["lock", "Lock"], ["bedtime", "Sleep"], ["power_settings_new", "Shut down"], ["restart_alt", "Restart"]] : menu === "account" ? [["manage_accounts", "Change account settings"], ["lock", "Lock"], ["logout", "Sign out"]] : menu === "app" && target ? [["open_in_new", "Open"], ["keep", Settings.pinned.includes(target.id) ? "Unpin from Start" : "Pin to Start"], ["push_pin", Settings.taskbar.includes(target.id) ? "Unpin from taskbar" : "Pin to taskbar"], ["folder_open", "Open file location"], ["delete", "Uninstall"]] : []
+            readonly property var choices: menu === "power" ? [["lock", "Lock"], ["bedtime", "Sleep"], ["power_settings_new", "Shut down"], ["restart_alt", "Restart"]] : menu === "account" ? [["manage_accounts", "Change account settings"], ["lock", "Lock"], ["logout", "Sign out"]] : menu === "app" && target ? [["open_in_new", "Open"], ["keep", Settings.pinned.includes(target.id) ? "Unpin from Start" : "Pin to Start"], ["push_pin", Settings.taskbar.includes(target.id) ? "Unpin from taskbar" : "Pin to taskbar"], ["folder_open", "Open file location"]].concat(Settings.pinned.indexOf(target.id) > 0 ? [["arrow_upward", "Move to front"]] : []).concat([["delete", "Uninstall"]]) : []
             readonly property var everything: apps.slice().sort((a, b) => a.name.localeCompare(b.name))
             readonly property var pinned: {
                 const chosen = Settings.pinned.map(id => apps.find(a => a.id === id)).filter(a => a);
@@ -59,6 +59,15 @@ Overlay {
             onModeChanged: if (mode === "emoji")
                 Emoji.wanted = true
 
+            property int dragged: -1
+            property int over: -1
+
+            function move(entry, to) {
+                const list = Array.from(Settings.pinned).filter(id => id !== entry.id);
+                list.splice(Math.max(0, Math.min(list.length, to)), 0, entry.id);
+                Settings.pinned = list;
+            }
+
             function context(entry, item, x, y) {
                 if (!fluent) {
                     pin(entry);
@@ -79,6 +88,8 @@ Overlay {
                     pin(entry);
                 } else if (what.endsWith("taskbar")) {
                     Settings.taskbar = Settings.taskbar.includes(entry.id) ? Settings.taskbar.filter(i => i !== entry.id) : Settings.taskbar.concat([entry.id]);
+                } else if (what === "Move to front") {
+                    move(entry, 0);
                 } else if (what === "Open file location") {
                     Panels.close();
                     Quickshell.execDetached(["igris", "locate", entry.id]);
@@ -330,6 +341,8 @@ Overlay {
                 }
 
                 Grid {
+                    id: pins
+
                     visible: panel.start && !panel.all
                     columns: 6
                     width: parent.width
@@ -347,6 +360,9 @@ Overlay {
                             height: 88
                             radius: Theme.size.radius
                             color: index === panel.index ? (panel.fluent ? Theme.alpha(Theme.c.onSurface, 0.08) : Theme.c.secondaryContainer) : tileArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.06) : "transparent"
+                            opacity: panel.dragged === index ? 0.4 : 1
+                            border.width: panel.dragged >= 0 && panel.over === index && panel.dragged !== index ? 2 : 0
+                            border.color: Theme.c.primary
 
                             IconImage {
                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -387,8 +403,38 @@ Overlay {
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                property point origin
+
+                                preventStealing: panel.dragged >= 0
                                 onEntered: panel.index = tile.index
-                                onClicked: mouse => mouse.button === Qt.RightButton ? panel.context(tile.modelData, tile, mouse.x, mouse.y) : panel.launch(tile.modelData)
+                                onPressed: mouse => origin = Qt.point(mouse.x, mouse.y)
+                                onPositionChanged: mouse => {
+                                    if (!pressed || !(mouse.buttons & Qt.LeftButton) || !panel.fluent)
+                                        return;
+                                    if (panel.dragged < 0 && Math.abs(mouse.x - origin.x) + Math.abs(mouse.y - origin.y) > 12)
+                                        panel.dragged = tile.index;
+                                    if (panel.dragged >= 0) {
+                                        const at = mapToItem(pins, mouse.x, mouse.y);
+                                        panel.over = Math.max(0, Math.min(panel.results.length - 1, Math.floor(at.y / tile.height) * pins.columns + Math.floor(at.x / tile.width)));
+                                    }
+                                }
+                                onReleased: {
+                                    if (panel.dragged >= 0 && panel.over >= 0 && panel.over !== panel.dragged)
+                                        panel.move(tile.modelData, Math.min(panel.over, Settings.pinned.filter(id => id !== tile.modelData.id).length));
+                                    panel.over = -1;
+                                    Qt.callLater(() => panel.dragged = -1);
+                                }
+                                onCanceled: {
+                                    panel.dragged = -1;
+                                    panel.over = -1;
+                                }
+                                onClicked: mouse => {
+                                    if (panel.dragged >= 0) {
+                                        panel.dragged = -1;
+                                        return;
+                                    }
+                                    mouse.button === Qt.RightButton ? panel.context(tile.modelData, tile, mouse.x, mouse.y) : panel.launch(tile.modelData);
+                                }
                             }
                         }
                     }
