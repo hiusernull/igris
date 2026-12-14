@@ -169,6 +169,7 @@ const glyphs = {
     "remove": [60369, 60363],
     "restart_alt": [61758, 61758],
     "restaurant": [62532, 62536],
+    "restore": [63372, 63396],
     "schedule": [62174, 62174],
     "screen_record": [63074, 63084],
     "screen_share": [60091, 60100],

@@ -93,6 +93,8 @@ ShellRoot {
     Links {}
     Project {}
     Run {}
+
+    WindowMenu {}
     Assist {}
     Desktop {}
     TaskManager {}

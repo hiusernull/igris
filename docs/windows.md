@@ -156,7 +156,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | `Win+Ctrl+D`, `Win+Ctrl+Sol/Sağ`, `Win+Ctrl+F4` | Var | | |
 | Alt+Tab | Var | | Önizleme yok (§3); yalnızca bu masaüstü seçeneği var |
 | Küçült ve geri getir | Var | | `Win+M`, `Win+Shift+M`, görev çubuğu |
-| Başlık çubuğu düğmeleri, `Alt+Space` pencere menüsü | Engel / Yok | P1 | §3 |
+| Başlık çubuğu düğmeleri, `Alt+Space` pencere menüsü | Kısmi | P2 | `Alt+Space` menüsü var (Restore, Minimize, Maximize, Close); başlık çubuğu düğmeleri uygulamaya bağlı |
 | Pencere açılma ve kapanma animasyonları | Kısmi | P2 | swayfx ile |
 
 ### 4.6 Sistem pencereleri

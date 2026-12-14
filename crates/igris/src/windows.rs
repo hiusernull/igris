@@ -22,7 +22,7 @@ pub fn run() -> Result<(), String> {
         .iter()
         .map(|w| {
             format!(
-                "{{\"id\":{},\"app\":{},\"title\":{},\"workspace\":{},\"number\":{},\"output\":{},\"focused\":{},\"floating\":{},\"minimized\":{}}}",
+                "{{\"id\":{},\"app\":{},\"title\":{},\"workspace\":{},\"number\":{},\"output\":{},\"focused\":{},\"floating\":{},\"minimized\":{},\"x\":{},\"y\":{}}}",
                 w.id,
                 json::quote(&w.app),
                 json::quote(&w.title),
@@ -31,7 +31,9 @@ pub fn run() -> Result<(), String> {
                 json::quote(&w.output),
                 w.focused,
                 w.floating,
-                w.minimized
+                w.minimized,
+                w.rect.x,
+                w.rect.y
             )
         })
         .collect();
