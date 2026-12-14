@@ -1,0 +1,272 @@
+import QtQuick
+import Quickshell
+import qs.components
+import qs.services
+import qs.theme
+
+Column {
+    id: root
+
+    signal navigate(string page)
+    readonly property bool dark: Theme.mode === "dark"
+    readonly property color active: Settings.accent || "#087afb"
+    spacing: 15
+
+    component Group: Rectangle {
+        width: root.width
+        radius: 15
+        color: Settings.contrast ? Theme.c.surface : root.dark ? "#37373a" : "#ffffff"
+        border.color: Theme.stroke
+    }
+
+    component Line: Item {
+        required property string label
+        property bool last: false
+        width: parent.width
+        height: 43
+        Label {
+            x: 15
+            height: parent.height
+            text: parent.label
+        }
+        Rectangle {
+            x: 15
+            width: parent.width - 30
+            anchors.bottom: parent.bottom
+            height: 1
+            color: Theme.stroke
+            visible: !parent.last
+        }
+    }
+
+    component Option: Line {
+        id: option
+        required property bool checked
+        signal change()
+
+        Rectangle {
+            anchors.right: parent.right
+            anchors.rightMargin: 15
+            anchors.verticalCenter: parent.verticalCenter
+            width: 35
+            height: 21
+            radius: 11
+            color: option.checked ? root.active : Theme.alpha(Theme.c.onSurface, 0.21)
+
+            Rectangle {
+                x: option.checked ? 16 : 2
+                y: 2
+                width: 17
+                height: 17
+                radius: 9
+                color: "white"
+                Behavior on x { NumberAnimation { duration: Theme.anim.fast } }
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: option.change()
+        }
+    }
+
+    component Link: Line {
+        signal follow()
+        Icon {
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            name: "chevron_right"
+            color: Theme.c.onSurfaceVariant
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: parent.follow()
+        }
+    }
+
+    Group {
+        height: 111
+        Label {
+            x: 15
+            y: 15
+            text: "Appearance"
+        }
+
+        Row {
+            anchors.right: parent.right
+            anchors.rightMargin: 20
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 15
+
+            Repeater {
+                model: ["Light", "Dark"]
+                Column {
+                    id: choice
+                    required property string modelData
+                    readonly property bool night: modelData === "Dark"
+                    readonly property bool chosen: night === root.dark
+                    spacing: 6
+                    Rectangle {
+                        width: Math.min(99, (root.width - 155) / 2)
+                        height: 63
+                        radius: 12
+                        border.width: 3
+                        border.color: choice.chosen ? root.active : "transparent"
+                        color: "transparent"
+
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 5
+                            radius: 7
+                            gradient: Gradient {
+                                GradientStop { position: 0; color: choice.night ? "#1a2464" : "#47bafa" }
+                                GradientStop { position: 1; color: choice.night ? "#4e358c" : "#b3c2ff" }
+                            }
+                            Rectangle {
+                                x: 7
+                                y: 7
+                                width: parent.width * 0.66
+                                height: 35
+                                radius: 5
+                                color: choice.night ? "#565867" : "#eff1f5"
+                                Row {
+                                    x: 4
+                                    y: 4
+                                    spacing: 2
+                                    Repeater {
+                                        model: ["#ff5755", "#ffb931", "#25c55d"]
+                                        Rectangle {
+                                            required property string modelData
+                                            width: 4
+                                            height: 4
+                                            radius: 2
+                                            color: modelData
+                                        }
+                                    }
+                                }
+                            }
+                            Rectangle {
+                                anchors.right: parent.right
+                                anchors.bottom: parent.bottom
+                                anchors.margins: 6
+                                width: parent.width * 0.63
+                                height: 30
+                                radius: 5
+                                color: choice.night ? "#21222a" : "#ffffff"
+                                border.color: "#23000000"
+                                Rectangle {
+                                    y: 6
+                                    x: 5
+                                    width: parent.width * 0.64
+                                    height: 4
+                                    radius: 2
+                                    color: root.active
+                                }
+                                Rectangle {
+                                    y: 15
+                                    x: 5
+                                    width: parent.width * 0.81
+                                    height: 3
+                                    radius: 2
+                                    color: choice.night ? "#656571" : "#d7dae0"
+                                }
+                            }
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: Quickshell.execDetached(["igris", "mode", choice.modelData.toLowerCase()])
+                        }
+                    }
+                    Label {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: choice.modelData
+                    }
+                }
+            }
+        }
+    }
+
+    Group {
+        height: options.implicitHeight
+        Column {
+            id: options
+            width: parent.width
+            Line {
+                label: "Accent color"
+                Row {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 15
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 5
+                    Repeater {
+                        model: ["#087afb", "#ae53da", "#f02f86", "#ef4240", "#fb8c19", "#f9c02a", "#34bf58", "#86868b"]
+                        Rectangle {
+                            id: swatch
+                            required property string modelData
+                            width: Math.max(10, Math.min(22, (root.width - 175) / 8))
+                            height: width
+                            radius: width / 2
+                            color: modelData
+                            border.color: "#14000000"
+                            Rectangle {
+                                visible: root.active === swatch.color
+                                anchors.centerIn: parent
+                                width: parent.width * 0.36
+                                height: width
+                                radius: width / 2
+                                color: "white"
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    const hex = swatch.modelData;
+                                    Settings.accent = hex;
+                                    Settings.accentRecent = [hex].concat(Settings.accentRecent.filter(c => c !== hex)).slice(0, 5);
+                                    Quickshell.execDetached(["igris", "color", hex]);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Option {
+                label: "Reduce transparency"
+                checked: !Settings.transparency
+                onChange: Settings.transparency = !Settings.transparency
+            }
+            Option {
+                label: "Reduce motion"
+                checked: !Settings.animations
+                last: true
+                onChange: Settings.animations = !Settings.animations
+            }
+        }
+    }
+
+    Label {
+        text: "Desktop & Dock"
+        font.weight: Font.DemiBold
+    }
+
+    Group {
+        height: desktop.implicitHeight
+        Column {
+            id: desktop
+            width: parent.width
+            Option {
+                label: "Dock magnification"
+                checked: Mac.magnify
+                onChange: Mac.magnify = !Mac.magnify
+            }
+            Link {
+                label: "Wallpaper"
+                onFollow: Panels.toggle("walls")
+            }
+            Link {
+                label: "Desktop profiles"
+                last: true
+                onFollow: root.navigate("themes")
+            }
+        }
+    }
+}

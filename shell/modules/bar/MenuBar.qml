@@ -28,7 +28,7 @@ PanelWindow {
         switch (key) {
         case "Igris":
             return [["About This Computer", () => Panels.settings("about")], [], settings,
-                ["Appearance…", () => Panels.settings("themes")], ["Use Coastal Wallpaper", () => Mac.backdrop()], [],
+                ["Appearance…", () => Panels.settings("appearance")], ["Use Coastal Wallpaper", () => Mac.backdrop()], [],
                 ["Lock Screen", () => Panels.locked = true, "⌃ ⌘ L"], ["Sleep, Restart or Shut Down…", () => Panels.toggle("session")]];
         case "Application":
             return [application && ["Open " + app, () => Search.launch(application)], !top && files, settings, [],

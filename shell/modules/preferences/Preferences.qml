@@ -4,10 +4,11 @@ import Quickshell.Io
 import qs.theme
 import qs.components
 import qs.services
+import qs.modules.macos as MacOS
 
 Overlay {
     name: "preferences"
-    dim: true
+    dim: Theme.style !== "macos"
 
     content: FocusScope {
         focus: true
@@ -16,10 +17,26 @@ Overlay {
             id: window
 
             objectName: "host"
-            property string page: Theme.fluent ? "home" : "themes"
+            property string page: mac ? "appearance" : Theme.fluent ? "home" : "themes"
             property string sub: ""
 
-            onPageChanged: sub = ""
+            property var history: []
+            property int position: -1
+
+            onPageChanged: {
+                sub = "";
+                if (mac && history[position] !== page) {
+                    history = history.slice(0, position + 1).concat([page]);
+                    position = history.length - 1;
+                }
+            }
+
+            function travel(by) {
+                if (history[position + by]) {
+                    position += by;
+                    page = history[position];
+                }
+            }
 
             function follow() {
                 if (Panels.page === "")
@@ -30,7 +47,13 @@ Overlay {
                 Panels.page = "";
             }
 
-            Component.onCompleted: follow()
+            Component.onCompleted: {
+                if (mac && !history.length) {
+                    history = [page];
+                    position = 0;
+                }
+                follow();
+            }
 
             Connections {
                 target: Panels
@@ -43,7 +66,15 @@ Overlay {
             property bool max: false
             readonly property bool mac: Theme.style === "macos"
             readonly property bool wide: !mac && width >= 1120
-            readonly property var pages: Search.pages.filter(p => Theme.fluent || (p.key !== "system" && p.key !== "gaming"))
+            readonly property var pages: {
+                const base = Search.pages.filter(p => Theme.fluent || (p.key !== "system" && p.key !== "gaming"));
+                if (!mac)
+                    return base;
+                const names = { network: "Wi-Fi & Network", bluetooth: "Bluetooth", themes: "Desktop Profiles", display: "Displays", time: "Date & Time", multitasking: "Mission Control", accounts: "Users & Groups", privacy: "Privacy & Security", update: "Software Update" };
+                const order = ["network", "bluetooth", "power", "home", "access", "appearance", "multitasking", "display", "personalization", "notifications", "sound", "time", "privacy", "accounts", "apps", "storage", "clipboard", "weather", "update", "themes", "about"];
+                const extra = { key: "appearance", name: "Appearance", words: "dark light color wallpaper dock motion transparency", icon: "contrast" };
+                return base.concat([extra]).map(p => Object.assign({}, p, { name: names[p.key] || p.name, words: p.name + " " + p.words })).sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+            }
             readonly property var order: ["home", "system", "bluetooth", "network", "personalization", "apps", "accounts", "time", "gaming", "weather", "access", "privacy", "update"]
             readonly property var shown: query !== "" ? pages.filter(p => (p.name + " " + p.words).toLowerCase().includes(query.toLowerCase()) || Search.options.some(o => o.path.split("/")[0] === p.key && (o.name + " " + o.words).toLowerCase().includes(query.toLowerCase()))) : Theme.fluent ? order.map(k => pages.find(p => p.key === k)).filter(p => p) : pages
             readonly property var current: pages.find(p => p.key === page) ?? null
@@ -57,18 +88,33 @@ Overlay {
             }
 
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: mac && !max ? -30 : 0
-            width: max ? parent.width : Math.min(parent.width, mac ? 960 : 1240)
-            height: max ? parent.height : Math.min(parent.height - (mac ? 72 : 0), mac ? 700 : 760)
+            anchors.verticalCenterOffset: mac && !max ? -36 : 0
+            width: max ? parent.width : Math.min(parent.width, mac ? 810 : 1240)
+            height: max ? parent.height : Math.min(parent.height - (mac ? 106 : 0), mac ? 625 : 760)
             focus: true
             Keys.onUpPressed: step(-1)
             Keys.onDownPressed: step(1)
 
+            Binding {
+                target: window
+                property: "color"
+                when: window.mac
+                value: Settings.contrast ? Theme.c.surface : Theme.mode === "dark" ? "#272729" : "#f4f4f6"
+            }
+
+            Shade {
+                visible: window.mac
+                depth: 22
+                radius: window.radius
+            }
+
             Caption {
                 id: titlebar
 
-                icon: "settings"
-                title: window.mac ? "System Settings" : "Settings"
+                z: 2
+                height: window.mac ? 47 : 40
+                icon: window.mac ? "" : "settings"
+                title: window.mac ? "" : "Settings"
                 max: window.max
                 onClosed: Panels.close()
                 onToggled: window.max = !window.max
@@ -77,12 +123,13 @@ Overlay {
             Rectangle {
                 id: sidebar
 
-                anchors.top: titlebar.bottom
+                anchors.top: window.mac ? parent.top : titlebar.bottom
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
-                width: window.mac ? 224 : 280
-                radius: Theme.size.overlay
-                color: Theme.fluent ? "transparent" : Theme.c.surfaceContainer
+                anchors.margins: window.mac ? 6 : 0
+                width: window.mac ? 222 : 280
+                radius: window.mac ? 17 : Theme.size.overlay
+                color: window.mac ? Theme.alpha(Theme.c.onSurface, 0.055) : Theme.fluent ? "transparent" : Theme.c.surfaceContainer
 
                 Rectangle {
                     id: playing
@@ -151,7 +198,8 @@ Overlay {
 
                 Flickable {
                     anchors.fill: parent
-                    anchors.margins: 14
+                    anchors.margins: window.mac ? 9 : 14
+                    anchors.topMargin: window.mac ? 41 : 14
                     contentHeight: sideColumn.implicitHeight
                     boundsBehavior: Flickable.StopAtBounds
                     clip: true
@@ -165,7 +213,7 @@ Overlay {
                         Row {
                             visible: !window.wide
                             spacing: 12
-                            bottomPadding: 18
+                            bottomPadding: window.mac ? 7 : 18
                             topPadding: 6
                             leftPadding: 4
 
@@ -191,8 +239,8 @@ Overlay {
 
                         Rectangle {
                             width: parent.width
-                            height: 34
-                            radius: Theme.size.control
+                            height: window.mac ? 29 : 34
+                            radius: window.mac ? 15 : Theme.size.control
                             color: Theme.alpha(Theme.c.onSurface, 0.05)
                             border.width: 1
                             border.color: Theme.stroke
@@ -234,7 +282,7 @@ Overlay {
                                 Label {
                                     visible: find.text === ""
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: "Find a setting"
+                                    text: window.mac ? "Search" : "Find a setting"
                                     color: Theme.c.onSurfaceVariant
                                 }
                             }
@@ -266,9 +314,9 @@ Overlay {
                                 readonly property bool chosen: window.page === modelData.key || window.parentPage?.key === modelData.key
 
                                 width: parent.width
-                                height: window.mac ? 32 : 36
+                                height: window.mac ? 30 : 36
                                 radius: window.mac ? 10 : Theme.fluent ? Theme.size.control : 6
-                                color: chosen ? (window.mac ? "#096eda" : Theme.alpha(Theme.c.onSurface, 0.09)) : itemArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.05) : "transparent"
+                                color: chosen ? (window.mac ? "#087bf5" : Theme.alpha(Theme.c.onSurface, 0.09)) : itemArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.05) : "transparent"
 
                                 Rectangle {
                                     anchors.left: parent.left
@@ -287,11 +335,32 @@ Overlay {
 
                                 Row {
                                     anchors.left: parent.left
-                                    anchors.leftMargin: 14
+                                    anchors.leftMargin: window.mac ? 7 : 14
                                     anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 14
+                                    spacing: window.mac ? 8 : 14
+
+                                    Rectangle {
+                                        visible: window.mac
+                                        width: 21
+                                        height: 21
+                                        radius: 5.5
+                                        color: ({
+                                            network: "#0788fc", bluetooth: "#0788fc", power: "#33bd58",
+                                            access: "#307de9", appearance: "#222327", multitasking: "#645ae6",
+                                            display: "#497cea", personalization: "#9464eb", notifications: "#ff413c",
+                                            sound: "#fc4260", privacy: "#248cfa", apps: "#239df5", weather: "#47adfe"
+                                        })[item.modelData.key] ?? "#878991"
+                                        Icon {
+                                            anchors.centerIn: parent
+                                            name: item.modelData.icon
+                                            size: 15
+                                            fill: 1
+                                            color: "white"
+                                        }
+                                    }
 
                                     Icon {
+                                        visible: !window.mac
                                         name: item.modelData.icon
                                         size: 20
                                         fill: item.chosen ? 1 : 0
@@ -336,19 +405,37 @@ Overlay {
                 anchors.bottom: parent.bottom
                 anchors.left: sidebar.right
                 anchors.right: aside.left
-                anchors.margins: 28
-                anchors.topMargin: 8
+                anchors.margins: window.mac ? 21 : 28
+                anchors.topMargin: window.mac ? -37 : 8
                 anchors.rightMargin: 20
 
                 Row {
                     id: heading
 
-                    spacing: 12
+                    spacing: window.mac ? 8 : 12
+
+                    Row {
+                        visible: window.mac
+                        anchors.verticalCenter: parent.verticalCenter
+                        Button {
+                            icon: "chevron_left"
+                            enabled: window.position > 0
+                            opacity: enabled ? 1 : 0.35
+                            onClicked: window.travel(-1)
+                        }
+                        Button {
+                            icon: "chevron_right"
+                            enabled: window.position + 1 < window.history.length
+                            opacity: enabled ? 1 : 0.35
+                            onClicked: window.travel(1)
+                        }
+                    }
 
                     Label {
                         visible: window.parentPage !== null
                         text: window.parentPage?.name ?? ""
-                        font.pixelSize: 28
+                        font.pixelSize: window.mac ? 16 : 28
+                        anchors.verticalCenter: window.mac ? parent.verticalCenter : undefined
                         font.weight: Font.DemiBold
                         color: Theme.c.onSurfaceVariant
 
@@ -368,7 +455,8 @@ Overlay {
 
                     Label {
                         text: window.current?.name ?? ""
-                        font.pixelSize: 28
+                        font.pixelSize: window.mac ? 16 : 28
+                        anchors.verticalCenter: window.mac ? parent.verticalCenter : undefined
                         font.weight: Font.DemiBold
                         color: window.sub ? Theme.c.onSurfaceVariant : Theme.c.onSurface
 
@@ -390,7 +478,8 @@ Overlay {
                     Label {
                         visible: window.sub !== ""
                         text: window.sub
-                        font.pixelSize: 28
+                        font.pixelSize: window.mac ? 16 : 28
+                        anchors.verticalCenter: window.mac ? parent.verticalCenter : undefined
                         font.weight: Font.DemiBold
                     }
                 }
@@ -398,7 +487,7 @@ Overlay {
 
                 Flickable {
                     anchors.top: heading.bottom
-                    anchors.topMargin: 20
+                    anchors.topMargin: window.mac ? 13 : 20
                     anchors.bottom: parent.bottom
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -411,6 +500,15 @@ Overlay {
 
                         width: parent.width
                         spacing: 6
+
+                        Loader {
+                            width: parent.width
+                            active: window.mac && window.page === "appearance"
+                            visible: active
+                            sourceComponent: MacOS.Appearance {
+                                onNavigate: page => window.page = page
+                            }
+                        }
 
                         System {
                             width: parent.width
