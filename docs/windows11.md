@@ -47,7 +47,7 @@ Before the loading and allocator changes, the Windows 11 dark desktop used 218.2
 
 ## Windows artwork
 
-The shared fallback font `IgrisSymbols.ttf` is a renamed subset of Google's Material Symbols Rounded 2.874. It retains 421 icon ligatures with their variable axes. The original copyright notice is in the font and the [Apache 2.0 license](../shell/assets/fonts/LICENSE.material) accompanies it. When adding symbol names, include their shaped glyphs in the subset and verify each name still forms one glyph. The system font remains available if the bundled font fails to load.
+The shared fallback font `IgrisSymbols.ttf` is a renamed subset of Google's Material Symbols Rounded 2.874. It retains the icon ligatures used by the shell with their variable axes. The original copyright notice is in the font and the [Apache 2.0 license](../shell/assets/fonts/LICENSE.material) accompanies it. When adding symbol names, include their shaped glyphs in the subset and verify each name still forms one glyph. The system font remains available if the bundled font fails to load.
 
 The shell resolves application artwork through `WinArt` so Start, Search, the taskbar and window previews share the same local assets. Applications without a Igris override retain their installed icon. The Settings sidebar uses separate color artwork and falls back to monochrome glyphs in high contrast.
 

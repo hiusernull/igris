@@ -10,8 +10,8 @@ This document distinguishes project goals from released behavior. A feature list
 | --- | --- | --- | --- |
 | Windows 11 | Taskbar, Start, search, quick settings, Task View and system tools | Fluent appearance and Windows keyboard and pointer behavior throughout | [Windows 11](windows11.md) |
 | macOS | Basic menu bar and Dock, shared application grid | Current Golden Gate visual language, application menus, Spotlight, Control Center and Spaces | [macOS](macos.md) |
-| GNOME | Top bar and shared grid | Overview-first navigation and coherent Adwaita surfaces | Planned refinement |
-| KDE Plasma | Panel and Kickoff | Configurable Plasma workspace with Breeze controls and KRunner | Planned refinement |
+| GNOME | Top bar and shared grid | Overview-first navigation and coherent Adwaita surfaces | [GNOME](desktops.md#gnome) |
+| KDE Plasma | Panel and Kickoff | Configurable Plasma workspace with Breeze controls and KRunner | [KDE Plasma](desktops.md#kde-plasma) |
 | Hyprland-inspired | No profile | Keyboard-first tiling and a restrained, wallpaper-aware bar on Sway | Planned |
 | Windows XP | No profile | Luna desktop, two-column Start and period-specific controls | [Windows XP](luna.md) |
 | Windows 2000 | No profile | Compact classic desktop, cascading menus and beveled controls | [Windows 2000](classic.md) |
