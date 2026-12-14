@@ -8,6 +8,8 @@ Rectangle {
     property string text: ""
     property bool active: false
     property int iconSize: 18
+    property bool trailing: false
+    property bool outlined: false
     readonly property bool hovered: area.containsMouse
 
     signal clicked
@@ -17,7 +19,9 @@ Rectangle {
     implicitHeight: 32
     implicitWidth: row.implicitWidth + (text ? 24 : 0) + (text ? 0 : 32 - iconSize)
     radius: Theme.fluent ? Theme.size.control : Theme.size.round
-    color: active ? Theme.c.primary : hovered ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+    color: active ? Theme.c.primary : hovered ? Theme.alpha(Theme.c.onSurface, 0.08) : outlined ? Theme.alpha(Theme.c.onSurface, 0.04) : "transparent"
+    border.width: outlined && !active ? 1 : 0
+    border.color: Theme.stroke
 
     Behavior on color {
         ColorAnimation {
@@ -30,6 +34,7 @@ Rectangle {
 
         anchors.centerIn: parent
         spacing: 6
+        layoutDirection: root.trailing ? Qt.RightToLeft : Qt.LeftToRight
 
         Icon {
             visible: root.icon !== ""

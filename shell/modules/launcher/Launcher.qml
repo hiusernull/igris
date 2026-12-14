@@ -215,20 +215,10 @@ Overlay {
                 Rectangle {
                     width: parent.width
                     height: panel.fluent ? 36 : 48
-                    radius: panel.fluent ? Theme.size.control : Theme.size.round
+                    radius: panel.fluent ? height / 2 : Theme.size.round
                     color: panel.fluent ? Theme.alpha(Theme.c.surfaceContainerLowest, 0.7) : Theme.c.surfaceContainerHigh
                     border.width: panel.fluent ? 1 : 0
-                    border.color: Theme.stroke
-
-                    Rectangle {
-                        visible: panel.fluent
-                        anchors.bottom: parent.bottom
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: parent.width - 2
-                        height: input.activeFocus ? 2 : 1
-                        radius: 1
-                        color: input.activeFocus ? Theme.c.primary : Theme.alpha(Theme.c.onSurface, 0.4)
-                    }
+                    border.color: panel.fluent && input.activeFocus ? Theme.alpha(Theme.c.primary, 0.7) : Theme.stroke
 
                     Icon {
                         id: glass
@@ -304,7 +294,7 @@ Overlay {
                             visible: !input.text
                             text: panel.fluent ? "Search for apps, settings and documents" : "Search apps, math, > run, ? web, : actions, . emoji"
                             color: Theme.c.onSurfaceVariant
-                            font.pixelSize: Theme.font.title
+                            font.pixelSize: input.font.pixelSize
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -520,6 +510,9 @@ Overlay {
                         anchors.verticalCenter: parent.verticalCenter
                         text: panel.all ? "Back" : "All apps"
                         icon: panel.all ? "chevron_left" : "chevron_right"
+                        iconSize: panel.fluent ? 14 : 18
+                        trailing: panel.fluent && !panel.all
+                        outlined: panel.fluent
                         onClicked: {
                             panel.all = !panel.all;
                             panel.index = 0;
