@@ -18,6 +18,20 @@ Overlay {
         readonly property var windows: Windows.on(shown)
         readonly property int next: Math.max(0, ...I3.workspaces.values.map(w => w.number)) + 1
 
+        function swap(from, to) {
+            if (!from || !to || from.name === to.name)
+                return;
+            const a = from.name.replace(/"/g, "");
+            const b = to.name.replace(/"/g, "");
+            I3.dispatch(`rename workspace "${a}" to "igris-swap"; rename workspace "${b}" to "${a}"; rename workspace "igris-swap" to "${b}"`);
+            const ka = String(from.number > 0 ? from.number : from.name);
+            const kb = String(to.number > 0 ? to.number : to.name);
+            Settings.desktopNames = Settings.desktopNames.map(n => {
+                const [k, label] = n.split("\t");
+                return k === ka ? kb + "\t" + label : k === kb ? ka + "\t" + label : n;
+            });
+        }
+
         focus: true
         Component.onCompleted: Windows.users++
         Component.onDestruction: Windows.users--
@@ -175,8 +189,15 @@ Overlay {
                         spacing: 6
 
                         Rectangle {
+                            id: tile
+
                             width: 168
                             height: 94
+                            z: deskArea.drag.active ? 5 : 0
+                            Drag.active: deskArea.drag.active
+                            Drag.keys: ["desk"]
+                            Drag.hotSpot.x: width / 2
+                            Drag.hotSpot.y: height / 2
                             radius: Theme.size.radius
                             color: drop.containsDrag ? Theme.alpha(Theme.c.primary, 0.25) : Theme.alpha(Theme.c.onSurface, desk.modelData.name === view.shown ? 0.1 : 0.04)
                             border.width: desk.modelData.focused ? 2 : 1
@@ -201,9 +222,22 @@ Overlay {
                             }
 
                             MouseArea {
+                                id: deskArea
+
+                                property point home
+
                                 anchors.fill: parent
                                 hoverEnabled: true
+                                drag.target: view.spaces.length > 1 ? parent : null
+                                drag.threshold: 12
                                 onEntered: view.shown = desk.modelData.name
+                                onPressed: home = Qt.point(tile.x, tile.y)
+                                onReleased: {
+                                    if (tile.Drag.target)
+                                        tile.Drag.drop();
+                                    tile.x = home.x;
+                                    tile.y = home.y;
+                                }
                                 onClicked: {
                                     Panels.close();
                                     desk.modelData.activate();
@@ -214,8 +248,13 @@ Overlay {
                                 id: drop
 
                                 anchors.fill: parent
-                                keys: ["window"]
-                                onDropped: drag => Windows.send(drag.source.modelData.id, desk.modelData.name)
+                                keys: ["window", "desk"]
+                                onDropped: drag => {
+                                    if (drag.keys.includes("desk"))
+                                        view.swap(drag.source.parent.modelData, desk.modelData);
+                                    else
+                                        Windows.send(drag.source.modelData.id, desk.modelData.name);
+                                }
                             }
                         }
 

@@ -152,7 +152,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Kenara sürükleyince yaslama ve üstte snap çubuğu | Yok | P1 | sway'de sürükleme olayı sınırlı |
 | Snap Assist (boş yarıya pencere önerisi) | Var | | Multitasking'den kapatılabilir |
 | Snap grupları | Yok | P2 | |
-| Görev Görünümü, masaüstleri | Var | | Ada tıklayıp yeniden adlandırma; sıralama yok (P2) |
+| Görev Görünümü, masaüstleri | Var | | Ada tıklayıp yeniden adlandırma, sürükleyerek sıralama |
 | `Win+Ctrl+D`, `Win+Ctrl+Sol/Sağ`, `Win+Ctrl+F4` | Var | | |
 | Alt+Tab | Var | | Önizleme yok (§3); yalnızca bu masaüstü seçeneği var |
 | Küçült ve geri getir | Var | | `Win+M`, `Win+Shift+M`, görev çubuğu |
