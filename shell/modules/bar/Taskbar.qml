@@ -31,7 +31,7 @@ Row {
         Settings.taskbar = list;
     }
 
-    spacing: 2
+    spacing: Theme.fluent ? 4 : 2
 
     Timer {
         id: show
@@ -66,12 +66,12 @@ Row {
             property bool blink: false
 
             anchors.verticalCenter: parent.verticalCenter
-            width: 44
+            width: Theme.fluent ? 40 : 44
             height: Theme.size.bar - 8
             radius: Theme.size.control
             opacity: root.dragged === index ? 0.4 : 1
-            border.width: root.dragged >= 0 && root.over === index && root.dragged !== index ? 2 : 0
-            border.color: Theme.c.primary
+            border.width: root.dragged >= 0 && root.over === index && root.dragged !== index ? 2 : active && Theme.fluent ? 1 : 0
+            border.color: border.width === 2 ? Theme.c.primary : Theme.alpha(Theme.c.onSurface, 0.07)
             color: calling ? Theme.alpha("#f7630c", blink ? 0.45 : 0.25) : area.pressed ? Theme.alpha(Theme.c.onSurface, 0.05) : active || area.containsMouse ? Theme.alpha(Theme.c.onSurface, active && area.containsMouse ? 0.12 : 0.08) : "transparent"
 
             Behavior on color {
@@ -165,11 +165,11 @@ Row {
                 visible: task.list.length > 0
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: 2
+                anchors.bottomMargin: 1
                 width: task.active || task.calling ? 16 : 6
                 height: 3
-                radius: 2
-                color: task.calling ? "#f7630c" : task.active ? Theme.c.primary : Theme.c.onSurfaceVariant
+                radius: 1.5
+                color: task.calling ? "#f7630c" : task.active ? Theme.c.primary : Theme.alpha(Theme.c.onSurface, 0.55)
 
                 Behavior on width {
                     NumberAnimation {

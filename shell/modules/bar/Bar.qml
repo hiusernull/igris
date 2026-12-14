@@ -129,7 +129,7 @@ PanelWindow {
                     Icon {
                         anchors.verticalCenter: parent.verticalCenter
                         name: Weather.icon
-                        size: 26
+                        size: Theme.fluent ? 24 : 26
                         fill: 1
                         color: Theme.c.tertiary
                     }
@@ -139,12 +139,13 @@ PanelWindow {
 
                         Label {
                             text: Weather.temperature + "°C"
-                            font.weight: Font.DemiBold
+                            font.weight: Theme.fluent ? Font.Normal : Font.DemiBold
+                            font.pixelSize: Theme.fluent ? 12 : Theme.font.body
                         }
 
                         Label {
                             text: Weather.condition
-                            font.pixelSize: Theme.font.small
+                            font.pixelSize: Theme.fluent ? 12 : Theme.font.small
                             color: Theme.c.onSurfaceVariant
                         }
                     }
@@ -212,6 +213,7 @@ PanelWindow {
 
             Slot {
                 open: Panels.open === "launcher"
+                marked: !Theme.fluent
                 onClicked: root.toggle("launcher")
                 onRightClicked: {
                     Panels.target = null;
@@ -232,7 +234,7 @@ PanelWindow {
                     visible: Theme.fluent
                     anchors.verticalCenter: parent.verticalCenter
                     columns: 2
-                    spacing: 2
+                    spacing: 1
 
                     Repeater {
                         model: 4
@@ -280,7 +282,7 @@ PanelWindow {
                     Icon {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "search"
-                        size: 20
+                        size: Theme.fluent ? 16 : 20
                     }
 
                     Label {

@@ -49,16 +49,16 @@ Rectangle {
             Label {
                 anchors.right: parent.right
                 text: Qt.formatDateTime(clock.date, Settings.clock24 ? "HH:mm" : "h:mm AP")
-                font.pixelSize: Settings.showDate ? Theme.font.small : Theme.font.body
-                font.weight: Font.Medium
+                font.pixelSize: Theme.fluent ? 12 : Settings.showDate ? Theme.font.small : Theme.font.body
+                font.weight: Theme.fluent ? Font.Normal : Font.Medium
             }
 
             Label {
                 visible: Settings.showDate
                 anchors.right: parent.right
                 text: Qt.formatDateTime(clock.date, Settings.dateFormat)
-                font.pixelSize: Theme.font.small - 1
-                color: Theme.c.onSurfaceVariant
+                font.pixelSize: Theme.fluent ? 12 : Theme.font.small - 1
+                color: Theme.fluent ? Theme.c.onSurface : Theme.c.onSurfaceVariant
             }
         }
 
@@ -70,7 +70,7 @@ Rectangle {
             Icon {
                 anchors.centerIn: parent
                 name: Settings.dnd ? "notifications_off" : Notifs.unread > 0 ? "notifications_unread" : "notifications"
-                size: 18
+                size: Theme.fluent ? 16 : 18
                 fill: Notifs.unread > 0 ? 1 : 0
                 color: Settings.dnd ? Theme.c.tertiary : Notifs.unread > 0 ? Theme.c.primary : Theme.c.onSurface
             }

@@ -197,19 +197,48 @@ Overlay {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: Theme.bottom ? parent.bottom : undefined
             y: Theme.bottom ? 0 : parent.height * 0.12
-            width: searching ? 820 : fluent ? 660 : 600
-            height: column.implicitHeight + Theme.size.pad * 2
+            readonly property int inset: fluent && start && !searching ? 28 : Theme.size.pad
+
+            width: searching ? 820 : fluent ? 642 : 600
+            height: column.implicitHeight + Theme.size.pad + inset
             focus: true
             radius: Theme.size.overlay
             border.width: fluent ? 1 : 0
             border.color: fluent ? Theme.stroke : Theme.alpha(Theme.c.outlineVariant, 0.8)
             Component.onCompleted: Recent.refresh()
 
+            Item {
+                visible: panel.fluent && Theme.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.margins: 1
+                height: 64
+                clip: true
+
+                Rectangle {
+                    y: -radius
+                    width: parent.width
+                    height: parent.height + radius
+                    radius: Theme.size.overlay
+                    color: Theme.mode === "dark" ? Qt.rgba(0, 0, 0, 0.18) : Qt.rgba(0, 0, 0, 0.035)
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: 1
+                    color: Theme.alpha(Theme.c.onSurface, 0.08)
+                }
+            }
+
             Column {
                 id: column
 
                 anchors.fill: parent
                 anchors.margins: Theme.size.pad
+                anchors.leftMargin: panel.inset
+                anchors.rightMargin: panel.inset
+                anchors.topMargin: panel.inset
                 spacing: Theme.size.gap
 
                 Rectangle {
@@ -537,8 +566,8 @@ Overlay {
                             required property int index
 
                             width: column.width / 6
-                            height: 88
-                            radius: Theme.size.radius
+                            height: panel.fluent ? 84 : 88
+                            radius: panel.fluent ? Theme.size.control : Theme.size.radius
                             color: index === panel.index ? (panel.fluent ? Theme.alpha(Theme.c.onSurface, 0.08) : Theme.c.secondaryContainer) : tileArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.06) : "transparent"
                             opacity: panel.dragged === index ? 0.4 : 1
                             border.width: panel.dragged >= 0 && panel.over === index && panel.dragged !== index ? 2 : 0
@@ -548,7 +577,7 @@ Overlay {
                                 visible: !tile.modelData.folder
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 y: 14
-                                implicitSize: 36
+                                implicitSize: panel.fluent ? 32 : 36
                                 asynchronous: true
                                 source: tile.modelData.folder ? "" : Quickshell.iconPath(tile.modelData.icon ?? "", "application-x-executable")
                             }
@@ -866,13 +895,13 @@ Overlay {
                     visible: Theme.bottom
                     width: parent.width
                     height: 1
-                    color: Theme.c.outlineVariant
+                    color: panel.fluent ? "transparent" : Theme.c.outlineVariant
                 }
 
                 Item {
                     visible: Theme.bottom
                     width: parent.width
-                    height: 36
+                    height: panel.fluent ? 44 : 36
 
                     Row {
                         anchors.left: parent.left

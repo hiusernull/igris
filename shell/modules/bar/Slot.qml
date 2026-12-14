@@ -8,6 +8,7 @@ Rectangle {
     default property alias content: holder.data
     property bool open: false
     property bool boxed: false
+    property bool marked: true
     property int pad: 10
     readonly property bool hovered: area.containsMouse
 
@@ -41,7 +42,7 @@ Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 2
-        width: root.open ? 16 : 0
+        width: root.open && root.marked ? 16 : 0
         height: 3
         radius: 2
         color: Theme.c.primary

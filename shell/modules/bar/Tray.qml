@@ -34,7 +34,7 @@ Row {
         Icon {
             anchors.centerIn: parent
             name: Theme.bottom ? "keyboard_arrow_up" : "keyboard_arrow_down"
-            size: 18
+            size: Theme.fluent ? 14 : 18
         }
 
         MouseArea {
