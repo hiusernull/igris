@@ -19,7 +19,8 @@ Overlay {
             id: window
 
             objectName: "host"
-            property string page: Theme.fluent ? "home" : "themes"
+            readonly property bool desktop: Theme.gnome || Theme.plasma
+            property string page: Theme.gnome ? "network" : Theme.plasma || Theme.fluent ? "home" : "themes"
             property string sub: ""
 
             property var history: []
@@ -77,13 +78,16 @@ Overlay {
             }
             property string query: ""
             property bool max: false
-            readonly property bool wide: !Theme.legacy && !Theme.fluent && width >= 1120
+            readonly property bool wide: !desktop && !Theme.legacy && !Theme.fluent && width >= 1120
             readonly property var pages: Search.pages.filter(p => Theme.fluent || (p.key !== "system" && p.key !== "gaming"))
             readonly property var order: ["home", "system", "bluetooth", "network", "personalization", "apps", "accounts", "time", "gaming", "access", "privacy", "update"]
             readonly property var shown: {
                 if (query === "")
                     return Theme.fluent ? order.map(k => pages.find(p => p.key === k)).filter(p => p) : pages;
-                const options = Theme.legacy ? Search.options.filter(o => !["personalization/Taskbar", "personalization/Start › Folders"].includes(o.path)).concat([
+                const options = desktop ? Search.options.filter(o => !["personalization/Taskbar", "personalization/Start", "personalization/Start › Folders"].includes(o.path)).concat([
+                    {name: Theme.gnome ? "Top Bar" : "Plasma Panel", path: "personalization/Taskbar", icon: "window", words: "clock date taskbar position"},
+                    {name: Theme.gnome ? "Dash" : "Application Launcher", path: "personalization/Start", icon: "apps", words: "favorites pin start kickoff"}
+                ]) : Theme.legacy ? Search.options.filter(o => !["personalization/Taskbar", "personalization/Start › Folders"].includes(o.path)).concat([
                     {name: "Taskbar and clock", path: "personalization/Taskbar", icon: "window", words: "quick launch clock"},
                     {name: "Start menu", path: "personalization/Start", icon: "apps", words: "programs documents"}
                 ]) : Search.options;
@@ -111,7 +115,7 @@ Overlay {
             Connections {
                 target: window.Window.window
                 function onActiveFocusItemChanged() {
-                    if (!window || !body || !navigation || !Theme.windowsFamily)
+                    if (!window || !body || !navigation || !(Theme.windowsFamily || window.desktop))
                         return;
                     const item = window.Window.window?.activeFocusItem;
                     for (let node = item; node; node = node.parent) {
@@ -131,7 +135,7 @@ Overlay {
             }
 
             anchors.centerIn: parent
-            width: max ? parent.width : Math.min(parent.width, Theme.classic ? 880 : Theme.luna ? 950 : 1240)
+            width: max ? parent.width : Math.min(parent.width, Theme.classic ? 880 : Theme.luna ? 950 : Theme.gnome ? 1020 : Theme.plasma ? 1100 : 1240)
             height: max ? parent.height : Math.min(parent.height, Theme.classic ? 600 : Theme.luna ? 652 : 760)
             focus: true
             border.width: Theme.legacy ? 0 : 1
@@ -177,17 +181,18 @@ Overlay {
             Loader {
                 id: frame
                 anchors.fill: parent
-                active: Theme.legacy
+                active: Theme.legacy || window.desktop
                 focus: active
-                sourceComponent: Theme.classic ? classicFrame : lunaFrame
+                sourceComponent: window.desktop ? desktopFrame : Theme.classic ? classicFrame : lunaFrame
             }
 
+            Component { id: desktopFrame; DesktopSettings { host: window } }
             Component { id: classicFrame; Classic.ClassicSettings { host: window } }
             Component { id: lunaFrame; XP.LunaSettings { host: window } }
 
             Caption {
                 id: titlebar
-                visible: !Theme.legacy
+                visible: !Theme.legacy && !window.desktop
 
                 icon: "settings"
                 title: "Settings"
@@ -202,7 +207,7 @@ Overlay {
 
             Rectangle {
                 id: sidebar
-                visible: !Theme.legacy
+                visible: !Theme.legacy && !window.desktop
 
                 anchors.top: titlebar.bottom
                 anchors.bottom: parent.bottom
@@ -496,7 +501,7 @@ Overlay {
 
             Item {
                 id: modern
-                visible: !Theme.legacy
+                visible: !Theme.legacy && !window.desktop
                 anchors.top: titlebar.bottom
                 anchors.bottom: parent.bottom
                 anchors.left: sidebar.right
@@ -1013,8 +1018,13 @@ Overlay {
                                 interactive: false
 
                                 Switch {
-                                    checked: Settings.barBottom
-                                    onToggled: value => Settings.barBottom = value
+                                    checked: Theme.plasma ? Settings.kdeBottom : Settings.barBottom
+                                    onToggled: value => {
+                                        if (Theme.plasma)
+                                            Settings.kdeBottom = value;
+                                        else
+                                            Settings.barBottom = value;
+                                    }
                                 }
                             }
 
@@ -1120,6 +1130,13 @@ Overlay {
                         }
 
                         PageSlot {
+                            active: window.desktop && window.page === "personalization" && ["Taskbar", "Start", "Start › Folders"].includes(window.sub)
+                            sourceComponent: DesktopPanel {
+                                launcher: window.sub !== "Taskbar"
+                            }
+                        }
+
+                        PageSlot {
                             active: Theme.legacy && window.page === "personalization" && ["Taskbar", "Start", "Start › Folders"].includes(window.sub)
                             sourceComponent: LegacyMenu {
                                 start: window.sub !== "Taskbar"
@@ -1127,7 +1144,7 @@ Overlay {
                         }
 
                         PageSlot {
-                            active: !Theme.legacy && window.page === "personalization" && window.sub === "Taskbar"
+                            active: Theme.fluent && window.page === "personalization" && window.sub === "Taskbar"
                             sourceComponent: TaskbarPage {}
                         }
 
@@ -1147,7 +1164,7 @@ Overlay {
                         }
 
                         PageSlot {
-                            active: !Theme.legacy && window.page === "personalization" && (window.sub === "Start" || window.sub === "Start › Folders")
+                            active: Theme.fluent && window.page === "personalization" && (window.sub === "Start" || window.sub === "Start › Folders")
                             sourceComponent: StartPage {
                                 folders: window.sub === "Start › Folders"
                                 onRequested: window.visit("personalization/Start › Folders")
@@ -1225,8 +1242,8 @@ Overlay {
                                 width: parent.width
                                 card: true
                                 icon: "apps"
-                                title: "Start"
-                                detail: Theme.legacy ? "Programs and recent documents" : "Layout, recommendations, folders"
+                                title: Theme.gnome ? "Dash" : Theme.plasma ? "Application Launcher" : "Start"
+                                detail: window.desktop ? "Favorite applications and their order" : Theme.legacy ? "Programs and recent documents" : "Layout, recommendations, folders"
                                 onClicked: window.visit("personalization/Start")
 
                                 Icon {
@@ -1239,8 +1256,8 @@ Overlay {
                                 width: parent.width
                                 card: true
                                 icon: "window"
-                                title: "Taskbar"
-                                detail: Theme.legacy ? "Shortcuts and clock" : "Taskbar items, taskbar behaviors"
+                                title: Theme.gnome ? "Top Bar" : Theme.plasma ? "Plasma Panel" : "Taskbar"
+                                detail: window.desktop ? "Clock and notification settings" : Theme.legacy ? "Shortcuts and clock" : "Taskbar items, taskbar behaviors"
                                 onClicked: window.visit("personalization/Taskbar")
 
                                 Icon {
