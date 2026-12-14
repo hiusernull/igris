@@ -158,7 +158,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | `Win+Ok` ile yarıya ya da çeyreğe yaslama, büyütme | Var | | `igris snap` |
 | Kenara sürükleyince yaslama ve üstte snap çubuğu | Yok | P1 | sway'de sürükleme olayı sınırlı |
 | Snap Assist (boş yarıya pencere önerisi) | Var | | Multitasking'den kapatılabilir |
-| Snap grupları | Yok | P2 | |
+| Snap grupları | Var | | Görev çubuğu önizlemesinde aynı masaüstünde yaslanmış pencereler "Group" kartı olarak görünür; tıklayınca grup öne gelir |
 | Görev Görünümü, masaüstleri | Var | | Ada tıklayıp yeniden adlandırma, sürükleyerek sıralama |
 | `Win+Ctrl+D`, `Win+Ctrl+Sol/Sağ`, `Win+Ctrl+F4` | Var | | |
 | Alt+Tab | Var | | Önizleme yok (§3); yalnızca bu masaüstü seçeneği var |

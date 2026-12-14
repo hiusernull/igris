@@ -104,6 +104,14 @@ Singleton {
         tree.running = true;
     }
 
+    function snapped(toplevel) {
+        const window = list.find(w => w.id === find(toplevel));
+        if (!window || window.floating || window.minimized)
+            return [];
+        const members = list.filter(w => w.workspace === window.workspace && !w.floating && !w.minimized);
+        return members.length > 1 ? members : [];
+    }
+
     function find(toplevel) {
         return list.find(w => w.app === toplevel.appId && w.title === toplevel.title)?.id ?? -1;
     }

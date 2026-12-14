@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.I3
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.theme
@@ -279,6 +280,95 @@ Row {
                 x: 8
                 y: 8
                 spacing: 6
+
+                Rectangle {
+                    id: snapGroup
+
+                    readonly property var first: root.peek ? Windows.group(root.peek)[0] ?? null : null
+                    readonly property var members: first ? Windows.snapped(first) : []
+                    readonly property real originX: Math.min(...members.map(w => w.x))
+                    readonly property real originY: Math.min(...members.map(w => w.y))
+                    readonly property real span: Math.max(1, ...members.map(w => w.x + w.width)) - originX
+                    readonly property real drop: Math.max(1, ...members.map(w => w.y + w.height)) - originY
+                    readonly property real ratio: Math.min(stage.width / span, stage.height / drop)
+
+                    visible: members.length > 1
+                    width: 200
+                    height: 132
+                    radius: Theme.size.control
+                    color: groupHit.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+
+                    Row {
+                        x: 8
+                        y: 8
+                        spacing: 6
+
+                        Icon {
+                            name: "grid_view"
+                            size: 16
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        Label {
+                            text: "Group"
+                            font.pixelSize: Theme.font.small
+                        }
+                    }
+
+                    Item {
+                        id: stage
+
+                        x: 8
+                        y: 32
+                        width: parent.width - 16
+                        height: parent.height - 40
+
+                        Repeater {
+                            model: snapGroup.members
+
+                            Rectangle {
+                                required property var modelData
+
+                                x: (stage.width - snapGroup.span * snapGroup.ratio) / 2 + (modelData.x - snapGroup.originX) * snapGroup.ratio
+                                y: (stage.height - snapGroup.drop * snapGroup.ratio) / 2 + (modelData.y - snapGroup.originY) * snapGroup.ratio
+                                width: modelData.width * snapGroup.ratio - 2
+                                height: modelData.height * snapGroup.ratio - 2
+                                radius: 3
+                                color: Theme.alpha(Theme.c.onSurface, 0.08)
+                                border.width: 1
+                                border.color: Theme.stroke
+
+                                IconImage {
+                                    anchors.centerIn: parent
+                                    implicitSize: Math.min(24, parent.height - 6)
+                                    visible: !piece.ready
+                                    asynchronous: true
+                                    source: Quickshell.iconPath(Windows.entry(parent.modelData)?.icon ?? parent.modelData.app, "application-x-executable")
+                                }
+
+                                Thumb {
+                                    id: piece
+
+                                    anchors.fill: parent
+                                    anchors.margins: 1
+                                    window: parent.modelData.id
+                                }
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        id: groupHit
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: {
+                            const name = snapGroup.members[0].workspace;
+                            root.peek = null;
+                            I3.dispatch(`workspace "${name.replace(/"/g, "")}"`);
+                        }
+                    }
+                }
 
                 Repeater {
                     model: root.peek ? Windows.group(root.peek) : []
