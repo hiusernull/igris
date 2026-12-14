@@ -1,3 +1,4 @@
+mod about;
 mod account;
 mod airplane;
 mod capture;
@@ -100,6 +101,7 @@ helpers the shell calls:
   mouse [set <key> <value>]  mouse and touchpad: left speed scroll pad tap natural padspeed dwt
   printers [add|default|test|cancel <name>]  printers and their queues
   progress                follow app progress and badge updates as JSON lines
+  about                   device and system specifications as JSON
   updates [check|install] show, look for or install system updates
   startup [set <id> on|off]
                           list or switch apps that start with the session
@@ -160,6 +162,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "open" => open::run(&rest(1).join(" ")),
         "storage" => storage::run(rest(1)),
         "printers" => printers::run(rest(1)),
+        "about" => about::run(),
         "progress" => progress::run(),
         "sensors" => {
             probe::sensors();

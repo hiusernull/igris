@@ -191,7 +191,7 @@ Windows'un sol menüsü: Home, System, Bluetooth & devices, Network & internet, 
 | System → Storage | Storage | Var | Kategoriler, küçük resim, çöp ve paket önbelleği temizliği |
 | System → Multitasking | Multitasking | Var | Snap önerileri, Alt+Tab kapsamı |
 | System → Clipboard | Clipboard | Var | Geçmişi aç/kapat, temizle, sabitlenenler |
-| System → About | About | Var | Cihaz özellikleri ayrıntısı (P2) |
+| System → About | About | Var | Cihaz ve sistem özellikleri, Copy düğmeleri (`igris about`) |
 | Bluetooth & devices | Var | Var | Mouse, Touchpad, Printers & scanners (CUPS) |
 | Network & internet | Var | Var | VPN, Proxy, Mobile hotspot, uçak modu, gelişmiş ayarlar, açılıştan beri veri kullanımı |
 | Personalization | Themes + Personalization | Var | Themes, Lock screen, Taskbar, Start, Fonts |
