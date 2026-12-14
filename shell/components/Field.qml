@@ -5,6 +5,7 @@ Rectangle {
     id: root
 
     property alias text: input.text
+    property alias echo: input.echoMode
     property string placeholder: ""
     property bool wrong: false
 

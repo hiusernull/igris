@@ -154,6 +154,61 @@ pub fn proxy_ok(url: &str) -> bool {
     })
 }
 
+pub fn hotspot_ok(ssid: &str, password: &str) -> bool {
+    (1..=32).contains(&ssid.chars().count())
+        && !ssid.starts_with('-')
+        && !ssid.chars().any(char::is_control)
+        && (8..=63).contains(&password.len())
+        && password.chars().all(|c| c.is_ascii_graphic() || c == ' ')
+}
+
+fn hotspot(args: &[String]) -> Result<(), String> {
+    let arg = |i: usize| args.get(i).map(String::as_str).unwrap_or("");
+    match arg(0) {
+        "" => {
+            let active = nmcli(&["-t", "-f", "NAME,DEVICE", "connection", "show", "--active"])?
+                .lines()
+                .any(|l| split(l).first().is_some_and(|n| n == "Hotspot"));
+            let ssid = nmcli(&[
+                "-t",
+                "-g",
+                "802-11-wireless.ssid",
+                "connection",
+                "show",
+                "Hotspot",
+            ])
+            .unwrap_or_default();
+            let wifi = nmcli(&["-t", "-f", "DEVICE,TYPE", "device"])?
+                .lines()
+                .map(split)
+                .find(|f| f.len() > 1 && f[1] == "wifi")
+                .map(|f| f[0].clone())
+                .unwrap_or_default();
+            println!(
+                "{{\"active\":{active},\"ssid\":{},\"device\":{}}}",
+                crate::json::quote(ssid.trim()),
+                crate::json::quote(&wifi)
+            );
+            Ok(())
+        }
+        "on" if hotspot_ok(arg(1), arg(2)) => nmcli(&[
+            "device",
+            "wifi",
+            "hotspot",
+            "con-name",
+            "Hotspot",
+            "ssid",
+            arg(1),
+            "password",
+            arg(2),
+        ])
+        .map(drop),
+        "on" => Err("the name needs 1 to 32 characters and the password 8 to 63".into()),
+        "off" => nmcli(&["connection", "down", "id", "Hotspot"]).map(drop),
+        _ => Err("usage: igris net hotspot [on <name> <password>|off]".into()),
+    }
+}
+
 fn proxy(args: &[String]) -> Result<(), String> {
     let paths = crate::paths::Paths::detect()?;
     let file = paths.config.join("environment.d/90-igris-proxy.conf");
@@ -235,6 +290,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         "forget" => nmcli(&["connection", "delete", "uuid", uuid(arg(1))?]).map(drop),
         "files" => files(),
         "proxy" => proxy(&args[1..]),
+        "hotspot" => hotspot(&args[1..]),
         "import" if !arg(1).is_empty() => import(arg(1)),
         "device"
             if matches!(arg(1), "connect" | "disconnect")
@@ -253,6 +309,14 @@ pub fn run(args: &[String]) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn checks_hotspot_settings() {
+        assert!(hotspot_ok("igris", "secret123"));
+        assert!(!hotspot_ok("igris", "short"));
+        assert!(!hotspot_ok("", "secret123"));
+        assert!(!hotspot_ok("-x", "secret123"));
+    }
 
     #[test]
     fn checks_proxy_addresses() {

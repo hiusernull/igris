@@ -135,7 +135,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | --- | --- | --- | --- |
 | Hızlı ayar kutuları ve alt sayfalar | Var | | |
 | Kutuları düzenleme (kalem: ekle, kaldır, sırala) | Var | | Düzenleme modunda sürükleyerek sıralama |
-| Uçak modu, VPN, mobil erişim noktası, yayınlama, erişilebilirlik kutuları | Kısmi | P2 | Uçak modu, VPN ve Erişilebilirlik var; erişim noktası ve yayınlama yok |
+| Uçak modu, VPN, mobil erişim noktası, yayınlama, erişilebilirlik kutuları | Kısmi | P3 | Uçak modu, VPN, Erişilebilirlik kutuları; erişim noktası Ağ ayarlarında; yayınlama yok |
 | Ses çıkışı seçimi, uygulama başına ses | Var | | Ses sayfasında |
 | Bildirimleri uygulamaya göre gruplama | Var | | |
 | Uygulama başına bildirim ayarları | Var | | Notifications sayfasında uygulama listesi |

@@ -22,6 +22,11 @@ Column {
             skip: ""
         })
     property bool proxyOn: false
+    property var hotspot: ({
+            active: false,
+            ssid: "",
+            device: ""
+        })
     readonly property var vpns: info.connections.filter(c => c.type === "vpn")
     readonly property var saved: info.connections.filter(c => c.type !== "vpn")
     readonly property var wired: info.devices.find(d => d.type === "ethernet") ?? null
@@ -33,6 +38,7 @@ Column {
 
     function refresh() {
         read.running = true;
+        spot.running = true;
         radios.running = true;
     }
 
@@ -49,6 +55,36 @@ Column {
             scan.running = true;
         if (sub === "Proxy")
             proxyRead.running = true;
+    }
+
+    Process {
+        id: spot
+
+        command: ["igris", "net", "hotspot"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.hotspot = JSON.parse(text);
+                    if (spotName.text === "")
+                        spotName.text = root.hotspot.ssid || Quickshell.env("USER") + "-igris";
+                } catch (e) {}
+            }
+        }
+    }
+
+    Process {
+        id: spotWrite
+
+        stderr: StdioCollector {
+            onStreamFinished: root.error = text.trim()
+        }
+        onExited: spot.running = true
+    }
+
+    function share(on) {
+        error = "";
+        spotWrite.command = on ? ["igris", "net", "hotspot", "on", spotName.text, spotKey.text] : ["igris", "net", "hotspot", "off"];
+        spotWrite.running = true;
     }
 
     Process {
@@ -196,6 +232,21 @@ Column {
             title: "VPN"
             detail: root.vpns.some(v => v.active) ? "Connected to " + root.vpns.find(v => v.active).name : "Add, connect, manage"
             onClicked: root.opened("VPN")
+
+            Icon {
+                name: "chevron_right"
+                size: 16
+            }
+        }
+
+        Entry {
+            visible: root.hotspot.device !== ""
+            width: parent.width
+            card: true
+            icon: "wifi_tethering"
+            title: "Mobile hotspot"
+            detail: root.hotspot.active ? "On, sharing as " + root.hotspot.ssid : "Off"
+            onClicked: root.opened("Mobile hotspot")
 
             Icon {
                 name: "chevron_right"
@@ -516,6 +567,85 @@ Column {
                     text: "Save"
                     active: true
                     onClicked: root.saveProxy()
+                }
+            }
+        }
+    }
+
+    Column {
+        width: root.width
+        spacing: 6
+        visible: root.sub === "Mobile hotspot"
+
+        Entry {
+            width: root.width
+            card: true
+            icon: "wifi_tethering"
+            title: "Mobile hotspot"
+            detail: root.hotspot.active ? "Sharing as " + root.hotspot.ssid : "Share my internet connection with other devices. Wi-Fi will disconnect while it is on."
+            interactive: false
+
+            Switch {
+                checked: root.hotspot.active
+                onToggled: value => root.share(value)
+            }
+        }
+
+        Rectangle {
+            width: root.width
+            height: spotForm.implicitHeight + 32
+            radius: Theme.size.radius
+            color: Theme.alpha(Theme.c.onSurface, 0.04)
+            border.width: 1
+            border.color: Theme.stroke
+
+            Column {
+                id: spotForm
+
+                x: 16
+                y: 16
+                width: parent.width - 32
+                spacing: 8
+
+                Label {
+                    text: "Properties"
+                    font.weight: Font.DemiBold
+                }
+
+                Label {
+                    text: "Network name"
+                }
+
+                Field {
+                    id: spotName
+
+                    width: 300
+                }
+
+                Label {
+                    text: "Network password (at least 8 characters)"
+                }
+
+                Field {
+                    id: spotKey
+
+                    width: 300
+                    echo: TextInput.Password
+                }
+
+                Label {
+                    visible: root.error !== ""
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    text: root.error
+                    color: Theme.c.error
+                }
+
+                Button {
+                    text: root.hotspot.active ? "Save and restart" : "Save and turn on"
+                    active: true
+                    enabled: spotName.text.length > 0 && spotKey.text.length >= 8
+                    onClicked: root.share(true)
                 }
             }
         }
