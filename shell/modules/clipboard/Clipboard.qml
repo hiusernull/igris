@@ -13,9 +13,15 @@ Overlay {
         Panel {
             id: panel
 
+            readonly property var all: {
+                const flat = t => t.replace(/\s+/g, " ").trim();
+                const pins = Clips.pins.map((text, i) => ({ id: "pin" + i, pin: i, text, image: false }));
+                const keys = pins.map(p => flat(p.text));
+                return pins.concat(Clips.entries.filter(e => !keys.some(k => k.startsWith(flat(e.text)) && flat(e.text).length > 0)));
+            }
             readonly property var shown: {
                 const q = search.text.trim().toLowerCase();
-                return q ? Clips.entries.filter(e => e.text.toLowerCase().includes(q)) : Clips.entries;
+                return q ? all.filter(e => e.text.toLowerCase().includes(q)) : all;
             }
             readonly property var current: shown[list.currentIndex] ?? null
             readonly property bool picture: (current?.image ?? false) && Clips.shown === current.id
@@ -23,10 +29,20 @@ Overlay {
 
             onCurrentChanged: Clips.show(current)
 
+            function drop(entry) {
+                if (entry.pin !== undefined)
+                    Clips.unpin(entry.pin);
+                else
+                    Clips.remove(entry);
+            }
+
             function pick(entry) {
                 if (!entry)
                     return;
-                Clips.copy(entry);
+                if (entry.pin !== undefined)
+                    Clips.paste(entry.pin);
+                else
+                    Clips.copy(entry);
                 Panels.close();
             }
 
@@ -137,7 +153,7 @@ Overlay {
                         }
                         const entry = panel.shown[list.currentIndex];
                         if (entry)
-                            Clips.remove(entry);
+                            panel.drop(entry);
                     }
 
                     Label {
@@ -207,6 +223,18 @@ Overlay {
                     onClicked: panel.pick(modelData)
 
                     Button {
+                        visible: !item.modelData.image
+                        icon: "keep"
+                        iconSize: 16
+                        implicitWidth: 28
+                        implicitHeight: 28
+                        active: item.modelData.pin !== undefined
+                        anchors.verticalCenter: parent.verticalCenter
+                        onClicked: item.modelData.pin !== undefined ? Clips.unpin(item.modelData.pin) : Clips.pin(item.modelData)
+                    }
+
+                    Button {
+                        visible: item.modelData.pin === undefined
                         icon: "close"
                         iconSize: 16
                         implicitWidth: 28
@@ -219,7 +247,7 @@ Overlay {
                 Label {
                     anchors.centerIn: parent
                     visible: panel.shown.length === 0
-                    text: Clips.entries.length ? "No matches" : "Clipboard history is empty"
+                    text: panel.all.length ? "No matches" : Clips.history ? "Clipboard history is empty" : "Clipboard history is off"
                     color: Theme.c.onSurfaceVariant
                 }
             }

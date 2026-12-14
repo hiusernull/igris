@@ -11,6 +11,9 @@ Singleton {
     property string shown: ""
     property int stamp: 0
     property var pending: null
+    property var pins: []
+    property bool history: true
+    readonly property string state: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/igris"
     readonly property string file: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/igris-clip"
     readonly property string preview: shown ? "file://" + file + "?" + stamp : ""
 
@@ -56,6 +59,25 @@ Singleton {
         entries = entries.filter(e => e.id !== entry.id);
     }
 
+    function pin(entry) {
+        Quickshell.execDetached(["igris", "clip", "pin", entry.id]);
+        again.restart();
+    }
+
+    function unpin(index) {
+        Quickshell.execDetached(["igris", "clip", "unpin", String(index)]);
+        again.restart();
+    }
+
+    function paste(index) {
+        Quickshell.execDetached(["igris", "clip", "paste", String(index)]);
+    }
+
+    function record(on) {
+        history = on;
+        Quickshell.execDetached(["igris", "clip", "history", on ? "on" : "off"]);
+    }
+
     function wipe() {
         Quickshell.execDetached(["cliphist", "wipe"]);
         entries = [];
@@ -84,5 +106,38 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: root.entries = text.split("\n").filter(l => l.length > 0).slice(0, 200).map(root.parse)
         }
+    }
+
+    Process {
+        running: true
+        command: ["igris", "clip", "history"]
+        stdout: StdioCollector {
+            onStreamFinished: root.history = text.trim() !== "off"
+        }
+    }
+
+    Timer {
+        id: again
+
+        interval: 400
+        onTriggered: pinned.reload()
+    }
+
+    FileView {
+        id: pinned
+
+        path: root.state + "/pins.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                const list = JSON.parse(text());
+                root.pins = Array.isArray(list) ? list : [];
+            } catch (e) {
+                root.pins = [];
+            }
+        }
+        onLoadFailed: root.pins = []
     }
 }
