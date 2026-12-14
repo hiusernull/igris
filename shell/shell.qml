@@ -78,30 +78,7 @@ ShellRoot {
     LazyLoader {
         active: Theme.layout === "luna"
 
-        Scope {
-            Variants {
-                model: Quickshell.screens
-                LunaBar {}
-            }
-
-            LunaStart {}
-            LunaGroup {}
-            LunaOff {}
-            LunaDesk {}
-            LunaSound {}
-            LunaLink {}
-            LunaRun {}
-            LunaFind {}
-            LunaHelp {}
-            LunaPanel {}
-            LunaDate {}
-            LunaAccount {}
-            LunaDisplay {}
-            LunaAbout {}
-            LunaPrint {}
-            LunaRecent {}
-            LunaLog {}
-        }
+        LunaProfile {}
     }
 
     LazyLoader {
@@ -140,7 +117,7 @@ ShellRoot {
     Connect.Devices {}
     Connect.Mixer {}
     Polkit {}
-    Keys {}
+    Keys { when: Theme.layout !== "luna" }
     Preferences { when: Theme.style !== "macos" }
     Clipboard {}
     Capture {}

@@ -58,7 +58,7 @@ Overlay {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                text: "Switch User is not available on this seat."
+                text: "Save your work before logging off. Lock the computer to keep your programs open."
                 color: Luna.ink
                 wrapMode: Text.Wrap
                 font.family: Luna.face
@@ -82,6 +82,11 @@ Overlay {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 spacing: 12
+
+                LunaButton {
+                    label: "Lock Computer"
+                    onClicked: Panels.locked = true
+                }
 
                 LunaButton {
                     label: "Log Off"

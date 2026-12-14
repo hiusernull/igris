@@ -116,7 +116,7 @@ Overlay {
                         anchors.left: icon.right
                         anchors.leftMargin: 6
                         anchors.right: parent.right
-                        anchors.rightMargin: 4
+                        anchors.rightMargin: 27
                         anchors.verticalCenter: parent.verticalCenter
                         text: row.modelData.title || "Untitled"
                         color: scope.program === row.index ? "#ffffff" : Luna.ink
@@ -126,8 +126,43 @@ Overlay {
                         font.bold: row.modelData.activated
                     }
 
+                    Rectangle {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 3
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 18
+                        height: 18
+                        radius: 3
+                        color: closeHit.containsMouse ? "#f05030" : "#d13e1a"
+                        border.color: "white"
+
+                        Text {
+                            anchors.centerIn: parent
+                            color: "white"
+                            text: "×"
+                            font.family: Luna.face
+                            font.pixelSize: 18
+                            font.bold: true
+                        }
+
+                        MouseArea {
+                            id: closeHit
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                row.modelData.close();
+                                Panels.close();
+                            }
+                        }
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "Close " + row.modelData.title
+                    }
+
                     MouseArea {
                         anchors.fill: parent
+                        anchors.rightMargin: 24
                         hoverEnabled: true
                         onPositionChanged: scope.program = row.index
                         onClicked: {

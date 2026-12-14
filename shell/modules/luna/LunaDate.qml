@@ -123,7 +123,7 @@ Overlay {
                 anchors.topMargin: 6
                 anchors.left: parent.left
                 anchors.right: parent.right
-                text: "Keyboard layout stays on the session setting."
+                text: Qt.formatDate(now.date, "dddd, MMMM d, yyyy")
                 color: "#3d5a86"
                 wrapMode: Text.Wrap
                 font.family: Luna.face
@@ -149,6 +149,11 @@ Overlay {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 spacing: 8
+
+                LunaButton {
+                    label: "Time and Language"
+                    onClicked: Panels.settings("time")
+                }
 
                 LunaButton {
                     label: scope.sync ? "Turn internet time off" : "Turn internet time on"

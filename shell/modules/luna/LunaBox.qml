@@ -8,6 +8,7 @@ Item {
     property int boxWidth: 440
     property int boxHeight: 360
     property bool task: false
+    property int position: 0
     default property alias content: holder.data
 
     anchors.fill: parent
@@ -25,7 +26,7 @@ Item {
         anchors.horizontalCenter: root.task ? undefined : parent.horizontalCenter
         anchors.verticalCenter: root.task ? undefined : parent.verticalCenter
         anchors.bottom: root.task ? parent.bottom : undefined
-        x: root.task ? 0 : 0
+        x: root.task ? Math.max(0, Math.min(root.position - width / 2, parent.width - width)) : 0
 
         MouseArea {
             anchors.fill: parent

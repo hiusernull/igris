@@ -97,6 +97,13 @@ Overlay {
             }
 
             LunaButton {
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
+                label: "Account Settings"
+                onClicked: Panels.settings("accounts")
+            }
+
+            LunaButton {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 label: "Close"
