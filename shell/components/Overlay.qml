@@ -50,8 +50,9 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "igris-" + root.name
-            WlrLayershell.keyboardFocus: root.open ? root.keyboard : WlrKeyboardFocus.None
-            mask: !root.open ? inactive : (Theme.fluent || Theme.layout === "luna") && !root.dim ? workspace : null
+            readonly property bool browsing: root.name === "run" && Panels.browsing
+            WlrLayershell.keyboardFocus: root.open && !browsing ? root.keyboard : WlrKeyboardFocus.None
+            mask: !root.open || browsing ? inactive : (Theme.fluent || Theme.layout === "luna") && !root.dim ? workspace : null
 
             Region { id: inactive }
 

@@ -8,6 +8,7 @@ Singleton {
     id: root
 
     property string open: ""
+    property bool browsing: false
     property bool locked: false
     property var minimized: ({})
 

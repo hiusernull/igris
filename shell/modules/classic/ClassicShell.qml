@@ -62,9 +62,11 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "igris-classic-popup"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            readonly property bool browsing: Panels.open === "run" && Panels.browsing
+            WlrLayershell.keyboardFocus: browsing ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
 
-            mask: ["launcher", "classicContext"].includes(Panels.open) ? workspace : null
+            mask: browsing ? inactive : ["launcher", "classicContext"].includes(Panels.open) ? workspace : null
+            Region { id: inactive }
             Region {
                 id: workspace
                 width: stage.width

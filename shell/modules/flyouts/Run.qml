@@ -13,8 +13,10 @@ Overlay {
         id: scope
 
         property string error: ""
-        property bool listing: false
         readonly property var aliases: ({
+                "winver": () => Panels.settings("about"),
+                "desk.cpl": () => Panels.settings("personalization"),
+                "timedate.cpl": () => Panels.settings("time"),
                 "control": () => Panels.settings("home"),
                 "ms-settings:": () => Panels.settings("home"),
                 "taskmgr": () => Panels.toggle("taskmgr"),
@@ -29,12 +31,12 @@ Overlay {
         }
 
         function go() {
-            const text = field.text.trim();
+            const text = commandField.text.trim();
             if (text === "" || launch.running)
                 return;
             error = "";
             const alias = aliases[text.toLowerCase()];
-            if (alias) {
+            if (Object.prototype.hasOwnProperty.call(aliases, text.toLowerCase())) {
                 remember(text);
                 Panels.close();
                 alias();
@@ -45,7 +47,12 @@ Overlay {
         }
 
         focus: true
-        Keys.onEscapePressed: listing ? listing = false : Panels.close()
+        Keys.onEscapePressed: history.expanded ? history.expanded = false : Panels.close()
+
+        RunChooser {
+            id: chooser
+            field: commandField
+        }
 
         Process {
             id: launch
@@ -64,6 +71,7 @@ Overlay {
         }
 
         Panel {
+            visible: !chooser.visible
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             anchors.margins: 12
@@ -124,12 +132,12 @@ Overlay {
                             anchors.bottom: parent.bottom
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: parent.width - 2
-                            height: field.activeFocus ? 2 : 1
-                            color: field.activeFocus ? Theme.c.primary : Theme.alpha(Theme.c.onSurface, 0.35)
+                            height: commandField.activeFocus ? 2 : 1
+                            color: commandField.activeFocus ? Theme.c.primary : Theme.alpha(Theme.c.onSurface, 0.35)
                         }
 
                         TextInput {
-                            id: field
+                            id: commandField
 
                             anchors.left: parent.left
                             anchors.right: drop.left
@@ -145,8 +153,11 @@ Overlay {
                             font.pixelSize: Theme.font.body
                             Component.onCompleted: selectAll()
                             onTextChanged: scope.error = ""
-                            Keys.onReturnPressed: scope.go()
-                            Keys.onDownPressed: scope.listing = Settings.runHistory.length > 0
+                            onTextEdited: history.expanded = false
+                            Keys.onReturnPressed: event => { if (!event.isAutoRepeat) scope.go(); }
+                            Keys.onEnterPressed: event => { if (!event.isAutoRepeat) scope.go(); }
+                            Keys.onDownPressed: history.move(1)
+                            Keys.onUpPressed: history.move(-1)
                         }
 
                         Button {
@@ -158,37 +169,27 @@ Overlay {
                             iconSize: 14
                             implicitWidth: 28
                             implicitHeight: 28
-                            onClicked: scope.listing = !scope.listing && Settings.runHistory.length > 0
+                            enabled: history.count > 0
+                            opacity: enabled ? 1 : 0.5
+                            onClicked: {
+                                history.expanded = !history.expanded;
+                                commandField.forceActiveFocus();
+                            }
                         }
                     }
                 }
 
-                Column {
-                    visible: scope.listing
+                RunHistory {
+                    id: history
                     width: parent.width
-
-                    Repeater {
-                        model: scope.listing ? Settings.runHistory : []
-
-                        Entry {
-                            required property string modelData
-
-                            width: parent.width
-                            implicitHeight: 32
-                            title: modelData
-                            onClicked: {
-                                field.text = modelData;
-                                scope.listing = false;
-                                field.forceActiveFocus();
-                            }
-                        }
-                    }
+                    field: commandField
                 }
 
                 Label {
                     visible: scope.error !== ""
                     width: parent.width
                     wrapMode: Text.WordWrap
+                    maximumLineCount: 3
                     text: scope.error
                     color: Theme.c.error
                 }
@@ -201,6 +202,8 @@ Overlay {
                         width: 96
                         text: "OK"
                         active: true
+                        enabled: !!commandField.text.trim() && !launch.running
+                        opacity: enabled ? 1 : 0.5
                         onClicked: scope.go()
                     }
 
@@ -214,8 +217,8 @@ Overlay {
                         width: 96
                         text: "Browse…"
                         onClicked: {
-                            Panels.close();
-                            Places.open("explorer");
+                            history.expanded = false;
+                            chooser.open();
                         }
                     }
                 }

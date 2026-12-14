@@ -1,11 +1,12 @@
 import QtQuick
-import QtQuick.Dialogs
+import qs.components
 import Quickshell
 import Quickshell.Io
 import qs.services
 
 ClassicDialog {
     id: run
+    visible: !chooser.visible
     title: "Run"
     icon: "run"
     lower: true
@@ -19,7 +20,7 @@ ClassicDialog {
     }
 
     function go() {
-        const value = field.text.trim();
+        const value = commandField.text.trim();
         if (!value || process.running)
             return;
         const aliases = {
@@ -49,8 +50,8 @@ ClassicDialog {
                 Panels.close();
             } else {
                 run.error = problem.text.trim() || "Windows cannot find this item.";
-                field.forceActiveFocus();
-                field.selectAll();
+                commandField.forceActiveFocus();
+                commandField.selectAll();
             }
         }
     }
@@ -75,7 +76,7 @@ ClassicDialog {
         sunken: true
 
         TextInput {
-            id: field
+            id: commandField
             x: 4
             width: parent.width - 26
             anchors.verticalCenter: parent.verticalCenter
@@ -125,8 +126,8 @@ ClassicDialog {
         entries: Settings.runHistory.map(name => ({name}))
         onHighlighted: item => picked = item
         onActivated: item => {
-            field.text = entries[item].name;
-            field.forceActiveFocus();
+            commandField.text = entries[item].name;
+            commandField.forceActiveFocus();
             run.listing = false;
         }
     }
@@ -148,22 +149,21 @@ ClassicDialog {
         spacing: 6
         ClassicButton {
             text: "OK"
-            strong: field.activeFocus
-            enabled: !!field.text.trim() && !process.running
+            strong: commandField.activeFocus
+            enabled: !!commandField.text.trim() && !process.running
             onClicked: run.go()
         }
         ClassicButton { text: "Cancel"; onClicked: Panels.close() }
         ClassicButton {
             text: "Browse..."
-            onClicked: chooser.open()
+            onClicked: {
+                run.listing = false;
+                chooser.open();
+            }
         }
     }
-    FileDialog {
+    RunChooser {
         id: chooser
-        currentFolder: "file://" + Places.home
-        onAccepted: {
-            field.text = decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, ""));
-            field.forceActiveFocus();
-        }
+        field: commandField
     }
 }

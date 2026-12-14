@@ -15,7 +15,15 @@ Overlay {
 
         property string problem: ""
 
+        property string pending: ""
+
+        function remember(value) {
+            Settings.runHistory = [value].concat(Settings.runHistory.filter(t => t !== value)).slice(0, 12);
+        }
+
         function go() {
+            if (opener.running)
+                return;
             const text = line.text.trim();
             if (!text) {
                 problem = "Type a program, folder, document or website";
@@ -25,28 +33,24 @@ Overlay {
             const alias = text.toLowerCase();
             const panel = ({control: "lunapanel", taskmgr: "taskmgr", winver: "lunaabout", "desk.cpl": "lunadisplay", "timedate.cpl": "lunadate"})[alias];
             if (typeof panel === "string") {
+                remember(text);
                 Panels.toggle(panel);
                 return;
             }
+            pending = text;
             opener.command = ["igris", "open", alias === "cmd" ? "foot" : alias === "explorer" ? Places.home : text];
             opener.running = true;
         }
 
-        function documents() {
-            const path = Luna.place("documents");
-            if (!path) {
-                problem = "That folder is not available";
-                return;
-            }
-            problem = "";
-            opener.command = ["igris", "reveal", path];
-            opener.running = true;
+        RunChooser {
+            id: chooser
+            field: line
         }
 
         anchors.fill: parent
         focus: true
         Component.onCompleted: line.forceActiveFocus()
-        Keys.onEscapePressed: Panels.close()
+        Keys.onEscapePressed: history.expanded ? history.expanded = false : Panels.close()
 
         Process {
             id: opener
@@ -55,18 +59,20 @@ Overlay {
                 id: errors
             }
             onExited: code => {
-                if (code === 0)
+                if (code === 0) {
+                    scope.remember(scope.pending);
                     Panels.close();
-                else
+                } else
                     scope.problem = errors.text.trim() || "That command could not be started";
             }
         }
 
         LunaBox {
+            visible: !chooser.visible
             title: "Run"
             boxWidth: 386
             task: true
-            boxHeight: scope.problem === "" ? 168 : 196
+            boxHeight: (scope.problem === "" ? 168 : 196) + history.height
 
             Text {
                 id: prompt
@@ -108,7 +114,7 @@ Overlay {
 
                     anchors.fill: parent
                     anchors.leftMargin: 6
-                    anchors.rightMargin: 6
+                    anchors.rightMargin: 26
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
                     color: Luna.ink
@@ -116,13 +122,43 @@ Overlay {
                     selectedTextColor: "#ffffff"
                     font.family: Luna.face
                     font.pixelSize: Luna.text
-                    Keys.onReturnPressed: scope.go()
-                    Keys.onEnterPressed: scope.go()
+                    text: Settings.runHistory[0] ?? ""
+                    Component.onCompleted: selectAll()
+                    onTextChanged: scope.problem = ""
+                    onTextEdited: history.expanded = false
+                    Keys.onDownPressed: history.move(1)
+                    Keys.onUpPressed: history.move(-1)
+                    Keys.onReturnPressed: event => { if (!event.isAutoRepeat) scope.go(); }
+                    Keys.onEnterPressed: event => { if (!event.isAutoRepeat) scope.go(); }
+                }
+
+                LunaButton {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 22
+                    height: 22
+                    label: "▾"
+                    enabled: history.count > 0
+                    onClicked: {
+                        history.expanded = !history.expanded;
+                        line.forceActiveFocus();
+                    }
                 }
             }
 
-            Text {
+            RunHistory {
+                id: history
+                field: line
                 anchors.top: field.bottom
+                anchors.left: field.left
+                width: field.width
+            }
+
+            Text {
+                anchors.top: history.bottom
+                maximumLineCount: 2
+                elide: Text.ElideRight
                 anchors.topMargin: 6
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -141,7 +177,7 @@ Overlay {
 
                 LunaButton {
                     label: "OK"
-                    enabled: !!line.text.trim()
+                    enabled: !!line.text.trim() && !opener.running
                     onClicked: scope.go()
                 }
 
@@ -151,8 +187,11 @@ Overlay {
                 }
 
                 LunaButton {
-                    label: "My Documents"
-                    onClicked: scope.documents()
+                    label: "Browse..."
+                    onClicked: {
+                        history.expanded = false;
+                        chooser.open();
+                    }
                 }
             }
         }
