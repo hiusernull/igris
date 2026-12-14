@@ -21,7 +21,7 @@ Column {
     property int place: 0
     readonly property string folder: folders[place]?.[1] ?? ""
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
     Component.onCompleted: read.running = true
 
     Process {

@@ -36,7 +36,7 @@ Column {
             readStartup.running = true;
     }
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
 
     Process {
         id: readDefaults

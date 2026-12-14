@@ -13,7 +13,7 @@ Column {
             microphone: []
         })
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
 
     Timer {
         running: root.visible

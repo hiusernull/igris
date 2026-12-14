@@ -14,14 +14,14 @@ Rectangle {
 
     signal clicked
 
-    implicitHeight: Math.max(card ? 64 : 52, column.implicitHeight + 16)
+    implicitHeight: Math.max(card ? (Theme.fluent ? 68 : 64) : 52, column.implicitHeight + 16)
     readonly property bool flat: Theme.fluent
     readonly property color ink: highlight && !flat ? Theme.c.onSecondaryContainer : Theme.c.onSurface
 
     radius: flat ? Theme.size.control : card ? 8 : Theme.size.radius
-    color: flat ? (interactive && area.containsMouse ? Theme.alpha(Theme.c.onSurface, card ? 0.08 : 0.06) : highlight ? Theme.alpha(Theme.c.onSurface, 0.05) : card ? Theme.alpha(Theme.c.onSurface, 0.04) : "transparent") : highlight ? Theme.c.secondaryContainer : interactive && area.containsMouse ? Theme.c.surfaceContainerHigh : card ? Theme.c.surfaceContainer : "transparent"
+    color: flat ? (interactive && area.containsMouse ? Theme.alpha(Theme.c.onSurface, card ? 0.08 : 0.06) : highlight ? Theme.alpha(Theme.c.onSurface, 0.05) : card ? Theme.alpha(Theme.c.onSurface, 0.05) : "transparent") : highlight ? Theme.c.secondaryContainer : interactive && area.containsMouse ? Theme.c.surfaceContainerHigh : card ? Theme.c.surfaceContainer : "transparent"
     border.width: flat && card ? 1 : 0
-    border.color: Theme.stroke
+    border.color: Theme.mode === "dark" ? Qt.rgba(0, 0, 0, 0.1) : Qt.rgba(0, 0, 0, 0.06)
 
     Rectangle {
         visible: root.flat && root.highlight

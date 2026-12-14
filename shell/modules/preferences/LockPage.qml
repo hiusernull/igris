@@ -10,7 +10,7 @@ Column {
 
     property bool photos: false
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
 
     Entry {
         width: root.width
@@ -57,7 +57,7 @@ Column {
             anchors.fill: parent
             anchors.margins: 8
             orientation: ListView.Horizontal
-            spacing: 6
+            spacing: Theme.fluent ? 3 : 6
             clip: true
             cacheBuffer: 0
             boundsBehavior: Flickable.StopAtBounds

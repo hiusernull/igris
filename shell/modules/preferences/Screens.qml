@@ -36,7 +36,7 @@ Column {
         return refresh > 0 ? (refresh / 1000).toFixed(refresh % 1000 === 0 ? 0 : 2) + " Hz" : "Default";
     }
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
     Component.onCompleted: {
         Displays.refresh();
         Qt.callLater(lift);

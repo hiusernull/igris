@@ -14,7 +14,7 @@ Column {
 
     signal go(string key)
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
 
     FileView {
         id: host
@@ -25,7 +25,7 @@ Column {
 
     Column {
         width: parent.width
-        spacing: 6
+        spacing: Theme.fluent ? 3 : 6
         visible: root.page === "home"
 
         Rectangle {
@@ -205,7 +205,7 @@ Column {
 
     Column {
         width: parent.width
-        spacing: 6
+        spacing: Theme.fluent ? 3 : 6
         visible: root.page === "bluetooth"
 
         Entry {
@@ -265,7 +265,7 @@ Column {
         id: sound
 
         width: parent.width
-        spacing: 6
+        spacing: Theme.fluent ? 3 : 6
         visible: root.page === "sound"
 
         readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)

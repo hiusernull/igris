@@ -34,7 +34,7 @@ Column {
 
     signal opened(string name)
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
 
     function refresh() {
         read.running = true;
@@ -189,7 +189,7 @@ Column {
 
     Column {
         width: root.width
-        spacing: 6
+        spacing: Theme.fluent ? 3 : 6
         visible: root.sub === ""
 
         Entry {
@@ -299,7 +299,7 @@ Column {
 
     Column {
         width: root.width
-        spacing: 6
+        spacing: Theme.fluent ? 3 : 6
         visible: root.sub === "VPN"
 
         Entry {
@@ -325,7 +325,7 @@ Column {
                 interactive: false
 
                 Row {
-                    spacing: 6
+                    spacing: Theme.fluent ? 3 : 6
 
                     Button {
                         text: modelData.active ? "Disconnect" : "Connect"
@@ -395,7 +395,7 @@ Column {
 
     Column {
         width: root.width
-        spacing: 6
+        spacing: Theme.fluent ? 3 : 6
         visible: root.sub === "Advanced network settings"
 
         Label {
@@ -518,7 +518,7 @@ Column {
 
     Column {
         width: root.width
-        spacing: 6
+        spacing: Theme.fluent ? 3 : 6
         visible: root.sub === "Proxy"
 
         Label {
@@ -627,7 +627,7 @@ Column {
 
     Column {
         width: root.width
-        spacing: 6
+        spacing: Theme.fluent ? 3 : 6
         visible: root.sub === "Mobile hotspot"
 
         Entry {

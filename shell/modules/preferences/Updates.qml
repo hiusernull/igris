@@ -29,7 +29,7 @@ Column {
         return (today ? "today, " : Qt.formatDate(d, "MMMM d, ") ) + Qt.formatTime(d, "HH:mm");
     }
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
     Component.onCompleted: saved.running = true
 
     Process {

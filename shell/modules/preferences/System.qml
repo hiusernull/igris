@@ -20,7 +20,7 @@ Column {
 
     signal go(string key)
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
 
     Repeater {
         model: root.keys.map(k => root.pages.find(p => p.key === k)).filter(p => p)

@@ -10,7 +10,7 @@ Column {
 
     property int pointer: 24
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
     Component.onCompleted: read.running = true
 
     Process {

@@ -31,7 +31,7 @@ Column {
         write.running = true;
     }
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
     Component.onCompleted: {
         readClock.running = true;
         readZones.running = true;

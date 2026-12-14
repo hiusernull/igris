@@ -8,7 +8,7 @@ Column {
 
     property bool folders: false
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
 
     Entry {
         visible: !root.folders

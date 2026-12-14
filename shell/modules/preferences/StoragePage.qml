@@ -31,7 +31,7 @@ Column {
             "Downloads": "downloads"
         })
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
 
     function bytes(n) {
         const units = ["B", "KB", "MB", "GB", "TB"];

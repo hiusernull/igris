@@ -406,7 +406,7 @@ Overlay {
                         id: column
 
                         width: parent.width
-                        spacing: 6
+                        spacing: Theme.fluent ? 3 : 6
 
                         System {
                             width: parent.width
@@ -836,7 +836,7 @@ Overlay {
 
                         Column {
                             width: parent.width
-                            spacing: 6
+                            spacing: Theme.fluent ? 3 : 6
                             visible: window.page === "personalization" && window.sub === ""
 
                             Entry {
@@ -979,7 +979,7 @@ Overlay {
                                 interactive: false
 
                                 Row {
-                                    spacing: 6
+                                    spacing: Theme.fluent ? 3 : 6
 
                                     Repeater {
                                         model: ["#e5484d", "#f76b15", "#ffc53d", "#46a758", "#12a594", "#0090ff", "#6e56cf", "#d6409f"]
@@ -1098,7 +1098,7 @@ Overlay {
 
                         Column {
                             width: parent.width
-                            spacing: 6
+                            spacing: Theme.fluent ? 3 : 6
                             visible: window.page === "display"
 
                             Entry {
@@ -1152,7 +1152,7 @@ Overlay {
 
                         Column {
                             width: parent.width
-                            spacing: 6
+                            spacing: Theme.fluent ? 3 : 6
                             visible: window.page === "time"
 
                             Entry {
@@ -1223,7 +1223,7 @@ Overlay {
                         }
                         Column {
                             width: parent.width
-                            spacing: 6
+                            spacing: Theme.fluent ? 3 : 6
                             visible: window.page === "power"
 
                             Entry {
@@ -1294,7 +1294,7 @@ Overlay {
                         }
                         Column {
                             width: parent.width
-                            spacing: 6
+                            spacing: Theme.fluent ? 3 : 6
                             visible: window.page === "notifications"
 
                             Entry {
@@ -1404,7 +1404,7 @@ Overlay {
 
                         Column {
                             width: parent.width
-                            spacing: 6
+                            spacing: Theme.fluent ? 3 : 6
                             visible: window.page === "apps" && window.sub === ""
 
                             Entry {
@@ -1425,7 +1425,7 @@ Overlay {
                         }
                         Column {
                             width: parent.width
-                            spacing: 6
+                            spacing: Theme.fluent ? 3 : 6
                             visible: window.page === "weather"
 
                             Entry {
@@ -1454,7 +1454,7 @@ Overlay {
                         }
                         Column {
                             width: parent.width
-                            spacing: 6
+                            spacing: Theme.fluent ? 3 : 6
                             visible: window.page === "storage"
 
                             StoragePage {
@@ -1480,7 +1480,7 @@ Overlay {
 
                         Column {
                             width: parent.width
-                            spacing: 6
+                            spacing: Theme.fluent ? 3 : 6
                             id: aboutPage
 
                             visible: window.page === "about"
@@ -1542,7 +1542,7 @@ Overlay {
                                         x: 16
                                         y: 48
                                         width: parent.width - 32
-                                        spacing: 6
+                                        spacing: Theme.fluent ? 3 : 6
 
                                         Repeater {
                                             model: specBox.rows

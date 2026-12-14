@@ -24,7 +24,7 @@ Column {
 
     signal opened(string name)
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
 
     function set(key, value) {
         const next = Object.assign({}, mouse);
@@ -156,7 +156,7 @@ Column {
 
     Column {
         width: root.width
-        spacing: 6
+        spacing: Theme.fluent ? 3 : 6
         visible: root.sub === ""
 
         Label {
@@ -202,7 +202,7 @@ Column {
 
     Column {
         width: root.width
-        spacing: 6
+        spacing: Theme.fluent ? 3 : 6
         visible: root.sub === "Mouse"
 
         Entry {
@@ -258,7 +258,7 @@ Column {
 
     Column {
         width: root.width
-        spacing: 6
+        spacing: Theme.fluent ? 3 : 6
         visible: root.sub === "Touchpad"
 
         Toggle {
@@ -311,7 +311,7 @@ Column {
 
     Column {
         width: root.width
-        spacing: 6
+        spacing: Theme.fluent ? 3 : 6
         visible: root.sub === "Printers & scanners"
 
         Entry {

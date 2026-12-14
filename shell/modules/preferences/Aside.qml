@@ -43,7 +43,7 @@ Rectangle {
         anchors.topMargin: 22
         x: 16
         width: parent.width - 32
-        spacing: 6
+        spacing: Theme.fluent ? 3 : 6
 
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter

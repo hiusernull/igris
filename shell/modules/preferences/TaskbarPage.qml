@@ -7,7 +7,7 @@ import qs.services
 Column {
     id: root
 
-    spacing: 6
+    spacing: Theme.fluent ? 3 : 6
 
     Label {
         bottomPadding: 4
