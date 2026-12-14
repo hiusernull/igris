@@ -209,9 +209,9 @@ Sol menü Windows sırasındadır; Display, Sound, Notifications, Power, Storage
 
 | Özellik | Durum | Öncelik | Not |
 | --- | --- | --- | --- |
-| GTK uygulamaları Fluent görünümde | Yok | P0 | Kendi `gtk.css` şablonumuz (adw-gtk3 GNOME görünümünde) |
-| Qt uygulamaları Fluent görünümde | Yok | P0 | Kendi qt6ct QSS şablonumuz |
-| Sağ tık menüleri (GTK, Qt, tepsi) Fluent görünümde | Yok | P0 | Aynı şablonlar |
+| GTK uygulamaları Fluent görünümde | Var | | `templates/windows/gtk.css` |
+| Qt uygulamaları Fluent görünümde | Var | | `templates/windows/qt.qss` |
+| Sağ tık menüleri (GTK, Qt, tepsi) Fluent görünümde | Kısmi | P1 | GTK ve Qt şablonlarda; tepsi menüleri ayrıca denenmeli |
 | Dosya gezgini Windows Gezgini'ne benzesin | Yok | P1 | pcmanfm-qt için QSS, ya da kendi gezginimiz (büyük iş) |
 | Terminal (foot) Windows Terminal hissi | Kısmi | P2 | Renkler şemadan, sekme yok |
 | İmleç seti | Yok | P2 | Kendi imleçlerimiz |
