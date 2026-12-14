@@ -1,4 +1,5 @@
 import QtQuick
+import qs.theme
 import qs.components
 import qs.services
 
@@ -22,7 +23,7 @@ Column {
         width: parent.width
         card: true
         icon: "calendar_today"
-        title: "Date in bar"
+        title: Theme.mac ? "Show date in menu bar" : "Date in bar"
         interactive: false
 
         Switch {
@@ -41,7 +42,7 @@ Column {
     Entry {
         id: shortDate
 
-        readonly property var formats: ["dd.MM.yyyy", "MM/dd/yyyy", "dd/MM/yyyy", "yyyy-MM-dd", "d MMM yyyy"]
+        readonly property var formats: ["dd.MM.yyyy", "MM/dd/yyyy", "dd/MM/yyyy", "yyyy-MM-dd", "d MMM yyyy"].concat(Theme.mac ? ["ddd MMM d"] : [])
 
         width: parent.width
         card: true

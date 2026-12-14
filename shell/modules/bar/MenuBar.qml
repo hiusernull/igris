@@ -187,7 +187,7 @@ PanelWindow {
         ItemButton { glyph: "toggle_on"; panel: "dashboard" }
         ItemButton { visible: Mac.liquid; glyph: "search"; panel: "launcher" }
         ItemButton {
-            caption: Qt.formatDateTime(clock.date, (Settings.showDate && root.width > 680 ? "ddd MMM d   " : "") + (Settings.clock24 ? "HH:mm" : "h:mm AP"))
+            caption: Qt.formatDateTime(clock.date, (Settings.showDate && root.width > 680 ? Settings.dateFormat + "   " : "") + (Settings.clock24 ? "HH:mm" : "h:mm AP"))
             panel: "center"
         }
         Rectangle {

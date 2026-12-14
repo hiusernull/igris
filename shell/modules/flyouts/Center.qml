@@ -20,7 +20,11 @@ Overlay {
             anchors.bottom: Theme.bottom ? parent.bottom : undefined
             width: Theme.style === "macos" ? Math.min(364, parent.width) : 380
             spacing: Theme.size.gap
-            Component.onCompleted: Notifs.unread = 0
+            Component.onCompleted: {
+                Notifs.unread = 0;
+                if (Theme.mac && Settings.weather)
+                    Weather.refresh();
+            }
 
             Panel {
                 width: parent.width

@@ -126,6 +126,7 @@ Column {
     Entry {
         width: root.width
         card: true
+        interactive: !Theme.mac
         icon: "autorenew"
         title: "Set time automatically"
 
@@ -138,6 +139,7 @@ Column {
     Entry {
         width: root.width
         card: true
+        interactive: !Theme.mac
         icon: "public"
         title: "Time zone"
 
@@ -168,6 +170,7 @@ Column {
 
             width: root.width
             card: true
+            interactive: !Theme.mac
             icon: "keyboard"
             title: root.name(modelData)
             detail: board.index === 0 ? "Default input · " + modelData.toUpperCase() : modelData.toUpperCase()
@@ -192,9 +195,10 @@ Column {
     Entry {
         width: root.width
         card: true
+        interactive: !Theme.mac
         icon: "add"
         title: "Add a keyboard"
-        detail: "Switch between keyboards with the language button on the taskbar"
+        detail: Theme.mac ? "Use the input menu in the menu bar to switch keyboards." : "Switch between keyboards with the language button on the taskbar"
 
         Choice {
             implicitWidth: 260
@@ -208,6 +212,7 @@ Column {
     Label {
         topPadding: 8
         bottomPadding: 4
+        visible: !Theme.mac
         text: "Clock"
         font.weight: Font.DemiBold
     }

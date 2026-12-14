@@ -79,7 +79,7 @@ Singleton {
             notification.closed.connect(() => root.hide(notification));
             if (!Settings.dnd || notification.urgency === NotificationUrgency.Critical) {
                 root.popups = [notification, ...root.popups].slice(0, 4);
-                if (Settings.sounds && Theme.fluent && !notification.hints["suppress-sound"])
+                if (Settings.sounds && (Theme.fluent || Theme.mac) && !notification.hints["suppress-sound"])
                     Quickshell.execDetached(["pw-play", "/usr/share/sounds/freedesktop/stereo/" + (notification.urgency === NotificationUrgency.Critical ? "dialog-warning.oga" : "message-new-instant.oga")]);
             }
             const all = server.trackedNotifications.values;

@@ -9,6 +9,8 @@ Column {
     id: root
 
     property bool photos: false
+    property bool choosing: false
+    readonly property bool showing: Settings.lockWallpaper !== "" || (Theme.mac && choosing)
 
     spacing: 6
 
@@ -22,13 +24,16 @@ Column {
 
         Choice {
             options: ["Same as desktop", "Picture"]
-            current: Settings.lockWallpaper ? 1 : 0
-            onPicked: index => Settings.lockWallpaper = index === 0 ? "" : Settings.lockWallpaper || Theme.wallpaper
+            current: root.showing ? 1 : 0
+            onPicked: index => {
+                root.choosing = index === 1;
+                Settings.lockWallpaper = index === 0 ? "" : Settings.lockWallpaper || Theme.wallpaper;
+            }
         }
     }
 
     Row {
-        visible: Settings.lockWallpaper !== ""
+        visible: root.showing
         spacing: 4
 
         Button {
@@ -45,7 +50,7 @@ Column {
     }
 
     Rectangle {
-        visible: Settings.lockWallpaper !== ""
+        visible: root.showing
         width: root.width
         height: 112
         radius: Theme.size.radius
@@ -70,7 +75,7 @@ Column {
             cacheBuffer: 0
             boundsBehavior: Flickable.StopAtBounds
             model: FolderListModel {
-                folder: Settings.lockWallpaper === "" ? "" : "file://" + (root.photos ? Settings.home + "/Pictures" : Settings.wallpapers)
+                folder: !root.showing ? "" : "file://" + (root.photos ? Settings.home + "/Pictures" : Settings.wallpapers)
                 nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp"]
                 showDirs: false
                 sortField: FolderListModel.Name
@@ -126,8 +131,8 @@ Column {
         width: root.width
         card: true
         icon: "partly_cloudy_day"
-        title: "Lock screen status"
-        detail: "Show the weather under the clock"
+        title: Theme.mac ? "Weather" : "Lock screen status"
+        detail: Theme.mac && !Settings.weather ? "Enable Weather to show the forecast on the lock screen." : "Show the weather under the clock"
         interactive: false
 
         Switch {
