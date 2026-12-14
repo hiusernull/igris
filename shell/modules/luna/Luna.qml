@@ -6,7 +6,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.theme
 
-QtObject {
+Singleton {
     id: root
 
     readonly property string face: "Noto Sans"
