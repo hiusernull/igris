@@ -1,6 +1,7 @@
 import QtQuick
 import qs.theme
 import qs.components
+import qs.services
 
 Island {
     id: root
@@ -9,7 +10,7 @@ Island {
     property int shift: 0
     readonly property date month: new Date(today.getFullYear(), today.getMonth() + shift, 1)
     readonly property var cells: {
-        const first = (month.getDay() + 6) % 7;
+        const first = (month.getDay() - Settings.weekStart + 7) % 7;
         const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
         const out = [];
         for (let i = 0; i < 42; i++) {
@@ -100,7 +101,7 @@ Island {
             width: parent.width
 
             Repeater {
-                model: ["M", "T", "W", "T", "F", "S", "S"]
+                model: ["S", "M", "T", "W", "T", "F", "S"].slice(Settings.weekStart).concat(["S", "M", "T", "W", "T", "F", "S"].slice(0, Settings.weekStart))
 
                 Label {
                     required property string modelData

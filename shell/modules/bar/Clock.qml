@@ -56,7 +56,7 @@ Rectangle {
             Label {
                 visible: Settings.showDate
                 anchors.right: parent.right
-                text: Qt.formatDateTime(clock.date, "dd.MM.yyyy")
+                text: Qt.formatDateTime(clock.date, Settings.dateFormat)
                 font.pixelSize: Theme.font.small - 1
                 color: Theme.c.onSurfaceVariant
             }
