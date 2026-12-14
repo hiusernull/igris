@@ -68,6 +68,18 @@ Column {
     Entry {
         width: root.width
         card: true
+        icon: "vertical_align_bottom"
+        title: "Automatically hide the taskbar"
+
+        Switch {
+            checked: Settings.taskbarHide
+            onToggled: value => Settings.taskbarHide = value
+        }
+    }
+
+    Entry {
+        width: root.width
+        card: true
         icon: "desktop_windows"
         title: "Select the far corner of the taskbar to show the desktop"
 

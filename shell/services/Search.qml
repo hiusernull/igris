@@ -199,6 +199,7 @@ Singleton {
         { name: "Background", path: "personalization", icon: "wallpaper", words: "wallpaper slideshow picture duvar kağıdı" },
         { name: "Lock screen", path: "personalization/Lock screen", icon: "lock", words: "lock screen weather kilit ekranı" },
         { name: "Taskbar alignment", path: "personalization/Taskbar", icon: "window", words: "left center taskbar görev çubuğu" },
+        { name: "Automatically hide the taskbar", path: "personalization/Taskbar", icon: "window", words: "auto hide taskbar gizle" },
         { name: "Start folders", path: "personalization/Start › Folders", icon: "folder", words: "start menu power folders başlat klasör" },
         { name: "Fonts", path: "personalization/Fonts", icon: "text_fields", words: "typeface font yazı tipi" },
         { name: "Desktop icons", path: "personalization", icon: "computer", words: "this pc recycle bin masaüstü simgeleri" },

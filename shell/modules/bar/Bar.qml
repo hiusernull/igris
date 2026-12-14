@@ -31,8 +31,13 @@ PanelWindow {
         left: true
         right: true
     }
+    readonly property bool tucked: Settings.taskbarHide && Theme.fluent && !hover.hovered && Panels.open === "" && !linger.running
     implicitHeight: size
     exclusiveZone: size
+    exclusionMode: Settings.taskbarHide && Theme.fluent ? ExclusionMode.Ignore : ExclusionMode.Normal
+    mask: Region {
+        item: body
+    }
     color: "transparent"
     WlrLayershell.namespace: "igris-bar"
     WlrLayershell.layer: WlrLayer.Top
@@ -45,264 +50,301 @@ PanelWindow {
     Component.onCompleted: Keyboard.users++
     Component.onDestruction: Keyboard.users--
 
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.alpha(Theme.c.surfaceContainer, 0.96)
+    HoverHandler {
+        id: hover
 
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: Theme.bottom ? parent.top : undefined
-            anchors.bottom: Theme.bottom ? undefined : parent.bottom
-            height: 1
-            color: Theme.alpha(Theme.c.outlineVariant, 0.7)
+        onHoveredChanged: if (!hovered)
+            linger.restart()
+    }
+
+    Timer {
+        id: linger
+
+        interval: 600
+    }
+
+    Connections {
+        target: Panels
+
+        function onOpenChanged() {
+            if (Panels.open === "")
+                linger.restart();
         }
     }
 
-    Row {
-        id: left
+    Item {
+        id: body
 
-        anchors.left: parent.left
-        anchors.leftMargin: 6
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 6
-        visible: root.width > 1000 && !root.dock
-        Component.onCompleted: {
-            Stats.users++;
-            Weather.refresh();
-        }
-        Component.onDestruction: Stats.users--
+        width: parent.width
+        height: parent.height
+        y: root.tucked ? (Theme.bottom ? root.size - 2 : 2 - root.size) : 0
 
-        Slot {
-            id: weatherSlot
-
-            boxed: true
-            visible: Settings.weather && Weather.ready
-            open: Panels.open === "weather"
-            onClicked: root.toggleAt("weather", weatherSlot)
-
-            Row {
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 8
-
-                Icon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: Weather.icon
-                    size: 26
-                    fill: 1
-                    color: Theme.c.tertiary
-                }
-
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    Label {
-                        text: Weather.temperature + "°C"
-                        font.weight: Font.DemiBold
-                    }
-
-                    Label {
-                        text: Weather.condition
-                        font.pixelSize: Theme.font.small
-                        color: Theme.c.onSurfaceVariant
-                    }
-                }
+        Behavior on y {
+            NumberAnimation {
+                duration: 160
+                easing.type: Easing.OutCubic
             }
         }
 
-        Repeater {
-            model: [
-                {
-                    kind: "cpu",
-                    icon: "speed",
-                    name: "CPU"
-                },
-                {
-                    kind: "memory",
-                    icon: "memory_alt",
-                    name: "RAM"
-                },
-                {
-                    kind: "temp",
-                    icon: "thermostat",
-                    name: "TEMP"
-                }
-            ]
+        Rectangle {
+            anchors.fill: parent
+            color: Theme.alpha(Theme.c.surfaceContainer, 0.96)
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: Theme.bottom ? parent.top : undefined
+                anchors.bottom: Theme.bottom ? undefined : parent.bottom
+                height: 1
+                color: Theme.alpha(Theme.c.outlineVariant, 0.7)
+            }
+        }
+
+        Row {
+            id: left
+
+            anchors.left: parent.left
+            anchors.leftMargin: 6
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 6
+            visible: root.width > 1000 && !root.dock
+            Component.onCompleted: {
+                Stats.users++;
+                Weather.refresh();
+            }
+            Component.onDestruction: Stats.users--
 
             Slot {
-                id: meterSlot
-
-                required property var modelData
+                id: weatherSlot
 
                 boxed: true
-                visible: Settings.meters && (modelData.kind !== "temp" || Stats.temperature > 0)
-                open: Panels.open === modelData.kind
-                onClicked: root.toggleAt(modelData.kind, meterSlot)
+                visible: Settings.weather && Weather.ready
+                open: Panels.open === "weather"
+                onClicked: root.toggleAt("weather", weatherSlot)
 
-                Meter {
-                    icon: meterSlot.modelData.icon
-                    name: meterSlot.modelData.name
-                    value: meterSlot.modelData.kind === "cpu" ? Stats.cpu : meterSlot.modelData.kind === "memory" ? Stats.memory : Stats.temperature / 100
-                    reading: meterSlot.modelData.kind === "temp" ? Math.round(Stats.temperature) + "°" : Math.round(value * 100) + "%"
-                }
-            }
-        }
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        z: -1
-        acceptedButtons: Qt.RightButton
-        onClicked: mouse => {
-            Panels.target = "taskbar";
-            Panels.at = mouse.x;
-            Panels.toggle("winx");
-        }
-    }
-
-    Row {
-        readonly property bool start: root.dock || Settings.taskbarLeft
-
-        anchors.centerIn: start ? undefined : parent
-        anchors.left: start ? parent.left : undefined
-        anchors.leftMargin: Settings.taskbarLeft && !root.dock && left.visible ? left.width + 12 : 6
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 4
-
-        Slot {
-            open: Panels.open === "launcher"
-            onClicked: root.toggle("launcher")
-            onRightClicked: {
-                Panels.target = null;
-                Panels.at = mapToItem(null, 0, 0).x;
-                Panels.toggle("winx");
-            }
-
-            Icon {
-                anchors.verticalCenter: parent.verticalCenter
-                name: "cloud"
-                size: 26
-                fill: 1
-                color: Theme.c.primary
-            }
-        }
-
-        Slot {
-            visible: !root.dock && Settings.taskbarSearch > 0
-            onClicked: Theme.fluent ? Panels.seek() : Panels.search("")
-            pad: Settings.taskbarSearch === 2 ? 12 : 10
-
-            Row {
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 8
-
-                Icon {
+                Row {
                     anchors.verticalCenter: parent.verticalCenter
-                    name: "search"
-                    size: 20
-                }
+                    spacing: 8
 
-                Label {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: root.width > 1300 && Settings.taskbarSearch === 2
-                    text: "Search"
-                    color: Theme.c.onSurfaceVariant
-                    rightPadding: 40
-                }
-            }
-        }
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: Weather.icon
+                        size: 26
+                        fill: 1
+                        color: Theme.c.tertiary
+                    }
 
-        Slot {
-            id: viewSlot
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
 
-            visible: Settings.taskbarView
-            pad: 10
-            open: Panels.open === "taskview"
-            onClicked: root.toggle("taskview")
+                        Label {
+                            text: Weather.temperature + "°C"
+                            font.weight: Font.DemiBold
+                        }
 
-            Item {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 22
-                height: 20
-
-                Rectangle {
-                    x: 0
-                    y: 5
-                    width: 15
-                    height: 15
-                    radius: 3
-                    color: "transparent"
-                    border.width: 1.5
-                    border.color: Theme.c.onSurface
-                }
-
-                Rectangle {
-                    x: 6
-                    y: 0
-                    width: 15
-                    height: 15
-                    radius: 3
-                    color: Theme.alpha(Theme.c.primary, 0.85)
-                    border.width: 1.5
-                    border.color: Theme.c.primary
+                        Label {
+                            text: Weather.condition
+                            font.pixelSize: Theme.font.small
+                            color: Theme.c.onSurfaceVariant
+                        }
+                    }
                 }
             }
 
-            WheelHandler {
-                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                onWheel: event => I3.dispatch(event.angleDelta.y > 0 ? "workspace prev_on_output" : "workspace next_on_output")
+            Repeater {
+                model: [
+                    {
+                        kind: "cpu",
+                        icon: "speed",
+                        name: "CPU"
+                    },
+                    {
+                        kind: "memory",
+                        icon: "memory_alt",
+                        name: "RAM"
+                    },
+                    {
+                        kind: "temp",
+                        icon: "thermostat",
+                        name: "TEMP"
+                    }
+                ]
+
+                Slot {
+                    id: meterSlot
+
+                    required property var modelData
+
+                    boxed: true
+                    visible: Settings.meters && (modelData.kind !== "temp" || Stats.temperature > 0)
+                    open: Panels.open === modelData.kind
+                    onClicked: root.toggleAt(modelData.kind, meterSlot)
+
+                    Meter {
+                        icon: meterSlot.modelData.icon
+                        name: meterSlot.modelData.name
+                        value: meterSlot.modelData.kind === "cpu" ? Stats.cpu : meterSlot.modelData.kind === "memory" ? Stats.memory : Stats.temperature / 100
+                        reading: meterSlot.modelData.kind === "temp" ? Math.round(Stats.temperature) + "°" : Math.round(value * 100) + "%"
+                    }
+                }
             }
-        }
-
-        Taskbar {
-            visible: !root.dock
-            anchors.verticalCenter: parent.verticalCenter
-            window: root
-        }
-    }
-
-    Rectangle {
-        id: desktop
-
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        width: Settings.taskbarCorner ? 8 : 0
-        visible: Settings.taskbarCorner
-        color: peekDesk.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
-
-        Rectangle {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            width: 1
-            height: parent.height * 0.4
-            color: Theme.stroke
         }
 
         MouseArea {
-            id: peekDesk
-
-            property string back: ""
-
             anchors.fill: parent
-            hoverEnabled: true
-            onClicked: {
-                if (back !== "" && I3.focusedWorkspace?.name === "desktop") {
-                    I3.dispatch(`workspace ${back}`);
-                    back = "";
-                } else {
-                    back = I3.focusedWorkspace?.name ?? "";
-                    I3.dispatch("workspace desktop");
+            z: -1
+            acceptedButtons: Qt.RightButton
+            onClicked: mouse => {
+                Panels.target = "taskbar";
+                Panels.at = mouse.x;
+                Panels.toggle("winx");
+            }
+        }
+
+        Row {
+            readonly property bool start: root.dock || Settings.taskbarLeft
+
+            anchors.centerIn: start ? undefined : parent
+            anchors.left: start ? parent.left : undefined
+            anchors.leftMargin: Settings.taskbarLeft && !root.dock && left.visible ? left.width + 12 : 6
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 4
+
+            Slot {
+                open: Panels.open === "launcher"
+                onClicked: root.toggle("launcher")
+                onRightClicked: {
+                    Panels.target = null;
+                    Panels.at = mapToItem(null, 0, 0).x;
+                    Panels.toggle("winx");
+                }
+
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "cloud"
+                    size: 26
+                    fill: 1
+                    color: Theme.c.primary
+                }
+            }
+
+            Slot {
+                visible: !root.dock && Settings.taskbarSearch > 0
+                onClicked: Theme.fluent ? Panels.seek() : Panels.search("")
+                pad: Settings.taskbarSearch === 2 ? 12 : 10
+
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 8
+
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "search"
+                        size: 20
+                    }
+
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: root.width > 1300 && Settings.taskbarSearch === 2
+                        text: "Search"
+                        color: Theme.c.onSurfaceVariant
+                        rightPadding: 40
+                    }
+                }
+            }
+
+            Slot {
+                id: viewSlot
+
+                visible: Settings.taskbarView
+                pad: 10
+                open: Panels.open === "taskview"
+                onClicked: root.toggle("taskview")
+
+                Item {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 22
+                    height: 20
+
+                    Rectangle {
+                        x: 0
+                        y: 5
+                        width: 15
+                        height: 15
+                        radius: 3
+                        color: "transparent"
+                        border.width: 1.5
+                        border.color: Theme.c.onSurface
+                    }
+
+                    Rectangle {
+                        x: 6
+                        y: 0
+                        width: 15
+                        height: 15
+                        radius: 3
+                        color: Theme.alpha(Theme.c.primary, 0.85)
+                        border.width: 1.5
+                        border.color: Theme.c.primary
+                    }
+                }
+
+                WheelHandler {
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onWheel: event => I3.dispatch(event.angleDelta.y > 0 ? "workspace prev_on_output" : "workspace next_on_output")
+                }
+            }
+
+            Taskbar {
+                visible: !root.dock
+                anchors.verticalCenter: parent.verticalCenter
+                window: root
+            }
+        }
+
+        Rectangle {
+            id: desktop
+
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: Settings.taskbarCorner ? 8 : 0
+            visible: Settings.taskbarCorner
+            color: peekDesk.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                width: 1
+                height: parent.height * 0.4
+                color: Theme.stroke
+            }
+
+            MouseArea {
+                id: peekDesk
+
+                property string back: ""
+
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    if (back !== "" && I3.focusedWorkspace?.name === "desktop") {
+                        I3.dispatch(`workspace ${back}`);
+                        back = "";
+                    } else {
+                        back = I3.focusedWorkspace?.name ?? "";
+                        I3.dispatch("workspace desktop");
+                    }
                 }
             }
         }
-    }
 
-    Status {
-        anchors.right: desktop.left
-        anchors.rightMargin: 4
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 2
-        window: root
+        Status {
+            anchors.right: desktop.left
+            anchors.rightMargin: 4
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+            window: root
+        }
     }
 }

@@ -97,7 +97,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Simge üzerinde ilerleme ve dikkat (turuncu yanıp sönme) | Kısmi | P1 | Dikkat var (sway `urgent`); ilerleme yok |
 | `Win+1..9` ile sabitlenen uygulamayı açma | Var | | |
 | Görev çubuğu sağ tık → Görev çubuğu ayarları, Görev Yöneticisi | Var | | Arama, Görev Görünümü, widget ve köşe seçenekleri |
-| Otomatik gizleme | Yok | P2 | |
+| Otomatik gizleme | Var | | Alt kenara gelince ya da bir panel açılınca görünür |
 | Küçük görev çubuğu, birden çok ekranda görev çubuğu seçenekleri | Kısmi | P2 | Her ekranda çubuk var, seçenek yok |
 | Tepsi taşma paneli | Var | | Sürükleyerek tepsiye alma yok (P2) |
 | Hızlı ayarlar düğmesi (ağ, ses, pil) | Var | | |
