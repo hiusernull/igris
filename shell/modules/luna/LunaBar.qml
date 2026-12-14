@@ -10,13 +10,9 @@ PanelWindow {
     id: root
 
     required property ShellScreen modelData
-    readonly property int windows: ToplevelManager.toplevels.values.length
-    readonly property var groups: {
-        const count = windows;
-        return count >= 0 ? Luna.tasks() : [];
-    }
-    readonly property int room: Math.max(0, width - start.width - deskButton.width - trayWell.width - clockWell.width - 28)
-    readonly property int each: groups.length === 0 || room === 0 ? 0 : Math.min(168, Math.floor(room / groups.length))
+    readonly property var groups: Luna.groups
+    readonly property int room: Math.max(0, width - start.width - deskButton.width - trayWell.width - 16)
+    readonly property int each: groups.length ? Math.max(1, Math.min(160, Math.floor(room / groups.length) - 2)) : 0
 
     function labeled(item) {
         if (item.windows.length !== 1)
@@ -58,49 +54,87 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0; color: Luna.blueTop }
-            GradientStop { position: 0.12; color: Luna.blue }
-            GradientStop { position: 1; color: Luna.blueBottom }
+            GradientStop { position: 0; color: "#245cdb" }
+            GradientStop { position: 0.04; color: "#4796f6" }
+            GradientStop { position: 0.11; color: "#3a80f3" }
+            GradientStop { position: 0.21; color: "#225ad9" }
+            GradientStop { position: 0.64; color: "#245edb" }
+            GradientStop { position: 0.88; color: "#2663e2" }
+            GradientStop { position: 1; color: "#1941a5" }
         }
 
-        Rectangle {
-            anchors.top: parent.top
-            width: parent.width
-            height: 1
-            color: "#9ec7ff"
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.RightButton
+            onClicked: Panels.toggle("taskmgr")
         }
 
         Rectangle {
             id: start
 
-            anchors.left: parent.left
-            anchors.leftMargin: 2
-            anchors.verticalCenter: parent.verticalCenter
-            width: 78
-            height: 24
-            radius: 11
-            border.width: 1
-            border.color: Panels.open === "launcher" ? "#144c10" : Luna.greenEdge
+            readonly property bool down: Panels.open === "launcher" || hit.pressed
+            width: 98
+            height: parent.height
+            topRightRadius: 12
+            bottomRightRadius: 12
             gradient: Gradient {
-                GradientStop { position: 0; color: Panels.open === "launcher" ? Luna.greenBottom : Luna.greenTop }
-                GradientStop { position: 0.48; color: Luna.green }
-                GradientStop { position: 1; color: Panels.open === "launcher" ? "#1d6818" : Luna.greenBottom }
+                GradientStop { position: 0; color: start.down ? "#236323" : "#388433" }
+                GradientStop { position: 0.08; color: start.down ? "#28742c" : "#89cc82" }
+                GradientStop { position: 0.25; color: start.down ? "#338634" : "#4cae4c" }
+                GradientStop { position: 0.54; color: start.down ? "#388e39" : "#389538" }
+                GradientStop { position: 0.87; color: "#44a438" }
+                GradientStop { position: 1; color: "#176421" }
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                topRightRadius: 12
+                bottomRightRadius: 12
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#32005400" }
+                    GradientStop { position: 0.05; color: "transparent" }
+                    GradientStop { position: 0.88; color: "transparent" }
+                    GradientStop { position: 1; color: "#b0004500" }
+                }
+            }
+
+            Image {
+                x: 8
+                y: 4
+                width: 22
+                height: 22
+                source: "flag.svg"
             }
 
             Text {
-                anchors.centerIn: parent
-                text: "launcher"
+                x: 33
+                anchors.verticalCenter: parent.verticalCenter
+                text: "start"
                 color: "#ffffff"
                 font.family: Luna.face
-                font.pixelSize: Luna.text + 2
+                font.pixelSize: 20
                 font.italic: true
                 font.bold: true
-                font.capitalization: Font.MixedCase
+                style: Text.Raised
+                styleColor: "#174117"
+            }
+
+            Rectangle {
+                visible: hit.containsMouse && !start.down
+                anchors.fill: parent
+                topRightRadius: 12
+                bottomRightRadius: 12
+                color: "#28ffffaf"
             }
 
             MouseArea {
+                id: hit
+
                 anchors.fill: parent
-                onClicked: Panels.toggle("launcher")
+                hoverEnabled: true
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: mouse => Panels.toggle(mouse.button === Qt.RightButton ? "lunapanel" : "launcher")
             }
 
             Accessible.role: Accessible.Button
@@ -117,9 +151,9 @@ PanelWindow {
             width: 24
             height: 22
             radius: 2
-            color: areaDesk.containsMouse ? Luna.taskHot : Luna.task
+            color: areaDesk.containsMouse ? Luna.taskHot : "transparent"
             border.width: 1
-            border.color: "#d7e9ff"
+            border.color: areaDesk.containsMouse ? "#a4c9ff" : "transparent"
 
             IconImage {
                 anchors.centerIn: parent
@@ -146,7 +180,7 @@ PanelWindow {
             anchors.left: deskButton.right
             anchors.leftMargin: 6
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 4
+            spacing: 2
 
             Repeater {
                 model: root.groups
@@ -160,11 +194,17 @@ PanelWindow {
                     readonly property bool urgent: root.attention(modelData)
 
                     width: root.each
+                    clip: true
                     height: 24
                     radius: 3
-                    color: active ? Luna.taskDown : hot ? Luna.taskHot : Luna.task
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: task.active ? "#123684" : "#8ebeff" }
+                        GradientStop { position: 0.13; color: task.urgent ? "#ffbe72" : task.active ? Luna.taskDown : task.hot ? Luna.taskHot : Luna.task }
+                        GradientStop { position: 0.89; color: task.urgent ? "#fd8529" : task.active ? "#1e52b9" : task.hot ? Luna.taskHot : Luna.task }
+                        GradientStop { position: 1; color: "#164ab1" }
+                    }
                     border.width: 1
-                    border.color: urgent ? "#ffb000" : active ? "#08285c" : "#d7e9ff"
+                    border.color: urgent ? "#ffb000" : active ? "#08285c" : "#1a50b8"
 
                     IconImage {
                         id: mark
@@ -183,7 +223,7 @@ PanelWindow {
                         anchors.right: parent.right
                         anchors.rightMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
-                        text: task.modelData.windows.length
+                        text: task.modelData.windows.length + " ▴"
                         color: "#ffffff"
                         font.family: Luna.face
                         font.pixelSize: Luna.text
@@ -208,7 +248,18 @@ PanelWindow {
 
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: root.press(task.modelData, task)
+                        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.MiddleButton && task.modelData.entry)
+                                Search.launch(task.modelData.entry);
+                            else if (mouse.button === Qt.RightButton) {
+                                Luna.key = task.modelData.key;
+                                Luna.title = task.modelData.name;
+                                Panels.at = task.mapToItem(null, task.width / 2, 0).x;
+                                Panels.toggle("group");
+                            } else
+                                root.press(task.modelData, task);
+                        }
                     }
 
                     Accessible.role: Accessible.Button
@@ -221,20 +272,28 @@ PanelWindow {
         Rectangle {
             id: trayWell
 
-            anchors.right: clockWell.left
-            anchors.rightMargin: 4
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(8, trayRow.implicitWidth + 8)
-            height: 22
-            radius: 2
-            color: Luna.well
-            border.width: 1
-            border.color: "#041e45"
+            anchors.right: parent.right
+            width: trayRow.implicitWidth + clockWell.width + 14
+            height: parent.height
+            gradient: Gradient {
+                GradientStop { position: 0; color: "#095bc9" }
+                GradientStop { position: 0.07; color: "#20c5ff" }
+                GradientStop { position: 0.22; color: "#129de9" }
+                GradientStop { position: 0.82; color: "#0f91e6" }
+                GradientStop { position: 1; color: "#095bc9" }
+            }
+
+            Rectangle {
+                width: 2
+                height: parent.height
+                color: "#0c55b5"
+            }
 
             Row {
                 id: trayRow
 
-                anchors.centerIn: parent
+                x: 10
+                anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
 
                 Item {
@@ -322,10 +381,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             width: clockText.implicitWidth + 16
             height: 22
-            radius: 2
-            color: Luna.well
-            border.width: 1
-            border.color: "#041e45"
+            color: "transparent"
 
             SystemClock {
                 id: clock
@@ -345,7 +401,8 @@ PanelWindow {
 
             MouseArea {
                 anchors.fill: parent
-                onClicked: Panels.toggle("lunadate")
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: mouse => Panels.toggle(mouse.button === Qt.RightButton ? "center" : "lunadate")
             }
         }
     }

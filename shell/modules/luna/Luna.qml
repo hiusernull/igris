@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.theme
 import qs.services
+import "../../lib/luna.js" as Menu
 
 Singleton {
     id: root
@@ -20,15 +21,20 @@ Singleton {
     readonly property color paper: "#ffffff"
     readonly property color pane: "#d3e5fa"
     readonly property color highlight: "#316ac5"
-    readonly property color greenTop: "#8bdc62"
-    readonly property color green: "#3e9e2e"
-    readonly property color greenBottom: "#2a7a1e"
-    readonly property color greenEdge: "#1c5c12"
-    readonly property color task: "#2f74d0"
-    readonly property color taskHot: "#4c97ea"
-    readonly property color taskDown: "#163f86"
-    readonly property color well: "#082f6b"
-    property string intent: "turnoff"
+    readonly property color task: "#3980f4"
+    readonly property color taskHot: "#519bff"
+    readonly property color taskDown: "#1744a7"
+    readonly property var groups: Menu.groupTasks(ToplevelManager.toplevels.values, id => DesktopEntries.heuristicLookup(id))
+    readonly property var defaults: {
+        const apps = Search.apps.slice().sort((a, b) => a.name.localeCompare(b.name));
+        const ids = [];
+        for (const category of ["WebBrowser", "Email", "FileManager", "TerminalEmulator"]) {
+            const app = apps.find(a => a.categories?.includes(category));
+            if (app && !ids.includes(app.id))
+                ids.push(app.id);
+        }
+        return ids.slice(0, 2);
+    }
     property string key: ""
     property string title: ""
     property bool custom: false
@@ -37,48 +43,26 @@ Singleton {
     readonly property string pinPath: pinDir + "/xp.json"
 
     function pin(id) {
-        const list = (custom ? pinned : ["pcmanfm-qt", "foot", "brave-browser", "firefox", "org.mozilla.firefox"]).slice();
+        const list = (custom ? pinned : defaults).slice();
         const at = list.indexOf(id);
         if (at >= 0)
             list.splice(at, 1);
         else
             list.unshift(id);
         custom = true;
-        pinned = list.slice(0, 8);
+        pinned = list.slice(0, 6);
         mkdir.running = true;
     }
 
     function showDesktop() {
-        if (Panels.open === "lunashow")
-            Panels.open = "";
-        reveal.command = ["igris", "desktop", "show"];
-        reveal.running = true;
-    }
-
-    function tasks() {
-        const order = [];
-        const byKey = {};
-        for (const top of ToplevelManager.toplevels.values) {
-            const entry = DesktopEntries.heuristicLookup(top.appId);
-            const id = entry && entry.id ? entry.id : (top.appId || top.title || "window");
-            if (!byKey[id]) {
-                byKey[id] = {
-                    key: id,
-                    entry,
-                    name: entry && entry.name ? entry.name : (top.appId || "Window"),
-                    windows: []
-                };
-                order.push(byKey[id]);
-            }
-            byKey[id].windows.push(top);
-        }
-        return order;
+        Quickshell.execDetached(["igris", "desktop", "show"]);
     }
 
     FileView {
         id: pins
 
         path: root.pinPath
+        atomicWrites: true
         printErrors: false
         onLoaded: {
             try {
@@ -90,19 +74,6 @@ Singleton {
             }
         }
         onLoadFailed: root.custom = false
-    }
-
-    Connections {
-        target: Panels
-
-        function onOpenChanged() {
-            if (Panels.open === "lunashow")
-                root.showDesktop();
-        }
-    }
-
-    Process {
-        id: reveal
     }
 
     Process {

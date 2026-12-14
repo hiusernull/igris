@@ -5,258 +5,204 @@ import Quickshell.Widgets
 import qs.theme
 import qs.components
 import qs.services
+import "../../lib/luna.js" as Menu
 
 Overlay {
     name: "launcher"
     when: Theme.layout === "luna"
-    dim: false
 
     content: FocusScope {
         id: scope
 
-        property int index: 0
+        readonly property var pins: Luna.custom ? Luna.pinned : Luna.defaults
+        readonly property var apps: Menu.frequentApps(Search.apps, Launches.counts, pins, 6, Math.max(2, 8 - pins.length))
+        readonly property var shown: apps.pinned.concat(apps.recent)
+        readonly property var places: [
+            { name: "My Documents", place: "documents", icon: "folder-documents" },
+            { name: "My Recent Documents", page: "lunarecent", icon: "folder-recent" },
+            { name: "My Pictures", place: "pictures", icon: "folder-pictures" },
+            { name: "My Music", place: "music", icon: "folder-music" },
+            { name: "My Computer", place: "computer", icon: "computer" },
+            { name: "My Network Places", page: "lunanet", icon: "network-workgroup" },
+            { name: "Control Panel", page: "lunapanel", icon: "preferences-system" },
+            { name: "Printers and Faxes", page: "lunaprint", icon: "printer" },
+            { name: "Help and Support", page: "lunahelp", icon: "help-browser" },
+            { name: "Search", page: "lunafind", icon: "system-search" },
+            { name: "Run...", page: "run", icon: "utilities-terminal" }
+        ]
+        readonly property var rows: shown.concat([{ name: "All Programs" }], places, [{ name: "Log Off", page: "lunalog" }, { name: "Turn Off Computer", page: "session" }])
+        readonly property var catalog: {
+            if (!programs)
+                return [];
+            const tree = Menu.categorizeApps(Search.apps);
+            return tree.folders.concat(tree.loose);
+        }
+        readonly property var childrenList: catalog[folder]?.apps ?? []
+        property int index: -1
         property bool programs: false
         property int program: 0
-        property string person: Quickshell.env("USER")
+        property int folder: -1
+        property int child: 0
         property string typed: ""
         property string problem: ""
+        property string person: Quickshell.env("USER") || "User"
 
-        readonly property var defaults: ["pcmanfm-qt", "foot", "brave-browser", "firefox", "org.mozilla.firefox"]
-        readonly property var pinnedApps: {
-            const apps = Search.apps;
-            const ids = Luna.custom ? Luna.pinned : defaults;
-            const found = [];
-            const seen = {};
-            for (const id of ids) {
-                const app = apps.find(entry => entry.id === id);
-                if (app && !seen[app.id]) {
-                    seen[app.id] = true;
-                    found.push(app);
-                }
-            }
-            return found.slice(0, 6);
-        }
-        readonly property var frequent: {
-            const apps = Search.apps;
-            const skip = {};
-            for (const app of pinnedApps)
-                skip[app.id] = true;
-            const picked = [];
-            for (const recent of Launches.recent) {
-                const app = apps.find(entry => entry.id === recent.id);
-                if (app && !skip[app.id]) {
-                    skip[app.id] = true;
-                    picked.push(app);
-                }
-                if (picked.length === 4)
-                    break;
-            }
-            return picked;
-        }
-        readonly property var shown: pinnedApps.concat(frequent)
-        readonly property var places: [
-            { id: "documents", name: "My Documents", place: "documents", icon: "folder-documents" },
-            { id: "pictures", name: "My Pictures", place: "pictures", icon: "folder-pictures" },
-            { id: "music", name: "My Music", place: "music", icon: "folder-music" },
-            { id: "computer", name: "My Computer", place: "computer", icon: "computer" },
-            { id: "lunarecent", name: "My Recent Documents", page: "lunarecent", icon: "document-open-recent" },
-            { id: "lunanet", name: "My Network Places", page: "lunanet", icon: "network-workgroup" },
-            { id: "lunapanel", name: "Control Panel", page: "lunapanel", icon: "preferences-system" },
-            { id: "lunahelp", name: "Help and Support", page: "lunahelp", icon: "help-browser" },
-            { id: "lunafind", name: "Search", page: "lunafind", icon: "edit-find" },
-            { id: "run", name: "Run", page: "run", icon: "system-run" }
-        ]
-        readonly property var catalog: Search.apps.slice().sort((a, b) => a.name.localeCompare(b.name))
-        readonly property var rows: {
-            const list = [{ kind: "personal", id: "personal", name: person || "Personal folder" }];
-            for (const app of shown)
-                list.push({ kind: "app", id: "app:" + app.id, name: app.name, app });
-            list.push({ kind: "programs", id: "programs", name: "All Programs" });
-            for (const place of places)
-                list.push({
-                    kind: place.page ? "page" : "place",
-                    id: place.id,
-                    name: place.name,
-                    place: place.place,
-                    page: place.page
-                });
-            list.push({ kind: "session", id: "logoff", name: "Log Off", intent: "logoff" });
-            list.push({ kind: "session", id: "turnoff", name: "Turn Off Computer", intent: "turnoff" });
-            return list;
+        function pin(app) {
+            problem = pins.includes(app.id) ? "Removed from Start" : "Pinned to Start";
+            Luna.pin(app.id);
+            message.restart();
         }
 
-        function lit(id) {
-            return !programs && rows[index] && rows[index].id === id;
+        function openPlace(key) {
+            const path = key === "computer" ? "/" : Places.find(key)?.path;
+            if (path) {
+                opener.command = ["igris", "reveal", path];
+                opener.running = true;
+            } else
+                problem = "That folder is unavailable.";
         }
 
-        function pin(id) {
-            const had = (Luna.custom ? Luna.pinned : defaults).indexOf(id) >= 0;
-            Luna.pin(id);
-            problem = had ? "Removed from the Start menu" : "Pinned to the Start menu";
+        function select(at) {
+            hover.stop();
+            folder = -1;
+            programs = false;
+            index = at;
         }
 
-        function launch(entry) {
-            if (!entry)
-                return;
-            Launches.record(entry.id);
-            entry.execute();
-            Panels.close();
-        }
-
-        function openPlace(place) {
-            if (place === "settings") {
-                Panels.settings("home");
-                return;
-            }
-            const path = place === "computer" ? "/" : (Places.find(place) || {}).path;
-            if (!path) {
-                problem = "That folder is not available";
-                return;
-            }
-            problem = "";
-            opener.command = ["xdg-open", path];
-            opener.running = true;
-        }
-
-        function session(intent) {
-            if (intent === "logoff") {
-                Panels.open = "lunalog";
-                return;
-            }
-            Luna.intent = intent;
-            Panels.open = "session";
-        }
-
-        function activate() {
-            if (programs) {
-                launch(catalog[program]);
-                return;
-            }
-            const row = rows[index];
+        function activate(at) {
+            select(at);
+            const row = rows[at];
             if (!row)
                 return;
-            if (row.kind === "personal")
-                openPlace("personal");
-            else if (row.kind === "app")
-                launch(row.app);
-            else if (row.kind === "programs") {
+            if (at === shown.length) {
                 programs = true;
                 program = 0;
-            }             else if (row.kind === "place")
+            } else if (row.place)
                 openPlace(row.place);
-            else if (row.kind === "page")
-                Panels.open = row.page;
-            else if (row.kind === "session")
-                session(row.intent);
+            else if (row.page)
+                Panels.toggle(row.page);
+            else
+                Search.launch(row);
         }
 
-        function choose(id) {
-            const at = rows.findIndex(row => row.id === id);
-            if (at >= 0)
-                index = at;
-            programs = false;
-            activate();
+        function choose(at, pinItem) {
+            const app = catalog[at];
+            if (!app)
+                return;
+            hover.stop();
+            program = at;
+            if (app.apps) {
+                folder = at;
+                child = 0;
+            } else if (pinItem)
+                pin(app);
+            else
+                Search.launch(app);
         }
 
-        function move(dx, dy) {
+        function back() {
+            hover.stop();
+            if (folder >= 0)
+                folder = -1;
+            else if (programs)
+                programs = false;
+            else
+                Panels.close();
+        }
+
+        function move(delta) {
             typed = "";
-            if (programs) {
-                if (dx < 0)
-                    programs = false;
-                if (catalog.length > 0 && dy !== 0)
-                    program = (program + dy + catalog.length) % catalog.length;
-                return;
-            }
-            if (dx > 0 && rows[index] && rows[index].id === "programs") {
-                programs = true;
-                program = 0;
-                return;
-            }
-            if (rows.length === 0)
-                return;
-            if (dy !== 0)
-                index = (index + dy + rows.length) % rows.length;
+            hover.stop();
+            if (folder >= 0)
+                child = (child + delta + childrenList.length) % childrenList.length;
+            else if (programs)
+                program = (program + delta + catalog.length) % Math.max(1, catalog.length);
+            else if (index < 0)
+                index = delta > 0 ? 0 : rows.length - 1;
+            else
+                index = (index + delta + rows.length) % rows.length;
+        }
+
+        function enter() {
+            if (folder >= 0)
+                Search.launch(childrenList[child]);
+            else if (programs)
+                choose(program, false);
+            else
+                activate(Math.max(0, index));
         }
 
         anchors.fill: parent
         focus: true
-        Component.onCompleted: forceActiveFocus()
-        onRowsChanged: if (index >= rows.length)
-            index = Math.max(0, rows.length - 1)
-        Keys.onEscapePressed: event => {
-            if (programs)
-                programs = false;
+        Component.onCompleted: {
+            if (Panels.query || Panels.seeking)
+                Panels.open = "lunafind";
             else
-                Panels.close();
-            event.accepted = true;
+                forceActiveFocus();
         }
-        Keys.onUpPressed: event => {
-            move(0, -1);
-            event.accepted = true;
+        Keys.onEscapePressed: back()
+        Keys.onUpPressed: move(-1)
+        Keys.onDownPressed: move(1)
+        Keys.onLeftPressed: {
+            if (programs)
+                back();
+            else
+                index = Math.max(0, Math.min(shown.length, index - shown.length - 1));
         }
-        Keys.onDownPressed: event => {
-            move(0, 1);
-            event.accepted = true;
+        Keys.onRightPressed: {
+            if (folder >= 0)
+                return;
+            if (programs) {
+                if (catalog[program]?.apps)
+                    choose(program, false);
+            } else if (index < 0 || index === shown.length)
+                activate(shown.length);
+            else if (index < shown.length)
+                index += shown.length + 1;
         }
-        Keys.onLeftPressed: event => {
-            move(-1, 0);
-            event.accepted = true;
-        }
-        Keys.onRightPressed: event => {
-            move(1, 0);
-            event.accepted = true;
-        }
-        Keys.onReturnPressed: event => {
-            activate();
-            event.accepted = true;
-        }
-        Keys.onEnterPressed: event => {
-            activate();
-            event.accepted = true;
-        }
+        Keys.onReturnPressed: enter()
+        Keys.onEnterPressed: enter()
         Keys.onPressed: event => {
-            const plain = event.modifiers === Qt.NoModifier || event.modifiers === Qt.ShiftModifier;
-            if (!plain || !event.text || event.text.trim().length !== 1)
+            if ((event.modifiers & ~Qt.ShiftModifier) || !event.text || event.text.trim().length !== 1)
                 return;
             typed += event.text.toLocaleLowerCase();
-            typedReset.restart();
-            const names = programs ? catalog.map(app => app.name) : rows.map(row => row.name);
-            const found = names.findIndex(name => name.toLocaleLowerCase().startsWith(typed));
-            if (found >= 0) {
-                if (programs)
-                    program = found;
+            reset.restart();
+            const list = folder >= 0 ? childrenList : programs ? catalog : rows;
+            const at = list.findIndex(item => item.name.toLocaleLowerCase().startsWith(typed));
+            if (at >= 0) {
+                if (folder >= 0)
+                    child = at;
+                else if (programs)
+                    program = at;
                 else
-                    index = found;
+                    index = at;
             }
             event.accepted = true;
         }
 
         Timer {
-            id: typedReset
-
-            interval: 800
-            onTriggered: scope.typed = ""
+            id: hover
+            interval: 270
+            onTriggered: {
+                if (!scope.programs)
+                    scope.activate(scope.shown.length);
+                else if (scope.catalog[scope.program]?.apps)
+                    scope.choose(scope.program, false);
+                else
+                    scope.folder = -1;
+            }
         }
 
-        Process {
-            id: account
+        Timer {
+            id: message
+            interval: 1700
+            onTriggered: scope.problem = ""
+        }
 
-            command: ["igris", "account"]
-            running: true
-            stdout: StdioCollector {
-                onStreamFinished: {
-                    try {
-                        const data = JSON.parse(text);
-                        scope.person = data.name || data.user || scope.person;
-                    } catch (e) {
-                        scope.problem = "Could not read the account name";
-                    }
-                }
-            }
-            onExited: code => {
-                if (code !== 0)
-                    scope.problem = "Could not read the account name";
-            }
+        Timer {
+            id: reset
+            interval: 800
+            onTriggered: scope.typed = ""
         }
 
         Process {
@@ -266,238 +212,292 @@ Overlay {
                 if (code === 0)
                     Panels.close();
                 else
-                    scope.problem = "Could not open that folder";
+                    scope.problem = "Could not open that folder.";
             }
         }
 
         Rectangle {
             id: menu
 
-            anchors.left: parent.left
+            x: -Theme.size.gap
             anchors.bottom: parent.bottom
-            width: 430
-            height: Math.min(560, parent.height)
-            color: Luna.blueEdge
-            border.width: 1
-            border.color: "#001a66"
+            anchors.bottomMargin: -Theme.size.gap * 2
+            width: Math.min(parent.width, Math.max(385, Luna.text * 33))
+            height: Math.min(parent.height + Theme.size.gap * 2, Math.max(478, Luna.text * 42))
+            color: "#145dd5"
+            topLeftRadius: 7
+            topRightRadius: 7
+            border.color: "#003398"
+
+            MouseArea { anchors.fill: parent }
 
             Rectangle {
                 id: header
 
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: 3
-                height: 58
+                x: 1
+                y: 1
+                width: parent.width - 2
+                height: 63
+                topLeftRadius: 6
+                topRightRadius: 6
                 gradient: Gradient {
-                    GradientStop { position: 0; color: Luna.blueTop }
-                    GradientStop { position: 1; color: Luna.blueBottom }
+                    GradientStop { position: 0; color: "#78adee" }
+                    GradientStop { position: 0.08; color: "#1763cd" }
+                    GradientStop { position: 1; color: "#4895f3" }
                 }
 
-                Avatar {
-                    id: face
+                Rectangle {
+                    id: portrait
 
                     x: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: 42
+                    y: 7
+                    width: 48
+                    height: 48
+                    radius: 5
+                    color: "white"
+                    border.color: "#164e9d"
+
+                    Avatar {
+                        anchors.centerIn: parent
+                        size: 42
+                        radius: 3
+                    }
                 }
 
                 Text {
-                    anchors.left: face.right
-                    anchors.leftMargin: 10
-                    anchors.right: parent.right
-                    anchors.rightMargin: 10
+                    x: 64
+                    width: parent.width - 76
                     anchors.verticalCenter: parent.verticalCenter
-                    text: scope.person || "Personal folder"
-                    color: "#ffffff"
+                    text: scope.person
+                    color: "white"
+                    style: Text.Raised
+                    styleColor: "#1a416d"
                     elide: Text.ElideRight
                     font.family: Luna.face
-                    font.pixelSize: Luna.text + 3
+                    font.pixelSize: Luna.text + 6
                     font.bold: true
                 }
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: scope.choose("personal")
+                    onClicked: mouse => mouse.x < 60 ? Panels.toggle("lunaaccount") : scope.openPlace("personal")
+                }
+
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: 2
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: "#ffc154" }
+                        GradientStop { position: 0.45; color: "#f98d13" }
+                        GradientStop { position: 1; color: "white" }
+                    }
                 }
             }
 
             Rectangle {
                 id: body
 
+                x: 2
+                width: parent.width - 4
                 anchors.top: header.bottom
                 anchors.bottom: footer.top
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.leftMargin: 3
-                anchors.rightMargin: 3
                 color: Luna.paper
 
-                Rectangle {
-                    id: leftPane
+                Column {
+                    id: appColumn
 
-                    width: parent.width * 0.52
-                    height: parent.height
-                    color: Luna.paper
+                    x: 3
+                    y: 4
+                    width: Math.floor(parent.width / 2) - 6
 
-                    Column {
-                        anchors.fill: parent
-                        anchors.margins: 4
-                        spacing: 1
+                    Repeater {
+                        model: scope.shown
 
-                        Repeater {
-                            model: scope.shown
+                        Item {
+                            id: programRow
+
+                            required property var modelData
+                            required property int index
+                            readonly property bool hot: scope.index === index
+                            readonly property bool pinned: index < scope.apps.pinned.length
+                            readonly property bool rule: index === scope.apps.pinned.length - 1
+                            readonly property string category: modelData.categories?.includes("WebBrowser") ? "Internet" : modelData.categories?.includes("Email") ? "E-mail" : modelData.genericName || ""
+                            width: appColumn.width
+                            height: Math.floor((body.height - 44) / 8) + (rule ? 6 : 0)
 
                             Rectangle {
-                                id: programRow
-
-                                required property var modelData
-                                width: parent.width
-                                height: 28
-                                radius: 3
-                                color: scope.lit("app:" + modelData.id) ? Luna.highlight : "transparent"
+                                anchors.fill: parent
+                                anchors.bottomMargin: programRow.rule ? 6 : 0
+                                color: programRow.hot ? Luna.highlight : "transparent"
 
                                 IconImage {
-                                    id: programIcon
-
                                     x: 4
                                     anchors.verticalCenter: parent.verticalCenter
-                                    implicitSize: 16
+                                    implicitSize: Math.min(32, parent.height - 2)
                                     source: Quickshell.iconPath(programRow.modelData.icon, "application-x-executable")
                                 }
 
-                                Text {
-                                    anchors.left: programIcon.right
-                                    anchors.leftMargin: 6
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: 4
+                                Column {
+                                    x: 41
+                                    width: parent.width - x - 3
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: programRow.modelData.name
-                                    color: scope.lit("app:" + programRow.modelData.id) ? "#ffffff" : Luna.ink
-                                    elide: Text.ElideRight
-                                    font.family: Luna.face
-                                    font.pixelSize: Luna.text
-                                }
 
-                                MouseArea {
-                                    anchors.fill: parent
-                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                    onClicked: mouse => mouse.button === Qt.RightButton ? scope.pin(programRow.modelData.id) : scope.choose("app:" + programRow.modelData.id)
+                                    Text {
+                                        visible: programRow.pinned && text && parent.parent.height >= Luna.text * 2.5
+                                        width: parent.width
+                                        text: programRow.category
+                                        color: programRow.hot ? "white" : "black"
+                                        elide: Text.ElideRight
+                                        font.family: Luna.face
+                                        font.pixelSize: Luna.text
+                                        font.bold: true
+                                    }
+
+                                    Text {
+                                        width: parent.width
+                                        text: programRow.modelData.name
+                                        color: programRow.hot ? "white" : programRow.pinned && programRow.category ? "#666666" : "black"
+                                        elide: Text.ElideRight
+                                        font.family: Luna.face
+                                        font.pixelSize: Luna.text
+                                    }
                                 }
                             }
-                        }
 
-                        Item {
-                            width: 1
-                            height: Math.max(0, leftPane.height - 8 - programsButton.height - scope.shown.length * 29)
-                        }
-
-                        Rectangle {
-                            id: programsButton
-
-                            width: parent.width
-                            height: 30
-                            radius: 3
-                            color: scope.lit("programs") || scope.programs ? Luna.highlight : "transparent"
-
-                            Text {
-                                anchors.left: parent.left
-                                anchors.leftMargin: 8
-                                anchors.right: arrow.left
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "All Programs"
-                                color: scope.lit("programs") || scope.programs ? "#ffffff" : Luna.ink
-                                font.family: Luna.face
-                                font.pixelSize: Luna.text
-                                font.bold: true
-                            }
-
-                            Text {
-                                id: arrow
-
-                                anchors.right: parent.right
-                                anchors.rightMargin: 8
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: ">"
-                                color: scope.lit("programs") || scope.programs ? "#ffffff" : Luna.ink
-                                font.family: Luna.face
-                                font.pixelSize: Luna.text
-                                font.bold: true
+                            Rectangle {
+                                visible: programRow.rule
+                                x: 8
+                                width: parent.width - 16
+                                y: parent.height - 3
+                                height: 1
+                                color: "#c6c6c6"
                             }
 
                             MouseArea {
                                 anchors.fill: parent
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 hoverEnabled: true
-                                onEntered: programHover.restart()
-                                onExited: programHover.stop()
-                                onClicked: scope.choose("programs")
-                            }
-
-                            Timer {
-                                id: programHover
-
-                                interval: 280
-                                onTriggered: {
-                                    const at = scope.rows.findIndex(row => row.id === "programs");
-                                    if (at >= 0)
-                                        scope.index = at;
-                                    scope.programs = true;
-                                    scope.program = 0;
-                                }
+                                onPositionChanged: scope.select(programRow.index)
+                                onClicked: mouse => mouse.button === Qt.RightButton ? scope.pin(programRow.modelData) : scope.activate(programRow.index)
                             }
                         }
                     }
                 }
 
                 Rectangle {
-                    anchors.left: leftPane.right
-                    width: parent.width - leftPane.width
+                    x: appColumn.x
+                    y: parent.height - 30
+                    width: appColumn.width
+                    height: 1
+                    color: "#c6c6c6"
+
+                    Rectangle {
+                        id: all
+
+                        readonly property bool hot: scope.index === scope.shown.length
+                        y: 2
+                        width: parent.width
+                        height: 26
+                        color: hot ? Luna.highlight : "white"
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "All Programs    ▶"
+                            color: all.hot ? "white" : "#104010"
+                            font.family: Luna.face
+                            font.bold: true
+                            font.pixelSize: Luna.text
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onEntered: {
+                                if (!scope.programs) {
+                                    scope.index = scope.shown.length;
+                                    hover.restart();
+                                }
+                            }
+                            onExited: hover.stop()
+                            onClicked: scope.activate(scope.shown.length)
+                        }
+                    }
+                }
+
+                Rectangle {
+                    id: placeColumn
+
+                    anchors.right: parent.right
+                    width: Math.ceil(parent.width / 2)
                     height: parent.height
                     color: Luna.pane
-                    clip: true
+
+                    Rectangle {
+                        width: 1
+                        height: parent.height
+                        color: "#99bdeb"
+                    }
 
                     Column {
-                        anchors.fill: parent
-                        anchors.margins: 4
-                        spacing: 1
+                        x: 3
+                        y: 3
+                        width: parent.width - 6
 
                         Repeater {
                             model: scope.places
 
-                            Rectangle {
-                                id: placeRow
+                            Item {
+                                id: place
 
+                                required property int index
                                 required property var modelData
+                                readonly property bool rule: index === 6 || index === 8
+                                readonly property int at: scope.shown.length + index + 1
+                                readonly property bool hot: scope.index === at
                                 width: parent.width
-                                height: 32
-                                radius: 3
-                                color: scope.lit(modelData.id) ? Luna.highlight : "transparent"
+                                height: Math.floor((placeColumn.height - 20) / scope.places.length) + (rule ? 7 : 0)
 
-                                IconImage {
-                                    id: placeIcon
-
+                                Rectangle {
+                                    y: 3
                                     x: 6
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    implicitSize: 18
-                                    source: Quickshell.iconPath(placeRow.modelData.icon, "folder")
+                                    width: parent.width - 12
+                                    height: 1
+                                    visible: place.rule
+                                    color: "#99bdeb"
                                 }
 
-                                Text {
-                                    anchors.left: placeIcon.right
-                                    anchors.leftMargin: 8
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: 6
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: placeRow.modelData.name
-                                    color: scope.lit(placeRow.modelData.id) ? "#ffffff" : Luna.ink
-                                    elide: Text.ElideRight
-                                    font.family: Luna.face
-                                    font.pixelSize: Luna.text
+                                Rectangle {
+                                    anchors.fill: parent
+                                    anchors.topMargin: place.rule ? 7 : 0
+                                    color: place.hot ? Luna.highlight : "transparent"
+
+                                    IconImage {
+                                        x: 4
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        implicitSize: Math.min(24, parent.height - 2)
+                                        source: Quickshell.iconPath(place.modelData.icon, "folder")
+                                    }
+
+                                    Text {
+                                        x: 34
+                                        width: parent.width - 37
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: place.modelData.name
+                                        color: place.hot ? "white" : Luna.ink
+                                        elide: Text.ElideRight
+                                        font.family: Luna.face
+                                        font.pixelSize: Luna.text
+                                        font.bold: place.index < 6 && place.index !== 1
+                                    }
                                 }
 
                                 MouseArea {
                                     anchors.fill: parent
-                                    onClicked: scope.choose(placeRow.modelData.id)
+                                    hoverEnabled: true
+                                    onPositionChanged: scope.select(place.at)
+                                    onClicked: scope.activate(place.at)
                                 }
                             }
                         }
@@ -508,179 +508,102 @@ Overlay {
             Rectangle {
                 id: footer
 
-                anchors.left: parent.left
-                anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                anchors.margins: 3
-                height: scope.problem === "" ? 42 : 62
+                width: parent.width
+                height: scope.problem ? 57 : 40
                 gradient: Gradient {
-                    GradientStop { position: 0; color: Luna.blue }
-                    GradientStop { position: 1; color: Luna.blueBottom }
+                    GradientStop { position: 0; color: "#418ae3" }
+                    GradientStop { position: 1; color: "#1060ce" }
                 }
 
                 Row {
-                    anchors.left: parent.left
                     anchors.right: parent.right
-                    anchors.top: parent.top
-                    height: 36
+                    anchors.rightMargin: 7
+                    y: 3
+                    spacing: 3
 
-                    Rectangle {
-                        width: parent.width / 2
-                        height: parent.height
-                        color: scope.lit("logoff") ? "#3a7ee0" : "transparent"
+                    Repeater {
+                        model: 2
 
-                        Text {
-                            anchors.centerIn: parent
-                            width: parent.width - 8
-                            text: "Log Off"
-                            color: "#ffffff"
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideRight
-                            font.family: Luna.face
-                            font.pixelSize: Luna.text
-                            font.bold: true
-                        }
+                        Rectangle {
+                            id: option
 
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: scope.choose("logoff")
-                        }
-                    }
+                            required property int index
+                            readonly property int at: scope.rows.length - 2 + index
+                            width: label.implicitWidth + 39
+                            height: 33
+                            color: scope.index === at ? "#1554ba" : "transparent"
 
-                    Rectangle {
-                        width: parent.width / 2
-                        height: parent.height
-                        color: scope.lit("turnoff") ? "#3a7ee0" : "transparent"
+                            LunaSymbol {
+                                x: 4
+                                anchors.verticalCenter: parent.verticalCenter
+                                size: 23
+                                action: option.index === 0 ? "logoff" : "turnoff"
+                            }
 
-                        Text {
-                            anchors.centerIn: parent
-                            width: parent.width - 8
-                            text: "Turn Off Computer"
-                            color: "#ffffff"
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideRight
-                            font.family: Luna.face
-                            font.pixelSize: Luna.text
-                            font.bold: true
-                        }
+                            Text {
+                                id: label
 
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: scope.choose("turnoff")
+                                x: 32
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: scope.rows[option.at].name
+                                color: "white"
+                                font.family: Luna.face
+                                font.pixelSize: Luna.text
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onPositionChanged: scope.select(option.at)
+                                onClicked: scope.activate(option.at)
+                            }
                         }
                     }
                 }
 
                 Text {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    anchors.margins: 4
-                    visible: scope.problem !== ""
+                    x: 8
+                    y: 37
                     text: scope.problem
-                    color: "#ffe08a"
-                    elide: Text.ElideRight
+                    color: "white"
                     font.family: Luna.face
                     font.pixelSize: Luna.text
                 }
             }
         }
 
-        Rectangle {
-            id: programMenu
+        LunaPrograms {
+            id: programsMenu
 
             visible: scope.programs
+            entries: scope.catalog
+            selected: scope.program
+            available: menu.height - footer.height
+            x: Math.max(0, Math.min(menu.width / 2 - 24, parent.width - width))
             anchors.bottom: menu.bottom
-            x: menu.x + menu.width + width > parent.width ? Math.max(0, menu.x - width) : menu.x + menu.width
-            width: 240
-            height: menu.height
-            color: Luna.paper
-            border.width: 2
-            border.color: Luna.blueEdge
-
-            Text {
-                anchors.centerIn: parent
-                visible: scope.catalog.length === 0
-                width: parent.width - 16
-                text: "No programs to show"
-                color: Luna.ink
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.Wrap
-                font.family: Luna.face
-                font.pixelSize: Luna.text
-            }
-
-            ListView {
-                id: list
-
-                anchors.fill: parent
-                anchors.margins: 4
-                anchors.bottomMargin: 22
-                visible: scope.catalog.length > 0
-                clip: true
-                model: scope.catalog
-                currentIndex: scope.program
-                boundsBehavior: Flickable.StopAtBounds
-                onCurrentIndexChanged: if (scope.programs)
-                    positionViewAtIndex(currentIndex, ListView.Contain)
-
-                delegate: Rectangle {
-                    id: catalogRow
-
-                    required property var modelData
-                    required property int index
-                    width: list.width
-                    height: 26
-                    radius: 2
-                    color: scope.program === index ? Luna.highlight : "transparent"
-
-                    IconImage {
-                        id: catalogIcon
-
-                        x: 4
-                        anchors.verticalCenter: parent.verticalCenter
-                        implicitSize: 16
-                        source: Quickshell.iconPath(catalogRow.modelData.icon, "application-x-executable")
-                    }
-
-                    Text {
-                        anchors.left: catalogIcon.right
-                        anchors.leftMargin: 6
-                        anchors.right: parent.right
-                        anchors.rightMargin: 4
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: catalogRow.modelData.name
-                        color: scope.program === catalogRow.index ? "#ffffff" : Luna.ink
-                        elide: Text.ElideRight
-                        font.family: Luna.face
-                        font.pixelSize: Luna.text
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        onClicked: mouse => {
-                            scope.program = catalogRow.index;
-                            if (mouse.button === Qt.RightButton)
-                                scope.pin(catalogRow.modelData.id);
-                            else
-                                scope.launch(catalogRow.modelData);
-                        }
-                    }
+            anchors.bottomMargin: footer.height
+            onPoint: at => {
+                if (scope.program !== at || !hover.running) {
+                    scope.program = at;
+                    hover.restart();
                 }
             }
+            onChoose: (at, pin) => scope.choose(at, pin)
+        }
 
-            Text {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                anchors.margins: 4
-                text: "Right-click a program to pin it"
-                color: Luna.ink
-                elide: Text.ElideRight
-                font.family: Luna.face
-                font.pixelSize: Math.max(10, Luna.text - 1)
+        LunaPrograms {
+            visible: scope.folder >= 0
+            entries: scope.childrenList
+            selected: scope.child
+            available: parent.height
+            x: Math.min(programsMenu.x + programsMenu.width - 2, parent.width - width)
+            y: Math.min(parent.height - height, Math.max(0, programsMenu.y + programsMenu.offset))
+            onPoint: at => {
+                hover.stop();
+                scope.child = at;
             }
+            onChoose: (at, pin) => pin ? scope.pin(entries[at]) : Search.launch(entries[at])
         }
     }
 }

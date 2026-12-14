@@ -15,14 +15,7 @@ Overlay {
         id: scope
 
         property int program: 0
-        readonly property int windows: ToplevelManager.toplevels.values.length
-        readonly property var group: {
-            const count = windows;
-            if (count < 0)
-                return [];
-            const item = Luna.tasks().find(task => task.key === Luna.key);
-            return item ? item.windows : [];
-        }
+        readonly property var group: Luna.groups.find(task => task.key === Luna.key)?.windows ?? []
 
         function step(direction) {
             if (group.length === 0)
@@ -53,6 +46,7 @@ Overlay {
             id: menu
 
             anchors.bottom: parent.bottom
+            anchors.bottomMargin: -Theme.size.gap * 2
             x: Math.max(0, Math.min(Panels.at - width / 2, parent.width - width))
             width: 240
             height: Math.min(280, Math.max(48, scope.group.length * 28 + 28))
@@ -134,6 +128,8 @@ Overlay {
 
                     MouseArea {
                         anchors.fill: parent
+                        hoverEnabled: true
+                        onPositionChanged: scope.program = row.index
                         onClicked: {
                             scope.program = row.index;
                             scope.pick();
