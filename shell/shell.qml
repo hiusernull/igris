@@ -25,6 +25,7 @@ import qs.modules.preferences
 import qs.modules.clipboard
 import qs.modules.capture
 import qs.modules.flyouts
+import qs.modules.macos as MacOS
 import qs.services
 
 ShellRoot {
@@ -60,6 +61,11 @@ ShellRoot {
         model: Theme.layout === "dock" ? Quickshell.screens : []
 
         Dock {}
+    }
+
+    LazyLoader {
+        active: Theme.style === "macos"
+        MacOS.Surfaces {}
     }
 
     Popups {}

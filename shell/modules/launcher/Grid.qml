@@ -6,7 +6,7 @@ import qs.components
 import qs.services
 
 Overlay {
-    name: "launcher"
+    name: Theme.style === "macos" ? "apps" : "launcher"
     when: Theme.style === "macos" || Theme.style === "gnome"
 
     content: FocusScope {
