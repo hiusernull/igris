@@ -38,6 +38,7 @@ mod storage;
 mod style;
 mod sway;
 mod theme;
+mod thumbs;
 mod updates;
 mod wallpaper;
 mod windows;
@@ -102,6 +103,7 @@ helpers the shell calls:
   printers [add|default|test|cancel <name>]  printers and their queues
   progress                follow app progress and badge updates as JSON lines
   about                   device and system specifications as JSON
+  thumbs <dir> [width]    window thumbnails as <dir>/<id>.jpg
   updates [check|install] show, look for or install system updates
   startup [set <id> on|off]
                           list or switch apps that start with the session
@@ -163,6 +165,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "storage" => storage::run(rest(1)),
         "printers" => printers::run(rest(1)),
         "about" => about::run(),
+        "thumbs" => thumbs::run(rest(1)),
         "progress" => progress::run(),
         "sensors" => {
             probe::sensors();
