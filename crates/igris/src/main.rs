@@ -11,6 +11,7 @@ mod gradient;
 mod hide;
 mod install;
 mod json;
+mod jump;
 mod launch;
 mod layouts;
 mod outputs;
@@ -61,7 +62,7 @@ helpers the shell calls:
   record <file> region|screen [output]
   clip decode <id> <file> | copy <id> | delete <line> | store | history [on|off]
   clip pin <id> | unpin <n> | paste <n>
-  sensors | top cpu|memory | recent
+  sensors | top cpu|memory | recent | jump <app id>
   run <dir> <command...>  run with no stdin from a directory
   focus <app_id> <command...>  focus a window or start the app
   term <command...>       run in a held terminal
@@ -140,6 +141,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
     };
     Some(match arg(0) {
         "clip" => clip::run(rest(1)),
+        "jump" => jump::run(arg(1)),
         "sensors" => {
             probe::sensors();
             Ok(())
