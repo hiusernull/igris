@@ -10,7 +10,8 @@ ClassicDialog {
     readonly property string text: input.text.trim()
     readonly property string result: Search.answer(text)
     property var matches: []
-    readonly property var entries: files ? matches : web ? [] : Search.find(text, 80)
+    readonly property bool calculating: !files && !web && result !== ""
+    readonly property var entries: files ? matches : web || calculating ? [] : Search.find(text, 80)
     property string status: ""
 
     title: files ? "Search for Files or Folders" : web ? "Search the Internet" : "Search"
@@ -65,7 +66,7 @@ ClassicDialog {
             onStreamFinished: {
                 if (scan.command[2] !== search.text)
                     return;
-                search.matches = text.trimEnd().split("\n").filter(s => s.includes("\t")).map(s => ({
+                search.matches = text.split("\n").filter(s => s.includes("\t")).map(s => ({
                     name: s.slice(2).split("/").pop(), path: s.slice(2), folder: s.startsWith("d")
                 }));
                 search.status = search.matches.length ? "" : "No matches found.";
@@ -112,7 +113,7 @@ ClassicDialog {
         anchors.right: parent.right
         anchors.rightMargin: 10
         y: 26
-        text: search.web ? "Search" : search.result && !search.files ? "Copy" : "Open"
+        text: search.web ? "Search" : search.calculating ? "Copy" : "Open"
         onClicked: search.accept()
     }
     Bevel {

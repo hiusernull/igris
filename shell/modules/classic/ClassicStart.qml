@@ -79,7 +79,12 @@ FocusScope {
     Keys.onUpPressed: step(-1)
     Keys.onEscapePressed: back()
     Keys.onLeftPressed: if (depth) back()
-    Keys.onRightPressed: if (menus[depth].current?.children) choose(depth, menus[depth].picked, false)
+    Keys.onRightPressed: {
+        if (menus[depth].picked < 0)
+            step(1);
+        if (menus[depth].current?.children)
+            choose(depth, menus[depth].picked, false);
+    }
     Keys.onReturnPressed: choose(depth, menus[depth].picked, false)
     Keys.onEnterPressed: choose(depth, menus[depth].picked, false)
     Keys.onPressed: event => {

@@ -109,10 +109,12 @@ PanelWindow {
                     desktop.picked = tile.index;
                     if (mouse.button === Qt.RightButton) {
                         const spot = mapToItem(desktop.contentItem, mouse.x, mouse.y);
-                        desktop.controller.context(spot.x, spot.y, [
-                            {name: "Open", run: tile.entry.run},
-                            {name: "Properties", divider: true, run: () => Panels.settings("about")}
-                        ]);
+                        const commands = [{name: "Open", run: tile.entry.run}];
+                        if (tile.file >= 0)
+                            commands.push({name: "Open Containing Folder", run: () => Quickshell.execDetached(["xdg-open", desktop.folder])});
+                        else if (tile.entry.icon === "computer")
+                            commands.push({name: "Properties", divider: true, run: () => Panels.settings("about")});
+                        desktop.controller.context(spot.x, spot.y, commands);
                     }
                 }
                 onDoubleClicked: mouse => {

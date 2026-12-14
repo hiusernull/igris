@@ -12,14 +12,14 @@ Singleton {
     readonly property string schemePath: state + "/igris/scheme.json"
 
     property string mode: "dark"
-    property string style: "windows"
+    property string style: ""
     readonly property string layout: ({
             windows: "taskbar",
             "2000": "classic",
             macos: "dock",
             gnome: "gnome",
             kde: "panel"
-        })[style] ?? "taskbar"
+        })[style] ?? (style ? "taskbar" : "")
     readonly property bool classic: style === "2000"
     readonly property bool bottom: classic || (layout === "taskbar" || layout === "panel") && Settings.barBottom
     property string wallpaper: ""
@@ -66,7 +66,14 @@ Singleton {
             dusk: { primary: "#a1bfde", onPrimary: "#000000", surface: "#2d3236", surfaceContainerLowest: "#1f2326", surfaceContainerLow: "#2d3236", surfaceContainer: "#2d3236", surfaceContainerHigh: "#3a4045", surfaceContainerHighest: "#454c52", onSurface: "#ffffff", onSurfaceVariant: "#b6f6f0", outline: "#ffffff", outlineVariant: "#b6f6f0", error: "#ff8a80", tertiary: "#b6f6f0" },
             night: { primary: "#ffee32", onPrimary: "#000000", surface: "#000000", surfaceContainerLowest: "#000000", surfaceContainerLow: "#000000", surfaceContainer: "#000000", surfaceContainerHigh: "#101010", surfaceContainerHighest: "#1a1a1a", onSurface: "#ffffff", onSurfaceVariant: "#8080ff", outline: "#ffffff", outlineVariant: "#ffffff", error: "#ff6060", tertiary: "#3ff23f" }
         })
-    readonly property var c: Settings.contrast !== "" && contrasts[Settings.contrast] ? Object.assign({}, scheme, contrasts[Settings.contrast]) : scheme
+    readonly property var classicScheme: classic ? Object.assign({}, scheme, {
+            primary: "#0a246a", onPrimary: "#ffffff", primaryContainer: "#a6caf0", onPrimaryContainer: "#000000",
+            background: "#d4d0c8", onBackground: "#000000", surface: "#d4d0c8", onSurface: "#000000",
+            surfaceContainer: "#d4d0c8", surfaceContainerLow: "#d4d0c8", surfaceContainerLowest: "#ffffff",
+            surfaceContainerHigh: "#e5e3de", surfaceContainerHighest: "#ffffff", onSurfaceVariant: "#353535",
+            outline: "#404040", outlineVariant: "#808080", error: "#900000", onError: "#ffffff"
+        }) : scheme
+    readonly property var c: Settings.contrast !== "" && contrasts[Settings.contrast] ? Object.assign({}, classicScheme, contrasts[Settings.contrast]) : classicScheme
 
     readonly property FontLoader fluentLine: FontLoader {
         source: root.fluent ? Qt.resolvedUrl("../assets/fonts/FluentSystemIcons-Regular.ttf") : ""
@@ -121,7 +128,7 @@ Singleton {
                 gnome: 8,
                 kde: 3
             })[root.style] ?? 6
-        readonly property int round: 999
+        readonly property int round: root.classic ? 0 : 999
         readonly property int border: 1
     }
 
@@ -132,9 +139,9 @@ Singleton {
     }
 
     readonly property bool fluent: style === "windows"
-    readonly property color stroke: mode === "light" ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.09)
+    readonly property color stroke: classic ? c.outlineVariant : mode === "light" ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.09)
     readonly property color tinted: alpha(Qt.tint(c.surfaceContainer, alpha(c.primary, mode === "dark" ? 0.35 : 0.25)), Settings.transparency ? Math.max(0.5, Math.min(1, Settings.opacity / 100)) : 1)
-    readonly property color acrylic: alpha(fluent ? c.surfaceContainer : c.surfaceContainerLow, Settings.transparency ? Math.max(0.5, Math.min(1, Settings.opacity / 100)) : 1)
+    readonly property color acrylic: classic ? c.surfaceContainer : alpha(fluent ? c.surfaceContainer : c.surfaceContainerLow, Settings.transparency ? Math.max(0.5, Math.min(1, Settings.opacity / 100)) : 1)
 
     function alpha(color, value) {
         return Qt.alpha(color, value);
@@ -142,6 +149,7 @@ Singleton {
 
     FileView {
         path: root.schemePath
+        onLoadFailed: if (!root.style) root.style = "windows"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
@@ -153,6 +161,8 @@ Singleton {
                 root.scheme = Object.assign({}, root.scheme, data.colors);
             } catch (e) {
                 console.warn("igris: invalid scheme", e);
+                if (!root.style)
+                    root.style = "windows";
             }
         }
     }

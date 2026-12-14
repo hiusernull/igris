@@ -518,7 +518,7 @@ Overlay {
 
                                     Rectangle {
                                         anchors.fill: parent
-                                        color: "#3a6ea5"
+                                        color: "#008080"
 
                                         Rectangle {
                                             anchors.bottom: parent.bottom
