@@ -26,7 +26,7 @@ Row {
     }
 
     Label {
-        width: 64
+        width: Theme.mac ? Math.max(64, implicitWidth + 4) : 64
         height: 28
         horizontalAlignment: Text.AlignHCenter
         text: root.value === 0 && root.zero ? root.zero : root.value + root.suffix

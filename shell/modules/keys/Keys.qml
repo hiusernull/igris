@@ -8,7 +8,7 @@ import "../../lib/keys.js" as Parser
 
 Overlay {
     name: "keys"
-    dim: true
+    dim: !Theme.mac
 
     content: FocusScope {
         focus: true
@@ -16,18 +16,26 @@ Overlay {
         Panel {
             id: panel
 
-            readonly property var binds: Parser.parse(source.text())
+            readonly property var binds: Parser.parse(source.text() + "\n" + profile.text())
             readonly property var groups: ["Shell", "Apps", "Theme", "Windows", "Workspaces", "Sway"].filter(g => binds.some(b => b.group === g))
 
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: Theme.mac ? -44 : 0
             width: Math.min(parent.width, 1000)
-            height: Math.min(parent.height, flow.implicitHeight + 70 + Theme.size.pad * 2)
+            height: Math.min(parent.height - (Theme.mac ? 92 : 0), flow.implicitHeight + 70 + Theme.size.pad * 2)
             focus: true
 
             FileView {
                 id: source
 
                 path: Quickshell.env("HOME") + "/.config/sway/config"
+                printErrors: false
+            }
+
+            FileView {
+                id: profile
+
+                path: Theme.style === "macos" ? Theme.state + "/igris/generated/keys" : ""
                 printErrors: false
             }
 
@@ -39,7 +47,7 @@ Overlay {
                 anchors.right: parent.right
                 anchors.margins: Theme.size.pad
                 title: "Keyboard shortcuts"
-                detail: "Read from your sway config"
+                detail: Theme.mac ? "Super is the Command key in Igris." : "Read from your sway config"
             }
 
             Flickable {
@@ -66,14 +74,14 @@ Overlay {
 
                             required property string modelData
 
-                            width: (flow.width - Theme.size.pad) / 2
+                            width: Theme.mac && flow.width < 810 ? flow.width : (flow.width - Theme.size.pad) / 2
                             spacing: 2
 
                             Label {
                                 text: block.modelData
                                 bottomPadding: 4
-                                color: Theme.c.primary
-                                font.pixelSize: Theme.font.small
+                                color: Theme.mac ? Theme.c.onSurface : Theme.c.primary
+                                font.pixelSize: Theme.mac ? Theme.font.body : Theme.font.small
                                 font.weight: Font.DemiBold
                             }
 
@@ -84,7 +92,7 @@ Overlay {
                                     required property var modelData
 
                                     width: block.width
-                                    height: 26
+                                    height: Theme.mac ? Math.max(26, Theme.font.body + 7) : 26
 
                                     Label {
                                         anchors.left: parent.left
@@ -99,7 +107,7 @@ Overlay {
 
                                         anchors.right: parent.right
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: parent.modelData.keys
+                                        text: Theme.mac ? parent.modelData.keys.replace(/Super/g, "⌘") : parent.modelData.keys
                                         color: Theme.c.onSurfaceVariant
                                         font.family: Theme.font.mono
                                         font.pixelSize: Theme.font.small

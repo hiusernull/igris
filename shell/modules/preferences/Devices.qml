@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.theme
 import qs.components
+import qs.services
 
 Column {
     id: root
@@ -36,6 +37,10 @@ Column {
         commit.restart();
     }
 
+    Component.onCompleted: if (Theme.mac && visible) {
+        read.running = true;
+        printing.running = true;
+    }
     onVisibleChanged: if (visible) {
         read.running = true;
         printing.running = true;
@@ -256,10 +261,20 @@ Column {
         }
     }
 
+    Entry {
+        visible: Theme.mac && root.sub === "Touchpad" && !root.mouse.touchpad
+        width: root.width
+        card: true
+        icon: "touch_app"
+        title: "No touchpad detected"
+        interactive: false
+        Button { text: "Refresh"; onClicked: read.running = true }
+    }
+
     Column {
         width: root.width
         spacing: Theme.fluent ? 3 : 6
-        visible: root.sub === "Touchpad"
+        visible: root.sub === "Touchpad" && (!Theme.mac || root.mouse.touchpad)
 
         Toggle {
             icon: "touch_app"
@@ -304,7 +319,7 @@ Column {
             card: true
             icon: "swipe"
             title: "Three- and four-finger gestures"
-            detail: "Swipe left or right to switch desktops, up for widgets, four fingers up for Start"
+            detail: Theme.mac ? "Swipe sideways with three fingers to switch spaces, up for Control Center or down to close. Swipe up with four fingers for Spotlight." : "Swipe left or right to switch desktops, up for widgets, four fingers up for Start"
             interactive: false
         }
     }

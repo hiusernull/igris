@@ -1,0 +1,33 @@
+headerbar, .titlebar {
+    min-height: 38px;
+    padding: 0 10px;
+    background: @headerbar_bg_color;
+    box-shadow: inset 0 -1px alpha(@window_fg_color, 0.10);
+}
+
+headerbar button, .titlebar button {
+    border-radius: 16px;
+    border-color: transparent;
+    box-shadow: none;
+    background: transparent;
+}
+
+headerbar button:hover, .titlebar button:hover {
+    background: alpha(@window_fg_color, 0.09);
+}
+
+entry, searchentry, spinbutton {
+    border-radius: 12px;
+    padding: 3px 9px;
+}
+
+sidebar row, .sidebar row, menuitem, popover modelbutton {
+    border-radius: 7px;
+    margin: 1px 5px;
+    padding: 5px 9px;
+}
+
+sidebar row:selected, .sidebar row:selected, menuitem:hover, popover modelbutton:hover, button.suggested-action {
+    background: #087ff5;
+    color: #ffffff;
+}

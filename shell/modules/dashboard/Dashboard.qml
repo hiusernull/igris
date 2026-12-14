@@ -5,7 +5,7 @@ import qs.services
 
 Overlay {
     name: "dashboard"
-    when: !Theme.fluent
+    when: !Theme.fluent && Theme.style !== "macos"
 
     content: FocusScope {
         focus: true

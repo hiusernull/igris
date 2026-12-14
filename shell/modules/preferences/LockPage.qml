@@ -9,6 +9,8 @@ Column {
     id: root
 
     property bool photos: false
+    property bool choosing: false
+    readonly property bool showing: Settings.lockWallpaper !== "" || (Theme.mac && choosing)
 
     spacing: Theme.fluent ? 3 : 6
 
@@ -22,13 +24,16 @@ Column {
 
         Choice {
             options: ["Same as desktop", "Picture"]
-            current: Settings.lockWallpaper ? 1 : 0
-            onPicked: index => Settings.lockWallpaper = index === 0 ? "" : Settings.lockWallpaper || Theme.wallpaper
+            current: root.showing ? 1 : 0
+            onPicked: index => {
+                root.choosing = index === 1;
+                Settings.lockWallpaper = index === 0 ? "" : Settings.lockWallpaper || Theme.wallpaper;
+            }
         }
     }
 
     Row {
-        visible: Settings.lockWallpaper !== ""
+        visible: root.showing
         spacing: 4
 
         Button {
@@ -45,15 +50,23 @@ Column {
     }
 
     Rectangle {
-        visible: Settings.lockWallpaper !== ""
+        visible: root.showing
         width: root.width
         height: 112
         radius: Theme.size.radius
-        color: Theme.alpha(Theme.c.onSurface, 0.04)
+        color: Theme.mac ? Theme.macCard : Theme.alpha(Theme.c.onSurface, 0.04)
         border.width: 1
         border.color: Theme.stroke
 
+        Label {
+            visible: Theme.mac && !pictures.count
+            anchors.centerIn: parent
+            text: "No pictures in this folder"
+            color: Theme.c.onSurfaceVariant
+        }
+
         ListView {
+            id: pictures
             anchors.fill: parent
             anchors.margins: 8
             orientation: ListView.Horizontal
@@ -62,7 +75,7 @@ Column {
             cacheBuffer: 0
             boundsBehavior: Flickable.StopAtBounds
             model: FolderListModel {
-                folder: Settings.lockWallpaper === "" ? "" : "file://" + (root.photos ? Settings.home + "/Pictures" : Settings.wallpapers)
+                folder: !root.showing ? "" : "file://" + (root.photos ? Settings.home + "/Pictures" : Settings.wallpapers)
                 nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp"]
                 showDirs: false
                 sortField: FolderListModel.Name
@@ -82,6 +95,9 @@ Column {
                     color: Theme.c.surfaceContainerHigh
 
                     Image {
+                        Component.onCompleted: if (Theme.mac) parent = shot
+                        anchors.margins: Theme.mac ? 4 : 0
+                        clip: Theme.mac
                         anchors.fill: parent
                         source: "file://" + shot.filePath
                         sourceSize.width: 240
@@ -115,8 +131,8 @@ Column {
         width: root.width
         card: true
         icon: "partly_cloudy_day"
-        title: "Lock screen status"
-        detail: "Show the weather under the clock"
+        title: Theme.mac ? "Weather" : "Lock screen status"
+        detail: Theme.mac && !Settings.weather ? "Enable Weather to show the forecast on the lock screen." : "Show the weather under the clock"
         interactive: false
 
         Switch {

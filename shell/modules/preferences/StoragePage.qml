@@ -54,6 +54,7 @@ Column {
         sweep.running = true;
     }
 
+    Component.onCompleted: if (Theme.mac && visible) read.running = true
     onVisibleChanged: if (visible)
         read.running = true
 
@@ -87,7 +88,7 @@ Column {
         width: root.width
         height: 96
         radius: Theme.size.radius
-        color: Theme.alpha(Theme.c.onSurface, 0.04)
+        color: Theme.mac ? Theme.macCard : Theme.alpha(Theme.c.onSurface, 0.04)
         border.width: 1
         border.color: Theme.stroke
 
@@ -118,7 +119,7 @@ Column {
                 width: root.info ? parent.width * root.info.used / Math.max(1, root.info.total) : 0
                 height: parent.height
                 radius: 4
-                color: Theme.c.primary
+                color: Theme.mac ? Theme.macAccent : Theme.c.primary
             }
         }
 
@@ -142,7 +143,7 @@ Column {
             width: root.width
             card: true
             icon: root.icons[modelData.name] ?? "folder"
-            title: modelData.name
+            title: Theme.mac && modelData.name === "Recycle Bin" ? "Trash" : modelData.name
             detail: root.bytes(modelData.bytes)
             interactive: place !== ""
             onClicked: Quickshell.execDetached(["xdg-open", Quickshell.env("HOME") + "/" + modelData.name])
@@ -158,7 +159,7 @@ Column {
                     width: parent.width * Math.min(1, modelData.bytes / root.scale)
                     height: parent.height
                     radius: 2
-                    color: Theme.c.primary
+                    color: Theme.mac ? Theme.macAccent : Theme.c.primary
                 }
             }
         }
@@ -190,7 +191,7 @@ Column {
         width: root.width
         card: true
         icon: "delete"
-        title: "Recycle Bin"
+        title: Theme.mac ? "Trash" : "Recycle Bin"
         detail: "Deleted files are removed for good"
         interactive: false
 

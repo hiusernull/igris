@@ -13,6 +13,7 @@ Overlay {
     content: FocusScope {
         id: view
 
+        readonly property bool mac: Theme.style === "macos"
         readonly property var spaces: I3.workspaces.values.filter(w => w.monitor?.name === I3.focusedMonitor?.name).sort((a, b) => a.number - b.number)
         property string shown: I3.focusedWorkspace?.name ?? ""
         readonly property var windows: Windows.on(shown)
@@ -39,8 +40,9 @@ Overlay {
         Item {
             id: stage
 
-            anchors.top: parent.top
-            anchors.bottom: desks.top
+            anchors.top: view.mac ? desks.bottom : parent.top
+            anchors.bottom: view.mac ? parent.bottom : desks.top
+            anchors.bottomMargin: view.mac ? 88 : 40
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.margins: 40
@@ -53,9 +55,9 @@ Overlay {
             Label {
                 anchors.centerIn: parent
                 visible: view.windows.length === 0
-                text: "No open windows on this desktop"
+                text: view.mac ? "No windows in this space" : "No open windows on this desktop"
                 font.pixelSize: Theme.font.title
-                color: Theme.c.onSurfaceVariant
+                color: view.mac ? "white" : Theme.c.onSurfaceVariant
             }
 
             Grid {
@@ -176,7 +178,8 @@ Overlay {
             id: desks
 
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
+            anchors.top: view.mac ? parent.top : undefined
+            anchors.bottom: view.mac ? undefined : parent.bottom
             width: Math.min(parent.width - 40, strip.implicitWidth + 24)
             height: 132
 
@@ -326,7 +329,7 @@ Overlay {
 
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "New desktop"
+                        text: view.mac ? "New Space" : "New desktop"
                         font.pixelSize: Theme.font.small + 1
                     }
                 }

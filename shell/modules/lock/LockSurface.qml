@@ -44,7 +44,7 @@ WlSessionLockSurface {
         id: wall
 
         anchors.fill: parent
-        source: Settings.lockWallpaper && Theme.fluent ? "file://" + Settings.lockWallpaper : Theme.wallpaper ? "file://" + Theme.wallpaper : ""
+        source: Settings.lockWallpaper && (Theme.fluent || Theme.mac) ? "file://" + Settings.lockWallpaper : Theme.wallpaper ? "file://" + Theme.wallpaper : ""
         sourceSize: Qt.size(Math.max(1, root.width / 10), Math.max(1, root.height / 10))
         fillMode: Image.PreserveAspectCrop
         smooth: true
@@ -110,13 +110,17 @@ WlSessionLockSurface {
 
     Column {
         visible: !Theme.fluent
+        Component.onCompleted: {
+            if (Theme.mac && Settings.lockWeather && Settings.weather)
+                Weather.refresh();
+        }
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -60
         spacing: 4
 
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatTime(clock.date, Settings.clock24 ? "HH:mm" : "h:mm")
+            text: Qt.formatTime(clock.date, Settings.clock24 ? "HH:mm" : Theme.mac ? "h:mm AP" : "h:mm")
             font.pixelSize: 96
             font.weight: Font.Light
             color: Theme.c.onSurface
@@ -127,6 +131,24 @@ WlSessionLockSurface {
             text: Qt.formatDate(clock.date, "dddd, d MMMM")
             font.pixelSize: Theme.font.title + 2
             color: Theme.c.onSurfaceVariant
+        }
+
+        Row {
+            visible: Theme.mac
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 16
+
+            Label {
+                visible: Settings.weather && Settings.lockWeather && Weather.ready
+                width: Math.min(implicitWidth, root.width * 0.48)
+                textFormat: Text.PlainText
+                text: Weather.temperature + "°C  " + Weather.condition
+            }
+
+            Label {
+                visible: Settings.lockStatus && Notifs.history.length > 0
+                text: Notifs.history.length + (Notifs.history.length === 1 ? " notification" : " notifications")
+            }
         }
     }
 

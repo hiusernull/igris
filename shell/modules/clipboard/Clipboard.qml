@@ -5,7 +5,7 @@ import qs.services
 
 Overlay {
     name: "clipboard"
-    dim: !Theme.fluent
+    dim: !Theme.fluent && !Theme.mac
 
     content: FocusScope {
         focus: true
@@ -48,7 +48,7 @@ Overlay {
 
             x: Theme.fluent ? parent.width - width - Theme.size.gap * 2 : (parent.width - width) / 2
             y: Theme.fluent ? (Theme.bottom ? parent.height - height - Theme.size.gap * 2 : Theme.size.gap * 2) : parent.height * 0.08
-            width: Theme.fluent ? 380 : 600
+            width: Theme.mac ? Math.min(600, parent.width) : Theme.fluent ? 380 : 600
             height: Theme.fluent ? Math.min(parent.height * 0.8, 520) : Math.min(parent.height * 0.8, 120 + list.contentHeight + (picture ? 196 : 0))
             focus: true
             Component.onCompleted: Clips.refresh()
@@ -105,7 +105,7 @@ Overlay {
                 anchors.topMargin: Theme.fluent ? 4 : Theme.size.pad
                 height: Theme.fluent ? 36 : 48
                 radius: Theme.fluent ? Theme.size.control : Theme.size.round
-                color: Theme.fluent ? Theme.alpha(Theme.c.onSurface, 0.05) : Theme.c.surfaceContainerHigh
+                color: Theme.mac ? Theme.macCard : Theme.fluent ? Theme.alpha(Theme.c.onSurface, 0.05) : Theme.c.surfaceContainerHigh
                 border.width: Theme.fluent ? 1 : 0
                 border.color: Theme.stroke
 
@@ -159,7 +159,7 @@ Overlay {
                     Label {
                         visible: !search.text
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Theme.fluent ? "Search clipboard" : Clips.entries.length + " items · Enter copies · Delete removes"
+                        text: Theme.fluent || Theme.mac ? "Search clipboard" : Clips.entries.length + " items · Enter copies · Delete removes"
                         color: Theme.c.onSurfaceVariant
                         font.pixelSize: Theme.fluent ? Theme.font.body : Theme.font.title
                     }
@@ -168,7 +168,7 @@ Overlay {
                 Button {
                     id: wipe
 
-                    visible: !Theme.fluent
+                    visible: !Theme.fluent && (!Theme.mac || panel.all.length > 0)
                     anchors.right: parent.right
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter

@@ -6,7 +6,7 @@ import qs.services
 
 Overlay {
     name: "session"
-    dim: true
+    dim: !Theme.mac
 
     content: Item {
         id: root
@@ -246,10 +246,10 @@ Overlay {
                         required property int index
                         readonly property bool selected: root.index === index
 
-                        width: 104
-                        height: 112
+                        width: Theme.mac ? Math.min(104, (root.width - 60) / 5) : 104
+                        height: Theme.mac ? 94 : 112
                         radius: Theme.size.radius
-                        color: selected ? (index === 4 ? Theme.c.errorContainer : Theme.c.primaryContainer) : Theme.c.surfaceContainerHigh
+                        color: Theme.mac ? (selected ? (index === 4 ? "#c83234" : Theme.macAccent) : Theme.macCard) : selected ? (index === 4 ? Theme.c.errorContainer : Theme.c.primaryContainer) : Theme.c.surfaceContainerHigh
 
                         Behavior on color {
                             ColorAnimation {
@@ -266,13 +266,13 @@ Overlay {
                                 name: action.modelData.icon
                                 size: 32
                                 fill: action.selected ? 1 : 0
-                                color: action.selected ? (action.index === 4 ? Theme.c.onErrorContainer : Theme.c.onPrimaryContainer) : Theme.c.onSurface
+                                color: Theme.mac ? (action.selected ? (action.index === 4 ? "white" : Theme.macInk) : Theme.c.onSurface) : action.selected ? (action.index === 4 ? Theme.c.onErrorContainer : Theme.c.onPrimaryContainer) : Theme.c.onSurface
                             }
 
                             Label {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: root.armed === action.index ? "Again" : action.modelData.name
-                                color: action.selected ? (action.index === 4 ? Theme.c.onErrorContainer : Theme.c.onPrimaryContainer) : Theme.c.onSurfaceVariant
+                                text: root.armed === action.index ? (Theme.mac ? "Confirm" : "Again") : action.modelData.name
+                                color: Theme.mac ? (action.selected ? (action.index === 4 ? "white" : Theme.macInk) : Theme.c.onSurface) : action.selected ? (action.index === 4 ? Theme.c.onErrorContainer : Theme.c.onPrimaryContainer) : Theme.c.onSurfaceVariant
                                 font.weight: root.armed === action.index ? Font.DemiBold : Font.Normal
                             }
                         }
@@ -282,7 +282,7 @@ Overlay {
                             anchors.right: parent.right
                             anchors.margins: 8
                             text: String.fromCharCode(action.modelData.key)
-                            color: action.selected ? (action.index === 4 ? Theme.c.onErrorContainer : Theme.c.onPrimaryContainer) : Theme.c.outline
+                            color: Theme.mac ? (action.selected ? (action.index === 4 ? "white" : Theme.macInk) : Theme.c.onSurface) : action.selected ? (action.index === 4 ? Theme.c.onErrorContainer : Theme.c.onPrimaryContainer) : Theme.c.outline
                             font.pixelSize: Theme.font.small - 1
                             font.family: Theme.font.mono
                         }

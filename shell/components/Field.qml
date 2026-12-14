@@ -13,12 +13,13 @@ Rectangle {
 
     implicitWidth: 220
     implicitHeight: 32
-    radius: Theme.size.control
+    radius: Theme.mac ? 9 : Theme.size.control
     color: Theme.alpha(Theme.c.onSurface, 0.05)
-    border.width: 1
-    border.color: wrong ? Theme.c.error : Theme.stroke
+    border.width: Theme.mac && input.activeFocus ? 2 : 1
+    border.color: wrong ? Theme.c.error : Theme.mac && input.activeFocus ? Theme.macAccent : Theme.stroke
 
     Rectangle {
+        visible: !Theme.mac
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         width: parent.width - 2

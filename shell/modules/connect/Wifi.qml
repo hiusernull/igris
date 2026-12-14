@@ -42,8 +42,8 @@ Overlay {
 
             anchors.right: parent.right
             anchors.bottom: Theme.bottom ? parent.bottom : undefined
-            width: Theme.fluent ? 360 : 400
-            height: Math.min(parent.height, column.implicitHeight + Theme.size.pad * 2)
+            width: Theme.fluent ? 360 : Theme.mac ? Math.min(376, parent.width) : 400
+            height: Math.min(parent.height - (Theme.mac ? 84 : 0), column.implicitHeight + Theme.size.pad * 2)
             focus: true
             Component.onCompleted: if (device)
                 device.scannerEnabled = true
@@ -89,7 +89,7 @@ Overlay {
 
                 ListView {
                     width: parent.width
-                    height: Math.min(contentHeight, 420)
+                    height: Math.min(contentHeight, Theme.mac ? Math.max(56, Math.min(panel.parent.height - 208, 420)) : 420)
                     visible: Networking.wifiEnabled && panel.device !== null
                     clip: true
                     spacing: 2
@@ -198,9 +198,9 @@ Overlay {
 
                 Button {
                     icon: Theme.fluent ? "" : "settings_ethernet"
-                    text: Theme.fluent ? "More Wi-Fi settings" : "Advanced"
+                    text: Theme.mac ? "Network Settings…" : Theme.fluent ? "More Wi-Fi settings" : "Advanced"
                     onClicked: {
-                        if (Theme.fluent) {
+                        if (Theme.mac || Theme.fluent) {
                             Panels.settings("network");
                         } else {
                             Panels.close();

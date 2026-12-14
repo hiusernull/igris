@@ -8,7 +8,7 @@ import qs.services
 
 Overlay {
     name: "walls"
-    dim: true
+    dim: !Theme.mac
 
     content: FocusScope {
         focus: true
@@ -20,8 +20,9 @@ Overlay {
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
+            anchors.bottomMargin: Theme.mac ? 92 : 0
             width: Math.min(parent.width, 1000)
-            height: 300
+            height: Theme.mac ? Math.min(parent.height - 96, 262) : 300
             focus: true
 
             Label {
@@ -30,11 +31,13 @@ Overlay {
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.margins: Theme.size.pad
-                text: files.count > 0 ? "Wallpapers" : "No images in " + panel.folder
+                width: Theme.mac ? parent.width - commands.width - 40 : implicitWidth
+                text: Theme.mac || files.count > 0 ? "Wallpapers" : "No images in " + panel.folder
                 font.weight: Font.DemiBold
             }
 
             Row {
+                id: commands
                 anchors.top: parent.top
                 anchors.right: parent.right
                 anchors.margins: Theme.size.pad - 6
@@ -61,6 +64,15 @@ Overlay {
                         Quickshell.execDetached(["igris", "reveal", panel.folder]);
                     }
                 }
+            }
+
+            Button {
+                visible: Theme.mac && files.count <= 0
+                anchors.centerIn: parent
+                text: "Open Wallpaper Settings…"
+                icon: "wallpaper"
+                onClicked: Panels.settings("personalization")
+                z: 1
             }
 
             GridView {
@@ -109,9 +121,12 @@ Overlay {
                         radius: Theme.size.radius
                         color: Theme.c.surfaceContainerHigh
                         border.width: cell.active || grid.currentIndex === cell.index ? 3 : 0
-                        border.color: cell.active ? Theme.c.primary : Theme.c.outline
+                        border.color: Theme.mac && (cell.active || grid.currentIndex === cell.index) ? Theme.macAccent : cell.active ? Theme.c.primary : Theme.c.outline
 
                         Image {
+                            Component.onCompleted: if (Theme.mac) parent = cell
+                            anchors.margins: Theme.mac ? 11 : 0
+                            clip: Theme.mac
                             anchors.fill: parent
                             source: "file://" + cell.filePath
                             sourceSize: Qt.size(440, 440)

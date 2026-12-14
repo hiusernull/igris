@@ -22,7 +22,7 @@ Island {
 
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: Theme.fluent ? "Notifications" : Notifs.history.length > 0 ? Notifs.history.length + " notifications" : "No notifications"
+            text: Theme.fluent || Theme.mac ? "Notifications" : Notifs.history.length > 0 ? Notifs.history.length + " notifications" : "No notifications"
             font.weight: Font.DemiBold
         }
 
@@ -37,7 +37,7 @@ Island {
     }
 
     Label {
-        visible: Theme.fluent && Notifs.history.length === 0
+        visible: (Theme.fluent || Theme.mac) && Notifs.history.length === 0
         anchors.centerIn: parent
         anchors.verticalCenterOffset: heading.height / 2
         text: "No new notifications"

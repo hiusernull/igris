@@ -15,6 +15,7 @@ Column {
 
     spacing: 10
 
+    Component.onCompleted: if (Theme.mac && visible) read.running = true
     onVisibleChanged: if (visible && fonts.length === 0)
         read.running = true
 
@@ -97,10 +98,10 @@ Column {
             Rectangle {
                 required property var modelData
 
-                width: (root.width - 16) / 3
+                width: Theme.mac ? (root.width - 8) / 2 : (root.width - 16) / 3
                 height: 128
                 radius: Theme.size.radius
-                color: Theme.alpha(Theme.c.onSurface, 0.04)
+                color: Theme.mac ? Theme.macCard : Theme.alpha(Theme.c.onSurface, 0.04)
                 border.width: 1
                 border.color: Theme.stroke
 
@@ -109,13 +110,13 @@ Column {
                     y: 14
                     width: parent.width - 28
                     height: 64
-                    text: "The quick brown fox jumps over the lazy dog."
+                    text: Theme.mac ? "Aa Bb Cc  123" : "The quick brown fox jumps over the lazy dog."
                     wrapMode: Text.Wrap
                     elide: Text.ElideRight
                     maximumLineCount: 2
                     color: Theme.c.onSurface
                     font.family: parent.modelData.name
-                    font.pixelSize: 20
+                    font.pixelSize: Theme.mac ? 24 : 20
                 }
 
                 Label {

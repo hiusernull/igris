@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="metal">
+      <stop stop-color="#9fa4ac"/><stop offset=".18" stop-color="#fff"/><stop offset=".44" stop-color="#f4f5fa"/><stop offset=".87" stop-color="#b9bdc5"/><stop offset="1" stop-color="#fafcff"/>
+    </linearGradient>
+    <linearGradient id="inner" x2="0" y2="1">
+      <stop stop-color="#585f69"/><stop offset="1" stop-color="#d1d4db"/>
+    </linearGradient>
+  </defs>
+  <path d="M10 11h80L80 89q-1 9-30 9t-30-9Z" fill="url(#metal)" stroke="#c2c8d1"/>
+  <path d="M21 25l6 59m6-57 4 59m25-59-3 59m18-61-6 59" stroke="#818790" stroke-opacity=".18" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="50" cy="12" rx="39.5" ry="10" fill="url(#inner)" stroke="white" stroke-width="3.5"/>
+</svg>

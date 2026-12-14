@@ -109,6 +109,7 @@ Column {
     Entry {
         width: parent.width
         card: true
+        interactive: !Theme.mac
         icon: "search"
         title: "Scale"
         detail: "Change the size of text, apps and other items"
@@ -123,6 +124,7 @@ Column {
     Entry {
         width: parent.width
         card: true
+        interactive: !Theme.mac
         icon: "fullscreen"
         title: "Display resolution"
         detail: "Adjust the resolution to fit your connected display"
@@ -137,6 +139,7 @@ Column {
     Entry {
         width: parent.width
         card: true
+        interactive: !Theme.mac
         icon: "autorenew"
         title: "Display orientation"
 
@@ -150,6 +153,7 @@ Column {
     Entry {
         width: parent.width
         card: true
+        interactive: !Theme.mac
         icon: "speed"
         title: "Refresh rate"
         detail: "A higher rate gives smoother motion"
@@ -165,6 +169,7 @@ Column {
         visible: Displays.list.length > 1
         width: parent.width
         card: true
+        interactive: !Theme.mac
         icon: "desktop_access_disabled"
         title: "Disconnect this display"
         detail: root.output ? root.output.make + " " + root.output.model : ""

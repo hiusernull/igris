@@ -30,8 +30,8 @@ Overlay {
 
             anchors.right: parent.right
             anchors.bottom: Theme.bottom ? parent.bottom : undefined
-            width: Theme.fluent ? 360 : 420
-            height: Math.min(parent.height, column.implicitHeight + Theme.size.pad * 2)
+            width: Theme.fluent ? 360 : Theme.mac ? Math.min(376, parent.width) : 420
+            height: Math.min(parent.height - (Theme.mac ? 84 : 0), column.implicitHeight + Theme.size.pad * 2)
             focus: true
 
             PwObjectTracker {
@@ -99,8 +99,8 @@ Overlay {
                     }
 
                     Label {
-                        visible: panel.inputs.length > 0
-                        text: "Input"
+                        visible: Theme.mac || panel.inputs.length > 0
+                        text: Theme.mac && !panel.inputs.length ? "No input devices" : "Input"
                         topPadding: 10
                         leftPadding: 6
                         color: Theme.c.primary
@@ -167,8 +167,8 @@ Overlay {
                     }
 
                     Button {
-                        visible: Theme.fluent
-                        text: "More sound settings"
+                        visible: Theme.mac || Theme.fluent
+                        text: Theme.mac ? "Sound Settings…" : "More sound settings"
                         onClicked: Panels.settings("sound")
                     }
                 }

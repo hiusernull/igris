@@ -6,7 +6,7 @@ import qs.components
 import qs.services
 
 Overlay {
-    name: "launcher"
+    name: Theme.style === "macos" ? "apps" : "launcher"
     when: Theme.style === "macos" || Theme.style === "gnome"
 
     content: FocusScope {
@@ -95,12 +95,12 @@ Overlay {
         GridView {
             id: grid
 
-            readonly property int columns: Math.max(4, Math.min(scope.mac ? 7 : 8, Math.floor(parent.width * 0.8 / cellWidth)))
+            readonly property int columns: Math.max(scope.mac ? 1 : 4, Math.min(scope.mac ? 7 : 8, Math.floor(parent.width * 0.8 / cellWidth)))
 
             anchors.top: field.bottom
             anchors.topMargin: 40
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 20
+            anchors.bottomMargin: scope.mac ? 80 : 20
             anchors.horizontalCenter: parent.horizontalCenter
             width: columns * cellWidth
             cellWidth: scope.mac ? 150 : 140

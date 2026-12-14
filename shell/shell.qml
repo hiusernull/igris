@@ -25,6 +25,7 @@ import qs.modules.preferences
 import qs.modules.clipboard
 import qs.modules.capture
 import qs.modules.flyouts
+import qs.modules.macos as MacOS
 import qs.services
 
 ShellRoot {
@@ -62,6 +63,11 @@ ShellRoot {
         Dock {}
     }
 
+    LazyLoader {
+        active: Theme.style === "macos"
+        MacOS.Surfaces {}
+    }
+
     Popups {}
     Osd {}
     Launcher {}
@@ -79,7 +85,7 @@ ShellRoot {
     Connect.Mixer {}
     Polkit {}
     Keys {}
-    Preferences {}
+    Preferences { when: Theme.style !== "macos" }
     Clipboard {}
     Capture {}
     Battery {}

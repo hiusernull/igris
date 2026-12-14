@@ -125,6 +125,20 @@ Singleton {
     }
 
     readonly property bool fluent: style === "windows"
+    readonly property bool mac: style === "macos"
+    readonly property color macAccent: Settings.contrast ? c.primary : Settings.accent || "#087afb"
+    readonly property color macInk: macAccent.r * 0.299 + macAccent.g * 0.587 + macAccent.b * 0.114 > 0.61 ? "#17171a" : "#ffffff"
+    property bool liquid: false
+    readonly property bool glass: mac && liquid && Settings.transparency && !Settings.contrast
+    readonly property color macCard: Settings.contrast ? c.surface : glass ? (mode === "dark" ? "#b3444245" : "#beffffff") : mode === "dark" ? "#37373a" : "#ffffff"
+    readonly property color macSurface: {
+        if (Settings.contrast)
+            return c.surface;
+        const dark = mode === "dark";
+        const base = glass ? (dark ? "#e0262529" : "#e8f5f5f7") : (dark ? "#272729" : "#f4f4f6");
+        const density = glass ? (dark ? 224 : 232) / 255 : 1;
+        return Settings.transparency ? alpha(base, Math.max(0.72, Math.min(1, density + (Settings.opacity - 94) / 100))) : base;
+    }
     readonly property color stroke: mode === "light" ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.09)
     readonly property color tinted: alpha(Qt.tint(c.surfaceContainer, alpha(c.primary, mode === "dark" ? 0.35 : 0.25)), Settings.transparency ? Math.max(0.5, Math.min(1, Settings.opacity / 100)) : 1)
     readonly property color acrylic: alpha(fluent ? c.surfaceContainer : c.surfaceContainerLow, Settings.transparency ? Math.max(0.5, Math.min(1, Settings.opacity / 100)) : 1)

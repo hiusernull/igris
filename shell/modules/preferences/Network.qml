@@ -48,6 +48,7 @@ Column {
         run.running = true;
     }
 
+    Component.onCompleted: if (Theme.mac && visible) refresh()
     onVisibleChanged: if (visible)
         refresh()
     onSubChanged: {
@@ -206,10 +207,11 @@ Column {
             card: true
             icon: "wifi"
             title: "Wi-Fi"
-            detail: "Connect, manage known networks, network type"
+            detail: Theme.mac && !Net.wifi ? "No wireless adapter" : "Connect, manage known networks, network type"
             onClicked: Panels.toggle("wifi")
 
             Switch {
+                visible: !Theme.mac || !!Net.wifi
                 checked: Networking.wifiEnabled
                 onToggled: Net.toggleWifi()
             }
@@ -245,7 +247,7 @@ Column {
             card: true
             icon: "wifi_tethering"
             title: "Mobile hotspot"
-            detail: root.hotspot.active ? "On, sharing as " + root.hotspot.ssid : "Off"
+            detail: Theme.mac && !Net.wifi && !root.hotspot.active ? "A wireless adapter is required to share your connection." : root.hotspot.active ? "On, sharing as " + root.hotspot.ssid : "Off"
             onClicked: root.opened("Mobile hotspot")
 
             Icon {
@@ -404,6 +406,16 @@ Column {
             font.weight: Font.DemiBold
         }
 
+        Entry {
+            visible: Theme.mac && !root.info.devices.length
+            width: root.width
+            card: true
+            icon: "lan"
+            title: "No network adapters available"
+            interactive: false
+            Button { text: "Refresh"; onClicked: root.refresh() }
+        }
+
         Repeater {
             model: root.info.devices
 
@@ -430,6 +442,7 @@ Column {
         Label {
             topPadding: 14
             bottomPadding: 4
+            visible: !Theme.mac || root.info.devices.some(d => ["wifi", "ethernet"].includes(d.type))
             text: "Data usage since startup"
             font.weight: Font.DemiBold
         }
@@ -485,6 +498,12 @@ Column {
             bottomPadding: 4
             text: "Saved networks"
             font.weight: Font.DemiBold
+        }
+
+        Label {
+            visible: Theme.mac && !root.saved.length
+            color: Theme.c.onSurfaceVariant
+            text: "No saved networks"
         }
 
         Repeater {
@@ -550,7 +569,7 @@ Column {
             width: root.width
             height: form.implicitHeight + 32
             radius: Theme.size.radius
-            color: Theme.alpha(Theme.c.onSurface, 0.04)
+            color: Theme.mac ? Theme.macCard : Theme.alpha(Theme.c.onSurface, 0.04)
             border.width: 1
             border.color: Theme.stroke
 
@@ -635,10 +654,11 @@ Column {
             card: true
             icon: "wifi_tethering"
             title: "Mobile hotspot"
-            detail: root.hotspot.active ? "Sharing as " + root.hotspot.ssid : "Share my internet connection with other devices. Wi-Fi will disconnect while it is on."
+            detail: Theme.mac && !Net.wifi && !root.hotspot.active ? "A wireless adapter is required to share your connection." : root.hotspot.active ? "Sharing as " + root.hotspot.ssid : "Share my internet connection with other devices. Wi-Fi will disconnect while it is on."
             interactive: false
 
             Switch {
+                visible: !Theme.mac || !!Net.wifi || root.hotspot.active
                 checked: root.hotspot.active
                 onToggled: value => root.share(value)
             }
@@ -646,9 +666,10 @@ Column {
 
         Rectangle {
             width: root.width
+            visible: !Theme.mac || !!Net.wifi || root.hotspot.active
             height: spotForm.implicitHeight + 32
             radius: Theme.size.radius
-            color: Theme.alpha(Theme.c.onSurface, 0.04)
+            color: Theme.mac ? Theme.macCard : Theme.alpha(Theme.c.onSurface, 0.04)
             border.width: 1
             border.color: Theme.stroke
 

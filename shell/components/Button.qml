@@ -16,12 +16,20 @@ Rectangle {
     signal rightClicked
     signal scrolled(int delta)
 
-    implicitHeight: 32
+    activeFocusOnTab: Theme.mac
+    Keys.onPressed: event => {
+        if (Theme.mac && [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
+            clicked();
+            event.accepted = true;
+        }
+    }
+
+    implicitHeight: Theme.mac && text ? Math.max(27, Theme.font.body + 10) : 32
     implicitWidth: row.implicitWidth + (text ? 24 : 0) + (text ? 0 : 32 - iconSize)
-    radius: Theme.fluent ? Theme.size.control : Theme.size.round
-    color: active ? Theme.c.primary : hovered ? Theme.alpha(Theme.c.onSurface, 0.08) : outlined ? Theme.alpha(Theme.c.onSurface, 0.04) : "transparent"
-    border.width: outlined && !active ? 1 : 0
-    border.color: Theme.stroke
+    radius: Theme.mac && text && !Theme.glass ? 8 : Theme.fluent ? Theme.size.control : Theme.size.round
+    border.width: Theme.mac && activeFocus ? 2 : outlined && !active ? 1 : 0
+    border.color: Theme.mac ? Theme.macAccent : Theme.stroke
+    color: Theme.mac ? (active ? Theme.macAccent : Theme.alpha(Theme.c.onSurface, area.pressed ? 0.19 : hovered ? 0.13 : text ? 0.07 : 0)) : active ? Theme.c.primary : hovered ? Theme.alpha(Theme.c.onSurface, 0.08) : outlined ? Theme.alpha(Theme.c.onSurface, 0.04) : "transparent"
 
     Behavior on color {
         ColorAnimation {
@@ -41,14 +49,14 @@ Rectangle {
             name: root.icon
             size: root.iconSize
             fill: root.active ? 1 : 0
-            color: root.active ? Theme.c.onPrimary : Theme.c.onSurface
+            color: root.active ? (Theme.mac ? Theme.macInk : Theme.c.onPrimary) : Theme.c.onSurface
             anchors.verticalCenter: parent.verticalCenter
         }
 
         Label {
             visible: root.text !== ""
             text: root.text
-            color: root.active ? Theme.c.onPrimary : Theme.c.onSurface
+            color: root.active ? (Theme.mac ? Theme.macInk : Theme.c.onPrimary) : Theme.c.onSurface
             anchors.verticalCenter: parent.verticalCenter
         }
     }

@@ -109,7 +109,7 @@ Island {
                     required property string modelData
 
                     width: parent.width / 7
-                    height: Theme.fluent ? 32 : 20
+                    height: Theme.mac ? 25 : Theme.fluent ? 32 : 20
                     verticalAlignment: Text.AlignVCenter
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData
@@ -126,14 +126,14 @@ Island {
                     readonly property bool now: root.shift === 0 && modelData === root.today.getDate()
 
                     width: parent.width / 7
-                    height: Theme.fluent ? 36 : 20
+                    height: Theme.mac ? 31 : Theme.fluent ? 36 : 20
 
                     Rectangle {
                         anchors.centerIn: parent
-                        width: Theme.fluent ? 32 : parent.width
-                        height: Theme.fluent ? 32 : parent.height
+                        width: Theme.mac ? 27 : Theme.fluent ? 32 : parent.width
+                        height: Theme.mac ? 27 : Theme.fluent ? 32 : parent.height
                         radius: Theme.size.round
-                        color: parent.now ? Theme.c.primary : day.containsMouse && parent.modelData > 0 && Theme.fluent ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+                        color: parent.now ? (Theme.mac ? "#f34448" : Theme.c.primary) : day.containsMouse && parent.modelData > 0 && Theme.fluent ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
                     }
 
                     MouseArea {
@@ -147,9 +147,9 @@ Island {
                         anchors.centerIn: parent
                         visible: parent.modelData > 0
                         text: parent.modelData
-                        color: parent.now ? Theme.c.onPrimary : Theme.c.onSurface
-                        font.pixelSize: Theme.fluent ? Theme.font.body : Theme.font.small
-                        font.family: Theme.fluent ? Theme.font.sans : Theme.font.mono
+                        color: parent.now ? (Theme.mac ? "white" : Theme.c.onPrimary) : Theme.c.onSurface
+                        font.pixelSize: Theme.fluent || Theme.mac ? Theme.font.body : Theme.font.small
+                        font.family: Theme.fluent || Theme.mac ? Theme.font.sans : Theme.font.mono
                     }
                 }
             }
