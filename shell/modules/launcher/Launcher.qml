@@ -20,7 +20,10 @@ Overlay {
             readonly property var apps: Search.apps
             readonly property string mode: Search.mode(input.text)
             readonly property string rest: Search.rest(input.text)
-            readonly property bool start: mode === "apps" && input.text === ""
+            property bool seeker: false
+            readonly property bool start: mode === "apps" && input.text === "" && !seeker
+            readonly property bool seekHome: fluent && seeker && input.text === ""
+            readonly property var favorites: Fuzzy.rank("", apps, 6, Launches.counts)
             readonly property bool fluent: Theme.style === "windows"
             readonly property bool searching: fluent && mode === "apps" && input.text !== "" && answer === ""
             readonly property var recommended: {
@@ -252,10 +255,20 @@ Overlay {
                         Component.onCompleted: {
                             text = Panels.query;
                             Panels.query = "";
+                            panel.seeker = Panels.seeking;
+                            Panels.seeking = false;
                         }
 
                         Connections {
                             target: Panels
+
+                            function onSeekingChanged() {
+                                if (!Panels.seeking)
+                                    return;
+                                panel.seeker = true;
+                                input.text = "";
+                                Panels.seeking = false;
+                            }
 
                             function onQueryChanged() {
                                 if (Panels.query === "")
@@ -346,6 +359,115 @@ Overlay {
                         text: panel.mode === "run" ? "Enter to run" : "Enter to search"
                         color: Theme.c.onSurfaceVariant
                         font.pixelSize: Theme.font.small
+                    }
+                }
+
+                Column {
+                    visible: panel.seekHome
+                    width: parent.width
+                    spacing: 4
+
+                    Label {
+                        visible: Settings.recentSearches.length > 0
+                        leftPadding: 4
+                        bottomPadding: 4
+                        text: "Recent"
+                        font.weight: Font.DemiBold
+                    }
+
+                    Repeater {
+                        model: panel.seekHome ? Settings.recentSearches.slice(0, 5) : []
+
+                        Entry {
+                            required property string modelData
+
+                            width: parent.width
+                            implicitHeight: 36
+                            icon: "history"
+                            title: modelData
+                            onClicked: input.text = modelData
+                        }
+                    }
+
+                    Label {
+                        leftPadding: 4
+                        topPadding: 10
+                        bottomPadding: 4
+                        text: "Top apps"
+                        font.weight: Font.DemiBold
+                    }
+
+                    Row {
+                        width: parent.width
+
+                        Repeater {
+                            model: panel.seekHome ? panel.favorites : []
+
+                            Rectangle {
+                                id: topTile
+
+                                required property var modelData
+
+                                width: parent.width / 6
+                                height: 88
+                                radius: Theme.size.radius
+                                color: topArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.06) : "transparent"
+
+                                IconImage {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    y: 14
+                                    implicitSize: 36
+                                    asynchronous: true
+                                    source: Quickshell.iconPath(topTile.modelData.icon ?? "", "application-x-executable")
+                                }
+
+                                Label {
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.bottom: parent.bottom
+                                    anchors.margins: 6
+                                    anchors.bottomMargin: 10
+                                    horizontalAlignment: Text.AlignHCenter
+                                    text: topTile.modelData.name
+                                    elide: Text.ElideRight
+                                    font.pixelSize: Theme.font.small
+                                }
+
+                                MouseArea {
+                                    id: topArea
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: panel.launch(topTile.modelData)
+                                }
+                            }
+                        }
+                    }
+
+                    Label {
+                        leftPadding: 4
+                        topPadding: 10
+                        bottomPadding: 4
+                        text: "Quick searches"
+                        font.weight: Font.DemiBold
+                    }
+
+                    Flow {
+                        width: parent.width
+                        spacing: 8
+
+                        Repeater {
+                            model: [["partly_cloudy_day", "Today's weather", () => Panels.toggle("weather")], ["settings", "Settings", () => Panels.settings("home")], ["folder", "Downloads", () => Places.open("downloads")], ["monitoring", "Task Manager", () => Panels.toggle("taskmgr")]]
+
+                            Button {
+                                required property var modelData
+
+                                icon: modelData[0]
+                                text: modelData[1]
+                                onClicked: modelData[2]()
+                            }
+                        }
                     }
                 }
 
@@ -640,7 +762,7 @@ Overlay {
                 }
 
                 Repeater {
-                    model: panel.answer || panel.start || panel.searching ? [] : panel.results
+                    model: panel.answer || panel.start || panel.searching || panel.seekHome ? [] : panel.results
 
                     AppItem {
                         id: found

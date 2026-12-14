@@ -189,7 +189,7 @@ PanelWindow {
 
         Slot {
             visible: !root.dock && Settings.taskbarSearch > 0
-            onClicked: Panels.search("")
+            onClicked: Theme.fluent ? Panels.seek() : Panels.search("")
             pad: Settings.taskbarSearch === 2 ? 12 : 10
 
             Row {

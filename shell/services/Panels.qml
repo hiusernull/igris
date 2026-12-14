@@ -14,6 +14,7 @@ Singleton {
     property var target: null
     property var routes: ({})
     property string page: ""
+    property bool seeking: false
 
     function toggle(name) {
         if (locked)
@@ -43,8 +44,20 @@ Singleton {
         open = "launcher";
     }
 
+    function seek() {
+        if (locked)
+            return;
+        query = "";
+        seeking = true;
+        open = "launcher";
+    }
+
     IpcHandler {
         target: "panel"
+
+        function seek(): void {
+            root.seek();
+        }
 
         function toggle(name: string): void {
             root.toggle(name);

@@ -126,7 +126,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Uygulama, ayar, dosya, web, hesap makinesi | Var | | |
 | Sekmeler (All, Apps, Documents, Settings, Folders, Web) | Var | | |
 | En iyi eşleşme paneli (önizleme ve eylemler: Aç, Yönetici olarak çalıştır, Dosya konumu) | Var | | Yönetici olarak çalıştır yok |
-| Son aramalar, en çok kullanılanlar | Kısmi | P1 | Sıralama kullanım sıklığına göre |
+| Son aramalar, en çok kullanılanlar | Var | | Arama düğmesi ve `Win+S` arama ana sayfasını açar |
 | Tek tek Ayarlar seçeneklerinde arama | Var | | 45 seçenek doğrudan alt sayfaya gider |
 
 ### 4.4 Hızlı ayarlar, bildirimler ve takvim

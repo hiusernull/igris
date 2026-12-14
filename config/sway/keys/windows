@@ -1,5 +1,5 @@
 bindsym --release Super_L exec $qs panel toggle launcher
-bindsym $mod+s exec $qs panel toggle launcher
+bindsym $mod+s exec $qs panel seek
 bindsym $mod+d exec $igris desktop show
 bindsym $mod+w exec $qs panel toggle weather
 bindsym $mod+n exec $qs panel toggle center

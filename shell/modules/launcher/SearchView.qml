@@ -82,6 +82,9 @@ Item {
         const it = item ?? current;
         if (!it)
             return;
+        const said = text.trim();
+        if (said)
+            Settings.recentSearches = [said].concat(Settings.recentSearches.filter(t => t.toLowerCase() !== said.toLowerCase())).slice(0, 8);
         if (it.kind === "app") {
             Search.launch(it.entry);
         } else if (it.kind === "setting") {
