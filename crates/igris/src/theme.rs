@@ -70,7 +70,7 @@ impl State {
     pub fn apply(&self, paths: &Paths) -> Result<(), String> {
         fs::create_dir_all(&paths.generated)
             .map_err(|e| format!("cannot create {}: {e}", paths.generated.display()))?;
-        let colors = palette::build(self.seed, self.mode);
+        let colors = palette::build(self.seed, self.mode, self.style == Style::Windows);
 
         let mut vars = HashMap::new();
         vars.insert("mode".to_string(), self.mode.name().to_string());

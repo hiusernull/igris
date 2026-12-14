@@ -77,7 +77,7 @@ fn drift(hue: f32, seed: f32) -> f32 {
     hue + delta * 0.15
 }
 
-pub fn build(seed: Oklch, mode: Mode) -> Vec<(String, Rgb)> {
+pub fn build(seed: Oklch, mode: Mode, flat: bool) -> Vec<(String, Rgb)> {
     let dark = mode == Mode::Dark;
     let pick = |d: f32, l: f32| if dark { d } else { l };
     let accent = seed.c.clamp(0.07, 0.17);
@@ -126,8 +126,34 @@ pub fn build(seed: Oklch, mode: Mode) -> Vec<(String, Rgb)> {
         ("shadow", 0.0, 0.0, 0.0),
         ("scrim", 0.0, 0.0, 0.0),
     ];
-    for (name, d, l, c) in neutral {
-        put(name, pick(d, l), c, h);
+    let gray = [
+        ("background", 0.243, 0.965),
+        ("surface", 0.243, 0.965),
+        ("surfaceDim", 0.218, 0.93),
+        ("surfaceBright", 0.38, 0.99),
+        ("surfaceContainerLowest", 0.218, 1.0),
+        ("surfaceContainerLow", 0.262, 0.98),
+        ("surfaceContainer", 0.29, 0.972),
+        ("surfaceContainerHigh", 0.322, 0.95),
+        ("surfaceContainerHighest", 0.355, 0.925),
+        ("onBackground", 1.0, 0.21),
+        ("onSurface", 1.0, 0.21),
+        ("onSurfaceVariant", 0.83, 0.47),
+        ("outline", 0.64, 0.58),
+        ("outlineVariant", 0.40, 0.86),
+        ("inverseSurface", 0.92, 0.25),
+        ("inverseOnSurface", 0.25, 0.95),
+        ("shadow", 0.0, 0.0),
+        ("scrim", 0.0, 0.0),
+    ];
+    if flat {
+        for (name, d, l) in gray {
+            put(name, pick(d, l), 0.0, h);
+        }
+    } else {
+        for (name, d, l, c) in neutral {
+            put(name, pick(d, l), c, h);
+        }
     }
     put("inversePrimary", pick(0.50, 0.80), accent, h);
 
@@ -182,7 +208,7 @@ mod tests {
 
     #[test]
     fn roles_are_complete() {
-        let colors = build(FALLBACK, Mode::Dark);
+        let colors = build(FALLBACK, Mode::Dark, false);
         for name in [
             "primary",
             "onPrimary",
@@ -204,7 +230,7 @@ mod tests {
     fn text_is_readable_for_any_hue() {
         for mode in [Mode::Dark, Mode::Light] {
             for hue in (0..360).step_by(30) {
-                let colors = build(Oklch::new(0.6, 0.2, hue as f32), mode);
+                let colors = build(Oklch::new(0.6, 0.2, hue as f32), mode, hue % 60 == 0);
                 for (fg, bg) in [
                     ("onSurface", "surface"),
                     ("onPrimary", "primary"),
