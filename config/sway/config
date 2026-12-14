@@ -43,8 +43,8 @@ include ~/.local/state/igris/pointer
 
 swaybg_command -
 exec $igris restore
-exec wl-paste --type text --watch cliphist store
-exec wl-paste --type image --watch cliphist store
+exec wl-paste --type text --watch $igris clip store
+exec wl-paste --type image --watch $igris clip store
 exec sh -c 'export PATH="$HOME/.local/bin:$PATH" XDG_CURRENT_DESKTOP=sway && dbus-update-activation-environment --systemd --all && systemctl --user start sway-session.target'
 
 bindsym $mod+Return exec $term

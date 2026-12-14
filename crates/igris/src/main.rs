@@ -59,7 +59,8 @@ commands:
 helpers the shell calls:
   shot <file> region|window|screen [rects|output]
   record <file> region|screen [output]
-  clip decode <id> <file> | copy <id> | delete <line>
+  clip decode <id> <file> | copy <id> | delete <line> | store | history [on|off]
+  clip pin <id> | unpin <n> | paste <n>
   sensors | top cpu|memory | recent
   run <dir> <command...>  run with no stdin from a directory
   focus <app_id> <command...>  focus a window or start the app
