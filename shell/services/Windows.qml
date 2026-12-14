@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.I3
 import Quickshell.Io
 import Quickshell.Wayland
+import qs.theme
 
 Singleton {
     id: root
@@ -14,6 +15,7 @@ Singleton {
     property var recent: []
     property int users: 0
     property int pick: 0
+    property var launcher: ({})
     readonly property var ordered: {
         const rank = id => {
             const at = recent.indexOf(id);
@@ -212,6 +214,21 @@ Singleton {
 
         function prev(): void {
             root.cycle(-1);
+        }
+    }
+
+    Process {
+        running: Theme.fluent
+        command: ["igris", "progress"]
+        stdout: SplitParser {
+            onRead: line => {
+                try {
+                    const u = JSON.parse(line);
+                    const next = Object.assign({}, root.launcher);
+                    next[u.app] = Object.assign({}, next[u.app] ?? {}, u);
+                    root.launcher = next;
+                } catch (e) {}
+            }
         }
     }
 }

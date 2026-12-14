@@ -109,7 +109,8 @@ Row {
             }
 
             Rectangle {
-                readonly property int count: Settings.taskbarBadges && task.modelData.entry ? Notifs.badges[task.modelData.entry.id] ?? 0 : 0
+                readonly property var unity: task.modelData.entry ? Windows.launcher[task.modelData.entry.id] ?? null : null
+                readonly property int count: Settings.taskbarBadges && task.modelData.entry ? (unity?.countVisible ? unity.count : Notifs.badges[task.modelData.entry.id] ?? 0) : 0
 
                 visible: count > 0
                 x: parent.width / 2 + 3
@@ -130,6 +131,27 @@ Row {
                     font.family: Theme.font.sans
                     font.pixelSize: 10
                     font.bold: true
+                }
+            }
+
+            Rectangle {
+                readonly property var unity: task.modelData.entry ? Windows.launcher[task.modelData.entry.id] ?? null : null
+
+                visible: (unity?.progressVisible ?? false) && task.list.length > 0
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 2
+                width: 28
+                height: 3
+                radius: 2
+                color: Theme.alpha(Theme.c.onSurface, 0.2)
+                z: 1
+
+                Rectangle {
+                    width: parent.width * Math.max(0, Math.min(1, parent.unity?.progress ?? 0))
+                    height: parent.height
+                    radius: 2
+                    color: "#16c60c"
                 }
             }
 

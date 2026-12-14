@@ -27,6 +27,7 @@ mod printers;
 mod privacy;
 mod probe;
 mod procs;
+mod progress;
 mod render;
 mod sddm;
 mod services;
@@ -98,6 +99,7 @@ helpers the shell calls:
   pointer [<size>]        show or set the mouse pointer size
   mouse [set <key> <value>]  mouse and touchpad: left speed scroll pad tap natural padspeed dwt
   printers [add|default|test|cancel <name>]  printers and their queues
+  progress                follow app progress and badge updates as JSON lines
   updates [check|install] show, look for or install system updates
   startup [set <id> on|off]
                           list or switch apps that start with the session
@@ -158,6 +160,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "open" => open::run(&rest(1).join(" ")),
         "storage" => storage::run(rest(1)),
         "printers" => printers::run(rest(1)),
+        "progress" => progress::run(),
         "sensors" => {
             probe::sensors();
             Ok(())

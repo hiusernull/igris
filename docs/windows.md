@@ -94,7 +94,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Üzerine gelince canlı önizleme | Engel | P1 | Şu an simge ve başlık var (§3) |
 | Atlama listesi (son dosyalar, görevler) | Var | | `igris jump`: recently-used.xbel ve MIME türüne göre dosyalar, masaüstü eylemleri |
 | Simge üzerinde rozet (okunmamış sayısı) | Var | | Uygulamanın bildirim sayısı; Taskbar ayarından kapatılabilir |
-| Simge üzerinde ilerleme ve dikkat (turuncu yanıp sönme) | Kısmi | P1 | Dikkat var (sway `urgent`); ilerleme yok |
+| Simge üzerinde ilerleme ve dikkat (turuncu yanıp sönme) | Var | | Dikkat sway `urgent`; ilerleme ve sayı Unity LauncherEntry (`igris progress`) |
 | `Win+1..9` ile sabitlenen uygulamayı açma | Var | | |
 | Görev çubuğu sağ tık → Görev çubuğu ayarları, Görev Yöneticisi | Var | | Arama, Görev Görünümü, widget ve köşe seçenekleri |
 | Otomatik gizleme | Var | | Alt kenara gelince ya da bir panel açılınca görünür |
