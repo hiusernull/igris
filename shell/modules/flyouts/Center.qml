@@ -36,6 +36,59 @@ Overlay {
                     color: "transparent"
                 }
             }
+
+            Panel {
+                visible: Theme.fluent
+                width: parent.width
+                height: 64
+
+                Row {
+                    x: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 6
+
+                    Button {
+                        visible: !Focus.running
+                        icon: "remove"
+                        onClicked: Focus.minutes = Math.max(5, Focus.minutes - 5)
+                    }
+
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 70
+                        horizontalAlignment: Text.AlignHCenter
+                        text: Focus.running ? Focus.shown : Focus.minutes + " mins"
+                        font.weight: Font.DemiBold
+                        font.pixelSize: Theme.font.body + 1
+                    }
+
+                    Button {
+                        visible: !Focus.running
+                        icon: "add"
+                        onClicked: Focus.minutes = Math.min(240, Focus.minutes + 5)
+                    }
+                }
+
+                Row {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 6
+
+                    Button {
+                        visible: Focus.running
+                        icon: Focus.paused ? "play_arrow" : "pause"
+                        onClicked: Focus.paused = !Focus.paused
+                    }
+
+                    Button {
+                        icon: Focus.running ? "stop" : "play_arrow"
+                        text: Focus.running ? "End" : "Focus"
+                        active: !Focus.running
+                        onClicked: Focus.running ? Focus.stop(false) : Focus.start()
+                    }
+                }
+            }
         }
     }
 }

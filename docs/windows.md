@@ -139,7 +139,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Ses çıkışı seçimi, uygulama başına ses | Var | | Ses sayfasında |
 | Bildirimleri uygulamaya göre gruplama | Var | | |
 | Uygulama başına bildirim ayarları | Var | | Notifications sayfasında uygulama listesi |
-| Odaklanma oturumu (zamanlayıcı) | Yok | P2 | Takvimin altında |
+| Odaklanma oturumu (zamanlayıcı) | Var | | Takvimin altında; süre boyunca Rahatsız Etmeyin açık, saatte geri sayım |
 | Takvimde etkinlikler | Yok | P2 | Takvim kaynağı yok |
 | Bildirim balonu: satır içi yanıt, eylemler | Var | | |
 

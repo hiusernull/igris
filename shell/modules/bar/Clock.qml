@@ -24,6 +24,25 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 10
 
+        Row {
+            visible: Focus.running && Theme.fluent
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 4
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: "timer"
+                size: 16
+                color: Theme.c.primary
+            }
+
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Focus.shown
+                font.pixelSize: Theme.font.small
+            }
+        }
+
         Column {
             anchors.verticalCenter: parent.verticalCenter
 
