@@ -59,12 +59,17 @@ Kronolojik sırayla, hepsi yerel commit (push yok):
 20. **Yönetici izni:** Kullanıcı Hesabı Denetimi görünümünde.
 21. **Oturum menüsü:** "Shut down" iletişim kutusu.
 22. **README:** Windows bölümü ve kısayollar.
+23. **Ayarlar, Windows menü düzeninde:** System grubu (Display, Sound, Notifications, Power, Storage, Multitasking, Clipboard, About), Bluetooth & devices (Mouse, Touchpad), Network & internet (VPN, uçak modu, gelişmiş ayarlar), Personalization (Themes, Lock screen, Taskbar, Start, Fonts), Apps, Accounts (profil resmi, parola), Time & language, Accessibility, Privacy & security, System update.
+24. **Masaüstü:** simgeler ve sağ tık menüsü, Snap Assist, masaüstünde `Alt+F4` ile Kapat iletişim kutusu, `Win+P` yansıtma, `Win+R` Çalıştır kutusu.
+25. **Görev çubuğu ve Başlat:** sabitlenenleri sürükleyerek sıralama, atlama listesinde son dosyalar ve görevler, dikkat isteyen pencerede turuncu yanıp sönme, güç düğmesi yanında klasörler.
+26. **Paneller:** hızlı ayarlarda düzenleme ve sıralama, uçak modu; pano sabitleme ve geçmişi kapatma; emoji panelinde kaomoji ve semboller; kilit ekranında hava durumu ve bildirim sayısı.
+27. **Görev Yöneticisi:** App history, Startup apps ve Services sayfaları.
 
 ## 3. Bilinen sınırlar ve sorunlar
 
 | Konu | Durum | Neden / çözüm yolu |
 | --- | --- | --- |
-| Canlı oturum eski sway'de | **Yeniden giriş gerekli** | swayfx 22:54'te kuruldu, oturum 21:17'de başladı. Bulanıklık, köşe, gölge ve yeni kısayollar yeniden girişten sonra gelir. |
+| Canlı oturum eski sway'de | **Yeniden giriş gerekli** | swayfx kurulduktan önce başlamış bir oturum. Bulanıklık, köşe, gölge, yeni kısayollar, fare ayarları ve pano geçmişi anahtarı yeniden girişten sonra gelir. |
 | Pencere küçük resimleri (önizleme) | Yok | sway 1.12 toplevel yakalamayı destekliyor ama Quickshell 0.3.2'de `ScreencopyView` pencereyi "yakalanamaz" sayıyor. Quickshell güncellemesi beklenecek ya da Rust ile `ext-image-copy-capture` istemcisi yazılacak. |
 | Küçült (minimize) | Var | Küçült = scratchpad. Görev çubuğu ve `igris raise` geri getiriyor. |
 | Pencere başlık çubuğu düğmeleri | Yok | sway başlık çubuğuna düğme koymuyor. Seçenekler: başlıkları gizleyip uygulamaların kendi başlığına (CSD) izin vermek, ya da pencere üstünde açılan kendi başlık katmanımız. |
@@ -85,9 +90,9 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Ortalanmış Başlat, Arama, Görev Görünümü, uygulamalar | Var | | |
 | Sola hizalama seçeneği | Var | | Personalization › Taskbar |
 | Uygulama gruplama, çalışma/etkin göstergesi | Var | | |
-| Sabitlenenleri sürükleyerek sıralama | Yok | P1 | |
+| Sabitlenenleri sürükleyerek sıralama | Var | | |
 | Üzerine gelince canlı önizleme | Engel | P1 | Şu an simge ve başlık var (§3) |
-| Atlama listesi (son dosyalar, sabitlenen öğeler) | Kısmi | P1 | Son dosyalar uygulamaya göre listelenebilir |
+| Atlama listesi (son dosyalar, görevler) | Var | | `igris jump`: recently-used.xbel ve MIME türüne göre dosyalar, masaüstü eylemleri |
 | Simge üzerinde rozet (okunmamış sayısı) | Yok | P2 | Bildirim sayısı uygulamaya göre |
 | Simge üzerinde ilerleme ve dikkat (turuncu yanıp sönme) | Kısmi | P1 | Dikkat var (sway `urgent`); ilerleme yok |
 | `Win+1..9` ile sabitlenen uygulamayı açma | Var | | |
@@ -106,7 +111,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Özellik | Durum | Öncelik | Not |
 | --- | --- | --- | --- |
 | Sabitlenenler ızgarası | Var | | Sayfalama ve klasör yok (P1) |
-| Sabitlenenleri sürükleyerek sıralama, klasör oluşturma | Yok | P1 | |
+| Sabitlenenleri sürükleyerek sıralama, klasör oluşturma | Kısmi | P1 | Sürükleme ve Move to front var, klasör yok |
 | Uygulama sağ tık: Pin to Start, Pin to taskbar, App settings, Uninstall, Open file location | Var | | App settings yok |
 | Önerilenler (son dosyalar, yeni yüklenen uygulamalar) | Kısmi | P1 | Yalnızca son dosyalar |
 | All: Kategori, Izgara, Liste | Var | | |
@@ -129,11 +134,11 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Özellik | Durum | Öncelik | Not |
 | --- | --- | --- | --- |
 | Hızlı ayar kutuları ve alt sayfalar | Var | | |
-| Kutuları düzenleme (kalem: ekle, kaldır, sırala) | Kısmi | P2 | Ekle ve kaldır var, sıralama yok |
+| Kutuları düzenleme (kalem: ekle, kaldır, sırala) | Var | | Düzenleme modunda sürükleyerek sıralama |
 | Uçak modu, VPN, mobil erişim noktası, yayınlama, erişilebilirlik kutuları | Kısmi | P1 | Uçak modu var (rfkill) |
 | Ses çıkışı seçimi, uygulama başına ses | Var | | Ses sayfasında |
 | Bildirimleri uygulamaya göre gruplama | Var | | |
-| Uygulama başına bildirim ayarları | Yok | P1 | |
+| Uygulama başına bildirim ayarları | Var | | Notifications sayfasında uygulama listesi |
 | Odaklanma oturumu (zamanlayıcı) | Yok | P2 | Takvimin altında |
 | Takvimde etkinlikler | Yok | P2 | Takvim kaynağı yok |
 | Bildirim balonu: satır içi yanıt, eylemler | Var | | |
@@ -145,11 +150,11 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Snap düzenleri (`Win+Z`) | Var | | |
 | `Win+Ok` ile yarıya ya da çeyreğe yaslama, büyütme | Var | | `igris snap` |
 | Kenara sürükleyince yaslama ve üstte snap çubuğu | Yok | P1 | sway'de sürükleme olayı sınırlı |
-| Snap Assist (boş yarıya pencere önerisi) | Yok | P1 | Snap sonrası pencere seçici |
+| Snap Assist (boş yarıya pencere önerisi) | Var | | Multitasking'den kapatılabilir |
 | Snap grupları | Yok | P2 | |
 | Görev Görünümü, masaüstleri | Var | | Masaüstü adlandırma ve sıralama yok (P1) |
 | `Win+Ctrl+D`, `Win+Ctrl+Sol/Sağ`, `Win+Ctrl+F4` | Var | | |
-| Alt+Tab | Var | | Önizleme yok (§3) |
+| Alt+Tab | Var | | Önizleme yok (§3); yalnızca bu masaüstü seçeneği var |
 | Küçült ve geri getir | Var | | `Win+M`, `Win+Shift+M`, görev çubuğu |
 | Başlık çubuğu düğmeleri, `Alt+Space` pencere menüsü | Engel / Yok | P1 | §3 |
 | Pencere açılma ve kapanma animasyonları | Kısmi | P2 | swayfx ile |
@@ -158,19 +163,19 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 
 | Özellik | Durum | Öncelik | Not |
 | --- | --- | --- | --- |
-| Kilit ekranı | Var | | Hava durumu widget'ı, bildirim sayısı, PIN ve parmak izi yok (P1) |
+| Kilit ekranı | Var | | Hava durumu, bildirim sayısı, medya; PIN ve parmak izi yok (P1) |
 | Giriş ekranı (SDDM) Windows görünümünde | Var | | `sddm/Fluent.qml`; `igris sddm` ile kurulur |
 | Kullanıcı Hesabı Denetimi | Var | | |
-| Kapat iletişim kutusu | Var | | `Alt+F4` masaüstünde bunu açmalı (P1) |
+| Kapat iletişim kutusu | Var | | Masaüstünde `Alt+F4` açar |
 | `Win+X` hızlı bağlantı menüsü | Var | | |
-| `Win+R` Çalıştır kutusu | Kısmi | P2 | `Win+R` aramayı `>` ile açıyor |
-| Görev Yöneticisi (`Ctrl+Shift+Esc`) | Var | | İşlemler ve Performans; Uygulama geçmişi, Başlangıç, Hizmetler yok (P1) |
+| `Win+R` Çalıştır kutusu | Var | | Geçmiş listesi; `igris open` kabuk kullanmadan çalıştırır |
+| Görev Yöneticisi (`Ctrl+Shift+Esc`) | Var | | Processes, Performance, App history, Startup apps, Services; Users ve Details yok (P2) |
 | `Win+P` ekran yansıtma seçimi | Var | | Çoğaltma sway'de yok |
 | Ekran alıntısı aracı | Var | | Serbest çizim, metin tanıma ve düzenleyici yok (P2) |
-| Emoji paneli | Var | | Kaomoji, semboller, imlece doğrudan yazma yok (P1) |
-| Pano geçmişi | Var | | Sabitleme ve doğrudan yapıştırma yok (P1) |
+| Emoji paneli | Var | | Emoji, kaomoji, semboller; imlece doğrudan yazma yok (P2) |
+| Pano geçmişi | Var | | Sabitleme var; doğrudan yapıştırma yok (P2) |
 | Ses ve parlaklık göstergesi | Var | | |
-| Masaüstü simgeleri ve masaüstü sağ tık menüsü | Yok | P1 | Arka plan katmanında `~/Desktop` |
+| Masaüstü simgeleri ve masaüstü sağ tık menüsü | Var | | This PC, Recycle Bin, `~/Desktop` |
 
 ### 4.7 Ayarlar uygulaması
 
@@ -181,24 +186,24 @@ Windows'un sol menüsü: Home, System, Bluetooth & devices, Network & internet, 
 | Home | Home | Var | Hesap kartı, bulut kartları gereksiz |
 | System → Display | Display | Var | HDR yok (P2) |
 | System → Sound | Sound | Var | Aygıt seçimi sayfa içinde (P1) |
-| System → Notifications | Notifications | Kısmi | Uygulama başına ayar |
+| System → Notifications | Notifications | Var | |
 | System → Power & battery | Power & lock | Var | |
-| System → Storage | Storage | Kısmi | Disk kullanımı grafiği, temizlik önerileri (P1) |
-| System → Multitasking | Yok | Yok | Snap ve Alt+Tab seçenekleri (P1) |
-| System → Clipboard | Yok | Yok | Geçmişi aç/kapat, temizle (P1) |
+| System → Storage | Storage | Var | Kategoriler, küçük resim, çöp ve paket önbelleği temizliği |
+| System → Multitasking | Multitasking | Var | Snap önerileri, Alt+Tab kapsamı |
+| System → Clipboard | Clipboard | Var | Geçmişi aç/kapat, temizle, sabitlenenler |
 | System → About | About | Var | Cihaz özellikleri ayrıntısı (P2) |
-| Bluetooth & devices | Var | Kısmi | Fare, dokunmatik yüzey, klavye, yazıcı sayfaları (P1) |
-| Network & internet | Var | Kısmi | VPN, proxy, veri kullanımı, gelişmiş ayarlar (P1) |
-| Personalization | Themes + Personalization | Kısmi | Taskbar ve Start var; kilit ekranı ve yazı tipleri sayfaları yok (P1) |
+| Bluetooth & devices | Var | Kısmi | Mouse ve Touchpad var; yazıcı sayfası yok (P2) |
+| Network & internet | Var | Kısmi | VPN, uçak modu, gelişmiş ayarlar var; proxy ve veri kullanımı yok (P2) |
+| Personalization | Themes + Personalization | Var | Themes, Lock screen, Taskbar, Start, Fonts |
 | Apps | Apps | Var | Yüklü uygulamalar, varsayılan uygulamalar, başlangıç |
-| Accounts | Accounts | Kısmi | Profil resmi var; şifre değiştirme yok (P1) |
+| Accounts | Accounts | Var | Profil resmi, parola değiştirme |
 | Time & language | Time & language | Var | Bölge biçimleri yok (P2) |
 | Gaming | Yok | Yok | Gerek yok, ya da oyun modu (P2) |
-| Accessibility | Yok | Yok | Metin boyutu, kontrast, animasyonlar, imleç boyutu (P1) |
-| Privacy & security | Yok | Yok | Kamera ve mikrofon kullanan uygulamalar (P1) |
+| Accessibility | Accessibility | Var | Yüksek kontrast yok (P2) |
+| Privacy & security | Privacy & security | Var | Kamera ve mikrofon kullanan uygulamalar |
 | Windows Update | System update | Var | AUR yok |
 
-Bunlara ek olarak her sayfada Windows'taki gibi üstte yol (breadcrumb) ve alt sayfa gezintisi gerekli (P0).
+Sol menü Windows sırasındadır; Display, Sound, Notifications, Power, Storage, Multitasking, Clipboard ve About, System altında toplanır. Her sayfada üstte yol (breadcrumb) vardır.
 
 ### 4.8 Uygulamaların görünüşü
 
@@ -247,10 +252,10 @@ Bugünkü sway kısayolları Linux alışkanlıklarıyla Windows'unkiler arasın
 | Win+Ctrl+D / Ok / F4 | Masaüstü ekle, geç, kapat | Yok | Ekle |
 | Win+1..9 | Sabitlenen uygulama | Çalışma alanı | Değiştir (çalışma alanı Win+Ctrl+Ok ile) |
 | Win+X | Hızlı bağlantı menüsü | Yok | Ekle |
-| Win+R | Çalıştır | Super+R = boyutlandırma modu | Değiştir |
-| Win+P | Yansıtma | Super+P = üst kapsayıcı | Değiştir |
+| Win+R | Çalıştır | Super+R | Var |
+| Win+P | Yansıtma | Super+P | Var |
 | Ctrl+Shift+Esc | Görev Yöneticisi | Yok | Ekle |
-| Alt+F4 | Pencereyi kapat / Kapat iletişim kutusu | Kısmi | Masaüstünde iletişim kutusu |
+| Alt+F4 | Pencereyi kapat / Kapat iletişim kutusu | Alt+F4 | Var |
 | Win+M / Win+Home | Hepsini küçült / diğerlerini küçült | Yok | Küçült kararından sonra |
 
 ## 6. Yol haritası
