@@ -184,7 +184,7 @@ Column {
             width: root.width
             height: 60
             radius: Theme.size.radius
-            color: Theme.alpha(Theme.c.onSurface, 0.04)
+            color: Theme.mac ? Theme.macCard : Theme.alpha(Theme.c.onSurface, 0.04)
             border.width: 1
             border.color: Theme.stroke
 

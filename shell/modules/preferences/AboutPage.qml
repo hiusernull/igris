@@ -42,13 +42,14 @@ Column {
             width: parent.width
             height: specColumn.y + specColumn.implicitHeight + 16
             radius: Theme.size.radius
-            color: Theme.alpha(Theme.c.onSurface, 0.04)
+            color: Theme.mac ? Theme.macCard : Theme.alpha(Theme.c.onSurface, 0.04)
             border.width: 1
             border.color: Theme.stroke
 
             Label {
                 x: 16
                 y: 14
+                width: Theme.mac ? parent.width - 130 : implicitWidth
                 text: specBox.modelData[0]
                 font.weight: Font.DemiBold
             }
@@ -78,13 +79,14 @@ Column {
                         spacing: 0
 
                         Label {
-                            width: 180
+                            width: Theme.mac ? Math.min(158, specColumn.width * 0.38) : 180
                             text: modelData[0]
                             color: Theme.c.onSurfaceVariant
                         }
 
                         Label {
-                            width: specColumn.width - 180
+                            width: specColumn.width - (Theme.mac ? Math.min(158, specColumn.width * 0.38) : 180)
+                            wrapMode: Theme.mac ? Text.Wrap : Text.NoWrap
                             text: modelData[1] ?? ""
                             elide: Text.ElideRight
                         }
@@ -98,8 +100,8 @@ Column {
         width: parent.width
         card: true
         icon: "cloud"
-        title: "igris"
-        detail: "A light sway desktop. Quickshell draws the shell, the igris tool themes everything."
+        title: Theme.mac ? "Igris" : "igris"
+        detail: Theme.mac ? "A lightweight Sway desktop with a Quickshell interface." : "A light sway desktop. Quickshell draws the shell, the igris tool themes everything."
         interactive: false
     }
 

@@ -49,11 +49,19 @@ Column {
         width: root.width
         height: 112
         radius: Theme.size.radius
-        color: Theme.alpha(Theme.c.onSurface, 0.04)
+        color: Theme.mac ? Theme.macCard : Theme.alpha(Theme.c.onSurface, 0.04)
         border.width: 1
         border.color: Theme.stroke
 
+        Label {
+            visible: Theme.mac && !pictures.count
+            anchors.centerIn: parent
+            text: "No pictures in this folder"
+            color: Theme.c.onSurfaceVariant
+        }
+
         ListView {
+            id: pictures
             anchors.fill: parent
             anchors.margins: 8
             orientation: ListView.Horizontal
@@ -82,6 +90,9 @@ Column {
                     color: Theme.c.surfaceContainerHigh
 
                     Image {
+                        Component.onCompleted: if (Theme.mac) parent = shot
+                        anchors.margins: Theme.mac ? 4 : 0
+                        clip: Theme.mac
                         anchors.fill: parent
                         source: "file://" + shot.filePath
                         sourceSize.width: 240

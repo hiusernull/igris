@@ -49,13 +49,14 @@ Column {
 
     Rectangle {
         width: root.width
-        height: 132
+        height: Theme.mac ? sample.implicitHeight + 32 : 132
         radius: Theme.size.radius
-        color: Theme.alpha(Theme.c.onSurface, 0.04)
+        color: Theme.mac ? Theme.macCard : Theme.alpha(Theme.c.onSurface, 0.04)
         border.width: 1
         border.color: Theme.stroke
 
         Column {
+            id: sample
             x: 20
             y: 16
             width: parent.width - 40
@@ -71,13 +72,15 @@ Column {
                 }
 
                 Column {
-                    width: parent.width - 220
+                    width: parent.width - (Theme.mac ? 147 : 220)
 
                     Label {
                         text: "Text size"
                     }
 
                     Label {
+                        width: Theme.mac ? parent.width : implicitWidth
+                        wrapMode: Theme.mac ? Text.Wrap : Text.NoWrap
                         text: "Changes the text size in the shell"
                         color: Theme.c.onSurfaceVariant
                         font.pixelSize: Theme.font.small + 1
@@ -85,7 +88,7 @@ Column {
                 }
 
                 Label {
-                    width: 160
+                    width: Theme.mac ? 95 : 160
                     horizontalAlignment: Text.AlignRight
                     text: Settings.textSize + "%"
                     color: Theme.c.onSurfaceVariant

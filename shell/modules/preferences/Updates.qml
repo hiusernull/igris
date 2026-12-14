@@ -41,7 +41,7 @@ Column {
                 try {
                     root.state = JSON.parse(text);
                 } catch (e) {}
-                if (!root.fresh)
+                if (!Theme.mac && !root.fresh)
                     root.check();
             }
         }
@@ -68,7 +68,7 @@ Column {
         width: root.width
         height: 104
         radius: Theme.size.radius
-        color: Theme.alpha(Theme.c.onSurface, 0.04)
+        color: Theme.mac ? Theme.macCard : Theme.alpha(Theme.c.onSurface, 0.04)
         border.width: 1
         border.color: Theme.stroke
 
@@ -77,9 +77,9 @@ Column {
 
             x: 24
             anchors.verticalCenter: parent.verticalCenter
-            name: root.busy ? "autorenew" : root.state.list.length > 0 ? "update" : "check_circle"
+            name: Theme.mac && !root.busy && (root.error || !root.state.checked) ? "system_update" : root.busy ? "autorenew" : root.state.list.length > 0 ? "update" : "check_circle"
             size: 44
-            color: root.state.list.length > 0 || root.busy ? Theme.c.primary : "#6ccb5f"
+            color: Theme.mac && (root.error || !root.state.checked) ? Theme.macAccent : root.state.list.length > 0 || root.busy ? Theme.c.primary : "#6ccb5f"
 
             RotationAnimation on rotation {
                 running: root.busy
@@ -100,8 +100,9 @@ Column {
             spacing: 2
 
             Label {
-                text: root.busy ? "Checking for updates..." : root.state.list.length > 0 ? "Updates available" : "You're up to date"
-                font.pixelSize: Theme.font.title + 4
+                width: Theme.mac ? parent.width : implicitWidth
+                text: Theme.mac && !root.busy && root.error ? "Check failed" : Theme.mac && !root.busy && !root.state.checked ? "Check for updates" : root.busy ? "Checking for updates..." : root.state.list.length > 0 ? "Updates available" : "You're up to date"
+                font.pixelSize: Theme.font.title + (Theme.mac ? 1 : 4)
                 font.weight: Font.DemiBold
             }
 
@@ -120,7 +121,9 @@ Column {
             anchors.rightMargin: 20
             anchors.verticalCenter: parent.verticalCenter
             active: true
-            text: root.state.list.length > 0 && !root.busy ? "Download & install all" : "Check for updates"
+            enabled: !Theme.mac || !root.busy
+            opacity: enabled ? 1 : 0.5
+            text: Theme.mac && !root.state.checked ? "Check Now" : root.state.list.length > 0 && !root.busy ? "Download & install all" : "Check for updates"
             onClicked: root.state.list.length > 0 && !root.busy ? Quickshell.execDetached(["igris", "updates", "install"]) : root.check()
         }
     }

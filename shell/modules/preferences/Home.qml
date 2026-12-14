@@ -32,7 +32,7 @@ Column {
             width: parent.width
             height: 132
             radius: Theme.size.radius
-            color: Theme.alpha(Theme.c.onSurface, 0.04)
+            color: Theme.mac ? Theme.macCard : Theme.alpha(Theme.c.onSurface, 0.04)
             border.width: 1
             border.color: Theme.stroke
 
@@ -213,10 +213,11 @@ Column {
             card: true
             icon: "bluetooth"
             title: "Bluetooth"
-            detail: Bluetooth.defaultAdapter?.enabled ? "Discoverable as " + (Bluetooth.defaultAdapter?.name ?? "this device") : "Off"
+            detail: Theme.mac && !Bluetooth.defaultAdapter ? "No Bluetooth adapter" : Bluetooth.defaultAdapter?.enabled ? "Discoverable as " + (Bluetooth.defaultAdapter?.name ?? "this device") : "Off"
             interactive: false
 
             Switch {
+                visible: !Theme.mac || !!Bluetooth.defaultAdapter
                 checked: Bluetooth.defaultAdapter?.enabled ?? false
                 onToggled: value => {
                     if (Bluetooth.defaultAdapter)
@@ -249,6 +250,7 @@ Column {
             width: parent.width
             card: true
             icon: "add"
+            visible: !Theme.mac || !!Bluetooth.defaultAdapter
             title: "Add device"
             detail: "Pair headphones, keyboards, mice and more"
             onClicked: Panels.toggle("bluetooth")
@@ -295,7 +297,7 @@ Column {
             width: parent.width
             height: 64
             radius: Theme.size.radius
-            color: Theme.alpha(Theme.c.onSurface, 0.04)
+            color: Theme.mac ? Theme.macCard : Theme.alpha(Theme.c.onSurface, 0.04)
             border.width: 1
             border.color: Theme.stroke
 
@@ -304,6 +306,8 @@ Column {
                 anchors.margins: 16
                 anchors.rightMargin: 60
                 icon: Audio.icon
+                enabled: !Theme.mac || Audio.ready
+                opacity: enabled ? 1 : 0.4
                 value: Audio.muted ? 0 : Audio.volume
                 onMoved: value => Audio.setVolume(value)
             }
@@ -312,7 +316,7 @@ Column {
                 anchors.right: parent.right
                 anchors.rightMargin: 20
                 anchors.verticalCenter: parent.verticalCenter
-                text: Math.round(Audio.volume * 100)
+                text: Theme.mac && !Audio.ready ? "—" : Math.round(Audio.volume * 100)
             }
         }
 
@@ -321,10 +325,12 @@ Column {
             card: true
             icon: "volume_off"
             title: "Mute"
-            detail: Audio.sink?.description ?? ""
+            detail: Audio.sink?.description ?? (Theme.mac ? "Output unavailable" : "")
             interactive: false
 
             Switch {
+                enabled: !Theme.mac || Audio.ready
+                opacity: enabled ? 1 : 0.4
                 checked: Audio.muted
                 onToggled: Audio.toggleMute()
             }
@@ -356,10 +362,12 @@ Column {
             card: true
             icon: Audio.micMuted ? "mic_off" : "mic"
             title: "Microphone"
-            detail: Audio.source?.description ?? ""
+            detail: Audio.source?.description ?? (Theme.mac ? "Input unavailable" : "")
             interactive: false
 
             Switch {
+                enabled: !Theme.mac || !!Audio.source?.ready
+                opacity: enabled ? 1 : 0.4
                 checked: !Audio.micMuted
                 onToggled: Audio.toggleMic()
             }

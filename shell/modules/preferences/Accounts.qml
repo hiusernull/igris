@@ -81,6 +81,7 @@ Column {
         detail: "Adjust your photo"
 
         Choice {
+            width: Theme.mac ? Math.min(150, root.width * 0.31) : implicitWidth
             options: root.folders.map(f => f[0])
             current: root.place
             onPicked: index => {
@@ -90,12 +91,13 @@ Column {
         }
 
         Button {
-            text: root.picking ? "Close" : "Browse photos"
+            text: root.picking ? "Close" : Theme.mac ? "Browse…" : "Browse photos"
             onClicked: root.picking = !root.picking
         }
 
         Button {
-            text: "Remove"
+            text: Theme.mac ? "" : "Remove"
+            icon: Theme.mac ? "delete" : ""
             onClicked: Quickshell.execDetached(["igris", "account", "face"])
         }
     }
@@ -105,7 +107,7 @@ Column {
         width: root.width
         height: Math.min(332, Math.ceil(Math.max(1, photos.count) / Math.floor(root.width / 108)) * 108 + 16)
         radius: Theme.size.radius
-        color: Theme.alpha(Theme.c.onSurface, 0.04)
+        color: Theme.mac ? Theme.macCard : Theme.alpha(Theme.c.onSurface, 0.04)
         border.width: 1
         border.color: Theme.stroke
 
@@ -150,6 +152,9 @@ Column {
                     border.color: Theme.c.primary
 
                     Image {
+                        Component.onCompleted: if (Theme.mac) parent = photo
+                        anchors.margins: Theme.mac ? 7 : 0
+                        clip: Theme.mac
                         anchors.fill: parent
                         source: "file://" + photo.filePath
                         sourceSize.width: 200

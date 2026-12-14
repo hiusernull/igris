@@ -71,7 +71,27 @@ Overlay {
             }
 
             Component.onCompleted: follow()
-            onPathChanged: body.contentY = 0
+            onPathChanged: {
+                body.cancelFlick();
+                body.contentY = 0;
+            }
+
+            Connections {
+                target: window.Window.window
+                function onActiveFocusItemChanged() {
+                    const item = window.Window.window?.activeFocusItem;
+                    for (let node = item; node; node = node.parent) {
+                        if (node !== stack)
+                            continue;
+                        const y = item.mapToItem(stack, 0, 0).y;
+                        if (y < body.contentY)
+                            body.contentY = Math.max(0, y - 10);
+                        else if (y + item.height > body.contentY + body.height)
+                            body.contentY = Math.min(body.contentHeight - body.height, y + item.height + 10 - body.height);
+                        break;
+                    }
+                }
+            }
             Connections {
                 target: Panels
                 function onPageChanged() {

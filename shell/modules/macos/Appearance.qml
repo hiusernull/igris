@@ -22,11 +22,13 @@ Column {
     component Line: Item {
         required property string label
         property bool last: false
+        property int inset: 80
         width: parent.width
         height: Math.max(43, Theme.font.body + 19)
         Label {
             x: 15
             height: parent.height
+            width: parent.width - parent.inset
             text: parent.label
         }
         Rectangle {
@@ -73,10 +75,11 @@ Column {
     }
 
     Group {
-        height: 111
+        height: Math.max(111, 88 + Theme.font.body)
         Label {
             x: 15
             y: 15
+            visible: root.width > 360 + 9 * Theme.font.body
             text: "Appearance"
         }
 
@@ -96,7 +99,8 @@ Column {
                     readonly property bool chosen: liquid ? Mac.liquid : !Mac.liquid && night === root.dark
                     spacing: 6
                     Rectangle {
-                        width: Math.min(99, Math.max(48, (root.width - 165) / 3))
+                        id: preview
+                        width: Math.min(Math.max(99, Theme.font.body * 6), Math.max(48, (root.width - (root.width > 360 + 9 * Theme.font.body ? 165 : 70)) / 3))
                         height: 63
                         radius: 12
                         border.width: 3
@@ -172,6 +176,9 @@ Column {
                     }
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
+                        width: preview.width
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: Math.min(Theme.font.body, width / 6.15)
                         text: choice.modelData
                     }
                 }
@@ -186,7 +193,9 @@ Column {
             width: parent.width
             Line {
                 label: "Accent color"
+                inset: palette.width + 36
                 Row {
+                    id: palette
                     anchors.right: parent.right
                     anchors.rightMargin: 15
                     anchors.verticalCenter: parent.verticalCenter
@@ -230,6 +239,7 @@ Column {
             Line {
                 visible: Settings.transparency
                 label: "Panel opacity"
+                inset: 172
                 Stepper {
                     anchors.right: parent.right
                     anchors.rightMargin: 10

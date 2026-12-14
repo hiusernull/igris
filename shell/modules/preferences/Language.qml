@@ -94,7 +94,7 @@ Column {
         width: root.width
         height: 96
         radius: Theme.size.radius
-        color: Theme.alpha(Theme.c.onSurface, 0.04)
+        color: Theme.mac ? Theme.macCard : Theme.alpha(Theme.c.onSurface, 0.04)
         border.width: 1
         border.color: Theme.stroke
 
@@ -109,7 +109,8 @@ Column {
             }
 
             Label {
-                text: Qt.formatDate(root.now, "dddd, MMMM d, yyyy") + "  ·  " + root.clock.zone
+                width: Theme.mac ? root.width - 40 : implicitWidth
+                text: Qt.formatDate(root.now, "dddd, MMMM d, yyyy") + (Theme.mac && !root.clock.zone ? "" : "  ·  " + root.clock.zone)
                 color: Theme.c.onSurfaceVariant
             }
         }

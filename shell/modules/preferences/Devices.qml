@@ -261,10 +261,20 @@ Column {
         }
     }
 
+    Entry {
+        visible: Theme.mac && root.sub === "Touchpad" && !root.mouse.touchpad
+        width: root.width
+        card: true
+        icon: "touch_app"
+        title: "No touchpad detected"
+        interactive: false
+        Button { text: "Refresh"; onClicked: read.running = true }
+    }
+
     Column {
         width: root.width
         spacing: 6
-        visible: root.sub === "Touchpad"
+        visible: root.sub === "Touchpad" && (!Theme.mac || root.mouse.touchpad)
 
         Toggle {
             icon: "touch_app"
@@ -309,7 +319,7 @@ Column {
             card: true
             icon: "swipe"
             title: "Three- and four-finger gestures"
-            detail: "Swipe left or right to switch desktops, up for widgets, four fingers up for Start"
+            detail: Theme.mac ? "Swipe sideways with three fingers to switch spaces, up for Control Center or down to close. Swipe up with four fingers for Spotlight." : "Swipe left or right to switch desktops, up for widgets, four fingers up for Start"
             interactive: false
         }
     }

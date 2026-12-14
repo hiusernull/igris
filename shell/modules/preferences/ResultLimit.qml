@@ -1,4 +1,5 @@
 import QtQuick
+import qs.theme
 import qs.components
 import qs.services
 
@@ -9,7 +10,7 @@ Column {
         width: parent.width
         card: true
         icon: "format_list_numbered"
-        title: "Results"
+        title: Theme.mac ? "Spotlight results" : "Results"
         interactive: false
 
         Stepper {

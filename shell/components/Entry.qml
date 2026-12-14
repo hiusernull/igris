@@ -14,7 +14,8 @@ Rectangle {
 
     signal clicked
 
-    implicitHeight: Theme.mac ? Math.max(card ? 43 : 38, tail.implicitHeight + 10, column.implicitHeight + 17) : Math.max(card ? 64 : 52, column.implicitHeight + 16)
+    readonly property bool stacked: Theme.mac && card && tail.implicitWidth > 0 && width - tail.implicitWidth < 60 + 10 * Theme.font.body
+    implicitHeight: stacked ? column.implicitHeight + tail.implicitHeight + 28 : Theme.mac ? Math.max(card ? 43 : 38, tail.implicitHeight + 10, column.implicitHeight + 17) : Math.max(card ? 64 : 52, column.implicitHeight + 16)
     readonly property bool flat: Theme.fluent
     readonly property color ink: highlight && !flat ? Theme.c.onSecondaryContainer : Theme.c.onSurface
 
@@ -64,7 +65,7 @@ Rectangle {
         visible: root.icon !== ""
         anchors.left: parent.left
         anchors.leftMargin: Theme.mac ? 13 : root.card ? 20 : 14
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenter: root.stacked ? column.verticalCenter : parent.verticalCenter
         name: root.icon
         size: Theme.mac ? 18 : root.card ? 22 : 20
         fill: root.highlight ? 1 : 0
@@ -75,10 +76,12 @@ Rectangle {
         id: column
 
         anchors.left: glyph.visible ? glyph.right : parent.left
-        anchors.right: tail.left
+        anchors.right: root.stacked ? parent.right : tail.left
         anchors.leftMargin: Theme.mac && glyph.visible ? 10 : 14
         anchors.rightMargin: 8
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenter: root.stacked ? undefined : parent.verticalCenter
+        anchors.top: root.stacked ? parent.top : undefined
+        anchors.topMargin: 9
 
         Label {
             width: parent.width
@@ -105,7 +108,9 @@ Rectangle {
 
         anchors.right: parent.right
         anchors.rightMargin: Theme.mac ? 13 : root.card ? 18 : 10
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenter: root.stacked ? undefined : parent.verticalCenter
+        anchors.bottom: root.stacked ? parent.bottom : undefined
+        anchors.bottomMargin: 9
         spacing: 4
     }
 }
