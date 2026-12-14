@@ -22,6 +22,8 @@ Singleton {
     property alias startFolders: data.startFolders
     property alias quickTiles: data.quickTiles
     property alias snapAssist: data.snapAssist
+    property alias accent: data.accent
+    property alias accentRecent: data.accentRecent
     property alias runHistory: data.runHistory
     property alias lockWeather: data.lockWeather
     property alias lockStatus: data.lockStatus
@@ -116,6 +118,8 @@ Singleton {
             property list<string> muted: []
             property int desktopIconSize: 1
             property bool snapAssist: true
+            property string accent: ""
+            property list<string> accentRecent: []
             property list<string> runHistory: []
             property bool lockWeather: true
             property bool lockStatus: true

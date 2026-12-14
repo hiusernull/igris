@@ -222,7 +222,7 @@ Sol menü Windows sırasındadır; Display, Sound, Notifications, Power, Storage
 | Özellik | Durum | Öncelik | Not |
 | --- | --- | --- | --- |
 | Duvar kâğıdından otomatik renk | Var | | |
-| Vurgu rengi elle seçme (Windows renk paleti ızgarası) | Kısmi | P0 | `igris color` var, Ayarlar'da ızgara yok |
+| Vurgu rengi elle seçme (Windows renk paleti ızgarası) | Var | | Personalization › Colors: 48 renk, son renkler, özel renk |
 | Vurgu rengini başlık çubuklarında ve Başlat'ta gösterme | Yok | P2 | |
 | Slayt gösterisi duvar kâğıdı | Var | | |
 | Kilit ekranı arka planı ayrı seçimi | Yok | P2 | |

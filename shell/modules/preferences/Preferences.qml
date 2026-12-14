@@ -803,6 +803,11 @@ Overlay {
                             visible: window.page === "personalization" && window.sub === "Taskbar"
                         }
 
+                        ColorsPage {
+                            width: parent.width
+                            visible: window.page === "personalization" && window.sub === "Colors"
+                        }
+
                         LockPage {
                             width: parent.width
                             visible: window.page === "personalization" && window.sub === "Lock screen"
@@ -825,6 +830,36 @@ Overlay {
                             width: parent.width
                             spacing: 6
                             visible: window.page === "personalization" && window.sub === ""
+
+                            Entry {
+                                visible: Theme.fluent
+                                width: parent.width
+                                card: true
+                                icon: "wallpaper"
+                                title: "Background"
+                                detail: "Background image, slideshow"
+                                onClicked: Panels.toggle("walls")
+
+                                Icon {
+                                    name: "chevron_right"
+                                    size: 16
+                                }
+                            }
+
+                            Entry {
+                                visible: Theme.fluent
+                                width: parent.width
+                                card: true
+                                icon: "palette"
+                                title: "Colors"
+                                detail: "Accent color, transparency effects, color theme"
+                                onClicked: window.sub = "Colors"
+
+                                Icon {
+                                    name: "chevron_right"
+                                    size: 16
+                                }
+                            }
 
                             Entry {
                                 visible: Theme.fluent
@@ -858,10 +893,10 @@ Overlay {
                             Entry {
                                 width: parent.width
                                 card: true
-                                icon: "window"
-                                title: "Taskbar"
-                                detail: "Taskbar items, taskbar behaviors"
-                                onClicked: window.sub = "Taskbar"
+                                icon: "apps"
+                                title: "Start"
+                                detail: "Layout, recommendations, folders"
+                                onClicked: window.sub = "Start"
 
                                 Icon {
                                     name: "chevron_right"
@@ -872,10 +907,10 @@ Overlay {
                             Entry {
                                 width: parent.width
                                 card: true
-                                icon: "apps"
-                                title: "Start"
-                                detail: "Layout, recommendations, folders"
-                                onClicked: window.sub = "Start"
+                                icon: "window"
+                                title: "Taskbar"
+                                detail: "Taskbar items, taskbar behaviors"
+                                onClicked: window.sub = "Taskbar"
 
                                 Icon {
                                     name: "chevron_right"
@@ -913,6 +948,7 @@ Overlay {
                             }
 
                             Entry {
+                                visible: !Theme.fluent
                                 width: parent.width
                                 card: true
                                 icon: "dark_mode"
@@ -926,6 +962,7 @@ Overlay {
                             }
 
                             Entry {
+                                visible: !Theme.fluent
                                 width: parent.width
                                 card: true
                                 icon: "palette"
@@ -985,6 +1022,7 @@ Overlay {
                             }
 
                             Entry {
+                                visible: !Theme.fluent
                                 width: parent.width
                                 card: true
                                 icon: "blur_on"
