@@ -18,6 +18,15 @@ Overlay {
         readonly property bool privacy: !!Mac.notice
         property bool sharing: false
 
+        Connections {
+            target: Panels
+
+            function onOpenChanged() {
+                if (Panels.open === "dashboard")
+                    stage.sharing = false;
+            }
+        }
+
         focus: true
         Keys.onEscapePressed: {
             if (sharing)

@@ -52,3 +52,27 @@ assert.equal(pages.resolve("personalization/Colors"), "appearance");
 assert.equal(pages.resolve("network/unknown"), "network");
 assert.equal(pages.resolve("unknown"), "appearance");
 console.log("ok    macOS settings and Spotlight share searchable pages and nested routes");
+
+const windowSource = read("shell/modules/macos/SystemSettings.qml");
+const views = Array.from(windowSource.matchAll(/Page\s*\{\s*key:\s*"([^"]+)"[^{]*?sourceComponent:\s*(Pages\.)?(\w+)/g),
+    ([, key, shared, name]) => ({ key, source: read("shell/modules/" + (shared ? "preferences" : "macos") + "/" + name + ".qml") }));
+for (const view of views)
+    assert.ok(paths.includes(view.key), "Missing catalog route for " + view.key);
+for (const item of items) {
+    const child = item.path.split("/")[1];
+    assert.ok(views.some(v => v.key === item.path || (child && v.key === item.key && v.source.includes('sub === "' + child + '"'))),
+        "No settings content for " + item.path);
+}
+console.log("ok    every macOS settings route has a corresponding view");
+
+const settingsViews = new Set(views.map(view => view.source));
+settingsViews.add(read("shell/modules/preferences/StoragePage.qml"));
+for (const source of settingsViews) {
+    for (const [, indent, body] of source.matchAll(/^( *)Entry \{\n([\s\S]*?)^\1\}/gm)) {
+        const direct = body.split("\n").filter(line => line.search(/\S/) === indent.length + 4);
+        const title = direct.find(line => line.trimStart().startsWith("title:"));
+        assert.ok(direct.some(line => /^\s*(onClicked|interactive):/.test(line)),
+            "Row needs an action or an explicit interaction policy " + title?.trim());
+    }
+}
+console.log("ok    settings rows with nested controls cannot silently inherit a dead click target");

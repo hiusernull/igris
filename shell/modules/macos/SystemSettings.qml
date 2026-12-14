@@ -79,7 +79,9 @@ Overlay {
             Connections {
                 target: window.Window.window
                 function onActiveFocusItemChanged() {
-                    const item = target?.activeFocusItem;
+                    if (!window || !stack || !body)
+                        return;
+                    const item = window.Window.window?.activeFocusItem;
                     for (let node = item; node; node = node.parent) {
                         if (node !== stack)
                             continue;

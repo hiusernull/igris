@@ -27,7 +27,7 @@ The menu symbol ⌘ maps to Super. Type an app, a settings page, a filename or a
 
 System Settings opens on Appearance. Choose Light, Dark or Liquid Glass, set the accent and panel opacity, or reduce transparency and motion. Open Desktop Profiles to change the desktop style. Pages load on the first visit and stay available until the window closes. This keeps in-progress controls alive while navigating and avoids starting checks for pages you never open.
 
-The sidebar contains 21 pages. Spotlight and the search field also find 12 subpages under Wi-Fi & Network, Bluetooth, Applications and Wallpaper. General links to common tasks including Login Items, Fonts and Lock Screen. Desktop & Dock lets you show the Dock, adjust magnification, reorder pinned apps and choose which spaces appear in the app switcher. The View menu can also restore a hidden Dock.
+The sidebar contains 21 pages. Spotlight and the search field also find 12 subpages under Wi-Fi & Network, Bluetooth, Applications and Wallpaper. General links to common tasks including Login Items, Fonts and Lock Screen. In Date & Time, Short date sets the menu bar format when Show date in menu bar is enabled. The weekday and month format is available at the end of the list. Desktop & Dock lets you show the Dock, adjust magnification, reorder pinned apps and choose which spaces appear in the app switcher. The View menu can also restore a hidden Dock.
 
 | Control | Action |
 | --- | --- |
@@ -64,7 +64,9 @@ Liquid Glass checks covered switching from Dark and back, preference persistence
 
 The System Settings review opened all 21 top-level pages and 12 nested pages in each of the three appearances. The test session used 1280 × 720 for Light and 1440 × 900 for Dark and Liquid Glass. A separate 1024 × 768 pass checked nine pages at 150% text size with transparency disabled. Keyboard checks covered settings search, opening a VPN page, history navigation, Escape, a scrollable choice menu and a Spotlight search for mouse speed. The Dock test added, reordered and removed favorites in a temporary configuration. These checks cover rendering and selected interactions. They do not exercise every button or hardware state.
 
-Hardware actions, real audio playback, real network changes, multi-monitor scaling, lock transitions, installation and idle resource targets still need verification. This branch uses icon previews in the workspace overview. The controls simulate translucent glass with gradients and opacity. Application-owned decorations and blur depend on the app and compositor.
+A separate pointer test checked 31 links from System Settings, including quick returns from Wi-Fi, the wallpaper picker and the volume mixer. The preference checks read values back from the temporary configuration. Notification tests checked the sound request with sounds enabled, disabled and suppressed by Focus. A private compositor displayed the lock screen with a selected picture, simulated weather and a notification count. Authentication was outside this test. To check panel transitions, open Sharing in Liquid Glass, choose Bluetooth Devices and immediately return to Control Center. The main grid should accept input even while the previous panel fades away.
+
+Hardware actions, real audio playback, real network changes, multi-monitor scaling, live-session locking, installation and idle resource targets still need verification. This branch uses icon previews in the workspace overview. The controls simulate translucent glass with gradients and opacity. Application-owned decorations and blur depend on the app and compositor.
 
 ## Wallpaper
 
