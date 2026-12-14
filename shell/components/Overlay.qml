@@ -53,7 +53,7 @@ Scope {
             WlrLayershell.namespace: "igris-" + root.name
             readonly property bool browsing: root.name === "run" && Panels.browsing
             WlrLayershell.keyboardFocus: root.open && !browsing ? root.keyboard : WlrKeyboardFocus.None
-            mask: !root.open || browsing ? inactive : (Theme.fluent || Theme.layout === "luna") && !root.dim ? workspace : null
+            mask: !root.open || browsing ? inactive : (Theme.fluent || Theme.luna || Theme.gnome || Theme.plasma) && !root.dim ? workspace : null
 
             Region { id: inactive }
 
@@ -89,8 +89,8 @@ Scope {
 
                 anchors.fill: parent
                 anchors.margins: Theme.size.gap
-                anchors.topMargin: Theme.bottom ? Theme.size.gap : Theme.size.bar + Theme.size.gap * (Theme.fluent ? 1 : 2)
-                anchors.bottomMargin: Theme.bottom ? Theme.size.bar + Theme.size.gap * (Theme.fluent ? 1 : 2) : Theme.size.gap
+                anchors.topMargin: Theme.bottom ? Theme.size.gap : Theme.size.bar + Theme.size.gap * (Theme.fluent || Theme.gnome || Theme.plasma ? 1 : 2)
+                anchors.bottomMargin: Theme.bottom ? Theme.size.bar + Theme.size.gap * (Theme.fluent || Theme.gnome || Theme.plasma ? 1 : 2) : Theme.size.gap
                 focus: true
                 opacity: shown && root.open ? 1 : 0
                 transform: Translate {

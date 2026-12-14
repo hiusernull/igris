@@ -15,7 +15,7 @@ Singleton {
     Component.onCompleted: refresh()
 
     function refresh() {
-        if (Theme.fluent)
+        if (Theme.fluent || Theme.gnome)
             grab.running = true;
     }
 

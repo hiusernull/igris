@@ -93,8 +93,10 @@ ShellRoot {
 
     Surface { panel: "launcher"; file: "launcher/Launcher"; available: Theme.fluent }
     Surface { panel: "launcher"; file: "launcher/Kickoff"; available: Theme.style === "kde" }
-    Surface { panel: Theme.mac ? "apps" : "launcher"; file: "launcher/Grid"; available: Theme.mac || Theme.style === "gnome" }
-    Surface { panel: "dashboard"; file: Theme.fluent ? "dashboard/Quick" : "dashboard/Dashboard"; available: !Theme.mac }
+    Surface { panel: "apps"; file: "launcher/Grid"; available: Theme.mac }
+    Surface { panel: Panels.open === "apps" ? "apps" : "launcher"; file: "launcher/Activities"; available: Theme.gnome }
+    Surface { panel: "runner"; file: "launcher/Runner"; available: Theme.plasma }
+    Surface { panel: "dashboard"; file: Theme.fluent ? "dashboard/Quick" : Theme.gnome ? "dashboard/GnomeQuick" : Theme.plasma ? "dashboard/PlasmaTray" : "dashboard/Dashboard"; available: !Theme.mac }
     Surface { panel: "weather"; file: Theme.fluent ? "flyouts/Widgets" : "flyouts/Forecast" }
     Surface { panel: "winx"; file: "flyouts/Links"; available: Theme.fluent }
     Surface { panel: "project"; file: "flyouts/Project"; available: Theme.fluent }
@@ -115,7 +117,7 @@ ShellRoot {
     Surface { panel: "clipboard"; file: "clipboard/Clipboard" }
     Surface { panel: "capture"; file: "capture/Capture" }
     Surface { panel: "battery"; file: "flyouts/Battery" }
-    Surface { panel: "center"; file: "flyouts/Center" }
+    Surface { panel: "center"; file: Theme.gnome || Theme.plasma ? "dashboard/Agenda" : "flyouts/Center" }
     Surface { panel: "layouts"; file: "flyouts/Layouts" }
     Surface { panel: "tray"; file: "flyouts/Overflow" }
     Surface { panel: "jump"; file: "flyouts/Jump" }

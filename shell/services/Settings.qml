@@ -13,6 +13,10 @@ Singleton {
 
     property alias clock24: data.clock24
     property alias barBottom: data.barBottom
+    property alias kdeBottom: data.kdeBottom
+    property alias kdePins: data.kdePins
+    property alias kdeFavorites: data.kdeFavorites
+    property alias gnomeFavorites: data.gnomeFavorites
     readonly property var defaultPins: ["brave-browser", "google-chrome", "org.telegram.desktop", "discord", "foot", "pcmanfm-qt", "org.neovim.nvim", "btop"]
     property alias pinned: data.pinned
     property alias windowsPinned: data.windowsPinned
@@ -112,6 +116,10 @@ Singleton {
 
             property bool clock24: true
             property bool barBottom: true
+            property bool kdeBottom: true
+            property list<string> kdePins: ["pcmanfm-qt", "brave-browser", "firefox", "foot"]
+            property list<string> kdeFavorites: root.defaultPins.concat(["igris-settings"])
+            property list<string> gnomeFavorites: ["firefox", "org.mozilla.firefox", "brave-browser", "org.gnome.Nautilus", "pcmanfm-qt", "org.gnome.TextEditor", "org.neovim.nvim", "foot", "org.gnome.Software"]
             property list<string> taskbar: ["pcmanfm-qt", "brave-browser", "foot"]
             property bool meters: false
             property list<string> pinned: root.defaultPins

@@ -16,7 +16,7 @@ Rectangle {
     signal rightClicked
     signal scrolled(int delta)
 
-    activeFocusOnTab: (Theme.mac || Theme.windowsFamily)
+    activeFocusOnTab: true
     Keys.onPressed: event => {
         if (activeFocusOnTab && [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
             if (!event.isAutoRepeat)
@@ -27,9 +27,9 @@ Rectangle {
 
     implicitHeight: Theme.legacy ? Math.max(23, Theme.font.body + 10) : Theme.mac && text ? Math.max(27, Theme.font.body + 10) : 32
     implicitWidth: Theme.legacy ? Math.max(text ? 72 : 24, row.implicitWidth + (text ? 20 : 8)) : row.implicitWidth + (text ? 24 : 0) + (text ? 0 : 32 - iconSize)
-    radius: Theme.legacy ? Theme.size.control : Theme.mac && text && !Theme.glass ? 8 : Theme.fluent ? Theme.size.control : Theme.size.round
+    radius: Theme.legacy ? Theme.size.control : Theme.mac && text && !Theme.glass ? 8 : Theme.fluent || Theme.plasma ? Theme.size.control : Theme.size.round
     border.width: Theme.legacy ? 0 : activeFocusOnTab && activeFocus ? 2 : outlined && !active ? 1 : 0
-    border.color: Theme.windowsFamily && activeFocus ? Theme.c.onSurface : Theme.mac ? Theme.macAccent : Theme.stroke
+    border.color: activeFocus ? Theme.c.onSurface : Theme.mac ? Theme.macAccent : Theme.stroke
     color: Theme.legacy ? "transparent" : Theme.mac ? (active ? Theme.macAccent : Theme.alpha(Theme.c.onSurface, area.pressed ? 0.19 : hovered ? 0.13 : text ? 0.07 : 0)) : active ? Theme.c.primary : hovered ? Theme.alpha(Theme.c.onSurface, 0.08) : outlined ? Theme.alpha(Theme.c.onSurface, 0.04) : "transparent"
 
     Behavior on color {

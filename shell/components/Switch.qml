@@ -8,7 +8,7 @@ Rectangle {
 
     signal toggled(bool value)
 
-    activeFocusOnTab: (Theme.mac || Theme.windowsFamily)
+    activeFocusOnTab: true
     Keys.onSpacePressed: event => {
         event.accepted = activeFocusOnTab;
         if (event.accepted && !event.isAutoRepeat)

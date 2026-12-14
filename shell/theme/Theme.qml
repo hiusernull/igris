@@ -24,7 +24,9 @@ Singleton {
     readonly property bool classic: style === "2000"
     readonly property bool luna: style === "xp"
     readonly property bool legacy: classic || luna
-    readonly property bool bottom: classic || layout === "luna" || (layout === "taskbar" || layout === "panel") && Settings.barBottom
+    readonly property bool gnome: style === "gnome"
+    readonly property bool plasma: style === "kde"
+    readonly property bool bottom: legacy || (plasma ? Settings.kdeBottom : layout === "taskbar" && Settings.barBottom)
     property string wallpaper: ""
     property var scheme: ({
         primary: "#a8c7fa",
@@ -124,7 +126,7 @@ Singleton {
                 windows: Settings.taskbarSmall ? 36 : 48,
                 macos: 30,
                 gnome: 32,
-                kde: 42,
+                kde: 54,
                 xp: 30
             })[root.style] ?? 38
         readonly property int gap: 8
@@ -141,8 +143,8 @@ Singleton {
                 "2000": 0,
                 windows: 8,
                 macos: 20,
-                gnome: 22,
-                kde: 14,
+                gnome: 24,
+                kde: 7,
                 xp: 4
             })[root.style] ?? 18
         readonly property int control: ({

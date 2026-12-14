@@ -10,8 +10,8 @@ Item {
 
     signal moved(real value)
 
-    readonly property bool thin: Theme.windowsFamily || Theme.mac
-    activeFocusOnTab: Theme.mac || Theme.windowsFamily
+    readonly property bool thin: Theme.windowsFamily || Theme.mac || Theme.gnome || Theme.plasma
+    activeFocusOnTab: thin
     Keys.onPressed: event => {
         if (activeFocusOnTab && [Qt.Key_Left, Qt.Key_Right].includes(event.key)) {
             moved(Math.max(0, Math.min(1, value + (event.key === Qt.Key_Left ? -0.05 : 0.05))));
@@ -97,7 +97,7 @@ Item {
             width: Theme.legacy ? 12 : 20
             height: 20
             radius: Theme.legacy ? 0 : 10
-            color: Theme.mac ? "white" : Theme.c.surfaceContainerHigh
+            color: Theme.mac || Theme.gnome ? "white" : Theme.c.surfaceContainerHigh
             border.width: root.activeFocusOnTab && root.activeFocus ? 2 : 1
             border.color: root.activeFocus ? Theme.mac ? Theme.macAccent : Theme.c.onSurface : Theme.stroke
 
@@ -111,7 +111,7 @@ Item {
             }
 
             Rectangle {
-                visible: !Theme.mac && !Theme.legacy
+                visible: Theme.fluent
                 anchors.centerIn: parent
                 width: area.pressed ? 10 : area.containsMouse ? 14 : 12
                 height: width
