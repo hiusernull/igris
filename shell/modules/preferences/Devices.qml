@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.theme
 import qs.components
+import qs.services
 
 Column {
     id: root
@@ -36,6 +37,10 @@ Column {
         commit.restart();
     }
 
+    Component.onCompleted: if (Theme.mac && visible) {
+        read.running = true;
+        printing.running = true;
+    }
     onVisibleChanged: if (visible) {
         read.running = true;
         printing.running = true;

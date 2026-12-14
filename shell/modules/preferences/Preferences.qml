@@ -4,11 +4,10 @@ import Quickshell.Io
 import qs.theme
 import qs.components
 import qs.services
-import qs.modules.macos as MacOS
 
 Overlay {
     name: "preferences"
-    dim: Theme.style !== "macos"
+    dim: true
 
     content: FocusScope {
         focus: true
@@ -17,26 +16,10 @@ Overlay {
             id: window
 
             objectName: "host"
-            property string page: mac ? "appearance" : Theme.fluent ? "home" : "themes"
+            property string page: Theme.fluent ? "home" : "themes"
             property string sub: ""
 
-            property var history: []
-            property int position: -1
-
-            onPageChanged: {
-                sub = "";
-                if (mac && history[position] !== page) {
-                    history = history.slice(0, position + 1).concat([page]);
-                    position = history.length - 1;
-                }
-            }
-
-            function travel(by) {
-                if (history[position + by]) {
-                    position += by;
-                    page = history[position];
-                }
-            }
+            onPageChanged: sub = ""
 
             function follow() {
                 if (Panels.page === "")
@@ -47,13 +30,7 @@ Overlay {
                 Panels.page = "";
             }
 
-            Component.onCompleted: {
-                if (mac && !history.length) {
-                    history = [page];
-                    position = 0;
-                }
-                follow();
-            }
+            Component.onCompleted: follow()
 
             Connections {
                 target: Panels
@@ -64,17 +41,8 @@ Overlay {
             }
             property string query: ""
             property bool max: false
-            readonly property bool mac: Theme.style === "macos"
-            readonly property bool wide: !mac && width >= 1120
-            readonly property var pages: {
-                const base = Search.pages.filter(p => Theme.fluent || (p.key !== "system" && p.key !== "gaming"));
-                if (!mac)
-                    return base;
-                const names = { network: "Wi-Fi & Network", bluetooth: "Bluetooth", themes: "Desktop Profiles", display: "Displays", time: "Date & Time", multitasking: "Mission Control", accounts: "Users & Groups", privacy: "Privacy & Security", update: "Software Update" };
-                const order = ["network", "bluetooth", "power", "home", "access", "appearance", "multitasking", "display", "personalization", "notifications", "sound", "time", "privacy", "accounts", "apps", "storage", "clipboard", "weather", "update", "themes", "about"];
-                const extra = { key: "appearance", name: "Appearance", words: "dark light color wallpaper dock motion transparency", icon: "contrast" };
-                return base.concat([extra]).map(p => Object.assign({}, p, { name: names[p.key] || p.name, words: p.name + " " + p.words })).sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
-            }
+            readonly property bool wide: width >= 1120
+            readonly property var pages: Search.pages.filter(p => Theme.fluent || (p.key !== "system" && p.key !== "gaming"))
             readonly property var order: ["home", "system", "bluetooth", "network", "personalization", "apps", "accounts", "time", "gaming", "weather", "access", "privacy", "update"]
             readonly property var shown: query !== "" ? pages.filter(p => (p.name + " " + p.words).toLowerCase().includes(query.toLowerCase()) || Search.options.some(o => o.path.split("/")[0] === p.key && (o.name + " " + o.words).toLowerCase().includes(query.toLowerCase()))) : Theme.fluent ? order.map(k => pages.find(p => p.key === k)).filter(p => p) : pages
             readonly property var current: pages.find(p => p.key === page) ?? null
@@ -88,33 +56,17 @@ Overlay {
             }
 
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: mac && !max ? -36 : 0
-            width: max ? parent.width : Math.min(parent.width, mac ? 810 : 1240)
-            height: max ? parent.height : Math.min(parent.height - (mac ? 106 : 0), mac ? 625 : 760)
+            width: max ? parent.width : Math.min(parent.width, 1240)
+            height: max ? parent.height : Math.min(parent.height, 760)
             focus: true
             Keys.onUpPressed: step(-1)
             Keys.onDownPressed: step(1)
 
-            Binding {
-                target: window
-                property: "color"
-                when: window.mac
-                value: Settings.contrast ? Theme.c.surface : Theme.mode === "dark" ? "#272729" : "#f4f4f6"
-            }
-
-            Shade {
-                visible: window.mac
-                depth: 22
-                radius: window.radius
-            }
-
             Caption {
                 id: titlebar
 
-                z: 2
-                height: window.mac ? 47 : 40
-                icon: window.mac ? "" : "settings"
-                title: window.mac ? "" : "Settings"
+                icon: "settings"
+                title: "Settings"
                 max: window.max
                 onClosed: Panels.close()
                 onToggled: window.max = !window.max
@@ -123,13 +75,12 @@ Overlay {
             Rectangle {
                 id: sidebar
 
-                anchors.top: window.mac ? parent.top : titlebar.bottom
+                anchors.top: titlebar.bottom
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
-                anchors.margins: window.mac ? 6 : 0
-                width: window.mac ? 222 : 280
-                radius: window.mac ? 17 : Theme.size.overlay
-                color: window.mac ? Theme.alpha(Theme.c.onSurface, 0.055) : Theme.fluent ? "transparent" : Theme.c.surfaceContainer
+                width: 280
+                radius: Theme.size.overlay
+                color: Theme.fluent ? "transparent" : Theme.c.surfaceContainer
 
                 Rectangle {
                     id: playing
@@ -198,8 +149,7 @@ Overlay {
 
                 Flickable {
                     anchors.fill: parent
-                    anchors.margins: window.mac ? 9 : 14
-                    anchors.topMargin: window.mac ? 41 : 14
+                    anchors.margins: 14
                     contentHeight: sideColumn.implicitHeight
                     boundsBehavior: Flickable.StopAtBounds
                     clip: true
@@ -213,7 +163,7 @@ Overlay {
                         Row {
                             visible: !window.wide
                             spacing: 12
-                            bottomPadding: window.mac ? 7 : 18
+                            bottomPadding: 18
                             topPadding: 6
                             leftPadding: 4
 
@@ -239,8 +189,8 @@ Overlay {
 
                         Rectangle {
                             width: parent.width
-                            height: window.mac ? 29 : 34
-                            radius: window.mac ? 15 : Theme.size.control
+                            height: 34
+                            radius: Theme.size.control
                             color: Theme.alpha(Theme.c.onSurface, 0.05)
                             border.width: 1
                             border.color: Theme.stroke
@@ -282,7 +232,7 @@ Overlay {
                                 Label {
                                     visible: find.text === ""
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: window.mac ? "Search" : "Find a setting"
+                                    text: "Find a setting"
                                     color: Theme.c.onSurfaceVariant
                                 }
                             }
@@ -314,15 +264,15 @@ Overlay {
                                 readonly property bool chosen: window.page === modelData.key || window.parentPage?.key === modelData.key
 
                                 width: parent.width
-                                height: window.mac ? 30 : 36
-                                radius: window.mac ? 10 : Theme.fluent ? Theme.size.control : 6
-                                color: chosen ? (window.mac ? "#087bf5" : Theme.alpha(Theme.c.onSurface, 0.09)) : itemArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.05) : "transparent"
+                                height: 36
+                                radius: Theme.fluent ? Theme.size.control : 6
+                                color: chosen ? Theme.alpha(Theme.c.onSurface, 0.09) : itemArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.05) : "transparent"
 
                                 Rectangle {
                                     anchors.left: parent.left
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 3
-                                    height: !window.mac && item.chosen ? 18 : 0
+                                    height: item.chosen ? 18 : 0
                                     radius: 2
                                     color: Theme.c.primary
 
@@ -335,43 +285,20 @@ Overlay {
 
                                 Row {
                                     anchors.left: parent.left
-                                    anchors.leftMargin: window.mac ? 7 : 14
+                                    anchors.leftMargin: 14
                                     anchors.verticalCenter: parent.verticalCenter
-                                    spacing: window.mac ? 8 : 14
-
-                                    Rectangle {
-                                        visible: window.mac
-                                        width: 21
-                                        height: 21
-                                        radius: 5.5
-                                        color: ({
-                                            network: "#0788fc", bluetooth: "#0788fc", power: "#33bd58",
-                                            access: "#307de9", appearance: "#222327", multitasking: "#645ae6",
-                                            display: "#497cea", personalization: "#9464eb", notifications: "#ff413c",
-                                            sound: "#fc4260", privacy: "#248cfa", apps: "#239df5", weather: "#47adfe"
-                                        })[item.modelData.key] ?? "#878991"
-                                        Icon {
-                                            anchors.centerIn: parent
-                                            name: item.modelData.icon
-                                            size: 15
-                                            fill: 1
-                                            color: "white"
-                                        }
-                                    }
+                                    spacing: 14
 
                                     Icon {
-                                        visible: !window.mac
                                         name: item.modelData.icon
                                         size: 20
                                         fill: item.chosen ? 1 : 0
-                                        color: item.chosen ? (window.mac ? "white" : Theme.c.primary) : Theme.c.onSurface
+                                        color: item.chosen ? Theme.c.primary : Theme.c.onSurface
                                     }
 
                                     Label {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: item.modelData.name
-                                        width: window.mac ? item.width - 60 : implicitWidth
-                                        color: window.mac && item.chosen ? "white" : Theme.c.onSurface
                                         font.weight: item.chosen ? Font.DemiBold : Font.Normal
                                     }
                                 }
@@ -405,37 +332,19 @@ Overlay {
                 anchors.bottom: parent.bottom
                 anchors.left: sidebar.right
                 anchors.right: aside.left
-                anchors.margins: window.mac ? 21 : 28
-                anchors.topMargin: window.mac ? -37 : 8
+                anchors.margins: 28
+                anchors.topMargin: 8
                 anchors.rightMargin: 20
 
                 Row {
                     id: heading
 
-                    spacing: window.mac ? 8 : 12
-
-                    Row {
-                        visible: window.mac
-                        anchors.verticalCenter: parent.verticalCenter
-                        Button {
-                            icon: "chevron_left"
-                            enabled: window.position > 0
-                            opacity: enabled ? 1 : 0.35
-                            onClicked: window.travel(-1)
-                        }
-                        Button {
-                            icon: "chevron_right"
-                            enabled: window.position + 1 < window.history.length
-                            opacity: enabled ? 1 : 0.35
-                            onClicked: window.travel(1)
-                        }
-                    }
+                    spacing: 12
 
                     Label {
                         visible: window.parentPage !== null
                         text: window.parentPage?.name ?? ""
-                        font.pixelSize: window.mac ? 16 : 28
-                        anchors.verticalCenter: window.mac ? parent.verticalCenter : undefined
+                        font.pixelSize: 28
                         font.weight: Font.DemiBold
                         color: Theme.c.onSurfaceVariant
 
@@ -455,8 +364,7 @@ Overlay {
 
                     Label {
                         text: window.current?.name ?? ""
-                        font.pixelSize: window.mac ? 16 : 28
-                        anchors.verticalCenter: window.mac ? parent.verticalCenter : undefined
+                        font.pixelSize: 28
                         font.weight: Font.DemiBold
                         color: window.sub ? Theme.c.onSurfaceVariant : Theme.c.onSurface
 
@@ -478,8 +386,7 @@ Overlay {
                     Label {
                         visible: window.sub !== ""
                         text: window.sub
-                        font.pixelSize: window.mac ? 16 : 28
-                        anchors.verticalCenter: window.mac ? parent.verticalCenter : undefined
+                        font.pixelSize: 28
                         font.weight: Font.DemiBold
                     }
                 }
@@ -487,7 +394,7 @@ Overlay {
 
                 Flickable {
                     anchors.top: heading.bottom
-                    anchors.topMargin: window.mac ? 13 : 20
+                    anchors.topMargin: 20
                     anchors.bottom: parent.bottom
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -500,15 +407,6 @@ Overlay {
 
                         width: parent.width
                         spacing: 6
-
-                        Loader {
-                            width: parent.width
-                            active: window.mac && window.page === "appearance"
-                            visible: active
-                            sourceComponent: MacOS.Appearance {
-                                onNavigate: page => window.page = page
-                            }
-                        }
 
                         System {
                             width: parent.width
@@ -1198,279 +1096,26 @@ Overlay {
                             visible: window.page === "display"
                         }
 
-                        Column {
+                        NightPage {
                             width: parent.width
-                            spacing: 6
                             visible: window.page === "display"
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "nightlight"
-                                title: "Night light"
-                                interactive: false
-
-                                Switch {
-                                    checked: Settings.night
-                                    onToggled: value => Settings.night = value
-                                }
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "schedule"
-                                title: "Only at night"
-                                detail: "Warm from 19:30 to 07:00, fading over 30 minutes"
-                                interactive: false
-
-                                Switch {
-                                    checked: Settings.nightScheduled
-                                    onToggled: value => Settings.nightScheduled = value
-                                }
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "thermostat"
-                                title: "Night temperature"
-                                interactive: false
-
-                                Stepper {
-                                    value: Settings.nightTemperature
-                                    from: 2500
-                                    to: 6000
-                                    step: 250
-                                    suffix: " K"
-                                    onMoved: v => Settings.nightTemperature = v
-                                }
-                            }
                         }
                         Language {
                             width: parent.width
                             visible: window.page === "time"
                         }
 
-                        Column {
+                        ClockPage {
                             width: parent.width
-                            spacing: 6
                             visible: window.page === "time"
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "schedule"
-                                title: "24-hour clock"
-                                interactive: false
-
-                                Switch {
-                                    checked: Settings.clock24
-                                    onToggled: value => Settings.clock24 = value
-                                }
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "calendar_today"
-                                title: "Date in bar"
-                                interactive: false
-
-                                Switch {
-                                    checked: Settings.showDate
-                                    onToggled: value => Settings.showDate = value
-                                }
-                            }
-
-                            Label {
-                                topPadding: 14
-                                bottomPadding: 4
-                                text: "Regional format"
-                                font.weight: Font.DemiBold
-                            }
-
-                            Entry {
-                                id: shortDate
-
-                                readonly property var formats: ["dd.MM.yyyy", "MM/dd/yyyy", "dd/MM/yyyy", "yyyy-MM-dd", "d MMM yyyy"]
-
-                                width: parent.width
-                                card: true
-                                icon: "calendar_today"
-                                title: "Short date"
-                                detail: Qt.formatDate(new Date(), Settings.dateFormat)
-                                interactive: false
-
-                                Choice {
-                                    options: shortDate.formats.map(f => Qt.formatDate(new Date(), f))
-                                    current: shortDate.formats.indexOf(Settings.dateFormat)
-                                    onPicked: index => Settings.dateFormat = shortDate.formats[index]
-                                }
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "calendar_today"
-                                title: "First day of week"
-                                interactive: false
-
-                                Choice {
-                                    options: ["Sunday", "Monday", "Saturday"]
-                                    current: [0, 1, 6].indexOf(Settings.weekStart)
-                                    onPicked: index => Settings.weekStart = [0, 1, 6][index]
-                                }
-                            }
                         }
-                        Column {
+                        PowerPage {
                             width: parent.width
-                            spacing: 6
                             visible: window.page === "power"
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "lock_clock"
-                                title: "Lock after"
-                                interactive: false
-
-                                Stepper {
-                                    value: Settings.lockMinutes
-                                    from: 0
-                                    to: 120
-                                    suffix: " min"
-                                    zero: "Never"
-                                    onMoved: v => Settings.lockMinutes = v
-                                }
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "desktop_access_disabled"
-                                title: "Screen off after"
-                                interactive: false
-
-                                Stepper {
-                                    value: Settings.screenOffMinutes
-                                    from: 0
-                                    to: 120
-                                    suffix: " min"
-                                    zero: "Never"
-                                    onMoved: v => Settings.screenOffMinutes = v
-                                }
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "bedtime"
-                                title: "Suspend after"
-                                detail: "Only on battery"
-                                interactive: false
-
-                                Stepper {
-                                    value: Settings.suspendMinutes
-                                    from: 0
-                                    to: 120
-                                    suffix: " min"
-                                    zero: "Never"
-                                    onMoved: v => Settings.suspendMinutes = v
-                                }
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "lock_clock"
-                                title: "Lock before sleep"
-                                detail: "Lid, suspend key or systemctl"
-                                interactive: false
-
-                                Switch {
-                                    checked: Settings.lockOnSleep
-                                    onToggled: value => Settings.lockOnSleep = value
-                                }
-                            }
                         }
-                        Column {
+                        AlertsPage {
                             width: parent.width
-                            spacing: 6
                             visible: window.page === "notifications"
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "do_not_disturb_on"
-                                title: "Do not disturb"
-                                detail: "Critical notifications still show"
-                                interactive: false
-
-                                Switch {
-                                    checked: Settings.dnd
-                                    onToggled: value => Settings.dnd = value
-                                }
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "volume_up"
-                                title: "Allow notifications to play sounds"
-                                interactive: false
-
-                                Switch {
-                                    checked: Settings.sounds
-                                    onToggled: value => Settings.sounds = value
-                                }
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "timer"
-                                title: "Popup time"
-                                interactive: false
-
-                                Stepper {
-                                    value: Settings.notificationSeconds
-                                    from: 1
-                                    to: 30
-                                    suffix: " s"
-                                    onMoved: v => Settings.notificationSeconds = v
-                                }
-                            }
-
-                            Label {
-                                visible: Settings.senders.length > 0
-                                topPadding: 8
-                                bottomPadding: 4
-                                text: "Notifications from apps and other senders"
-                                font.weight: Font.DemiBold
-                            }
-
-                            Repeater {
-                                model: Settings.senders.slice().sort((a, b) => a.localeCompare(b))
-
-                                Entry {
-                                    id: sender
-
-                                    required property string modelData
-
-                                    width: parent.width
-                                    card: true
-                                    icon: "notifications"
-                                    title: modelData
-                                    detail: Settings.muted.includes(modelData) ? "Off" : "On: banners, sounds"
-                                    interactive: false
-
-                                    Switch {
-                                        checked: !Settings.muted.includes(sender.modelData)
-                                        onToggled: value => Settings.muted = value ? Settings.muted.filter(a => a !== sender.modelData) : Settings.muted.concat([sender.modelData])
-                                    }
-                                }
-                            }
                         }
                         Accounts {
                             width: parent.width
@@ -1504,216 +1149,22 @@ Overlay {
                             onOpened: name => window.sub = name
                         }
 
-                        Column {
+                        ResultLimit {
                             width: parent.width
-                            spacing: 6
                             visible: window.page === "apps" && window.sub === ""
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "format_list_numbered"
-                                title: "Results"
-                                interactive: false
-
-                                Stepper {
-                                    value: Settings.launcherResults
-                                    from: 3
-                                    to: 15
-                                    onMoved: v => Settings.launcherResults = v
-                                }
-                            }
-
                         }
-                        Column {
+                        WeatherPage {
                             width: parent.width
-                            spacing: 6
                             visible: window.page === "weather"
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "partly_cloudy_day"
-                                title: "Weather in the dashboard"
-                                detail: "From wttr.in, at most every 30 minutes"
-                                interactive: false
-
-                                Switch {
-                                    checked: Settings.weather
-                                    onToggled: value => Settings.weather = value
-                                }
-                            }
-
-                            Folder {
-                                width: parent.width
-                                visible: Settings.weather
-                                icon: "location_on"
-                                title: "Location"
-                                value: Settings.weatherLocation
-                                fallback: "Detected from your connection"
-                                onSaved: text => Settings.weatherLocation = text
-                            }
                         }
-                        Column {
+                        Storage {
                             width: parent.width
-                            spacing: 6
                             visible: window.page === "storage"
-
-                            StoragePage {
-                                width: parent.width
-                            }
-
-                            Label {
-                                topPadding: 14
-                                bottomPadding: 4
-                                text: "Save locations"
-                                font.weight: Font.DemiBold
-                            }
-
-                            Folder {
-                                width: parent.width
-                                icon: "screenshot_monitor"
-                                title: "Screenshots"
-                                value: Settings.screenshotDir
-                                fallback: Settings.screenshots
-                                onSaved: text => Settings.screenshotDir = text
-                            }
                         }
 
-                        Column {
+                        AboutPage {
                             width: parent.width
-                            spacing: 6
-                            id: aboutPage
-
                             visible: window.page === "about"
-
-                            property var specs: ({})
-                            readonly property var device: [["Device name", specs.name], ["Device model", specs.model], ["Processor", specs.processor ? specs.processor + " (" + specs.threads + " threads)" : ""], ["Installed RAM", specs.memory ? (specs.memory / 1073741824).toFixed(1) + " GB" : ""], ["System type", specs.type]]
-                            readonly property var system: [["Edition", specs.os], ["Kernel", specs.kernel], ["Installed on", specs.installed], ["Compositor", specs.sway], ["Shell", "igris on Quickshell"]]
-
-                            onVisibleChanged: if (visible && !specs.name)
-                                specRead.running = true
-
-                            Process {
-                                id: specRead
-
-                                command: ["igris", "about"]
-                                stdout: StdioCollector {
-                                    onStreamFinished: {
-                                        try {
-                                            aboutPage.specs = JSON.parse(text);
-                                        } catch (e) {}
-                                    }
-                                }
-                            }
-
-                            Repeater {
-                                model: [["Device specifications", "device"], ["System specifications", "system"]]
-
-                                Rectangle {
-                                    id: specBox
-
-                                    required property var modelData
-                                    readonly property var rows: aboutPage[modelData[1]]
-
-                                    width: parent.width
-                                    height: specColumn.y + specColumn.implicitHeight + 16
-                                    radius: Theme.size.radius
-                                    color: Theme.alpha(Theme.c.onSurface, 0.04)
-                                    border.width: 1
-                                    border.color: Theme.stroke
-
-                                    Label {
-                                        x: 16
-                                        y: 14
-                                        text: specBox.modelData[0]
-                                        font.weight: Font.DemiBold
-                                    }
-
-                                    Button {
-                                        anchors.right: parent.right
-                                        anchors.rightMargin: 12
-                                        y: 8
-                                        text: "Copy"
-                                        onClicked: Quickshell.clipboardText = specBox.modelData[0] + "\n" + specBox.rows.map(r => r[0] + "\t" + (r[1] ?? "")).join("\n")
-                                    }
-
-                                    Column {
-                                        id: specColumn
-
-                                        x: 16
-                                        y: 48
-                                        width: parent.width - 32
-                                        spacing: 6
-
-                                        Repeater {
-                                            model: specBox.rows
-
-                                            Row {
-                                                required property var modelData
-
-                                                spacing: 0
-
-                                                Label {
-                                                    width: 180
-                                                    text: modelData[0]
-                                                    color: Theme.c.onSurfaceVariant
-                                                }
-
-                                                Label {
-                                                    width: specColumn.width - 180
-                                                    text: modelData[1] ?? ""
-                                                    elide: Text.ElideRight
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "cloud"
-                                title: "igris"
-                                detail: "A light sway desktop. Quickshell draws the shell, the igris tool themes everything."
-                                interactive: false
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "description"
-                                title: "Settings file"
-                                detail: Settings.dir + "/settings.json"
-                                interactive: false
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "keyboard"
-                                title: "Keyboard shortcuts"
-                                detail: "Every key binding, also with Super+F1"
-                                onClicked: Panels.toggle("keys")
-
-                                Icon {
-                                    name: "chevron_right"
-                                }
-                            }
-
-                            Entry {
-                                width: parent.width
-                                card: true
-                                icon: "health_and_safety"
-                                title: "Check the system"
-                                detail: "Runs igris doctor in a terminal"
-                                onClicked: Quickshell.execDetached(["igris", "term", "igris", "doctor"])
-
-                                Icon {
-                                    name: "chevron_right"
-                                }
-                            }
                         }
                     }
                 }

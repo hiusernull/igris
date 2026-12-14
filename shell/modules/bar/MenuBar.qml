@@ -40,7 +40,7 @@ PanelWindow {
                 ["Emoji & Symbols", () => Panels.search("."), "⌘ ."]];
         case "View":
             return [overview, ["Control Center", () => Panels.toggle("dashboard"), "⌘ A"], ["Notification Center", () => Panels.toggle("center")], [],
-                Mac.liquid && ["Show Dock", () => Mac.showDock = !Mac.showDock, Mac.showDock ? "✓" : ""],
+                ["Show Dock", () => Mac.showDock = !Mac.showDock, Mac.showDock ? "✓" : ""],
                 ["Dock Magnification", () => Mac.magnify = !Mac.magnify, Mac.magnify ? "✓" : ""],
                 ["Dark Mode", () => Quickshell.execDetached(["igris", "mode"]), Theme.mode === "dark" ? "✓" : ""],
                 ["Change Wallpaper…", () => Panels.toggle("walls")]];

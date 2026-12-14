@@ -54,6 +54,7 @@ Column {
         sweep.running = true;
     }
 
+    Component.onCompleted: if (Theme.mac && visible) read.running = true
     onVisibleChanged: if (visible)
         read.running = true
 

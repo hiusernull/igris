@@ -27,7 +27,18 @@ Column {
         return Search.apps.filter(a => (a.categories ?? []).some(c => categories.includes(c))).sort((a, b) => a.name.localeCompare(b.name));
     }
 
+    onSubChanged: {
+        if (Theme.mac && sub === "Default apps")
+            readDefaults.running = true;
+        if (Theme.mac && sub === "Startup")
+            readStartup.running = true;
+    }
+
     function open(name) {
+        if (Theme.mac) {
+            opened(name);
+            return;
+        }
         sub = name;
         opened(name);
         if (name === "Default apps")
@@ -82,7 +93,7 @@ Column {
             width: root.width
             card: true
             icon: modelData[0]
-            title: modelData[1]
+            title: Theme.mac && modelData[1] === "Startup" ? "Login Items" : modelData[1]
             detail: modelData[2]
             onClicked: root.open(modelData[1])
 
@@ -99,7 +110,7 @@ Column {
         height: 40
 
         Rectangle {
-            width: 300
+            width: Theme.mac ? Math.max(60, root.width - sort.width - 10) : 300
             height: 32
             radius: Theme.size.control
             color: Theme.alpha(Theme.c.onSurface, 0.05)
@@ -137,6 +148,7 @@ Column {
         }
 
         Row {
+            id: sort
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8

@@ -15,6 +15,7 @@ Column {
 
     spacing: 10
 
+    Component.onCompleted: if (Theme.mac && visible) read.running = true
     onVisibleChanged: if (visible && fonts.length === 0)
         read.running = true
 

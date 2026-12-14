@@ -48,6 +48,7 @@ Column {
         run.running = true;
     }
 
+    Component.onCompleted: if (Theme.mac && visible) refresh()
     onVisibleChanged: if (visible)
         refresh()
     onSubChanged: {

@@ -25,14 +25,14 @@ Overlay {
             if (mode === "web" || mode === "run")
                 return Search.rest(term) ? [{ name: Search.rest(term), glyph: mode === "web" ? "public" : "terminal", detail: mode === "web" ? "Search the web" : "Run command" }] : [];
             const matches = entry => mode !== "apps" || term.length < 3 || [entry.name, entry.genericName, entry.keywords, entry.comment].some(value => String(value ?? "").toLowerCase().includes(term.toLowerCase()));
-            const hits = Search.find(term, 7).filter(matches).map(entry => ({
-                entry, name: entry.name, glyph: entry.glyph, emoji: entry.emoji,
+            const hits = Search.find(term, Settings.launcherResults).filter(matches).map(entry => ({
+                entry, page: entry.id === "igris-themes" ? "themes" : "", name: entry.name, glyph: entry.glyph, emoji: entry.emoji,
                 detail: entry.emoji ? "Copy emoji" : entry.glyph ? "Action" : "Application"
             }));
             if (mode !== "apps")
                 return hits;
-            const settings = Search.pages.filter(p => !["system", "gaming"].includes(p.key) && p.name.toLowerCase().includes(term.toLowerCase())).slice(0, 3);
-            return hits.concat(settings.map(p => ({ name: p.name, glyph: p.icon, page: p.key, detail: "System Settings" })), files);
+            const settings = Mac.results(term).slice(0, 3);
+            return hits.concat(settings.map(p => ({ name: p.name, glyph: p.icon, page: p.path, detail: "System Settings" })), files);
         }
 
         function accept(row) {

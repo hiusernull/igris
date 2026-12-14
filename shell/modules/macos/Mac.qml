@@ -4,9 +4,21 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.services
+import "../../lib/macpages.js" as Pages
 
 Singleton {
     id: root
+
+    readonly property var catalog: Pages.catalog(Search.pages, Search.options)
+    property string minimized: ""
+
+    function results(text) {
+        return Pages.search(catalog, text);
+    }
+
+    function route(path) {
+        return Pages.resolve(path);
+    }
 
     property string heading: ""
     property var choices: []

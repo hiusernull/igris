@@ -85,7 +85,7 @@ ShellRoot {
     Mixer {}
     Polkit {}
     Keys {}
-    Preferences {}
+    Preferences { when: Theme.style !== "macos" }
     Clipboard {}
     Capture {}
     Battery {}
