@@ -69,7 +69,7 @@ igris pick [theme]                copy a screen color, or use it as the seed
 igris gradient [dark|light]       paint a dithered wallpaper from the current scheme
 igris color <hex> [dark|light]    derive the scheme from one color
 igris mode [dark|light]           toggle or set the mode
-igris style windows|macos|gnome|kde   switch the design
+igris style windows|macos|gnome|kde|xp   switch the design
 igris snap <x> <y> <w> <h> | tile  float the focused window into a screen zone, or tile it again
 igris windows                     list windows as JSON
 ```
