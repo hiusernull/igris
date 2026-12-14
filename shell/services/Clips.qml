@@ -50,8 +50,8 @@ Singleton {
         };
     }
 
-    function copy(entry) {
-        Quickshell.execDetached(["igris", "clip", "copy", entry.id]);
+    function copy(entry, send) {
+        Quickshell.execDetached(["igris", "clip", "copy", entry.id].concat(send ? ["--send"] : []));
     }
 
     function remove(entry) {
@@ -69,8 +69,8 @@ Singleton {
         again.restart();
     }
 
-    function paste(index) {
-        Quickshell.execDetached(["igris", "clip", "paste", String(index)]);
+    function paste(index, send) {
+        Quickshell.execDetached(["igris", "clip", "paste", String(index)].concat(send ? ["--send"] : []));
     }
 
     function record(on) {

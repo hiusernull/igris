@@ -172,8 +172,8 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Görev Yöneticisi (`Ctrl+Shift+Esc`) | Var | | Processes, Performance, App history, Startup apps, Users, Details, Services |
 | `Win+P` ekran yansıtma seçimi | Var | | Çoğaltma sway'de yok |
 | Ekran alıntısı aracı | Var | | Serbest çizim, metin tanıma ve düzenleyici yok (P2) |
-| Emoji paneli | Var | | Emoji, kaomoji, semboller; imlece doğrudan yazma yok (P2) |
-| Pano geçmişi | Var | | Sabitleme var; doğrudan yapıştırma yok (P2) |
+| Emoji paneli | Var | | Emoji, kaomoji, semboller; seçim imlece yazılır (wtype) |
+| Pano geçmişi | Var | | Sabitleme ve odaktaki uygulamaya doğrudan yapıştırma |
 | Ses ve parlaklık göstergesi | Var | | |
 | Masaüstü simgeleri ve masaüstü sağ tık menüsü | Var | | This PC, Recycle Bin, `~/Desktop` |
 

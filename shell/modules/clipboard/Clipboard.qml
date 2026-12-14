@@ -40,9 +40,9 @@ Overlay {
                 if (!entry)
                     return;
                 if (entry.pin !== undefined)
-                    Clips.paste(entry.pin);
+                    Clips.paste(entry.pin, Theme.fluent);
                 else
-                    Clips.copy(entry);
+                    Clips.copy(entry, Theme.fluent);
                 Panels.close();
             }
 

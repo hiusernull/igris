@@ -42,7 +42,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
             .map(String::as_str)
             .ok_or("missing clip argument")
     };
-    match get(0)? {
+    let send = args.iter().any(|a| a == "--send");
+    let done = match get(0)? {
         "decode" => std::fs::write(get(2)?, decode(get(1)?)?).map_err(|e| e.to_string()),
         "copy" => feed("wl-copy", &[], &decode(get(1)?)?),
         "delete" => feed("cliphist", &["delete"], get(1)?.as_bytes()),
@@ -51,8 +52,24 @@ pub fn run(args: &[String]) -> Result<(), String> {
         "pin" => pin(get(1)?),
         "unpin" => unpin(get(1)?),
         "paste" => paste(get(1)?),
+        "type" => {
+            let text = get(1)?.to_string();
+            std::thread::sleep(std::time::Duration::from_millis(250));
+            Command::new("wtype")
+                .args(["--", &text])
+                .status()
+                .map(|_| ())
+                .map_err(|e| format!("wtype: {e}"))
+        }
         other => Err(format!("unknown clip action: {other}")),
+    };
+    if send && done.is_ok() {
+        std::thread::sleep(std::time::Duration::from_millis(250));
+        let _ = Command::new("wtype")
+            .args(["-M", "ctrl", "v", "-m", "ctrl"])
+            .status();
     }
+    done
 }
 
 fn state() -> Result<std::path::PathBuf, String> {

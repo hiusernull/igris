@@ -31,7 +31,7 @@ igris/
 
 ```
 sudo pacman -S --needed sway swaybg quickshell qt6-declarative qt6-shadertools qt6-svg \
-  foot neovim fastfetch btop pcmanfm-qt qt6ct imv mpv brightnessctl grim slurp wl-clipboard cliphist swappy \
+  foot neovim fastfetch btop pcmanfm-qt qt6ct imv mpv brightnessctl grim slurp wl-clipboard cliphist wtype swappy \
   network-manager-applet libnotify ripgrep wlsunset wf-recorder xdg-desktop-portal-wlr \
   inter-font ttf-jetbrains-mono ttf-material-symbols-variable noto-fonts-emoji wqy-microhei unicode-emoji adw-gtk-theme papirus-icon-theme rustup
 rustup default stable
@@ -150,7 +150,7 @@ The bar sits at the bottom like a taskbar. On the left it shows the weather and 
 
 Wi-Fi lists networks while open and stops scanning when closed. Click a network to join it, a saved or open one connects directly, a secured one asks for the password and shows the failure reason if it does not work. Click the connected network to disconnect or forget it. Bluetooth scans on demand, pairs, trusts and connects new devices in one click, and shows battery levels. Right click the Network or Bluetooth tile in the dashboard, or use its arrow, to open these panels.
 
-Clipboard history is recorded by `cliphist`, two `wl-paste --watch` processes of about 2 MB each. The panel reads it only when opened, previews the selected image, and asks once more before clearing everything. Screenshots go to `~/Pictures/Screenshots`, are copied to the clipboard, and can be opened in swappy with Edit last. Recordings go to `~/Videos/Recordings`; while one runs, the bar shows its time and stops it on click.
+Clipboard history is recorded by `cliphist`, two `wl-paste --watch` processes of about 2 MB each. The panel reads it only when opened, previews the selected image, and asks once more before clearing everything. On the Windows design a picked entry is pasted straight into the focused app with `wtype`. Screenshots go to `~/Pictures/Screenshots`, are copied to the clipboard, and can be opened in swappy with Edit last. Recordings go to `~/Videos/Recordings`; while one runs, the bar shows its time and stops it on click.
 
 Sound lists outputs and inputs to switch between, and a slider for every app that plays audio. The launcher ranks apps by how often you open them, evaluates math, runs a shell command after `>`, searches the web after `?` and lists shell actions after `:`, from locking and toggling night light to recording or opening any panel. After `.` (or Super+.) it finds an emoji by name and copies it. The session menu takes L, S, E, R and P, and asks twice before logging out, restarting or shutting down. Chat notifications that offer it can be answered inline from the popup.
 

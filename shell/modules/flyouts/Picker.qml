@@ -54,6 +54,8 @@ Overlay {
             else
                 Quickshell.clipboardText = entry.emoji;
             Panels.close();
+            if (Theme.fluent)
+                Quickshell.execDetached(["igris", "clip", "type", entry.emoji]);
         }
 
         focus: true
