@@ -35,8 +35,12 @@ Scope {
     Connections {
         target: Panels
         function onOpenChanged() {
-            if (Panels.open === "preferences" && Panels.page && Panels.page !== "home")
-                Panels.open = "properties";
+            if (Panels.open === "preferences") {
+                if (Panels.page && Panels.page !== "home")
+                    Panels.open = "properties";
+                else
+                    Panels.page = "";
+            }
             if (Panels.open === "launcher" && (Panels.seeking || Panels.query))
                 Panels.open = "classicSearch";
         }
@@ -68,12 +72,29 @@ Scope {
                 sourceComponent: {
                     switch (Panels.open) {
                     case "launcher": return launcher;
+                    case "run": return runDialog;
+                    case "session": return shutdown;
+                    case "preferences": return controlPanel;
+                    case "classicOptions":
+                    case "classicDisplay": return properties;
+                    case "classicVolume": return volume;
+                    case "classicDate": return calendar;
+                    case "classicFiles":
+                    case "classicWeb":
+                    case "classicSearch": return finder;
                     case "classicContext": return contextMenu;
                     default: return null;
                     }
                 }
             }
             Component { id: launcher; ClassicStart {} }
+            Component { id: runDialog; ClassicRun {} }
+            Component { id: shutdown; ClassicShutdown {} }
+            Component { id: controlPanel; ClassicPanel {} }
+            Component { id: properties; ClassicOptions {} }
+            Component { id: calendar; ClassicDate { today: shell.clock } }
+            Component { id: volume; ClassicVolume {} }
+            Component { id: finder; ClassicSearch {} }
             Component {
                 id: contextMenu
                 Item {
