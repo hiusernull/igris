@@ -61,6 +61,13 @@ fn known(name: &str) -> Result<(), String> {
     }
 }
 
+fn queued_jobs(jobs: &str, printer: &str) -> usize {
+    jobs.lines()
+        .filter_map(|line| line.split_whitespace().next()?.rsplit_once('-'))
+        .filter(|(name, id)| *name == printer && id.parse::<u32>().is_ok())
+        .count()
+}
+
 fn list() -> Result<(), String> {
     let printers = parse(&output("lpstat", &["-p"]));
     let chosen = default_of(&output("lpstat", &["-d"]));
@@ -68,10 +75,7 @@ fn list() -> Result<(), String> {
     let rows: Vec<String> = printers
         .iter()
         .map(|p| {
-            let queued = jobs
-                .lines()
-                .filter(|l| l.starts_with(&format!("{}-", p.name)))
-                .count();
+            let queued = queued_jobs(&jobs, &p.name);
             format!(
                 "{{\"name\":{},\"state\":{},\"default\":{},\"jobs\":{queued}}}",
                 quote(&p.name),
@@ -121,6 +125,14 @@ pub fn run(args: &[String]) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn counts_jobs_for_the_exact_queue() {
+        let jobs = "Office-2-41 user 1024\n Office-42 user 2048\nOffice-2-43 user 512\nOffice-\n";
+        assert_eq!(queued_jobs(jobs, "Office"), 1);
+        assert_eq!(queued_jobs(jobs, "Office-2"), 2);
+        assert_eq!(queued_jobs(jobs, "Office-3"), 0);
+    }
 
     #[test]
     fn reads_printers() {
