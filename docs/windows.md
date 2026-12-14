@@ -225,7 +225,7 @@ Sol menü Windows sırasındadır; Display, Sound, Notifications, Power, Storage
 | Vurgu rengi elle seçme (Windows renk paleti ızgarası) | Var | | Personalization › Colors: 48 renk, son renkler, özel renk |
 | Vurgu rengini başlık çubuklarında ve Başlat'ta gösterme | Yok | P2 | |
 | Slayt gösterisi duvar kâğıdı | Var | | |
-| Kilit ekranı arka planı ayrı seçimi | Yok | P2 | |
+| Kilit ekranı arka planı ayrı seçimi | Var | | Masaüstüyle aynı ya da Wallpapers/Pictures klasöründen ayrı resim |
 | Saydamlık | Var | | |
 
 ## 5. Kısayollar: Windows profili

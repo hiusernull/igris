@@ -22,6 +22,7 @@ Singleton {
     property alias startFolders: data.startFolders
     property alias quickTiles: data.quickTiles
     property alias snapAssist: data.snapAssist
+    property alias lockWallpaper: data.lockWallpaper
     property alias taskbarBadges: data.taskbarBadges
     property alias taskbarHide: data.taskbarHide
     property alias recentSearches: data.recentSearches
@@ -122,6 +123,7 @@ Singleton {
             property list<string> muted: []
             property int desktopIconSize: 1
             property bool snapAssist: true
+            property string lockWallpaper: ""
             property bool taskbarBadges: true
             property bool taskbarHide: false
             property list<string> recentSearches: []

@@ -1,10 +1,14 @@
 import QtQuick
+import Qt.labs.folderlistmodel
+import Quickshell.Widgets
 import qs.theme
 import qs.components
 import qs.services
 
 Column {
     id: root
+
+    property bool photos: false
 
     spacing: 6
 
@@ -13,12 +17,97 @@ Column {
         card: true
         icon: "wallpaper"
         title: "Personalize your lock screen"
-        detail: "The lock screen uses your desktop background"
-        onClicked: Panels.toggle("walls")
+        detail: Settings.lockWallpaper ? "A picture of its own" : "The same picture as the desktop"
+        interactive: false
 
-        Icon {
-            name: "chevron_right"
-            size: 16
+        Choice {
+            options: ["Same as desktop", "Picture"]
+            current: Settings.lockWallpaper ? 1 : 0
+            onPicked: index => Settings.lockWallpaper = index === 0 ? "" : Settings.lockWallpaper || Theme.wallpaper
+        }
+    }
+
+    Row {
+        visible: Settings.lockWallpaper !== ""
+        spacing: 4
+
+        Button {
+            text: "Wallpapers"
+            active: !root.photos
+            onClicked: root.photos = false
+        }
+
+        Button {
+            text: "Pictures"
+            active: root.photos
+            onClicked: root.photos = true
+        }
+    }
+
+    Rectangle {
+        visible: Settings.lockWallpaper !== ""
+        width: root.width
+        height: 112
+        radius: Theme.size.radius
+        color: Theme.alpha(Theme.c.onSurface, 0.04)
+        border.width: 1
+        border.color: Theme.stroke
+
+        ListView {
+            anchors.fill: parent
+            anchors.margins: 8
+            orientation: ListView.Horizontal
+            spacing: 6
+            clip: true
+            cacheBuffer: 0
+            boundsBehavior: Flickable.StopAtBounds
+            model: FolderListModel {
+                folder: Settings.lockWallpaper === "" ? "" : "file://" + (root.photos ? Settings.home + "/Pictures" : Settings.wallpapers)
+                nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp"]
+                showDirs: false
+                sortField: FolderListModel.Name
+            }
+
+            delegate: Item {
+                id: shot
+
+                required property string filePath
+
+                width: 160
+                height: 96
+
+                ClippingRectangle {
+                    anchors.fill: parent
+                    radius: Theme.size.control
+                    color: Theme.c.surfaceContainerHigh
+
+                    Image {
+                        anchors.fill: parent
+                        source: "file://" + shot.filePath
+                        sourceSize.width: 240
+                        sourceSize.height: 150
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Theme.size.control
+                    color: "transparent"
+                    border.width: Settings.lockWallpaper === shot.filePath ? 3 : pick.containsMouse ? 1 : 0
+                    border.color: Theme.c.primary
+                }
+
+                MouseArea {
+                    id: pick
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Settings.lockWallpaper = shot.filePath
+                }
+            }
         }
     }
 

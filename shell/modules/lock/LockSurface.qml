@@ -44,7 +44,7 @@ WlSessionLockSurface {
         id: wall
 
         anchors.fill: parent
-        source: Theme.wallpaper ? "file://" + Theme.wallpaper : ""
+        source: Settings.lockWallpaper && Theme.fluent ? "file://" + Settings.lockWallpaper : Theme.wallpaper ? "file://" + Theme.wallpaper : ""
         sourceSize: Qt.size(Math.max(1, root.width / 10), Math.max(1, root.height / 10))
         fillMode: Image.PreserveAspectCrop
         smooth: true
