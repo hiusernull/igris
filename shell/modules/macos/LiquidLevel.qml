@@ -115,11 +115,10 @@ Lens {
         height: 26
         radius: 13
         color: "#35ffffff"
-        Icon {
+        GlassSymbol {
             anchors.centerIn: parent
-            name: "airplay"
-            color: "white"
-            size: 17
+            kind: "nearby"
+            width: 16
         }
         MouseArea {
             anchors.fill: parent

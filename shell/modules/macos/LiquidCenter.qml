@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Networking
-
 import qs.components
 import qs.services
 import qs.theme
@@ -52,13 +51,21 @@ Overlay {
                 width: 34
                 height: 34
                 radius: 17
-                color: control.enabledRadio ? "white" : "#40ffffff"
+                color: "white"
                 Icon {
                     anchors.centerIn: parent
                     name: control.glyph
+                    visible: control.glyph !== "nearby"
                     size: 21
                     fill: 1
-                    color: control.enabledRadio ? "#007aff" : "white"
+                    color: control.enabledRadio ? "#007aff" : "#5879a9"
+                }
+                GlassSymbol {
+                    anchors.centerIn: parent
+                    kind: "nearby"
+                    ink: "#007aff"
+                    width: 22
+                    visible: control.glyph === "nearby"
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -94,11 +101,10 @@ Overlay {
             Accessible.role: Accessible.Button
             Accessible.onPressAction: invoke()
             HoverHandler { id: hover }
-            Icon {
+            GlassSymbol {
                 anchors.centerIn: parent
-                name: round.glyph
-                size: 27
-                color: "white"
+                kind: round.glyph
+                opacity: round.glyph === "dock" && !Mac.showDock ? 0.56 : 1
             }
             MouseArea {
                 anchors.fill: parent
@@ -196,7 +202,7 @@ Overlay {
                 }
                 NetworkButton {
                     y: 146
-                    glyph: "sensors"
+                    glyph: "nearby"
                     label: "Sharing"
                     detail: stage.transfers[0]?.name ?? "Options"
                     enabledRadio: true
@@ -265,10 +271,10 @@ Overlay {
                     }
                 }
 
-                Round { x: 146; y: 146; label: "Mission Control"; glyph: "view_sidebar"; onInvoke: Panels.toggle("taskview") }
-                Round { x: 219; y: 146; label: "Displays"; glyph: "content_copy"; onInvoke: Panels.settings("display") }
+                Round { x: 146; y: 146; label: "Mission Control"; glyph: "spaces"; onInvoke: Panels.toggle("taskview") }
+                Round { x: 219; y: 146; label: "Displays"; glyph: "screens"; onInvoke: Panels.settings("display") }
                 Round { y: 219; label: "Dark Mode"; glyph: "contrast"; onInvoke: Quickshell.execDetached(["igris", "mode"]) }
-                Round { x: 73; y: 219; label: "Show Dock"; glyph: "dock_to_bottom"; onInvoke: Mac.showDock = !Mac.showDock }
+                Round { x: 73; y: 219; label: "Show Dock"; glyph: "dock"; onInvoke: Mac.showDock = !Mac.showDock }
 
                 Lens {
                     x: 146
