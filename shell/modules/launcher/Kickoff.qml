@@ -1,369 +1,293 @@
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import qs.theme
 import qs.components
 import qs.services
 
 Overlay {
+    id: overlay
+
     name: "launcher"
-    when: Theme.style === "kde"
+    when: Theme.plasma
 
     content: FocusScope {
         focus: true
-        Keys.onEscapePressed: Panels.close()
 
         Panel {
             id: menu
 
+            readonly property var apps: Search.builtin.concat(Search.apps).sort((a, b) => a.name.localeCompare(b.name))
             readonly property var groups: [
-                {
-                    key: "favorites",
-                    name: "Favorites",
-                    icon: "star"
-                },
-                {
-                    key: "all",
-                    name: "All Applications",
-                    icon: "apps"
-                },
-                {
-                    key: "Development",
-                    name: "Development",
-                    icon: "code"
-                },
-                {
-                    key: "Graphics",
-                    name: "Graphics",
-                    icon: "palette"
-                },
-                {
-                    key: "Network",
-                    name: "Internet",
-                    icon: "public"
-                },
-                {
-                    key: "AudioVideo",
-                    name: "Multimedia",
-                    icon: "movie"
-                },
-                {
-                    key: "Office",
-                    name: "Office",
-                    icon: "description"
-                },
-                {
-                    key: "Settings",
-                    name: "Settings",
-                    icon: "tune"
-                },
-                {
-                    key: "System",
-                    name: "System",
-                    icon: "memory"
-                },
-                {
-                    key: "Utility",
-                    name: "Utilities",
-                    icon: "construction"
+                ["favorites", "Favorites", "star"],
+                ["all", "All Applications", "apps"],
+                ["recent", "Recent Applications", "history"],
+                ["Development", "Development", "code"],
+                ["Education", "Education", "school"],
+                ["Game", "Games", "sports_esports"],
+                ["Graphics", "Graphics", "palette"],
+                ["Network", "Internet", "public"],
+                ["AudioVideo", "Multimedia", "movie"],
+                ["Office", "Office", "description"],
+                ["Settings", "Settings", "tune"],
+                ["System", "System", "memory"],
+                ["Utility", "Utilities", "construction"]
+            ].filter(group => ["favorites", "all", "recent", "Settings"].includes(group[0]) || apps.some(a => a.categories?.includes(group[0])))
+            readonly property var places: ["personal", "documents", "downloads", "music", "pictures", "videos", "network"].map(key => {
+                const place = Places.find(key);
+                return { place: key, name: key === "personal" ? "Home" : place.name, comment: place.path, glyph: place.icon };
+            })
+            property bool files: false
+            readonly property string group: groups[side.currentIndex]?.[0] ?? "favorites"
+            readonly property bool browsing: !field.query && !files
+            readonly property int split: Math.min(214, width * 0.34)
+            readonly property var shown: {
+                if (field.query)
+                    return field.matches;
+                if (files)
+                    return places;
+                if (group === "all")
+                    return apps;
+                if (group === "favorites" || group === "recent") {
+                    const ids = group === "favorites" ? Settings.kdeFavorites : Launches.recent.map(item => item.id);
+                    return ids.map(id => apps.find(app => app.id === id)).filter(app => app);
                 }
-            ]
-            property string group: "favorites"
-            property int index: 0
-            readonly property var apps: Search.apps.slice().sort((a, b) => a.name.localeCompare(b.name))
-            readonly property var shown: input.text.trim() !== "" ? Search.find(input.text, 40) : group === "favorites" ? Settings.pinned.map(id => apps.find(a => a.id === id)).filter(a => a) : group === "all" ? apps : apps.filter(a => (a.categories ?? []).includes(group))
+                return apps.filter(app => app.categories?.includes(group) || (group === "Settings" && app.panel === "preferences"));
+            }
+
+            function reset() {
+                files = false;
+                side.currentIndex = 0;
+                field.start(Panels.query);
+                Panels.query = "";
+                Panels.seeking = false;
+            }
+
+            function choose(index) {
+                files = false;
+                side.currentIndex = (index + groups.length) % groups.length;
+                field.start("");
+                results.currentIndex = results.count ? 0 : -1;
+            }
+
+            Component.onCompleted: reset()
+            Connections {
+                target: overlay
+                function onOpenChanged() {
+                    if (overlay.open)
+                        menu.reset();
+                }
+            }
 
             anchors.left: parent.left
             anchors.bottom: Theme.bottom ? parent.bottom : undefined
-            width: 660
-            height: 540
+            width: Math.min(parent.width, 680)
+            height: Math.min(parent.height, 540)
             radius: Theme.size.radius
-            onGroupChanged: index = 0
+            color: Theme.c.surfaceContainer
 
-            Row {
-                id: head
+            Shade { radius: menu.radius }
 
+            Avatar {
                 x: 14
-                y: 12
-                width: parent.width - 28
-                height: 44
-                spacing: 12
+                anchors.verticalCenter: field.verticalCenter
+                size: 36
+            }
 
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 36
-                    height: 36
-                    radius: 18
-                    color: Theme.c.primaryContainer
+            Label {
+                x: 60
+                width: menu.split - x - 10
+                anchors.verticalCenter: field.verticalCenter
+                text: Quickshell.env("USER") || "User"
+                font.weight: Font.DemiBold
+                font.pixelSize: Theme.font.title
+            }
 
-                    Icon {
-                        anchors.centerIn: parent
-                        name: "person"
-                        fill: 1
-                        color: Theme.c.onPrimaryContainer
-                    }
-                }
+            KdeSearch {
+                id: field
 
-                Label {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 150
-                    text: Quickshell.env("USER")
-                    font.weight: Font.DemiBold
-                }
+                x: menu.split + 8
+                y: 13
+                width: menu.width - x - 49
+                targetView: results
+                onCategory: delta => menu.choose(side.currentIndex + delta)
+            }
 
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 210
-                    height: 34
-                    radius: Theme.size.radius - 4
-                    color: Theme.c.surfaceContainerLowest
-                    border.width: 1
-                    border.color: input.activeFocus ? Theme.c.primary : Theme.c.outlineVariant
-
-                    Icon {
-                        id: glass
-
-                        anchors.left: parent.left
-                        anchors.leftMargin: 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: "search"
-                        size: 18
-                        color: Theme.c.onSurfaceVariant
-                    }
-
-                    TextInput {
-                        id: input
-
-                        anchors.left: glass.right
-                        anchors.right: parent.right
-                        anchors.leftMargin: 6
-                        anchors.rightMargin: 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        focus: true
-                        clip: true
-                        color: Theme.c.onSurface
-                        font.family: Theme.font.sans
-                        font.pixelSize: Theme.font.body
-                        onTextChanged: menu.index = 0
-                        Keys.onDownPressed: menu.index = Math.min(menu.shown.length - 1, menu.index + 1)
-                        Keys.onUpPressed: menu.index = Math.max(0, menu.index - 1)
-                        Keys.onReturnPressed: Search.accept(text, menu.shown[menu.index])
-                        Component.onCompleted: {
-                            text = Panels.query;
-                            Panels.query = "";
-                        }
-
-                        Label {
-                            visible: input.text === ""
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: "Search…"
-                            color: Theme.c.onSurfaceVariant
-                        }
-                    }
-                }
+            Button {
+                anchors.right: parent.right
+                anchors.rightMargin: 9
+                anchors.verticalCenter: field.verticalCenter
+                radius: Theme.size.control
+                icon: "settings"
+                Accessible.name: "System Settings"
+                onClicked: Panels.settings("home")
             }
 
             Rectangle {
-                id: rule
+                id: body
 
-                anchors.top: head.bottom
-                anchors.topMargin: 10
-                width: parent.width
-                height: 1
-                color: Theme.c.outlineVariant
-            }
+                anchors.top: field.bottom
+                anchors.topMargin: 13
+                anchors.bottom: foot.top
+                x: 1
+                width: menu.width - 2
+                color: Theme.c.surfaceContainerLowest
 
-            Column {
-                id: side
+                ListView {
+                    id: side
 
-                anchors.top: rule.bottom
-                anchors.topMargin: 6
-                x: 6
-                width: 200
-                spacing: 1
-                visible: input.text === ""
-
-                Repeater {
+                    visible: menu.browsing
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.margins: 6
+                    x: 6
+                    width: menu.split - 12
                     model: menu.groups
+                    currentIndex: 0
+                    highlightMoveDuration: 0
+                    boundsBehavior: Flickable.StopAtBounds
+                    clip: true
 
-                    Rectangle {
-                        id: item
+                    delegate: Rectangle {
+                        id: category
 
                         required property var modelData
+                        required property int index
+                        readonly property bool chosen: ListView.isCurrentItem
 
                         width: side.width
-                        height: 34
-                        radius: Theme.size.radius - 4
-                        color: menu.group === modelData.key ? Theme.alpha(Theme.c.primary, 0.22) : groupArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.06) : "transparent"
+                        height: Math.max(34, Theme.font.body + 18)
+                        radius: Theme.size.control
+                        color: chosen ? Theme.alpha(Theme.c.primary, 0.20) : pointer.containsMouse ? Theme.alpha(Theme.c.primary, 0.10) : "transparent"
+                        border.color: chosen ? Theme.alpha(Theme.c.primary, 0.75) : "transparent"
 
-                        Row {
-                            x: 10
+                        Icon {
+                            x: 9
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: 10
+                            name: category.modelData[2]
+                            fill: category.chosen ? 1 : 0
+                            color: category.chosen ? Theme.c.primary : Theme.c.onSurfaceVariant
+                        }
 
-                            Icon {
-                                anchors.verticalCenter: parent.verticalCenter
-                                name: item.modelData.icon
-                                size: 18
-                                color: menu.group === item.modelData.key ? Theme.c.primary : Theme.c.onSurfaceVariant
-                            }
-
-                            Label {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: item.modelData.name
-                            }
+                        Label {
+                            x: 36
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - x - 6
+                            text: category.modelData[1]
                         }
 
                         MouseArea {
-                            id: groupArea
+                            id: pointer
 
                             anchors.fill: parent
                             hoverEnabled: true
-                            onEntered: menu.group = item.modelData.key
-                            onClicked: menu.group = item.modelData.key
+                            onClicked: menu.choose(category.index)
+                            onPositionChanged: {
+                                if (!category.chosen && !hover.running)
+                                    hover.start();
+                            }
+                            onExited: hover.stop()
+                            Timer {
+                                id: hover
+                                interval: 170
+                                onTriggered: if (pointer.containsMouse) menu.choose(category.index)
+                            }
                         }
+                    }
+                }
+
+                Rectangle {
+                    visible: side.visible
+                    x: menu.split
+                    width: 1
+                    height: parent.height
+                    color: Theme.c.outlineVariant
+                }
+
+                KdeResults {
+                    id: results
+
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.margins: 6
+                    x: side.visible ? menu.split + 7 : 6
+                    width: parent.width - x - 6
+                    query: field.query
+                    tiles: menu.browsing && menu.group === "favorites"
+                    model: menu.shown
+                    emptyText: field.query ? field.empty : tiles ? "Select the star beside an application to add it to Favorites." : menu.group === "recent" ? "No recently launched applications" : "No applications in this category"
+                }
+
+                Repeater {
+                    model: [0, body.height - 1]
+                    Rectangle {
+                        required property real modelData
+                        y: modelData
+                        width: body.width
+                        height: 1
+                        color: Theme.c.outlineVariant
                     }
                 }
             }
 
-            Rectangle {
-                visible: side.visible
-                anchors.top: rule.bottom
-                anchors.bottom: foot.top
-                x: side.width + 12
-                width: 1
-                color: Theme.alpha(Theme.c.outlineVariant, 0.6)
-            }
-
-            ListView {
-                id: list
-
-                anchors.top: rule.bottom
-                anchors.topMargin: 6
-                anchors.bottom: foot.top
-                anchors.right: parent.right
-                anchors.rightMargin: 6
-                x: side.visible ? side.width + 18 : 6
-                width: parent.width - x - 6
-                clip: true
-                model: menu.shown
-                currentIndex: menu.index
-                boundsBehavior: Flickable.StopAtBounds
-
-                delegate: Rectangle {
-                    id: row
-
-                    required property var modelData
-                    required property int index
-
-                    width: list.width
-                    height: 44
-                    radius: Theme.size.radius - 4
-                    color: row.index === menu.index ? Theme.alpha(Theme.c.primary, 0.22) : "transparent"
-
-                    IconImage {
-                        id: art
-
-                        x: 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        implicitSize: 30
-                        asynchronous: true
-                        visible: !row.modelData.glyph && !row.modelData.emoji
-                        source: visible ? Quickshell.iconPath(row.modelData.icon ?? "", "application-x-executable") : ""
-                    }
-
-                    Text {
-                        visible: !art.visible
-                        x: 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 30
-                        horizontalAlignment: Text.AlignHCenter
-                        text: row.modelData.emoji ?? row.modelData.glyph ?? ""
-                        font.family: row.modelData.emoji ? "Noto Color Emoji" : Theme.font.icon
-                        font.pixelSize: 24
-                        color: Theme.c.primary
-                    }
-
-                    Column {
-                        anchors.left: art.right
-                        anchors.leftMargin: 12
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-
-                        Label {
-                            width: parent.width
-                            text: row.modelData.name
-                            elide: Text.ElideRight
-                        }
-
-                        Label {
-                            width: parent.width
-                            text: row.modelData.comment ?? ""
-                            visible: text !== ""
-                            elide: Text.ElideRight
-                            font.pixelSize: Theme.font.small
-                            color: Theme.c.onSurfaceVariant
-                        }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onEntered: menu.index = row.index
-                        onClicked: Search.launch(row.modelData)
-                    }
-                }
-            }
-
-            Rectangle {
+            Item {
                 id: foot
 
                 anchors.bottom: parent.bottom
                 width: parent.width
                 height: 48
-                color: Theme.alpha(Theme.c.onSurface, 0.04)
-                radius: Theme.size.radius
+
+                Row {
+                    x: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 3
+
+                    Button {
+                        icon: "apps"
+                        text: menu.width > 510 ? "Applications" : ""
+                        Accessible.name: "Applications"
+                        radius: Theme.size.control
+                        outlined: !menu.files
+                        onClicked: menu.choose(0)
+                    }
+                    Button {
+                        icon: "folder"
+                        text: menu.width > 510 ? "Places" : ""
+                        Accessible.name: "Places"
+                        radius: Theme.size.control
+                        outlined: menu.files
+                        onClicked: {
+                            menu.files = true;
+                            field.start("");
+                        }
+                    }
+                }
 
                 Row {
                     anchors.right: parent.right
-                    anchors.rightMargin: 10
+                    anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 4
-
-                    Repeater {
-                        model: [
-                            {
-                                name: "Sleep",
-                                icon: "bedtime",
-                                run: ["systemctl", "suspend"]
-                            },
-                            {
-                                name: "Restart",
-                                icon: "restart_alt",
-                                run: ["systemctl", "reboot"]
-                            },
-                            {
-                                name: "Shut Down",
-                                icon: "power_settings_new",
-                                run: ["systemctl", "poweroff"]
-                            }
-                        ]
-
-                        Button {
-                            required property var modelData
-
-                            text: modelData.name
-                            icon: modelData.icon
-                            onClicked: {
-                                Panels.close();
-                                Quickshell.execDetached(modelData.run);
-                            }
-                        }
-                    }
+                    spacing: 3
 
                     Button {
+                        icon: "terminal"
+                        Accessible.name: "Open KRunner"
+                        radius: Theme.size.control
+                        onClicked: Panels.toggle("runner")
+                    }
+                    Button {
+                        icon: "lock"
+                        text: menu.width > 580 ? "Lock" : ""
+                        Accessible.name: "Lock"
+                        radius: Theme.size.control
+                        onClicked: {
+                            Panels.close();
+                            Panels.locked = true;
+                        }
+                    }
+                    Button {
                         text: "Leave…"
-                        icon: "logout"
+                        icon: "power_settings_new"
+                        radius: Theme.size.control
                         onClicked: Panels.toggle("session")
                     }
                 }
