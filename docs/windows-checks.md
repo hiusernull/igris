@@ -28,7 +28,7 @@ Run `tests/serial node tests/windows.test.js` for the static checks. The suite m
 
 ## Memory and lifecycle
 
-The test used one 1440 × 900 Sway output at scale 1, software rendering and an isolated home. Values come from the Quickshell process in `/proc` and exclude helpers, wallpaper and compositor. Idle samples were taken after 60 seconds with no panels open.
+The initial performance pass used one 1440 × 900 Sway output at scale 1, software rendering and an isolated home. Values come from the Quickshell process in `/proc` and exclude helpers, wallpaper and compositor. Idle samples were taken after 60 seconds with no panels open.
 
 | Windows 11 run | RSS (MiB) | PSS (MiB) |
 | --- | ---: | ---: |
@@ -40,15 +40,21 @@ The test used one 1440 × 900 Sway output at scale 1, software rendering and an 
 
 Both new idle runs with the service settings used two CPU ticks in a minute at 100 ticks per second, approximately 0.03% of one core. They met the [initial idle targets](profiles.md#3-performance-and-lifecycle) in this environment. Panel cycles alternated Start, Quick Settings, Settings and the calendar five times.
 
-A separate light-mode session switched from Windows 11 through XP, Windows 2000, macOS, GNOME and KDE and back to Windows 11 twice. Each visit opened the launcher and settings in turn. The same Quickshell process stayed running throughout.
+### Profile changes
 
-| Profile switch sample | RSS (MiB) | PSS (MiB) |
+The light-mode test moved from Windows 11 through XP, Windows 2000, macOS, GNOME and KDE and back to Windows 11. Each visit opened the launcher and settings in turn. Each run used a fresh process and kept that process alive across all switches.
+
+| Windows 11 after profile changes | RSS (MiB) | PSS (MiB) |
 | --- | ---: | ---: |
-| Before the first switch | 113.2 | 65.1 |
-| Five seconds after the first round | 206.8 | 131.0 |
-| Five seconds after the second round | 205.5 | 129.9 |
+| Previous build, one round, 60 seconds idle | 160.4 | 108.0 |
+| Compact symbols, one round, 60 seconds idle | 156.5 | 102.2 |
+| Compact symbols and on-demand settings, one round, 5 seconds idle | 171.5 | 103.7 |
+| Same run, 60 seconds idle | 146.3 | 93.2 |
+| Repeat run, 5 seconds after round one | 177.6 | 106.3 |
+| Repeat run, 5 seconds after round two | 173.7 | 104.4 |
+| Repeat run, 60 seconds after round two | 152.4 | 95.6 |
 
-In a fresh session, one round left 201.9 MiB RSS and 128.6 MiB PSS after five seconds. After a minute the readings fell to 160.4 MiB RSS and 108.0 MiB PSS. The retained RSS of about 168.2 MB still exceeded the 160 MB idle goal. Two rounds cannot establish a leak or a long-term limit.
+One minute after a single round the shell used 153.4 MB RSS. The repeat run reached 159.8 MB after two rounds. The [initial target](profiles.md#3-performance-and-lifecycle) is 160 MB, or approximately 152.6 MiB. Transient peaks are higher. These short runs cannot establish a long-term limit.
 
 The test launched Quickshell directly with the same `MALLOC_CONF` as the [user service](../config/systemd/igris.service). This setting applies to builds using jemalloc. Child processes can inherit the variable. The measurements do not predict memory usage on other allocators or a session with live device services.
 
@@ -58,8 +64,16 @@ To repeat the desktop measurements, use an isolated session with the Windows pro
 
 A separate read-only probe loaded the shell services against the host. Wi-Fi connection state, Bluetooth adapter power, audio input and output availability, volume, battery and power profile agreed with the system tools. CUPS was running with no configured printer. Isolated commands simulated three queues, including two with overlapping names. Checks covered state, job counts, default selection, adding a printer, submitting a test page, cancelling jobs and rejecting an unknown queue.
 
-## Open checks
+### Follow-up interaction tests
 
-- Physical displays, GPU rendering, application-drawn decorations and extended sessions need separate coverage.
-- Pairing, network and audio changes, physical printing, authentication, installation and power transitions were outside the read-only pass.
-- The control scan and panel checks do not establish that every dynamic action works on every device.
+| Area | Setup and result |
+| --- | --- |
+| Settings | Reopened all 37 Windows 11 routes in light and dark mode and 34 routes on each legacy desktop after changing view creation. Reviewed 142 captures. |
+| GPU | Sway used the AMD Radeon render node with Mesa and GLES. Quickshell retained its software Qt Quick backend. Opened Start, settings and Bluetooth on each profile, then checked both mixed-scale virtual outputs with GPU composition. |
+| Pairing | A private D-Bus service exposed a test adapter and headset. The first pairing request was rejected. The panel offered retry and sent no trust request. The second attempt paired, set trust, connected, disconnected and reconnected. |
+| Printing | Ran a separate CUPS scheduler on a private Unix socket. Set a temporary queue as default. A loopback receiver got the complete 40,141-byte test PDF and matched it byte for byte. Held a second job, verified the count, cancelled it through Igris and verified an empty queue. |
+| Power | In disposable sessions, a stand-in for systemctl recorded the commands. Escape sent no command. Shutdown, restart and sleep produced poweroff, reboot and suspend in that order on each profile. The test session entered its lock screen on suspend. |
+
+## Physical verification
+
+The host has no configured printer. A physical print, pairing with an actual accessory, changing live network or audio devices, physical monitor modesetting, login authentication and actual suspend, restart or shutdown require a dedicated hardware session. The isolated tests left the active desktop and its power state untouched. The control scan does not prove every dynamic action or third-party application decoration.
