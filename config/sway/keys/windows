@@ -10,7 +10,7 @@ bindsym $mod+l exec $qs lock lock
 bindsym $mod+Ctrl+l exec $qs lock lock
 bindsym $mod+v exec $qs panel toggle clipboard
 bindsym $mod+Shift+v exec $qs panel toggle clipboard
-bindsym $mod+r exec $qs panel search ">"
+bindsym $mod+r exec $qs panel toggle run
 bindsym $mod+Left exec $igris snap left
 bindsym $mod+Right exec $igris snap right
 bindsym $mod+Up exec $igris snap up

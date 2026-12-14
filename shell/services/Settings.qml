@@ -22,6 +22,7 @@ Singleton {
     property alias startFolders: data.startFolders
     property alias quickTiles: data.quickTiles
     property alias snapAssist: data.snapAssist
+    property alias runHistory: data.runHistory
     property alias lockWeather: data.lockWeather
     property alias lockStatus: data.lockStatus
     property alias lockMedia: data.lockMedia
@@ -115,6 +116,7 @@ Singleton {
             property list<string> muted: []
             property int desktopIconSize: 1
             property bool snapAssist: true
+            property list<string> runHistory: []
             property bool lockWeather: true
             property bool lockStatus: true
             property bool lockMedia: true

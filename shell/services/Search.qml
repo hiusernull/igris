@@ -225,7 +225,7 @@ Singleton {
         const arg = rest(text);
         const sum = answer(text);
         if (kind === "run" && arg) {
-            Quickshell.execDetached([Quickshell.env("SHELL") || "bash", "-c", arg]);
+            Quickshell.execDetached(["igris", "open", arg]);
             Panels.close();
         } else if (kind === "web" && arg) {
             Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(arg));

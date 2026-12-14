@@ -92,6 +92,7 @@ ShellRoot {
     Jump {}
     Links {}
     Project {}
+    Run {}
     Assist {}
     Desktop {}
     TaskManager {}
