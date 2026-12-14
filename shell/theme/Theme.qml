@@ -97,6 +97,10 @@ Singleton {
         }
     }
 
+    readonly property FontLoader symbols: FontLoader {
+        source: Qt.resolvedUrl("../assets/fonts/IgrisSymbols.ttf")
+    }
+
     readonly property QtObject font: QtObject {
         readonly property string sans: ({
                 "2000": "Liberation Sans",
@@ -104,9 +108,9 @@ Singleton {
                 gnome: "Adwaita Sans",
                 kde: "Noto Sans",
                 xp: "Liberation Sans"
-            })[root.style] ?? "Inter"
+            })[root.style] ?? "Inter Variable"
         readonly property string mono: "JetBrains Mono"
-        readonly property string icon: "Material Symbols Rounded"
+        readonly property string icon: root.symbols.status === FontLoader.Ready ? root.symbols.name : "Material Symbols Rounded"
         readonly property real zoom: Settings.textSize / 100
         readonly property int small: Math.round(11 * zoom)
         readonly property int body: Math.round((root.classic ? 12 : root.luna ? 11 : 13) * zoom)
