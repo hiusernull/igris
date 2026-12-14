@@ -15,7 +15,7 @@ PanelWindow {
         const count = windows;
         return count >= 0 ? Luna.tasks() : [];
     }
-    readonly property int room: Math.max(0, width - start.width - trayWell.width - clockWell.width - 16)
+    readonly property int room: Math.max(0, width - start.width - deskButton.width - trayWell.width - clockWell.width - 28)
     readonly property int each: groups.length === 0 || room === 0 ? 0 : Math.min(168, Math.floor(room / groups.length))
 
     function labeled(item) {
@@ -108,10 +108,42 @@ PanelWindow {
             Accessible.onPressAction: Panels.toggle("start")
         }
 
+        Rectangle {
+            id: deskButton
+
+            anchors.left: start.right
+            anchors.leftMargin: 4
+            anchors.verticalCenter: parent.verticalCenter
+            width: 24
+            height: 22
+            radius: 2
+            color: areaDesk.containsMouse ? Luna.taskHot : Luna.task
+            border.width: 1
+            border.color: "#d7e9ff"
+
+            IconImage {
+                anchors.centerIn: parent
+                implicitSize: 16
+                source: Quickshell.iconPath("user-desktop", "computer")
+            }
+
+            MouseArea {
+                id: areaDesk
+
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: Luna.showDesktop()
+            }
+
+            Accessible.role: Accessible.Button
+            Accessible.name: "Show desktop"
+            Accessible.onPressAction: Luna.showDesktop()
+        }
+
         Row {
             id: tasks
 
-            anchors.left: start.right
+            anchors.left: deskButton.right
             anchors.leftMargin: 6
             anchors.verticalCenter: parent.verticalCenter
             spacing: 4
@@ -309,6 +341,11 @@ PanelWindow {
                 color: "#ffffff"
                 font.family: Luna.face
                 font.pixelSize: Luna.text
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: Panels.toggle("lunadate")
             }
         }
     }

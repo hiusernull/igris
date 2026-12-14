@@ -1,3 +1,8 @@
 bindsym --release Super_L exec $qs panel toggle start
 bindsym Ctrl+Escape exec $qs panel toggle start
 bindsym $mod+e exec xdg-open $HOME
+bindsym $mod+r exec $qs panel toggle lunarun
+bindsym $mod+s exec $qs panel toggle lunafind
+bindsym $mod+d exec $qs panel toggle lunashow
+bindsym $mod+F1 exec $qs panel toggle lunahelp
+bindsym $mod+Ctrl+l exec $qs lock lock

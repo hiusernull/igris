@@ -14,6 +14,7 @@ Variants {
 
         required property ShellScreen modelData
         property int picked: -1
+        property bool menu: false
         property string problem: ""
         readonly property var icons: [
             { name: "My Documents", icon: "folder-documents", place: "documents" },
@@ -111,10 +112,81 @@ Variants {
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: mouse => {
                             desk.picked = icon.index;
-                            if (mouse.button === Qt.RightButton)
-                                desk.open(icon.modelData.place);
+                            desk.menu = mouse.button === Qt.RightButton;
+                            desk.problem = "";
                         }
-                        onDoubleClicked: desk.open(icon.modelData.place)
+                        onDoubleClicked: {
+                            desk.menu = false;
+                            desk.open(icon.modelData.place);
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                visible: desk.menu
+                width: 132
+                height: 52
+                color: "#ece9d8"
+                border.width: 1
+                border.color: Luna.blueEdge
+
+                Column {
+                    anchors.fill: parent
+
+                    Rectangle {
+                        width: parent.width
+                        height: 26
+                        color: openArea.containsMouse ? Luna.highlight : "transparent"
+
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "Open"
+                            color: openArea.containsMouse ? "#ffffff" : Luna.ink
+                            font.family: Luna.face
+                            font.pixelSize: Luna.text
+                        }
+
+                        MouseArea {
+                            id: openArea
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                desk.menu = false;
+                                if (desk.picked >= 0)
+                                    desk.open(desk.icons[desk.picked].place);
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        width: parent.width
+                        height: 26
+                        color: propArea.containsMouse ? Luna.highlight : "transparent"
+
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "Properties"
+                            color: propArea.containsMouse ? "#ffffff" : Luna.ink
+                            font.family: Luna.face
+                            font.pixelSize: Luna.text
+                        }
+
+                        MouseArea {
+                            id: propArea
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                desk.menu = false;
+                                Panels.open = "lunadisplay";
+                            }
+                        }
                     }
                 }
             }

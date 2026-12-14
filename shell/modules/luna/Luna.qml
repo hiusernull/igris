@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.theme
+import qs.services
 
 Singleton {
     id: root
@@ -47,6 +48,13 @@ Singleton {
         mkdir.running = true;
     }
 
+    function showDesktop() {
+        if (Panels.open === "lunashow")
+            Panels.open = "";
+        reveal.command = ["igris", "desktop", "show"];
+        reveal.running = true;
+    }
+
     function tasks() {
         const order = [];
         const byKey = {};
@@ -82,6 +90,19 @@ Singleton {
             }
         }
         onLoadFailed: root.custom = false
+    }
+
+    Connections {
+        target: Panels
+
+        function onOpenChanged() {
+            if (Panels.open === "lunashow")
+                root.showDesktop();
+        }
+    }
+
+    Process {
+        id: reveal
     }
 
     Process {

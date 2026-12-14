@@ -90,6 +90,17 @@ ShellRoot {
     LunaDesk {}
     LunaSound {}
     LunaLink {}
+    LunaRun {}
+    LunaFind {}
+    LunaHelp {}
+    LunaPanel {}
+    LunaDate {}
+    LunaAccount {}
+    LunaDisplay {}
+    LunaAbout {}
+    LunaPrint {}
+    LunaRecent {}
+    LunaLog {}
     Wifi {}
     Devices {}
     Mixer {}

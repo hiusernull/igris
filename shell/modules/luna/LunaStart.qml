@@ -55,11 +55,16 @@ Overlay {
         }
         readonly property var shown: pinnedApps.concat(frequent)
         readonly property var places: [
-            { name: "My Documents", place: "documents", icon: "folder-documents" },
-            { name: "My Pictures", place: "pictures", icon: "folder-pictures" },
-            { name: "My Music", place: "music", icon: "folder-music" },
-            { name: "My Computer", place: "computer", icon: "computer" },
-            { name: "Control Panel", place: "settings", icon: "preferences-system" }
+            { id: "documents", name: "My Documents", place: "documents", icon: "folder-documents" },
+            { id: "pictures", name: "My Pictures", place: "pictures", icon: "folder-pictures" },
+            { id: "music", name: "My Music", place: "music", icon: "folder-music" },
+            { id: "computer", name: "My Computer", place: "computer", icon: "computer" },
+            { id: "lunarecent", name: "My Recent Documents", page: "lunarecent", icon: "document-open-recent" },
+            { id: "lunanet", name: "My Network Places", page: "lunanet", icon: "network-workgroup" },
+            { id: "lunapanel", name: "Control Panel", page: "lunapanel", icon: "preferences-system" },
+            { id: "lunahelp", name: "Help and Support", page: "lunahelp", icon: "help-browser" },
+            { id: "lunafind", name: "Search", page: "lunafind", icon: "edit-find" },
+            { id: "lunarun", name: "Run", page: "lunarun", icon: "system-run" }
         ]
         readonly property var catalog: Search.apps.slice().sort((a, b) => a.name.localeCompare(b.name))
         readonly property var rows: {
@@ -68,7 +73,13 @@ Overlay {
                 list.push({ kind: "app", id: "app:" + app.id, name: app.name, app });
             list.push({ kind: "programs", id: "programs", name: "All Programs" });
             for (const place of places)
-                list.push({ kind: "place", id: place.place, name: place.name, place: place.place });
+                list.push({
+                    kind: place.page ? "page" : "place",
+                    id: place.id,
+                    name: place.name,
+                    place: place.place,
+                    page: place.page
+                });
             list.push({ kind: "session", id: "logoff", name: "Log Off", intent: "logoff" });
             list.push({ kind: "session", id: "turnoff", name: "Turn Off Computer", intent: "turnoff" });
             return list;
@@ -108,6 +119,10 @@ Overlay {
         }
 
         function session(intent) {
+            if (intent === "logoff") {
+                Panels.open = "lunalog";
+                return;
+            }
             Luna.intent = intent;
             Panels.open = "session";
         }
@@ -127,8 +142,10 @@ Overlay {
             else if (row.kind === "programs") {
                 programs = true;
                 program = 0;
-            } else if (row.kind === "place")
+            }             else if (row.kind === "place")
                 openPlace(row.place);
+            else if (row.kind === "page")
+                Panels.open = row.page;
             else if (row.kind === "session")
                 session(row.intent);
         }
@@ -258,8 +275,8 @@ Overlay {
 
             anchors.left: parent.left
             anchors.bottom: parent.bottom
-            width: 392
-            height: Math.min(468, parent.height)
+            width: 430
+            height: Math.min(560, parent.height)
             color: Luna.blueEdge
             border.width: 1
             border.color: "#001a66"
@@ -437,6 +454,7 @@ Overlay {
                     width: parent.width - leftPane.width
                     height: parent.height
                     color: Luna.pane
+                    clip: true
 
                     Column {
                         anchors.fill: parent
@@ -453,7 +471,7 @@ Overlay {
                                 width: parent.width
                                 height: 32
                                 radius: 3
-                                color: scope.lit(modelData.place) ? Luna.highlight : "transparent"
+                                color: scope.lit(modelData.id) ? Luna.highlight : "transparent"
 
                                 IconImage {
                                     id: placeIcon
@@ -471,7 +489,7 @@ Overlay {
                                     anchors.rightMargin: 6
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: placeRow.modelData.name
-                                    color: scope.lit(placeRow.modelData.place) ? "#ffffff" : Luna.ink
+                                    color: scope.lit(placeRow.modelData.id) ? "#ffffff" : Luna.ink
                                     elide: Text.ElideRight
                                     font.family: Luna.face
                                     font.pixelSize: Luna.text
@@ -479,7 +497,7 @@ Overlay {
 
                                 MouseArea {
                                     anchors.fill: parent
-                                    onClicked: scope.choose(placeRow.modelData.place)
+                                    onClicked: scope.choose(placeRow.modelData.id)
                                 }
                             }
                         }
