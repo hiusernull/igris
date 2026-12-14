@@ -1353,6 +1353,17 @@ Overlay {
                             spacing: 6
                             visible: window.page === "storage"
 
+                            StoragePage {
+                                width: parent.width
+                            }
+
+                            Label {
+                                topPadding: 14
+                                bottomPadding: 4
+                                text: "Save locations"
+                                font.weight: Font.DemiBold
+                            }
+
                             Folder {
                                 width: parent.width
                                 icon: "screenshot_monitor"
