@@ -31,8 +31,12 @@ Overlay {
                     const app = panel.apps.find(a => a.id === r.id);
                     return app ? { name: app.name, icon: app.icon, at: r.at, app } : null;
                 }).filter(r => r);
+                const fresh = Launches.added.slice(0, 2).map(r => {
+                    const app = panel.apps.find(a => a.id === r.id);
+                    return app && !apps.some(x => x.app === app) ? { name: app.name, icon: app.icon, at: r.at, app, fresh: true } : null;
+                }).filter(r => r);
                 const files = Recent.files.map(f => ({ name: f.name, path: f.path, at: f.at }));
-                return apps.concat(files).sort((a, b) => b.at - a.at).slice(0, 6);
+                return fresh.concat(apps.concat(files).sort((a, b) => b.at - a.at)).slice(0, 6);
             }
             property bool all: false
             property string menu: ""
@@ -839,7 +843,7 @@ Overlay {
                                 }
 
                                 Label {
-                                    text: (pick.modelData.app ? "Opened " : "") + Recent.ago(pick.modelData.at)
+                                    text: pick.modelData.fresh ? "Recently added" : (pick.modelData.app ? "Opened " : "") + Recent.ago(pick.modelData.at)
                                     font.pixelSize: Theme.font.small - 1
                                     color: Theme.c.onSurfaceVariant
                                 }

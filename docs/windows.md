@@ -113,7 +113,7 @@ Durum: **Var**, **Kısmi**, **Yok**, **Engel** (sway, Quickshell veya lisans sı
 | Sabitlenenler ızgarası | Var | | Sayfalama yok (P2) |
 | Sabitlenenleri sürükleyerek sıralama, klasör oluşturma | Var | | Bir simgeyi ötekinin ortasına bırakınca klasör olur; ad değiştirilebilir |
 | Uygulama sağ tık: Pin to Start, Pin to taskbar, App settings, Uninstall, Open file location | Var | | |
-| Önerilenler (son dosyalar, yeni yüklenen uygulamalar) | Kısmi | P1 | Yalnızca son dosyalar |
+| Önerilenler (son dosyalar, yeni yüklenen uygulamalar) | Var | | Son açılanlar, son dosyalar ve son 7 günde eklenen uygulamalar |
 | All: Kategori, Izgara, Liste | Var | | |
 | Hesap menüsü, güç menüsü | Var | | Profil resmi `~/.face` |
 | Güç düğmesi yanındaki klasör kısayolları (Belgeler, İndirilenler, Ayarlar…) | Var | | Personalization › Start › Folders |
