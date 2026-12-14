@@ -193,6 +193,7 @@ Singleton {
         { name: "Wi-Fi", path: "network", icon: "wifi", words: "wireless network kablosuz" },
         { name: "VPN", path: "network/VPN", icon: "vpn_key", words: "wireguard openvpn tunnel" },
         { name: "Proxy", path: "network/Proxy", icon: "public", words: "proxy server vekil sunucu" },
+        { name: "Contrast themes", path: "access", icon: "contrast", words: "high contrast aquatic desert dusk night sky karşıtlık" },
         { name: "Mobile hotspot", path: "network/Mobile hotspot", icon: "wifi_tethering", words: "hotspot tethering share internet erişim noktası" },
         { name: "Airplane mode", path: "network", icon: "airplanemode_active", words: "flight radio uçak modu" },
         { name: "Network adapters", path: "network/Advanced network settings", icon: "lan", words: "ethernet adapter disable ip saved forget ağ bağdaştırıcı" },

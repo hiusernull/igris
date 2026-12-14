@@ -21,7 +21,7 @@ Singleton {
         })[style] ?? "taskbar"
     readonly property bool bottom: (layout === "taskbar" || layout === "panel") && Settings.barBottom
     property string wallpaper: ""
-    property var c: ({
+    property var scheme: ({
         primary: "#a8c7fa",
         onPrimary: "#0b305f",
         primaryContainer: "#284777",
@@ -58,6 +58,13 @@ Singleton {
         shadow: "#000000",
         scrim: "#000000"
     })
+    readonly property var contrasts: ({
+            aquatic: { primary: "#8ee3f0", onPrimary: "#000000", surface: "#202020", surfaceContainerLowest: "#000000", surfaceContainerLow: "#1a1a1a", surfaceContainer: "#202020", surfaceContainerHigh: "#2b2b2b", surfaceContainerHighest: "#333333", onSurface: "#ffffff", onSurfaceVariant: "#ffff00", outline: "#ffffff", outlineVariant: "#ffffff", error: "#ff6060", tertiary: "#ffff00" },
+            desert: { primary: "#903909", onPrimary: "#ffffff", surface: "#fffaef", surfaceContainerLowest: "#ffffff", surfaceContainerLow: "#fffaef", surfaceContainer: "#fffaef", surfaceContainerHigh: "#f5eedd", surfaceContainerHighest: "#ece3cc", onSurface: "#3d3d3d", onSurfaceVariant: "#1c5e75", outline: "#3d3d3d", outlineVariant: "#3d3d3d", error: "#b40000", tertiary: "#1c5e75" },
+            dusk: { primary: "#a1bfde", onPrimary: "#000000", surface: "#2d3236", surfaceContainerLowest: "#1f2326", surfaceContainerLow: "#2d3236", surfaceContainer: "#2d3236", surfaceContainerHigh: "#3a4045", surfaceContainerHighest: "#454c52", onSurface: "#ffffff", onSurfaceVariant: "#b6f6f0", outline: "#ffffff", outlineVariant: "#b6f6f0", error: "#ff8a80", tertiary: "#b6f6f0" },
+            night: { primary: "#ffee32", onPrimary: "#000000", surface: "#000000", surfaceContainerLowest: "#000000", surfaceContainerLow: "#000000", surfaceContainer: "#000000", surfaceContainerHigh: "#101010", surfaceContainerHighest: "#1a1a1a", onSurface: "#ffffff", onSurfaceVariant: "#8080ff", outline: "#ffffff", outlineVariant: "#ffffff", error: "#ff6060", tertiary: "#3ff23f" }
+        })
+    readonly property var c: Settings.contrast !== "" && contrasts[Settings.contrast] ? Object.assign({}, scheme, contrasts[Settings.contrast]) : scheme
 
     readonly property FontLoader fluentLine: FontLoader {
         source: root.fluent ? Qt.resolvedUrl("../assets/fonts/FluentSystemIcons-Regular.ttf") : ""
@@ -136,7 +143,7 @@ Singleton {
                 root.mode = data.mode;
                 root.style = data.style ?? "windows";
                 root.wallpaper = data.wallpaper;
-                root.c = Object.assign({}, root.c, data.colors);
+                root.scheme = Object.assign({}, root.scheme, data.colors);
             } catch (e) {
                 console.warn("igris: invalid scheme", e);
             }

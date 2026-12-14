@@ -199,7 +199,7 @@ Windows'un sol menüsü: Home, System, Bluetooth & devices, Network & internet, 
 | Accounts | Accounts | Var | Profil resmi, parola değiştirme |
 | Time & language | Time & language | Var | Kısa tarih biçimi ve haftanın ilk günü |
 | Gaming | Yok | Yok | Gerek yok, ya da oyun modu (P2) |
-| Accessibility | Accessibility | Var | Yüksek kontrast yok (P2) |
+| Accessibility | Accessibility | Var | Karşıtlık temaları (Aquatic, Desert, Dusk, Night sky) kabukta |
 | Privacy & security | Privacy & security | Var | Kamera ve mikrofon kullanan uygulamalar |
 | Windows Update | System update | Var | AUR yok |
 

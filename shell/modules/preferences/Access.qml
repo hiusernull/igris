@@ -28,6 +28,25 @@ Column {
         font.weight: Font.DemiBold
     }
 
+    Entry {
+        id: contrast
+
+        readonly property var keys: ["", "aquatic", "desert", "dusk", "night"]
+
+        width: root.width
+        card: true
+        icon: "contrast"
+        title: "Contrast themes"
+        detail: "Color themes for low vision and light sensitivity, applied to the shell"
+        interactive: false
+
+        Choice {
+            options: ["None", "Aquatic", "Desert", "Dusk", "Night sky"]
+            current: Math.max(0, contrast.keys.indexOf(Settings.contrast))
+            onPicked: index => Settings.contrast = contrast.keys[index]
+        }
+    }
+
     Rectangle {
         width: root.width
         height: 132
