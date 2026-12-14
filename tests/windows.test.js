@@ -3,7 +3,14 @@ const path = require("path");
 const assert = require("node:assert/strict");
 
 const source = fs.readFileSync(path.join(__dirname, "../shell/lib/winlayout.js"), "utf8").replace(".pragma library", "");
-const layout = new Function(source + "\nreturn { movePin, quickTiles, settingsMatches, previewLeft };")();
+const layout = new Function(source + "\nreturn { movePin, quickTiles, settingsMatches, previewLeft, switchIndex };")();
+const windows = [{focused: true}, {focused: false}, {focused: false}];
+assert.equal(layout.switchIndex([], 1), 0);
+assert.equal(layout.switchIndex(windows, 1), 1);
+assert.equal(layout.switchIndex(windows, -1), 2);
+assert.equal(layout.switchIndex(windows, -4), 2);
+assert.equal(layout.switchIndex(windows.slice().reverse(), 1), 0);
+assert.equal(layout.switchIndex(windows.slice(1), 1), 1);
 const pins = ["missing", "a", "b", "folder:Tools|c|d"];
 const shown = pins.slice(1);
 assert.deepEqual(layout.movePin(pins, shown, "b", 0), ["missing", "b", "a", "folder:Tools|c|d"]);

@@ -19,12 +19,13 @@ Overlay {
         Keys.onRightPressed: Windows.cycle(1)
         Keys.onLeftPressed: Windows.cycle(-1)
         Keys.onReturnPressed: Windows.commit()
+        Keys.onEnterPressed: Windows.commit()
 
         Panel {
             anchors.centerIn: parent
             width: Math.min(parent.width - 40, row.implicitWidth + 24)
             height: 200
-            visible: Windows.ordered.length > 0
+            visible: !Windows.loadingSwitch && Windows.ordered.length > 0
 
             Flickable {
                 anchors.fill: parent

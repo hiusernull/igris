@@ -6,6 +6,7 @@ import Quickshell.I3
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.theme
+import "../lib/winlayout.js" as Layout
 
 Singleton {
     id: root
@@ -15,6 +16,9 @@ Singleton {
     property var recent: []
     property int users: 0
     property int pick: 0
+    property int pendingSteps: 0
+    property bool loadingSwitch: false
+    property bool commitAfterLoad: false
     property var launcher: ({})
     readonly property var ordered: {
         const rank = id => {
@@ -140,17 +144,39 @@ Singleton {
     }
 
     function cycle(step) {
-        if (Panels.open !== "switcher") {
-            refresh();
-            pick = ordered.length > 1 ? (step > 0 ? 1 : ordered.length - 1) : 0;
-            Panels.toggle("switcher");
+        if (Panels.locked)
             return;
+        if (Panels.open !== "switcher") {
+            pendingSteps = step;
+            loadingSwitch = true;
+            commitAfterLoad = false;
+            pick = Layout.switchIndex(ordered, step);
+            Panels.toggle("switcher");
+            refresh();
+        } else if (loadingSwitch) {
+            pendingSteps += step;
+        } else {
+            const n = Math.max(1, ordered.length);
+            pick = (pick + step + n) % n;
         }
-        const n = Math.max(1, ordered.length);
-        pick = (pick + step + n) % n;
+    }
+
+    function finishSwitch() {
+        if (!loadingSwitch || Panels.open !== "switcher")
+            return;
+        loadingSwitch = false;
+        pick = Layout.switchIndex(ordered, pendingSteps);
+        if (commitAfterLoad || !ordered.length)
+            commit();
     }
 
     function commit() {
+        if (Panels.open !== "switcher" || Panels.locked)
+            return;
+        if (loadingSwitch) {
+            commitAfterLoad = true;
+            return;
+        }
         const window = ordered[pick];
         Panels.close();
         if (window)
@@ -171,6 +197,7 @@ Singleton {
                 } catch (e) {
                     root.list = [];
                 }
+                root.finishSwitch();
             }
         }
     }

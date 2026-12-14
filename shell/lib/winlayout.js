@@ -30,3 +30,11 @@ function initialPins(saved, original) {
                    "foot", "igris-taskmgr", "igris-weather", "google-chrome", "org.telegram.desktop", "discord"];
     return first.concat(original.filter(id => !first.includes(id)));
 }
+
+function switchIndex(windows, steps) {
+    const count = windows.length;
+    if (!count)
+        return 0;
+    const current = Math.max(0, windows.findIndex(w => w.focused));
+    return ((current + steps) % count + count) % count;
+}
