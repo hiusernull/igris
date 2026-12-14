@@ -473,11 +473,11 @@ Overlay {
                                     anchors.topMargin: place.rule ? 7 : 0
                                     color: place.hot ? Luna.highlight : "transparent"
 
-                                    IconImage {
+                                    LunaIcon {
                                         x: 4
                                         anchors.verticalCenter: parent.verticalCenter
-                                        implicitSize: Math.min(24, parent.height - 2)
-                                        source: Quickshell.iconPath(place.modelData.icon, "folder")
+                                        size: Math.min(24, parent.height - 2)
+                                        name: place.modelData.icon
                                     }
 
                                     Text {

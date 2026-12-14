@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import qs.theme
 import qs.components
 import qs.services
@@ -82,13 +81,13 @@ Overlay {
                     radius: 2
                     color: scope.index === index ? Luna.highlight : "transparent"
 
-                    IconImage {
+                    LunaIcon {
                         id: icon
 
                         x: 6
                         anchors.verticalCenter: parent.verticalCenter
-                        implicitSize: 24
-                        source: Quickshell.iconPath(row.modelData.icon, "preferences-system")
+                        size: 24
+                        name: row.modelData.icon
                     }
 
                     Text {

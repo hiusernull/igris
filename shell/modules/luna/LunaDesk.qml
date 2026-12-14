@@ -4,7 +4,6 @@ import Quickshell.Io
 import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Widgets
 import qs.theme
 import qs.services
 
@@ -130,11 +129,10 @@ Variants {
                     width: parent.width - 8
                     spacing: 4
 
-                    IconImage {
+                    LunaIcon {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        implicitSize: Math.round(root.cell * 0.48)
-                        asynchronous: true
-                        source: Quickshell.iconPath(tile.own ? root.fixed[tile.index].icon : tile.dir ? "folder" : "text-x-generic", "text-x-generic")
+                        size: Math.round(root.cell * 0.48)
+                        name: tile.own ? root.fixed[tile.index].icon : tile.dir ? "folder" : "text-x-generic"
                     }
 
                     Rectangle {

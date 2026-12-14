@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+ <defs>
+  <linearGradient id="glass"><stop stop-color="#a3bbd5"/><stop offset=".3" stop-color="#fff"/><stop offset=".68" stop-color="#dee9fe"/><stop offset=".95" stop-color="#8799bc"/></linearGradient>
+ </defs>
+ <ellipse cx="19" cy="30" rx="12" ry="4" fill="#233f64" opacity=".3"/>
+ <path fill="url(#glass)" stroke="#486283" d="M5 8L8 29C10 33 26 33 28 29L31 8Z"/>
+ <ellipse cx="18" cy="8" rx="13" ry="5" fill="#ebf5fd" stroke="#456383"/>
+ <ellipse cx="18" cy="8" rx="11" ry="3.5" fill="#9fb7d3"/>
+ <path fill="#369a37" d="M14 18L16 15H20L22 18L24 17L23 21L19 20L20 19L18 16L16 19ZM24 22L25 24L23 27H19V29L16 26L19 23V25H23L22 23ZM16 27H13L11 24L13 20L11 19L16 18L17 22L15 21L13 25H16Z"/>
+</svg>

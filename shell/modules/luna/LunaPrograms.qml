@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 
 Rectangle {
     id: root
@@ -57,11 +56,11 @@ Rectangle {
             height: root.rowHeight
             color: hot ? Luna.highlight : "transparent"
 
-            IconImage {
+            LunaIcon {
                 x: 4
                 anchors.verticalCenter: parent.verticalCenter
-                implicitSize: 16
-                source: Quickshell.iconPath(row.modelData.icon, "application-x-executable")
+                size: 16
+                name: row.modelData.icon
             }
 
             Text {
