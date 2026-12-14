@@ -42,8 +42,8 @@ Overlay {
             property string query: ""
             property bool max: false
             readonly property bool wide: width >= 1120
-            readonly property var pages: Search.pages.filter(p => Theme.fluent || p.key !== "system")
-            readonly property var order: ["home", "system", "bluetooth", "network", "personalization", "apps", "accounts", "time", "weather", "access", "privacy", "update"]
+            readonly property var pages: Search.pages.filter(p => Theme.fluent || (p.key !== "system" && p.key !== "gaming"))
+            readonly property var order: ["home", "system", "bluetooth", "network", "personalization", "apps", "accounts", "time", "gaming", "weather", "access", "privacy", "update"]
             readonly property var shown: query !== "" ? pages.filter(p => (p.name + " " + p.words).toLowerCase().includes(query.toLowerCase()) || Search.options.some(o => o.path.split("/")[0] === p.key && (o.name + " " + o.words).toLowerCase().includes(query.toLowerCase()))) : Theme.fluent ? order.map(k => pages.find(p => p.key === k)).filter(p => p) : pages
             readonly property var current: pages.find(p => p.key === page) ?? null
             readonly property var parentPage: Theme.fluent && current?.group ? pages.find(p => p.key === current.group) ?? null : null
@@ -1378,6 +1378,11 @@ Overlay {
                         Access {
                             width: parent.width
                             visible: window.page === "access"
+                        }
+
+                        Gaming {
+                            width: parent.width
+                            visible: window.page === "gaming"
                         }
 
                         Privacy {

@@ -110,6 +110,12 @@ Singleton {
             icon: "schedule"
         },
         {
+            key: "gaming",
+            words: "gaming game mode captures record oyun modu kayıt",
+            name: "Gaming",
+            icon: "sports_esports"
+        },
+        {
             key: "power",
             group: "system",
             words: "battery lock sleep idle suspend pil kilit uyku",

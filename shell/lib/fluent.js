@@ -193,6 +193,7 @@ const glyphs = {
     "speaker": [60227, 60236],
     "speed": [63537, 63562],
     "splitscreen": [60257, 60266],
+    "sports_esports": [62545, 62549],
     "sports_soccer": [60274, 60283],
     "star": [63248, 63257],
     "stop": [63275, 63299],
