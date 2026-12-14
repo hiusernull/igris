@@ -184,8 +184,120 @@ fn frame(previous: &mut HashMap<u32, u64>, last_total: &mut u64, page: u64) -> S
     )
 }
 
+fn started(text: &str) -> Option<u64> {
+    text[text.rfind(')')? + 2..]
+        .split_whitespace()
+        .nth(19)?
+        .parse()
+        .ok()
+}
+
+pub fn tally(
+    apps: &mut BTreeMap<String, f64>,
+    previous: &HashMap<String, (String, u64)>,
+    current: &HashMap<String, (String, u64)>,
+) {
+    for (key, (name, ticks)) in previous {
+        if !current.contains_key(key) {
+            *apps.entry(name.clone()).or_insert(0.0) += *ticks as f64 / 100.0;
+        }
+    }
+}
+
+fn history() -> Result<(), String> {
+    use std::os::unix::fs::MetadataExt;
+    let paths = crate::paths::Paths::detect()?;
+    let file = paths.state.join("history.json");
+    let saved = fs::read_to_string(&file).ok().and_then(|t| json::parse(&t));
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let since = saved
+        .as_ref()
+        .map(|v| v.num("since") as u64)
+        .filter(|s| *s > 0)
+        .unwrap_or(now);
+    let mut apps = BTreeMap::new();
+    let mut previous = HashMap::new();
+    if let Some(Value::Obj(fields)) = saved.as_ref().and_then(|v| v.get("apps")) {
+        for (name, value) in fields {
+            if let Value::Num(n) = value {
+                apps.insert(name.clone(), *n);
+            }
+        }
+    }
+    if let Some(Value::Obj(fields)) = saved.as_ref().and_then(|v| v.get("live")) {
+        for (key, value) in fields {
+            if let Value::Arr(pair) = value
+                && let [Value::Str(name), Value::Num(ticks)] = pair.as_slice()
+            {
+                previous.insert(key.clone(), (name.clone(), *ticks as u64));
+            }
+        }
+    }
+    let me = fs::metadata("/proc/self").map(|m| m.uid()).unwrap_or(0);
+    let mut current = HashMap::new();
+    let mut memory: HashMap<String, u64> = HashMap::new();
+    for proc in scan(4096) {
+        let base = format!("/proc/{}", proc.pid);
+        if fs::metadata(&base).map(|m| m.uid()).ok() != Some(me) || proc.name.is_empty() {
+            continue;
+        }
+        let Some(start) = fs::read_to_string(format!("{base}/stat"))
+            .ok()
+            .and_then(|t| started(&t))
+        else {
+            continue;
+        };
+        *memory.entry(proc.name.clone()).or_insert(0) += proc.rss;
+        current.insert(
+            format!("{}:{start}", proc.pid),
+            (proc.name, proc.stat.ticks),
+        );
+    }
+    tally(&mut apps, &previous, &current);
+    let mut totals = apps.clone();
+    for (name, ticks) in current.values() {
+        *totals.entry(name.clone()).or_insert(0.0) += *ticks as f64 / 100.0;
+    }
+    let apps_json: Vec<String> = apps
+        .iter()
+        .map(|(n, v)| format!("{}:{v:.2}", quote(n)))
+        .collect();
+    let live_json: Vec<String> = current
+        .iter()
+        .map(|(k, (n, t))| format!("{}:[{},{t}]", quote(k), quote(n)))
+        .collect();
+    let _ = fs::create_dir_all(&paths.state);
+    fs::write(
+        &file,
+        format!(
+            "{{\"since\":{since},\"apps\":{{{}}},\"live\":{{{}}}}}\n",
+            apps_json.join(","),
+            live_json.join(",")
+        ),
+    )
+    .map_err(|e| e.to_string())?;
+    let mut rows: Vec<(&String, &f64)> = totals.iter().filter(|(_, v)| **v >= 1.0).collect();
+    rows.sort_by(|a, b| b.1.total_cmp(a.1));
+    let body: Vec<String> = rows
+        .iter()
+        .take(80)
+        .map(|(name, cpu)| {
+            format!(
+                "{{\"name\":{},\"cpu\":{cpu:.0},\"memory\":{},\"since\":{since}}}",
+                quote(name),
+                memory.get(*name).copied().unwrap_or(0)
+            )
+        })
+        .collect();
+    println!("[{}]", body.join(","));
+    Ok(())
+}
+
 pub fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
+        Some("history") => history(),
         Some("end") => {
             let pids: Vec<&String> = args[1..]
                 .iter()
@@ -220,7 +332,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 thread::sleep(Duration::from_millis(every));
             }
         }
-        _ => Err("usage: igris procs [watch <ms> | end <pid>...]".into()),
+        _ => Err("usage: igris procs [watch <ms> | end <pid>... | history]".into()),
     }
 }
 
@@ -236,6 +348,25 @@ mod tests {
         assert_eq!(stat.ticks, 200);
         assert_eq!(stat.threads, 12);
         assert!(!stat.kernel);
+    }
+
+    #[test]
+    fn adds_finished_processes() {
+        let mut apps = BTreeMap::new();
+        let previous = HashMap::from([
+            ("1:5".to_string(), ("foot".to_string(), 250)),
+            ("2:6".to_string(), ("brave".to_string(), 100)),
+        ]);
+        let current = HashMap::from([("2:6".to_string(), ("brave".to_string(), 150))]);
+        tally(&mut apps, &previous, &current);
+        assert_eq!(apps.get("foot"), Some(&2.5));
+        assert_eq!(apps.get("brave"), None);
+    }
+
+    #[test]
+    fn reads_start_time() {
+        let stat = "42 (a b) S 1 42 42 0 -1 4194304 1 0 0 0 7 3 0 0 20 0 1 0 98765 1000 100";
+        assert_eq!(started(stat), Some(98765));
     }
 
     #[test]
