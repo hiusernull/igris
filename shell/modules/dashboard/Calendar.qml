@@ -8,6 +8,25 @@ Island {
 
     property date today: new Date()
     property int shift: 0
+    readonly property bool interactive: Theme.gnome || Theme.plasma
+    property date selected: today
+
+    function reset() {
+        shift = 0;
+        selected = today;
+    }
+
+    function select(offset) {
+        const next = new Date(selected.getFullYear(), selected.getMonth(), selected.getDate() + offset);
+        shift = 12 * (next.getFullYear() - today.getFullYear()) + next.getMonth() - today.getMonth();
+        selected = next;
+    }
+
+    onShiftChanged: if (interactive) {
+        const start = new Date(today.getFullYear(), today.getMonth() + shift, 1);
+        selected = shift === 0 ? today : start;
+    }
+
     readonly property date month: new Date(today.getFullYear(), today.getMonth() + shift, 1)
     readonly property var cells: {
         const first = (month.getDay() - Settings.weekStart + 7) % 7;
@@ -73,7 +92,7 @@ Island {
                 anchors.verticalCenter: parent.verticalCenter
 
                 Button {
-                    visible: root.shift !== 0
+                    visible: root.shift !== 0 && !root.interactive
                     icon: "today"
                     implicitWidth: 24
                     implicitHeight: 24
@@ -126,21 +145,26 @@ Island {
                     readonly property bool now: root.shift === 0 && modelData === root.today.getDate()
 
                     width: parent.width / 7
-                    height: Theme.mac ? 31 : Theme.fluent ? 36 : 20
+                    height: root.interactive ? 32 : Theme.mac ? 31 : Theme.fluent ? 36 : 20
 
                     Rectangle {
                         anchors.centerIn: parent
-                        width: Theme.mac ? 27 : Theme.fluent ? 32 : parent.width
-                        height: Theme.mac ? 27 : Theme.fluent ? 32 : parent.height
-                        radius: Theme.size.round
-                        color: parent.now ? (Theme.mac ? "#f34448" : Theme.c.primary) : day.containsMouse && parent.modelData > 0 && Theme.fluent ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+                        width: root.interactive ? 29 : Theme.mac ? 27 : Theme.fluent ? 32 : parent.width
+                        height: root.interactive ? 29 : Theme.mac ? 27 : Theme.fluent ? 32 : parent.height
+                        radius: Theme.plasma ? 4 : Theme.size.round
+                        border.width: root.interactive && parent.modelData === root.selected.getDate() && !parent.now ? 2 : 0
+                        border.color: Theme.c.primary
+                        color: parent.now ? (Theme.mac ? "#f34448" : Theme.c.primary) : day.containsMouse && parent.modelData > 0 && (Theme.fluent || root.interactive) ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
                     }
 
                     MouseArea {
                         id: day
 
                         anchors.fill: parent
-                        hoverEnabled: Theme.fluent
+                        hoverEnabled: Theme.fluent || root.interactive
+                        enabled: parent.modelData > 0
+                        onClicked: if (root.interactive)
+                            root.selected = new Date(root.month.getFullYear(), root.month.getMonth(), parent.modelData)
                     }
 
                     Label {
@@ -148,8 +172,8 @@ Island {
                         visible: parent.modelData > 0
                         text: parent.modelData
                         color: parent.now ? (Theme.mac ? "white" : Theme.c.onPrimary) : Theme.c.onSurface
-                        font.pixelSize: Theme.fluent || Theme.mac ? Theme.font.body : Theme.font.small
-                        font.family: Theme.fluent || Theme.mac ? Theme.font.sans : Theme.font.mono
+                        font.pixelSize: Theme.fluent || Theme.mac || root.interactive ? Theme.font.body : Theme.font.small
+                        font.family: Theme.fluent || Theme.mac || root.interactive ? Theme.font.sans : Theme.font.mono
                     }
                 }
             }

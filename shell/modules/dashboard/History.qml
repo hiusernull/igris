@@ -22,7 +22,7 @@ Island {
 
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: Theme.fluent || Theme.mac ? "Notifications" : Notifs.history.length > 0 ? Notifs.history.length + " notifications" : "No notifications"
+            text: Theme.fluent || Theme.mac || Theme.plasma || Theme.gnome ? "Notifications" : Notifs.history.length > 0 ? Notifs.history.length + " notifications" : "No notifications"
             font.weight: Font.DemiBold
         }
 
