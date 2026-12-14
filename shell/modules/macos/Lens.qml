@@ -9,9 +9,11 @@ Item {
     property real radius: height / 2
     property bool highlighted: false
     property bool refract: true
+    property bool pale: false
+    property real tint: 0.39
     readonly property bool glass: Settings.transparency && !Settings.contrast
     readonly property bool sample: glass && refract && !!Theme.wallpaper && !ToplevelManager.activeToplevel
-    readonly property real density: Math.max(0.26, Math.min(0.88, 0.39 + (Settings.opacity - 94) / 100))
+    readonly property real density: Math.max(0.26, Math.min(0.88, tint + (Settings.opacity - 94) / 100))
 
     Rectangle {
         x: -0.5
@@ -38,6 +40,8 @@ Item {
 
         anchors.fill: parent
         visible: root.glass
+        property bool paleGlass: root.pale
+        onPaleGlassChanged: requestPaint()
         property real curvature: root.radius
         property real opacityLevel: root.density
         property real outputWidth: root.Window.width
@@ -72,26 +76,25 @@ Item {
                 const scale = root.mapToItem(null, 1, 0).x - root.mapToItem(null, 0, 0).x;
                 const dx = middle.x + (iw - outputWidth) / 2;
                 const dy = middle.y + (ih - outputHeight) / 2;
-                for (let i = 0; i <= 4; ++i) {
-                    const zoom = (1.08 + 0.14 * Math.pow(1 - i / 4, 2)) / Math.max(0.1, scale);
+                const paint = (inset, magnification, offsetX, offsetY, alpha) => {
+                    const zoom = magnification / Math.max(0.1, scale);
+                    const left = w / 2 - dx * zoom + offsetX;
+                    const top = h / 2 - dy * zoom + offsetY;
                     c.save();
-                    shape(i * 1.6);
+                    shape(inset);
                     c.clip();
-                    const x = w / 2 - dx * zoom, y = h / 2 - dy * zoom;
-                    c.globalAlpha = i ? 0.46 : 1;
-                    c.drawImage(image, x, y, iw * zoom, ih * zoom);
-                    if (i === 4) {
-                        for (let j = 0; j < 8; ++j) {
-                            const angle = j * Math.PI / 4, radius = (j % 2 ? 4 : 7);
-                            c.globalAlpha = 1 / (2 + j);
-                            c.drawImage(image, x + Math.cos(angle) * radius, y + Math.sin(angle) * radius, iw * zoom, ih * zoom);
-                        }
-                    }
+                    c.globalAlpha = alpha;
+                    c.drawImage(image, left, top, iw * zoom, ih * zoom);
                     c.restore();
-                }
+                };
+                paint(0, 1.24, 0, 0, 1);
+                paint(2, 1.13, 0, 0, 0.63);
+                paint(5, 1.07, -4, 2, 0.62);
+                paint(5, 1.07, 4, -2, 0.39);
             }
             shape(0);
-            c.fillStyle = Qt.rgba(0.13, 0.09, 0.08, sampled ? opacityLevel : Math.min(0.85, opacityLevel + 0.15));
+            const coverage = sampled ? opacityLevel : Math.min(0.9, opacityLevel + 0.15);
+            c.fillStyle = paleGlass ? Qt.rgba(0.98, 0.98, 1, coverage) : Qt.rgba(0.13, 0.09, 0.08, coverage);
             c.fill();
             const light = c.createLinearGradient(0, 0, 0, h);
             light.addColorStop(0, "#73ffffff");

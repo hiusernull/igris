@@ -20,6 +20,24 @@ Singleton {
     readonly property bool recording: Record.active || Audio.sharing
     readonly property string activity: recording ? (Record.active ? "Screen recording" : "Screen sharing") : Audio.listening ? "Microphone in use" : ""
 
+    property string recentActivity: ""
+    readonly property string notice: activity || (recentActivity ? recentActivity + " recently" : "")
+
+    onActivityChanged: {
+        if (activity) {
+            forget.stop();
+            recentActivity = recording ? activity : "Microphone";
+        } else if (recentActivity) {
+            forget.restart();
+        }
+    }
+
+    Timer {
+        id: forget
+        interval: 15000
+        onTriggered: root.recentActivity = ""
+    }
+
     FileView {
         id: file
 

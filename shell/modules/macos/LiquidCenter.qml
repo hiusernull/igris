@@ -15,7 +15,7 @@ Overlay {
 
         readonly property var adapter: Bluetooth.defaultAdapter
         readonly property var transfers: Search.apps.filter(e => /^(localsend|org\.localsend\.localsend_app|org\.kde\.kdeconnect\.app|org\.gnome\.World\.Warp|org\.x\.Warpinator)$/i.test(e.id))
-        readonly property bool privacy: !!Mac.activity
+        readonly property bool privacy: !!Mac.notice
         property bool sharing: false
 
         focus: true
@@ -154,16 +154,16 @@ Overlay {
                         width: 15
                         height: 15
                         radius: 7.5
-                        color: Mac.recording ? "#985bff" : "#fe8d11"
+                        color: Mac.notice.startsWith("Screen") ? "#985bff" : "#fe8d11"
                         Icon {
                             anchors.centerIn: parent
-                            name: Mac.recording ? "screen_record" : "mic"
+                            name: Mac.notice.startsWith("Screen") ? "screen_record" : "mic"
                             color: "white"
                             size: 11
                             fill: 1
                         }
                     }
-                    LiquidLabel { text: Mac.activity }
+                    LiquidLabel { text: Mac.notice }
                 }
                 MouseArea {
                     anchors.fill: parent

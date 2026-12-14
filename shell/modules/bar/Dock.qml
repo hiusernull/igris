@@ -77,6 +77,7 @@ PanelWindow {
 
     Glass {
         id: dock
+        floatingDock: true
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom

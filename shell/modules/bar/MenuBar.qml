@@ -88,7 +88,7 @@ PanelWindow {
         property string panel: ""
         property bool bold: false
         signal clicked
-        height: root.implicitHeight - 4
+        height: Mac.liquid ? 23 : root.implicitHeight - 4
         width: Mac.liquid && glyph === "toggle_on" ? 44 : glyph ? 32 : Math.min(label.implicitWidth, bold ? 158 : 194) + 18
         radius: Mac.liquid ? height / 2 : 8
         color: Mac.liquid && panel === "dashboard" && Panels.open === panel ? "#5adbbba4" : hit.containsMouse || (panel && Panels.open === panel) ? "#36ffffff" : "transparent"
@@ -174,6 +174,7 @@ PanelWindow {
         anchors.right: parent.right
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: Mac.liquid ? 4 : 0
 
         Tray { window: root; visible: root.width > 900; anchors.verticalCenter: parent.verticalCenter }
         ItemButton { visible: Record.active; caption: "● " + Record.elapsed; onClicked: Record.stop() }
