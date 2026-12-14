@@ -1,0 +1,15 @@
+bindsym --release Super_L exec $qs panel toggle launcher
+bindsym Ctrl+Escape exec $qs panel toggle launcher
+bindsym $mod+r exec $qs panel toggle run
+bindsym $mod+e exec xdg-open $HOME
+bindsym $mod+s exec $qs panel seek
+bindsym $mod+i exec $qs panel toggle preferences
+bindsym $mod+Pause exec $qs panel settings about
+bindsym $mod+l exec $qs lock lock
+bindsym $mod+Ctrl+l exec $qs lock lock
+bindsym $mod+d exec $igris desktop show
+bindsym $mod+m [workspace=__focused__] move scratchpad
+bindsym $mod+Shift+m exec $igris desktop restore
+bindsym $mod+v exec $qs panel toggle clipboard
+bindsym Ctrl+Shift+Escape exec $qs panel toggle taskmgr
+bindsym Mod1+F4 exec $igris desktop quit

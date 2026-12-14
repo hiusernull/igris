@@ -61,7 +61,7 @@ commands:
   gradient [mode]         paint a wallpaper from the current scheme
   pick [theme]            copy a color from the screen, or theme from it
   mode [dark|light]       switch or toggle the theme mode
-  style [windows|macos|gnome|kde|xp]  set the design, or print it
+  style [windows|2000|macos|gnome|kde|xp]  set the design, or print it
   restore                 show the saved wallpaper, used at login
   scheme                  print the current scheme path
   doctor                  check tools and fonts the desktop uses

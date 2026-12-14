@@ -1,0 +1,5 @@
+QDialog, QMainWindow, QMenuBar, QToolBar, QMenu, QPushButton { background: #d4d0c8; color: black; }
+QPushButton, QMenu { border: 2px outset #d4d0c8; padding: 2px 6px; }
+QPushButton:pressed, QPushButton:checked { border-style: inset; }
+QLineEdit, QAbstractItemView { background: white; color: black; border: 2px inset #d4d0c8; selection-color: white; selection-background-color: #0a246a; }
+QMenu::item:selected, QMenuBar::item:selected { background: #0a246a; color: white; }

@@ -8,6 +8,7 @@ import Quickshell
 import qs.theme
 import qs.modules.bar
 import qs.modules.luna
+import qs.modules.classic
 import qs.modules.desktop
 import qs.modules.polkit
 import qs.modules.keys
@@ -33,6 +34,11 @@ ShellRoot {
     readonly property var eager: [Shot, Settings, Record]
 
     settings.watchFiles: false
+
+    LazyLoader {
+        active: Theme.classic
+        ClassicShell {}
+    }
 
     Variants {
         model: Theme.layout === "taskbar" ? (Settings.taskbarAll || !Theme.fluent ? Quickshell.screens : Quickshell.screens.slice(0, 1)) : []
@@ -87,7 +93,7 @@ ShellRoot {
     Switcher {}
     Wallpaper.Picker {}
     Session {
-        when: Theme.layout !== "luna"
+        when: !Theme.classic && Theme.layout !== "luna"
     }
 
     LunaStart {}

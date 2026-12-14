@@ -7,7 +7,7 @@ import qs.services
 import "../../lib/winlayout.js" as Layout
 
 Overlay {
-    name: "preferences"
+    name: Theme.classic ? "properties" : "preferences"
     dim: !Theme.fluent
 
     content: FocusScope {
@@ -603,6 +603,42 @@ Overlay {
                                         color: Theme.alpha(Theme.c.surfaceContainer, 0.95)
                                         border.width: 1
                                         border.color: Theme.alpha(Theme.c.outlineVariant, 0.8)
+                                    }
+                                }
+
+                                Preview {
+                                    title: "Windows 2000"
+                                    detail: "Classic Start and cascading menus"
+                                    chosen: Theme.classic
+                                    onPicked: Quickshell.execDetached(["igris", "style", "2000"])
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        color: "#3a6ea5"
+
+                                        Rectangle {
+                                            anchors.bottom: parent.bottom
+                                            width: parent.width
+                                            height: 12
+                                            color: "#d4d0c8"
+                                        }
+
+                                        Rectangle {
+                                            anchors.bottom: parent.bottom
+                                            anchors.bottomMargin: 12
+                                            width: 64
+                                            height: parent.height * 0.66
+                                            color: "#d4d0c8"
+                                            border.color: "white"
+
+                                            Rectangle {
+                                                x: 2
+                                                y: 2
+                                                width: 8
+                                                height: parent.height - 4
+                                                color: "#0a246a"
+                                            }
+                                        }
                                     }
                                 }
 
