@@ -63,7 +63,14 @@ Kronolojik sırayla, hepsi yerel commit (push yok):
 24. **Masaüstü:** simgeler ve sağ tık menüsü, Snap Assist, masaüstünde `Alt+F4` ile Kapat iletişim kutusu, `Win+P` yansıtma, `Win+R` Çalıştır kutusu.
 25. **Görev çubuğu ve Başlat:** sabitlenenleri sürükleyerek sıralama, atlama listesinde son dosyalar ve görevler, dikkat isteyen pencerede turuncu yanıp sönme, güç düğmesi yanında klasörler.
 26. **Paneller:** hızlı ayarlarda düzenleme ve sıralama, uçak modu; pano sabitleme ve geçmişi kapatma; emoji panelinde kaomoji ve semboller; kilit ekranında hava durumu ve bildirim sayısı.
-27. **Görev Yöneticisi:** App history, Startup apps ve Services sayfaları.
+27. **Görev Yöneticisi:** App history, Startup apps, Users, Details ve Services sayfaları.
+28. **Arama:** tek tek ayar seçeneklerinde arama, arama ana sayfası (son aramalar, en çok kullanılanlar, hızlı aramalar).
+29. **Başlat:** klasörler, App settings, son eklenen uygulamalar, vurgu rengi seçeneği.
+30. **Görev çubuğu:** otomatik gizleme, küçük düğmeler, birden çok ekran seçenekleri, bildirim rozetleri, Unity ilerleme çubuğu ve sayacı, Fluent tepsi menüleri.
+31. **Pencere ve masaüstleri:** `Alt+Space` pencere menüsü, `Win+Home`, `Win+Ctrl+Ok`, Görev Görünümü'nde adlandırma ve sürükleyerek sıralama.
+32. **Ayarlar:** Sound aygıt seçimi, Printers & scanners, Proxy, Mobile hotspot, veri kullanımı, About özellikleri, bölge biçimleri, karşıtlık temaları, Gaming, kilit ekranı için ayrı resim, başlık çubuklarında vurgu rengi.
+33. **Paneller:** VPN ve Erişilebilirlik kutuları, odaklanma oturumu, bildirim sesi, pano ve emoji seçiminin imlece yapıştırılması.
+34. **Uygulamalar:** pcmanfm-qt için Gezgin benzeri QSS.
 
 ## 3. Bilinen sınırlar ve sorunlar
 
@@ -278,23 +285,11 @@ Her aşama küçük commit'lerle ilerler. Her adımdan sonra gizli ekranda açı
 
 ### Aşama 2: Günlük kullanım (P1)
 
-- Sabitlenenleri sürükleyerek sıralama ve Başlat klasörleri.
-- Atlama listelerinde son dosyalar.
-- Güç düğmesi yanındaki klasörler.
-- Görev çubuğu ayarları: hizalama, otomatik gizleme, öğeler.
-- Hızlı ayarları düzenleme; uçak modu, VPN ve mobil erişim noktası kutuları.
-- Snap Assist ve masaüstlerini adlandırma.
-- Masaüstü simgeleri ve masaüstü sağ tık menüsü.
-- `Win+R`, `Win+P`.
-- Emoji paneli: kaomoji, semboller, imlece yazma. Pano: sabitleme.
-- Ayarlar: Accounts (profil resmi), Accessibility, Privacy (kamera ve mikrofon), Multitasking, Clipboard; Bluetooth & devices alt sayfaları; Network gelişmiş.
-- Kilit ekranı: hava durumu, bildirim sayısı, parmak izi.
-- Dosya gezgini görünümü.
-- Pencere küçük resimleri (Quickshell veya Rust yakalama).
+Bitti. Kalanlar engelli: pencere küçük resimleri (Quickshell yakalama ya da Rust `ext-image-copy-capture` istemcisi) ve kenara sürükleyerek yaslama (sway sürükleme olayı vermiyor).
 
 ### Aşama 3: Cila (P2)
 
-Rozetler, ilerleme göstergeleri, odaklanma oturumu, takvim etkinlikleri, imleçler, sesler, animasyonlar, vurgu rengini başlıklarda gösterme, Gaming sayfası.
+Bitenler: rozetler, ilerleme göstergeleri, odaklanma oturumu, bildirim sesi, vurgu rengini başlıklarda gösterme, Gaming sayfası, karşıtlık temaları. Kalanlar: takvim etkinlikleri (kaynak yok), kendi imleç ve ses setimiz, Snap grupları, terminalde sekmeler, Gezgin komut çubuğu, parmak izi (bu cihazda okuyucu yok).
 
 ### Aşama 4: Diğer tasarımlar
 
