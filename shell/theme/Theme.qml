@@ -76,11 +76,16 @@ Singleton {
         }) : scheme
     readonly property var c: Settings.contrast !== "" && contrasts[Settings.contrast] ? Object.assign({}, classicScheme, contrasts[Settings.contrast]) : classicScheme
 
-    readonly property FontLoader fluentLine: FontLoader {
-        source: root.fluent ? Qt.resolvedUrl("../assets/fonts/FluentSystemIcons-Regular.ttf") : ""
-    }
-    readonly property FontLoader fluentSolid: FontLoader {
-        source: root.fluent ? Qt.resolvedUrl("../assets/fonts/FluentSystemIcons-Filled.ttf") : ""
+    readonly property Loader fluentFonts: Loader {
+        active: root.fluent
+        sourceComponent: QtObject {
+            readonly property FontLoader line: FontLoader {
+                source: Qt.resolvedUrl("../assets/fonts/FluentSystemIcons-Regular.ttf")
+            }
+            readonly property FontLoader solid: FontLoader {
+                source: Qt.resolvedUrl("../assets/fonts/FluentSystemIcons-Filled.ttf")
+            }
+        }
     }
 
     readonly property QtObject font: QtObject {

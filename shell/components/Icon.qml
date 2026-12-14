@@ -8,11 +8,12 @@ Text {
     property real fill: 0
     property int size: 18
     property string name: ""
-    readonly property string glyph: Theme.fluent && Theme.fluentLine.status === FontLoader.Ready ? Fluent.glyph(name, fill > 0.5) : ""
+    readonly property var face: fill > 0.5 ? Theme.fluentFonts.item?.solid : Theme.fluentFonts.item?.line
+    readonly property string glyph: face?.status === FontLoader.Ready ? Fluent.glyph(name, fill > 0.5) : ""
 
     text: glyph || name
     color: Theme.c.onSurface
-    font.family: glyph ? (fill > 0.5 ? Theme.fluentSolid.name : Theme.fluentLine.name) : Theme.font.icon
+    font.family: glyph ? face.name : Theme.font.icon
     font.pixelSize: glyph ? Math.round(size * 0.92) : size
     font.variableAxes: glyph ? ({}) : ({
             "FILL": fill,
