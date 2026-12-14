@@ -11,20 +11,96 @@ Overlay {
     content: FocusScope {
         id: scope
 
+        readonly property bool taskbar: Panels.target === "taskbar"
+        readonly property var links: taskbar ? [
+            ["Task Manager", "t", () => Panels.toggle("taskmgr"), "monitoring"],
+            ["Taskbar settings", "s", () => Panels.settings("personalization/Taskbar"), "settings"]
+        ] : [
+            ["Installed apps", "f", () => Panels.settings("apps/Installed apps")],
+            ["Power Options", "o", () => Panels.settings("power")],
+            ["System", "y", () => Panels.settings("about")],
+            ["Network Connections", "w", () => Panels.settings("network")],
+            ["Storage", "k", () => Panels.settings("storage")],
+            ["Terminal", "i", () => Quickshell.execDetached(["foot"])],
+            ["Task Manager", "t", () => Panels.toggle("taskmgr")],
+            ["Settings", "n", () => Panels.settings("home")],
+            ["File Explorer", "e", () => Quickshell.execDetached(["xdg-open", Quickshell.env("HOME")])],
+            ["Search", "s", () => Panels.seek()],
+            ["Run", "r", () => Panels.toggle("run")],
+            ["Shut down or sign out", "u"],
+            ["Desktop", "d", () => Quickshell.execDetached(["igris", "desktop", "show"])]
+        ]
+        readonly property var actions: [
+            ["Sign out", "i", () => Panels.confirmSession(2)],
+            ["Sleep", "s", () => Panels.confirmSession(1)],
+            ["Shut down", "u", () => Panels.confirmSession(4)],
+            ["Restart", "r", () => Panels.confirmSession(3)]
+        ]
         property bool power: false
+        property int current: -1
+        property int selected: -1
+        readonly property int line: Math.min(32, Math.floor((height - 44) / 13))
 
-        function run(action) {
+        function activate(item) {
+            if (!item[2]) {
+                current = links.length - 2;
+                power = !power;
+                selected = power ? 0 : -1;
+                return;
+            }
             Panels.close();
-            action();
+            item[2]();
+        }
+
+        Connections {
+            target: Panels
+            function onOpenChanged() {
+                scope.power = false;
+                scope.current = -1;
+            }
+            function onTargetChanged() {
+                scope.power = false;
+                scope.current = -1;
+            }
         }
 
         focus: true
+        Keys.onPressed: event => {
+            const rows = power ? actions : links;
+            const index = power ? selected : current;
+            if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
+                const down = event.key === Qt.Key_Down;
+                const next = index < 0 ? (down ? 0 : rows.length - 1) : (index + (down ? 1 : -1) + rows.length) % rows.length;
+                if (power)
+                    selected = next;
+                else
+                    current = next;
+            } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Escape) {
+                if (power)
+                    power = false;
+                else
+                    Panels.close();
+            } else if (event.key === Qt.Key_Right && !power && rows[index] && !rows[index][2]) {
+                activate(rows[index]);
+            } else if ((event.key === Qt.Key_Enter || event.key === Qt.Key_Return) && rows[index]) {
+                activate(rows[index]);
+            } else {
+                const match = rows.find(item => item[1] === event.text.toLowerCase());
+                if (!match)
+                    return;
+                activate(match);
+            }
+            event.accepted = true;
+        }
 
         Panel {
-            x: Math.max(0, Math.min(parent.width - width, Panels.at > 0 ? Panels.at - (Panels.target === "taskbar" ? 100 : 24) : parent.width / 2 - 300))
+            id: menu
+
+            readonly property real position: Panels.at > 0 ? Panels.at - (scope.taskbar ? 100 : 24) : Settings.taskbarLeft ? 0 : parent.width / 2 - 260
+            x: Math.max(0, Math.min(parent.width - width, position))
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 12
-            width: Panels.target === "taskbar" ? 200 : 248
+            anchors.bottomMargin: 8
+            width: scope.taskbar ? 206 : 246
             height: column.implicitHeight + 12
 
             Column {
@@ -35,87 +111,68 @@ Overlay {
                 width: parent.width - 8
 
                 Repeater {
-                    model: Panels.target === "taskbar" ? [["monitoring", "Task Manager", () => Panels.toggle("taskmgr")], ["settings", "Taskbar settings", () => Panels.settings("personalization/Taskbar")]] : []
-
-                    delegate: Entry {
-                        required property var modelData
-
-                        width: column.width
-                        implicitHeight: 32
-                        icon: modelData[0]
-                        title: modelData[1]
-                        onClicked: scope.run(modelData[2])
-                    }
-                }
-
-                Repeater {
-                    model: Panels.target === "taskbar" ? [] : [["apps", "Installed apps", () => Panels.settings("apps/Installed apps")], ["power_settings_new", "Power Options", () => Panels.settings("power")], ["info", "System", () => Panels.settings("about")], ["wifi", "Network Connections", () => Panels.settings("network")], ["storage", "Disk Management", () => Panels.settings("storage")], null, ["terminal", "Terminal", () => Quickshell.execDetached(["footclient"])], ["monitoring", "Task Manager", () => Panels.toggle("taskmgr")], ["settings", "Settings", () => Panels.settings("home")], ["folder", "File Explorer", () => Quickshell.execDetached(["xdg-open", Quickshell.env("HOME")])], ["search", "Search", () => Panels.seek()], ["open_in_new", "Run", () => Panels.toggle("run")], null]
-
-                    delegate: Item {
+                    model: scope.links
+                    delegate: Column {
                         id: row
 
                         required property var modelData
-
+                        required property int index
                         width: column.width
-                        height: modelData ? 32 : 9
 
                         Rectangle {
-                            visible: !row.modelData
-                            anchors.centerIn: parent
-                            width: parent.width - 8
+                            visible: !scope.taskbar && (row.index === 6 || row.index === 11)
+                            width: parent.width - 12
+                            anchors.horizontalCenter: parent.horizontalCenter
                             height: 1
                             color: Theme.stroke
                         }
 
                         Entry {
-                            visible: row.modelData !== null
-                            anchors.fill: parent
-                            icon: row.modelData ? row.modelData[0] : ""
-                            title: row.modelData ? row.modelData[1] : ""
-                            onClicked: scope.run(row.modelData[2])
+                            width: parent.width
+                            height: scope.line
+                            title: row.modelData[0]
+                            icon: row.modelData[3] ?? ""
+                            highlight: scope.current === row.index
+                            onClicked: scope.activate(row.modelData)
+
+                            Icon {
+                                visible: !row.modelData[2]
+                                name: "chevron_right"
+                                size: 14
+                            }
                         }
                     }
-                }
-
-                Entry {
-                    visible: Panels.target !== "taskbar"
-                    width: parent.width
-                    implicitHeight: 32
-                    icon: "logout"
-                    title: "Shut down or sign out"
-                    onClicked: scope.power = !scope.power
-
-                    Icon {
-                        name: scope.power ? "keyboard_arrow_up" : "chevron_right"
-                        size: 14
-                    }
-                }
-
-                Repeater {
-                    model: scope.power ? [["logout", "Sign out", () => Panels.confirmSession(2)], ["bedtime", "Sleep", () => Quickshell.execDetached(["systemctl", "suspend"])], ["power_settings_new", "Shut down", () => Panels.confirmSession(4)], ["restart_alt", "Restart", () => Panels.confirmSession(3)]] : []
-
-                    delegate: Entry {
-                        required property var modelData
-
-                        width: column.width
-                        implicitHeight: 32
-                        icon: modelData[0]
-                        title: modelData[1]
-                        onClicked: scope.run(modelData[2])
-                    }
-                }
-
-                Entry {
-                    visible: Panels.target !== "taskbar"
-                    width: parent.width
-                    implicitHeight: 32
-                    icon: "desktop_windows"
-                    title: "Desktop"
-                    onClicked: scope.run(() => Quickshell.execDetached(["igris", "desktop", "show"]))
                 }
             }
         }
 
-        Keys.onEscapePressed: Panels.close()
+        Panel {
+            visible: scope.power
+            x: menu.x + menu.width + width < parent.width ? menu.x + menu.width : Math.max(0, menu.x - width)
+            anchors.bottom: menu.bottom
+            anchors.bottomMargin: scope.line
+            width: 162
+            height: options.implicitHeight + 12
+
+            Column {
+                id: options
+
+                x: 4
+                y: 6
+                width: parent.width - 8
+                Repeater {
+                    model: scope.power ? scope.actions : []
+                    delegate: Entry {
+                        required property var modelData
+                        required property int index
+                        width: options.width
+                        height: scope.line
+                        title: modelData[0]
+                        highlight: scope.selected === index
+                        onClicked: scope.activate(modelData)
+                    }
+                }
+            }
+        }
     }
 }

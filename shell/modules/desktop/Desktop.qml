@@ -60,7 +60,7 @@ Variants {
         }
 
         function terminal(path) {
-            Quickshell.execDetached(["footclient", "--working-directory", path]);
+            Quickshell.execDetached(["foot", "--working-directory", path]);
         }
 
         function createFolder() {

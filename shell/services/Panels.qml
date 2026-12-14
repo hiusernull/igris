@@ -54,6 +54,16 @@ Singleton {
         open = "session";
     }
 
+    function links(position, taskbar) {
+        if (locked)
+            return;
+        const next = taskbar ? "taskbar" : null;
+        const same = open === "winx" && target === next;
+        target = next;
+        at = position;
+        open = same ? "" : "winx";
+    }
+
     function toggle(name) {
         if (locked)
             return;
@@ -102,7 +112,10 @@ Singleton {
         }
 
         function toggle(name: string): void {
-            root.toggle(name);
+            if (name === "winx")
+                root.links(0, false);
+            else
+                root.toggle(name);
         }
 
         function close(): void {

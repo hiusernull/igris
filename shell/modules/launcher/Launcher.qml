@@ -178,7 +178,7 @@ Overlay {
                     if (what === "Lock")
                         Panels.locked = true;
                     else if (what === "Sleep")
-                        Quickshell.execDetached(["systemctl", "suspend"]);
+                        Panels.confirmSession(1);
                     else if (what === "Shut down")
                         Panels.confirmSession(4);
                     else if (what === "Restart")

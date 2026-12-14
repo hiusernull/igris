@@ -209,11 +209,7 @@ PanelWindow {
             anchors.fill: parent
             z: -1
             acceptedButtons: Qt.RightButton
-            onClicked: mouse => {
-                Panels.target = "taskbar";
-                Panels.at = mouse.x;
-                Panels.toggle("winx");
-            }
+            onClicked: mouse => Panels.links(mouse.x, true)
         }
 
         Row {
@@ -231,11 +227,7 @@ PanelWindow {
                 open: Panels.open === "launcher" && !Panels.searchActive
                 marked: !Theme.fluent
                 onClicked: Panels.start()
-                onRightClicked: {
-                    Panels.target = null;
-                    Panels.at = mapToItem(null, 0, 0).x;
-                    Panels.toggle("winx");
-                }
+                onRightClicked: Panels.links(mapToItem(null, 0, 0).x, false)
 
                 Icon {
                     visible: !Theme.fluent

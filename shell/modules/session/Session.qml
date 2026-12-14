@@ -13,6 +13,8 @@ Overlay {
 
         property int index: 0
         function selectAction() {
+            armed = -1;
+            disarm.stop();
             index = Panels.sessionIndex;
             Panels.sessionIndex = 0;
         }
