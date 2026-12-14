@@ -3,6 +3,7 @@ import Quickshell
 import qs.theme
 import qs.components
 import qs.services
+import "../../lib/symbols.js" as Symbols
 
 Overlay {
     id: root
@@ -21,19 +22,37 @@ Overlay {
     content: FocusScope {
         id: scope
 
-        readonly property var groups: [["schedule", "Recent"], ["mood", "Smileys & Emotion"], ["waving_hand", "People & Body"], ["pets", "Animals & Nature"], ["restaurant", "Food & Drink"], ["flight", "Travel & Places"], ["sports_soccer", "Activities"], ["lightbulb", "Objects"], ["emoji_symbols", "Symbols"], ["flag", "Flags"]]
+        readonly property var sets: ({
+                emoji: [["schedule", "Recent"], ["mood", "Smileys & Emotion"], ["waving_hand", "People & Body"], ["pets", "Animals & Nature"], ["restaurant", "Food & Drink"], ["flight", "Travel & Places"], ["sports_soccer", "Activities"], ["lightbulb", "Objects"], ["emoji_symbols", "Symbols"], ["flag", "Flags"]],
+                kaomoji: Symbols.kaomoji.map(k => [k[1].split("¦")[0], k[0]]),
+                symbols: Symbols.symbols.map(k => [k[1].split(" ")[0], k[0]])
+            })
+        property string kind: "emoji"
+        readonly property var groups: sets[kind]
+        readonly property var source: kind === "kaomoji" ? Symbols.faces : kind === "symbols" ? Symbols.marks : Emoji.list
         property string group: Emoji.recent.length > 0 ? "Recent" : "Smileys & Emotion"
+        readonly property int columns: kind === "kaomoji" ? 3 : kind === "symbols" ? 8 : 9
         readonly property var shown: {
             const q = find.text.trim().toLowerCase();
             if (q !== "")
-                return Emoji.list.filter(e => e.name.includes(q)).slice(0, 200);
+                return source.filter(e => e.name.includes(q) || e.emoji.includes(q)).slice(0, 200);
             if (group === "Recent")
                 return Emoji.recent;
-            return Emoji.list.filter(e => e.comment === group);
+            return source.filter(e => e.comment === group);
+        }
+
+        function show(kind) {
+            find.text = "";
+            scope.kind = kind;
+            scope.group = kind === "emoji" ? (Emoji.recent.length > 0 ? "Recent" : "Smileys & Emotion") : sets[kind][0][1];
+            grid.currentIndex = 0;
         }
 
         function pick(entry) {
-            Emoji.copy(entry);
+            if (kind === "emoji")
+                Emoji.copy(entry);
+            else
+                Quickshell.clipboardText = entry.emoji;
             Panels.close();
         }
 
@@ -55,7 +74,20 @@ Overlay {
 
                 Button {
                     icon: "mood"
-                    active: true
+                    active: scope.kind === "emoji"
+                    onClicked: scope.show("emoji")
+                }
+
+                Button {
+                    text: ";-)"
+                    active: scope.kind === "kaomoji"
+                    onClicked: scope.show("kaomoji")
+                }
+
+                Button {
+                    text: "Ω"
+                    active: scope.kind === "symbols"
+                    onClicked: scope.show("symbols")
                 }
 
                 Button {
@@ -119,7 +151,7 @@ Overlay {
                     Label {
                         visible: find.text === ""
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Search emoji"
+                        text: scope.kind === "emoji" ? "Search emoji" : scope.kind === "kaomoji" ? "Search kaomoji" : "Search symbols"
                         color: Theme.c.onSurfaceVariant
                     }
                 }
@@ -145,8 +177,8 @@ Overlay {
                 anchors.bottomMargin: 6
                 x: Theme.size.pad
                 width: parent.width - Theme.size.pad * 2
-                cellWidth: width / 9
-                cellHeight: cellWidth
+                cellWidth: width / scope.columns
+                cellHeight: scope.kind === "kaomoji" ? 44 : cellWidth
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 model: scope.shown
@@ -164,8 +196,13 @@ Overlay {
 
                     Text {
                         anchors.centerIn: parent
+                        width: parent.width - 6
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideRight
                         text: cell.modelData.emoji
-                        font.pixelSize: 22
+                        color: Theme.c.onSurface
+                        font.family: scope.kind === "emoji" ? "Noto Color Emoji" : Theme.font.sans
+                        font.pixelSize: scope.kind === "kaomoji" ? Theme.font.body : 22
                     }
 
                     MouseArea {
@@ -180,7 +217,7 @@ Overlay {
                 Label {
                     anchors.centerIn: parent
                     visible: scope.shown.length === 0
-                    text: scope.group === "Recent" && find.text === "" ? "Emoji you pick show up here" : "No emoji found"
+                    text: scope.group === "Recent" && find.text === "" ? "Emoji you pick show up here" : "Nothing found"
                     color: Theme.c.onSurfaceVariant
                 }
             }
@@ -205,15 +242,28 @@ Overlay {
                         Rectangle {
                             required property var modelData
 
-                            width: 34
+                            width: Math.min(34, (bar.width - 16) / scope.groups.length)
                             height: 34
                             radius: Theme.size.control
                             color: tab.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
 
                             Icon {
+                                visible: scope.kind === "emoji"
                                 anchors.centerIn: parent
                                 name: parent.modelData[0]
                                 size: 18
+                                color: scope.group === parent.modelData[1] && find.text === "" ? Theme.c.primary : Theme.c.onSurfaceVariant
+                            }
+
+                            Text {
+                                visible: scope.kind !== "emoji"
+                                anchors.centerIn: parent
+                                width: parent.width - 2
+                                horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
+                                text: parent.modelData[0]
+                                font.family: Theme.font.sans
+                                font.pixelSize: scope.kind === "kaomoji" ? 9 : 15
                                 color: scope.group === parent.modelData[1] && find.text === "" ? Theme.c.primary : Theme.c.onSurfaceVariant
                             }
 

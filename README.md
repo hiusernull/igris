@@ -33,7 +33,7 @@ igris/
 sudo pacman -S --needed sway swaybg quickshell qt6-declarative qt6-shadertools qt6-svg \
   foot neovim fastfetch btop pcmanfm-qt qt6ct imv mpv brightnessctl grim slurp wl-clipboard cliphist swappy \
   network-manager-applet libnotify ripgrep wlsunset wf-recorder xdg-desktop-portal-wlr \
-  inter-font ttf-jetbrains-mono ttf-material-symbols-variable noto-fonts-emoji unicode-emoji adw-gtk-theme papirus-icon-theme rustup
+  inter-font ttf-jetbrains-mono ttf-material-symbols-variable noto-fonts-emoji wqy-microhei unicode-emoji adw-gtk-theme papirus-icon-theme rustup
 rustup default stable
 ```
 
