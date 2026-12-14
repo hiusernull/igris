@@ -15,6 +15,14 @@ Singleton {
     property var routes: ({})
     property string page: ""
     property bool seeking: false
+    property int sessionIndex: 0
+
+    function confirmSession(index) {
+        if (locked)
+            return;
+        sessionIndex = index;
+        open = "session";
+    }
 
     function toggle(name) {
         if (locked)

@@ -50,7 +50,18 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "igris-" + root.name
-            WlrLayershell.keyboardFocus: root.keyboard
+            WlrLayershell.keyboardFocus: root.open ? root.keyboard : WlrKeyboardFocus.None
+            mask: !root.open ? inactive : Theme.fluent && !root.dim ? workspace : null
+
+            Region { id: inactive }
+
+            Region {
+                id: workspace
+
+                y: Theme.bottom ? 0 : Theme.size.bar
+                width: stage.parent.width
+                height: Math.max(0, stage.parent.height - Theme.size.bar)
+            }
 
             Rectangle {
                 anchors.fill: parent
@@ -76,8 +87,8 @@ Scope {
 
                 anchors.fill: parent
                 anchors.margins: Theme.size.gap
-                anchors.topMargin: Theme.bottom ? Theme.size.gap : Theme.size.bar + Theme.size.gap * 2
-                anchors.bottomMargin: Theme.bottom ? Theme.size.bar + Theme.size.gap * 2 : Theme.size.gap
+                anchors.topMargin: Theme.bottom ? Theme.size.gap : Theme.size.bar + Theme.size.gap * (Theme.fluent ? 1 : 2)
+                anchors.bottomMargin: Theme.bottom ? Theme.size.bar + Theme.size.gap * (Theme.fluent ? 1 : 2) : Theme.size.gap
                 focus: true
                 opacity: shown && root.open ? 1 : 0
                 transform: Translate {

@@ -49,7 +49,7 @@ Overlay {
                 }
 
                 Repeater {
-                    model: Panels.target === "taskbar" ? [] : [["apps", "Installed apps", () => Panels.settings("apps")], ["power_settings_new", "Power Options", () => Panels.settings("power")], ["info", "System", () => Panels.settings("about")], ["wifi", "Network Connections", () => Panels.settings("network")], ["storage", "Disk Management", () => Panels.settings("storage")], null, ["terminal", "Terminal", () => Quickshell.execDetached(["footclient"])], ["monitoring", "Task Manager", () => Panels.toggle("taskmgr")], ["settings", "Settings", () => Panels.settings("home")], ["folder", "File Explorer", () => Quickshell.execDetached(["xdg-open", Quickshell.env("HOME")])], ["search", "Search", () => Panels.toggle("launcher")], ["open_in_new", "Run", () => Panels.search(">")], null]
+                    model: Panels.target === "taskbar" ? [] : [["apps", "Installed apps", () => Panels.settings("apps/Installed apps")], ["power_settings_new", "Power Options", () => Panels.settings("power")], ["info", "System", () => Panels.settings("about")], ["wifi", "Network Connections", () => Panels.settings("network")], ["storage", "Disk Management", () => Panels.settings("storage")], null, ["terminal", "Terminal", () => Quickshell.execDetached(["footclient"])], ["monitoring", "Task Manager", () => Panels.toggle("taskmgr")], ["settings", "Settings", () => Panels.settings("home")], ["folder", "File Explorer", () => Quickshell.execDetached(["xdg-open", Quickshell.env("HOME")])], ["search", "Search", () => Panels.seek()], ["open_in_new", "Run", () => Panels.toggle("run")], null]
 
                     delegate: Item {
                         id: row
@@ -92,7 +92,7 @@ Overlay {
                 }
 
                 Repeater {
-                    model: scope.power ? [["logout", "Sign out", () => Panels.toggle("session")], ["bedtime", "Sleep", () => Quickshell.execDetached(["systemctl", "suspend"])], ["power_settings_new", "Shut down", () => Quickshell.execDetached(["systemctl", "poweroff"])], ["restart_alt", "Restart", () => Quickshell.execDetached(["systemctl", "reboot"])]] : []
+                    model: scope.power ? [["logout", "Sign out", () => Panels.confirmSession(2)], ["bedtime", "Sleep", () => Quickshell.execDetached(["systemctl", "suspend"])], ["power_settings_new", "Shut down", () => Panels.confirmSession(4)], ["restart_alt", "Restart", () => Panels.confirmSession(3)]] : []
 
                     delegate: Entry {
                         required property var modelData

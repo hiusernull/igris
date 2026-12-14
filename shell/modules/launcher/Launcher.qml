@@ -168,13 +168,13 @@ Overlay {
                     else if (what === "Sleep")
                         Quickshell.execDetached(["systemctl", "suspend"]);
                     else if (what === "Shut down")
-                        Quickshell.execDetached(["systemctl", "poweroff"]);
+                        Panels.confirmSession(4);
                     else if (what === "Restart")
-                        Quickshell.execDetached(["systemctl", "reboot"]);
+                        Panels.confirmSession(3);
                     else if (what === "Sign out")
-                        Panels.toggle("session");
+                        Panels.confirmSession(2);
                     else
-                        Panels.settings("home");
+                        Panels.settings("accounts");
                 }
             }
 

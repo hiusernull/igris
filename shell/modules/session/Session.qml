@@ -12,6 +12,18 @@ Overlay {
         id: root
 
         property int index: 0
+        function selectAction() {
+            index = Panels.sessionIndex;
+            Panels.sessionIndex = 0;
+        }
+        Component.onCompleted: selectAction()
+        Connections {
+            target: Panels
+            function onOpenChanged() {
+                if (Panels.open === "session")
+                    root.selectAction();
+            }
+        }
         readonly property var actions: [
             {
                 icon: "lock",

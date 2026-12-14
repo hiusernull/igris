@@ -10,7 +10,7 @@ import qs.modules.bar
 import qs.modules.desktop
 import qs.modules.polkit
 import qs.modules.keys
-import qs.modules.wallpaper
+import qs.modules.wallpaper as Wallpaper
 import qs.modules.launcher
 import qs.modules.notifications
 import qs.modules.osd
@@ -20,7 +20,7 @@ import qs.modules.taskview
 import qs.modules.dashboard
 import qs.modules.session
 import qs.modules.lock
-import qs.modules.connect
+import qs.modules.connect as Connect
 import qs.modules.preferences
 import qs.modules.clipboard
 import qs.modules.capture
@@ -72,11 +72,11 @@ ShellRoot {
     Snap {}
     TaskView {}
     Switcher {}
-    Picker {}
+    Wallpaper.Picker {}
     Session {}
-    Wifi {}
-    Devices {}
-    Mixer {}
+    Connect.Wifi {}
+    Connect.Devices {}
+    Connect.Mixer {}
     Polkit {}
     Keys {}
     Preferences {}
