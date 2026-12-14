@@ -20,7 +20,7 @@ Overlay {
 
             color: Settings.accentBars && Theme.fluent ? Theme.tinted : Theme.acrylic
 
-            readonly property var apps: Search.apps
+            readonly property var apps: WinStart.apps
             readonly property string mode: Search.mode(input.text)
             readonly property string rest: Search.rest(input.text)
             property bool seeker: false
@@ -63,9 +63,27 @@ Overlay {
             property string menu: ""
             property var target: null
             property point spot: Qt.point(0, 0)
-            readonly property var choices: menu === "power" ? [["lock", "Lock"], ["bedtime", "Sleep"], ["power_settings_new", "Shut down"], ["restart_alt", "Restart"]] : menu === "account" ? [["manage_accounts", "Change account settings"], ["lock", "Lock"], ["logout", "Sign out"]] : menu === "app" && target ? [["open_in_new", "Open"], ["settings", "App settings"], ["keep", Settings.pinned.includes(target.id) ? "Unpin from Start" : "Pin to Start"], ["push_pin", Settings.taskbar.includes(target.id) ? "Unpin from taskbar" : "Pin to taskbar"], ["folder_open", "Open file location"]].concat(Settings.pinned.indexOf(target.id) > 0 ? [["arrow_upward", "Move to front"]] : []).concat([["delete", "Uninstall"]]) : []
+            readonly property var choices: {
+                if (menu === "power")
+                    return [["lock", "Lock"], ["bedtime", "Sleep"], ["power_settings_new", "Shut down"], ["restart_alt", "Restart"]];
+                if (menu === "account")
+                    return [["manage_accounts", "Change account settings"], ["lock", "Lock"], ["logout", "Sign out"]];
+                if (menu !== "app" || !target)
+                    return [];
+                const rows = [["open_in_new", "Open"]];
+                if (!target.glyph)
+                    rows.push(["settings", "App settings"]);
+                rows.push(["keep", Settings.windowsPinned.includes(target.id) ? "Unpin from Start" : "Pin to Start"]);
+                if (!target.glyph)
+                    rows.push(["push_pin", Settings.taskbar.includes(target.id) ? "Unpin from taskbar" : "Pin to taskbar"], ["folder_open", "Open file location"]);
+                if (Settings.windowsPinned.indexOf(target.id) > 0)
+                    rows.push(["arrow_upward", "Move to front"]);
+                if (!target.glyph)
+                    rows.push(["delete", "Uninstall"]);
+                return rows;
+            }
             readonly property var everything: apps.slice().sort((a, b) => a.name.localeCompare(b.name))
-            readonly property var pinned: Settings.pinned.map(id => id.startsWith("folder:") ? folderOf(id) : apps.find(a => a.id === id)).filter(a => a)
+            readonly property var pinned: Settings.windowsPinned.map(id => id.startsWith("folder:") ? folderOf(id) : apps.find(a => a.id === id)).filter(a => a)
             property var folder: null
             readonly property var opened: folder ? pinned.find(p => p.folder && p.id === folder) ?? null : null
 
@@ -83,7 +101,7 @@ Overlay {
             function merge(source, target) {
                 if (source.folder || source.id === target.id)
                     return;
-                const list = Array.from(Settings.pinned).filter(id => id !== source.id);
+                const list = Array.from(Settings.windowsPinned).filter(id => id !== source.id);
                 const at = list.indexOf(target.id);
                 if (target.folder) {
                     list[at] = target.id + "|" + source.id;
@@ -94,19 +112,19 @@ Overlay {
                 } else {
                     list.push("folder:Folder|" + target.id + "|" + source.id);
                 }
-                Settings.pinned = list;
+                Settings.windowsPinned = list;
             }
 
             function unfold(entry, app) {
                 const parts = entry.id.split("|");
                 const rest = parts.filter((p, i) => i === 0 || p !== app.id);
-                const list = Array.from(Settings.pinned);
+                const list = Array.from(Settings.windowsPinned);
                 const at = list.indexOf(entry.id);
                 if (at < 0)
                     return;
                 const kept = rest.length > 2 ? [rest.join("|")] : rest.slice(1);
                 list.splice(at, 1, ...kept, app.id);
-                Settings.pinned = list;
+                Settings.windowsPinned = list;
                 folder = rest.length > 2 ? rest.join("|") : null;
             }
 
@@ -114,22 +132,12 @@ Overlay {
                 const parts = entry.id.split("|");
                 parts[0] = "folder:" + (name.trim().replace(/\|/g, "") || "Folder");
                 const id = parts.join("|");
-                Settings.pinned = Settings.pinned.map(p => p === entry.id ? id : p);
+                Settings.windowsPinned = Settings.windowsPinned.map(p => p === entry.id ? id : p);
                 folder = id;
             }
             readonly property var results: start ? displayed.concat(directory) : Search.find(input.text, Settings.launcherResults)
             readonly property string answer: Search.answer(input.text)
             property int index: 0
-
-            function pin(entry) {
-                const list = Array.from(Settings.pinned);
-                const at = list.indexOf(entry.id);
-                if (at >= 0)
-                    list.splice(at, 1);
-                else
-                    list.push(entry.id);
-                Settings.pinned = list;
-            }
 
             onModeChanged: if (mode === "emoji")
                 Emoji.wanted = true
@@ -138,16 +146,12 @@ Overlay {
             property int over: -1
 
             function move(entry, to) {
-                Settings.pinned = Layout.movePin(Settings.pinned, pinned.map(item => item.id), entry.id, to);
+                Settings.windowsPinned = Layout.movePin(Settings.windowsPinned, pinned.map(item => item.id), entry.id, to);
             }
 
             function context(entry, item, x, y) {
                 if (entry.folder)
                     return;
-                if (!fluent) {
-                    pin(entry);
-                    return;
-                }
                 target = entry;
                 spot = item.mapToItem(panel, x, y);
                 menu = "app";
@@ -160,7 +164,7 @@ Overlay {
                     Panels.close();
                     launch(entry);
                 } else if (what.endsWith("Start")) {
-                    pin(entry);
+                    WinStart.togglePin(entry.id);
                 } else if (what.endsWith("taskbar")) {
                     Settings.taskbar = Settings.taskbar.includes(entry.id) ? Settings.taskbar.filter(i => i !== entry.id) : Settings.taskbar.concat([entry.id]);
                 } else if (what === "App settings") {
@@ -688,7 +692,7 @@ Overlay {
                                     }
 
                                     Icon {
-                                        visible: !panel.fluent && Settings.pinned.includes(tile.modelData.id)
+                                        visible: !panel.fluent && Settings.windowsPinned.includes(tile.modelData.id)
                                         anchors.right: parent.right
                                         anchors.top: parent.top
                                         anchors.margins: 6
@@ -742,7 +746,7 @@ Overlay {
                                             if (panel.dragged >= 0 && panel.over >= 0 && panel.over !== panel.dragged && centered && panel.displayed[panel.over])
                                                 panel.merge(tile.modelData, panel.displayed[panel.over]);
                                             else if (panel.dragged >= 0 && panel.over >= 0 && panel.over !== panel.dragged)
-                                                panel.move(tile.modelData, Math.min(panel.over, Settings.pinned.filter(id => id !== tile.modelData.id).length));
+                                                panel.move(tile.modelData, Math.min(panel.over, Settings.windowsPinned.filter(id => id !== tile.modelData.id).length));
                                             panel.over = -1;
                                             Qt.callLater(() => panel.dragged = -1);
                                         }

@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../lib/winlayout.js" as Layout
 
 Singleton {
     id: root
@@ -12,7 +13,9 @@ Singleton {
 
     property alias clock24: data.clock24
     property alias barBottom: data.barBottom
+    readonly property var defaultPins: ["brave-browser", "google-chrome", "org.telegram.desktop", "discord", "foot", "pcmanfm-qt", "org.neovim.nvim", "btop"]
     property alias pinned: data.pinned
+    property alias windowsPinned: data.windowsPinned
     property alias taskbar: data.taskbar
     property alias meters: data.meters
     property alias taskbarSearch: data.taskbarSearch
@@ -107,7 +110,8 @@ Singleton {
             property bool barBottom: true
             property list<string> taskbar: ["pcmanfm-qt", "brave-browser", "foot"]
             property bool meters: false
-            property list<string> pinned: ["brave-browser", "google-chrome", "org.telegram.desktop", "discord", "foot", "pcmanfm-qt", "org.neovim.nvim", "btop"]
+            property list<string> pinned: root.defaultPins
+            property list<string> windowsPinned: Layout.initialPins(pinned, root.defaultPins)
             property bool showDate: true
             property int lockMinutes: 5
             property int screenOffMinutes: 10

@@ -13,7 +13,7 @@ Rectangle {
     width: size
     height: size
     radius: size / 2
-    color: Theme.c.primaryContainer
+    color: Theme.fluent ? "#dce0e5" : Theme.c.primaryContainer
 
     FolderListModel {
         id: probe
@@ -79,8 +79,8 @@ Rectangle {
         visible: picture.status !== Image.Ready
         anchors.centerIn: parent
         name: "person"
-        size: root.size * 0.58
-        fill: 1
-        color: Theme.c.onPrimaryContainer
+        size: root.size * (Theme.fluent ? 0.69 : 0.58)
+        fill: Theme.fluent ? 0 : 1
+        color: Theme.fluent ? "#505660" : Theme.c.onPrimaryContainer
     }
 }

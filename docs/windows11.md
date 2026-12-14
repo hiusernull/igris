@@ -52,3 +52,5 @@ The private session had no real PipeWire, system bus, network or Bluetooth devic
 The shell resolves application artwork through `WinArt` so Start, Search, the taskbar and window previews share the same local assets. Applications without a Igris override retain their installed icon. The Settings sidebar uses separate color artwork and falls back to monochrome glyphs in high contrast.
 
 The home, settings, picture, document, video, cloud, sun and clock SVGs in `shell/assets/windows` use [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) from `@fluentui/svg-icons` 1.1.348. The settings gear has an added blue ring. See the [MIT license](../shell/assets/fonts/LICENSE.fluent).
+
+Windows Start stores pin edits in `windowsPinned`. An existing custom `pinned` order, including folders or an empty list, seeds the Windows list. The factory layout adds local system tools and keeps other applications under **Show all**. File Explorer launches PCManFM-Qt and Terminal launches Foot. Built-in tools can be pinned to Start. Their menus omit package removal and desktop file actions.

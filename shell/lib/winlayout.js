@@ -22,3 +22,11 @@ function settingsMatches(query, pages, options) {
 function previewLeft(center, width, screen) {
     return Math.max(8, Math.min(screen - width - 8, Math.round(center - width / 2)));
 }
+
+function initialPins(saved, original) {
+    if (saved.length !== original.length || saved.some((id, i) => id !== original[i]))
+        return saved.slice();
+    const first = ["brave-browser", "pcmanfm-qt", "igris-settings", "igris-walls", "igris-clock", "igris-capture",
+                   "foot", "igris-taskmgr", "igris-weather", "google-chrome", "org.telegram.desktop", "discord"];
+    return first.concat(original.filter(id => !first.includes(id)));
+}

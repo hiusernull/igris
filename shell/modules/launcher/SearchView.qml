@@ -15,7 +15,7 @@ Item {
     property int pick: 0
     property var found: []
     readonly property var tabs: ["All", "Apps", "Documents", "Settings", "Folders", "Web"]
-    readonly property var apps: Fuzzy.rank(text, Search.builtin.concat(Search.apps), 12, Launches.counts).map(entry => ({
+    readonly property var apps: Fuzzy.rank(text, WinStart.apps, 12, Launches.counts).map(entry => ({
                 kind: "app",
                 name: entry.name,
                 detail: "App",
@@ -101,12 +101,16 @@ Item {
     function actions(it) {
         if (!it)
             return [];
-        if (it.kind === "app" && !it.entry.glyph) {
+        if (it.kind === "app") {
             const id = it.entry.id;
-            return [["open_in_new", "Open", () => activate(it)], ["folder_open", "Open file location", () => {
+            const open = ["open_in_new", "Open", () => activate(it)];
+            const pin = ["keep", Settings.windowsPinned.includes(id) ? "Unpin from Start" : "Pin to Start", () => WinStart.togglePin(id)];
+            if (it.entry.glyph)
+                return [open, pin];
+            return [open, ["folder_open", "Open file location", () => {
                         Panels.close();
                         Quickshell.execDetached(["igris", "locate", id]);
-                    }], ["keep", Settings.pinned.includes(id) ? "Unpin from Start" : "Pin to Start", () => Settings.pinned = Settings.pinned.includes(id) ? Settings.pinned.filter(p => p !== id) : Settings.pinned.concat([id])], ["push_pin", Settings.taskbar.includes(id) ? "Unpin from taskbar" : "Pin to taskbar", () => Settings.taskbar = Settings.taskbar.includes(id) ? Settings.taskbar.filter(p => p !== id) : Settings.taskbar.concat([id])], ["delete", "Uninstall", () => {
+                    }], pin, ["push_pin", Settings.taskbar.includes(id) ? "Unpin from taskbar" : "Pin to taskbar", () => Settings.taskbar = Settings.taskbar.includes(id) ? Settings.taskbar.filter(p => p !== id) : Settings.taskbar.concat([id])], ["delete", "Uninstall", () => {
                         Panels.close();
                         Quickshell.execDetached(["igris", "remove", id]);
                     }]];

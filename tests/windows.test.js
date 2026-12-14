@@ -53,3 +53,31 @@ for (const profile of ["windows", "xp", "2000", "default"]) {
         expect("Record screen", "Super + Alt + R");
     console.log("ok    " + profile + " bindings and keyboard guide");
 }
+
+const icons = new Function(read("shell/lib/winicons.js").replace(".pragma library", "") + "\nreturn {apps, sections, application, section, file};")();
+const { initialPins } = new Function(source + "\nreturn {initialPins};")();
+const defaults = JSON.parse(read("shell/services/Settings.qml").match(/defaultPins: (\[.+\])/)[1]);
+const fresh = initialPins(defaults, defaults);
+assert.equal(fresh.length, new Set(fresh).size);
+assert.ok(defaults.every(id => fresh.includes(id)));
+for (const saved of [[], ["folder:Tools|foot|btop"], defaults.slice().reverse()])
+    assert.deepEqual(initialPins(saved, defaults), saved);
+const tools = [...(read("shell/services/WinStart.qml") + read("shell/services/Search.qml")).matchAll(/id: "(igris-[a-z]+)"/g)].map(m => m[1]);
+for (const id of fresh.filter(id => id.startsWith("igris-")))
+    assert.ok(tools.includes(id), "No launcher action for " + id);
+for (const id of tools)
+    assert.ok(icons.application(id), "Missing system tool icon for " + id);
+const sections = JSON.parse(read("shell/modules/preferences/Preferences.qml").match(/var order: (\[.+\])/)[1]);
+for (const id of sections)
+    assert.ok(icons.section(id), "Missing Settings icon for " + id);
+for (const id of ["foot", "Foot.desktop", "footclient"])
+    assert.equal(icons.application(id), "terminal");
+assert.equal(icons.application("pcmanfm-qt.desktop"), "folder");
+assert.equal(icons.application("constructor"), "");
+assert.equal(icons.application("unlisted"), "");
+assert.equal(icons.file("Background.JPG"), "picture");
+assert.equal(icons.file("Video.mkv"), "video");
+assert.equal(icons.file("Notes.txt"), "document");
+for (const name of [...Object.values(icons.apps), ...Object.values(icons.sections)])
+    assert.ok(read("shell/assets/windows/" + name + ".svg").startsWith("<svg"));
+console.log("ok    Windows Start defaults, custom pins and system artwork");
