@@ -11,6 +11,7 @@ Column {
     Entry {
         width: root.width
         card: true
+        visible: !Theme.legacy
         icon: "splitscreen"
         title: "Snap windows"
         detail: "Super + arrow keys snap the focused window to a half of the screen"
@@ -20,6 +21,7 @@ Column {
     Entry {
         width: root.width
         card: true
+        visible: !Theme.legacy
         title: "Show snap suggestions to fill the rest of the screen"
         detail: "After snapping a window, pick another one for the free half"
         interactive: false

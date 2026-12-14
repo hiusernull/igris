@@ -79,7 +79,8 @@ Singleton {
         if (locked)
             return;
         page = name;
-        open = "preferences";
+        if (open !== "properties")
+            open = "preferences";
     }
 
     function search(text) {

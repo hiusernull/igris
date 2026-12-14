@@ -16,7 +16,7 @@ Overlay {
 
         readonly property var pins: Luna.custom ? Luna.pinned : Luna.defaults
         readonly property var apps: Menu.frequentApps(Search.apps, Launches.counts, pins, 6, Math.max(2, 8 - pins.length))
-        readonly property var shown: apps.pinned.concat(apps.recent)
+        readonly property var shown: Settings.legacyPrograms ? apps.pinned.concat(apps.recent) : apps.pinned
         readonly property var places: [
             { name: "My Documents", place: "documents", icon: "folder-documents" },
             { name: "My Recent Documents", page: "lunarecent", icon: "folder-recent" },
@@ -29,7 +29,7 @@ Overlay {
             { name: "Help and Support", page: "keys", icon: "help-browser" },
             { name: "Search", page: "lunafind", icon: "system-search" },
             { name: "Run...", page: "run", icon: "utilities-terminal" }
-        ]
+        ].filter(item => Settings.legacyDocuments || item.page !== "lunarecent")
         readonly property var rows: shown.concat([{ name: "All Programs" }], places, [{ name: "Log Off", page: "lunalog" }, { name: "Turn Off Computer", page: "session" }])
         readonly property var catalog: {
             if (!programs)
@@ -481,7 +481,7 @@ Overlay {
 
                                 required property int index
                                 required property var modelData
-                                readonly property bool rule: index === 6 || index === 8
+                                readonly property bool rule: modelData.page === "lunapanel" || modelData.page === "keys"
                                 readonly property int at: scope.shown.length + index + 1
                                 readonly property bool hot: scope.index === at
                                 width: parent.width

@@ -28,13 +28,13 @@ FocusScope {
             else
                 folders[category].children.push(entry);
         }
-        const recent = Launches.recent.map(r => Search.apps.find(a => a.id === r.id)).filter(Boolean).slice(0, 4);
+        const recent = (Settings.legacyPrograms ? Launches.recent : []).map(r => Search.apps.find(a => a.id === r.id)).filter(Boolean).slice(0, 4);
         return folders.filter(f => f.children.length).concat(other, recent.map((app, i) => ({ name: app.name, app, divider: !i, run: () => Search.launch(app) })));
     }
     readonly property var documents: [
         { name: "My Documents", icon: "documents", run: () => Quickshell.execDetached(["igris", "reveal", Places.home + "/Documents"]) },
         { name: "My Pictures", icon: "folder", run: () => Quickshell.execDetached(["igris", "reveal", Places.home + "/Pictures"]) }
-    ].concat(Recent.files.slice(0, 12).map((f, i) => ({ name: f.name, icon: "document", divider: !i, run: () => Quickshell.execDetached(["xdg-open", f.path]) })))
+    ].concat((Settings.legacyDocuments ? Recent.files : []).slice(0, 12).map((f, i) => ({ name: f.name, icon: "document", divider: !i, run: () => Quickshell.execDetached(["xdg-open", f.path]) })))
 
     function back() {
         delayed.stop();

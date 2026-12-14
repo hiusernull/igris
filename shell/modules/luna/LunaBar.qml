@@ -154,7 +154,8 @@ PanelWindow {
             anchors.left: start.right
             anchors.leftMargin: 4
             anchors.verticalCenter: parent.verticalCenter
-            width: 24
+            visible: Settings.lunaQuick
+            width: visible ? 24 : 0
             height: 22
             radius: 2
             color: areaDesk.containsMouse ? Luna.taskHot : "transparent"
@@ -384,7 +385,8 @@ PanelWindow {
             anchors.right: parent.right
             anchors.rightMargin: 4
             anchors.verticalCenter: parent.verticalCenter
-            width: clockText.implicitWidth + 16
+            visible: Settings.lunaClock
+            width: visible ? clockText.implicitWidth + 16 : 0
             height: 22
             color: "transparent"
 

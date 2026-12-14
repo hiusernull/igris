@@ -66,12 +66,12 @@ Overlay {
                 target: Panels
 
                 function onPageChanged() {
-                    if (Panels.page)
+                    if (Panels.page && Panels.open === (Theme.classic ? "properties" : "preferences"))
                         window.follow();
                 }
 
                 function onOpenChanged() {
-                    if (Panels.open === "preferences")
+                    if (Panels.open === (Theme.classic ? "properties" : "preferences"))
                         window.follow();
                 }
             }
@@ -83,7 +83,11 @@ Overlay {
             readonly property var shown: {
                 if (query === "")
                     return Theme.fluent ? order.map(k => pages.find(p => p.key === k)).filter(p => p) : pages;
-                return Layout.settingsMatches(query, pages, Search.options);
+                const options = Theme.legacy ? Search.options.filter(o => !["personalization/Taskbar", "personalization/Start › Folders"].includes(o.path)).concat([
+                    {name: "Taskbar and clock", path: "personalization/Taskbar", icon: "window", words: "quick launch clock"},
+                    {name: "Start menu", path: "personalization/Start", icon: "apps", words: "programs documents"}
+                ]) : Search.options;
+                return Layout.settingsMatches(query, pages, options);
             }
 
             function pick(item) {
@@ -1105,9 +1109,15 @@ Overlay {
                             }
                         }
 
+                        LegacyMenu {
+                            width: parent.width
+                            visible: Theme.legacy && window.page === "personalization" && ["Taskbar", "Start", "Start › Folders"].includes(window.sub)
+                            start: window.sub !== "Taskbar"
+                        }
+
                         TaskbarPage {
                             width: parent.width
-                            visible: window.page === "personalization" && window.sub === "Taskbar"
+                            visible: !Theme.legacy && window.page === "personalization" && window.sub === "Taskbar"
                         }
 
                         ColorsPage {
@@ -1127,7 +1137,7 @@ Overlay {
 
                         StartPage {
                             width: parent.width
-                            visible: window.page === "personalization" && (window.sub === "Start" || window.sub === "Start › Folders")
+                            visible: !Theme.legacy && window.page === "personalization" && (window.sub === "Start" || window.sub === "Start › Folders")
                             folders: window.sub === "Start › Folders"
                             onRequested: window.visit("personalization/Start › Folders")
                         }
@@ -1201,7 +1211,7 @@ Overlay {
                                 card: true
                                 icon: "apps"
                                 title: "Start"
-                                detail: "Layout, recommendations, folders"
+                                detail: Theme.legacy ? "Programs and recent documents" : "Layout, recommendations, folders"
                                 onClicked: window.visit("personalization/Start")
 
                                 Icon {
@@ -1215,7 +1225,7 @@ Overlay {
                                 card: true
                                 icon: "window"
                                 title: "Taskbar"
-                                detail: "Taskbar items, taskbar behaviors"
+                                detail: Theme.legacy ? "Shortcuts and clock" : "Taskbar items, taskbar behaviors"
                                 onClicked: window.visit("personalization/Taskbar")
 
                                 Icon {
