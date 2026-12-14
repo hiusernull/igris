@@ -73,18 +73,21 @@ Variants {
             }
         }
 
+        property bool present: false
+
         FolderListModel {
             id: probe
 
             folder: "file://" + root.home
-            nameFilters: ["Desktop"]
             showFiles: false
+            onCountChanged: root.present = indexOf("file://" + root.folder) >= 0
+            onStatusChanged: root.present = indexOf("file://" + root.folder) >= 0
         }
 
         FolderListModel {
             id: files
 
-            folder: probe.count > 0 ? "file://" + root.folder : "file:///nonexistent"
+            folder: root.present ? "file://" + root.folder : ""
             showDirsFirst: true
             showHidden: false
             sortField: FolderListModel.Name
@@ -101,7 +104,7 @@ Variants {
             interactive: false
             cellWidth: root.cell + 12
             cellHeight: root.cell + 34
-            model: root.fixed.length + (probe.count > 0 ? files.count : 0)
+            model: root.fixed.length + (root.present ? files.count : 0)
 
             delegate: Item {
                 id: tile
