@@ -64,7 +64,10 @@ PanelWindow {
         cellWidth: 82
         cellHeight: 75
         flow: GridView.FlowTopToBottom
-        interactive: false
+        interactive: contentWidth > width
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        anchors.bottomMargin: Theme.size.bar
         model: Settings.classicIcons ? desktop.icons.length + (home.present ? files.count : 0) : 0
 
         delegate: Item {
@@ -73,7 +76,7 @@ PanelWindow {
             readonly property int file: index - desktop.icons.length
             readonly property var entry: file < 0 ? desktop.icons[index] : {
                 name: files.get(file, "fileName"),
-                icon: files.get(file, "fileIsDir") ? "folder" : "documents",
+                icon: files.get(file, "fileIsDir") ? "folder" : "document",
                 run: () => Quickshell.execDetached(["xdg-open", files.get(file, "filePath")])
             }
             width: grid.cellWidth

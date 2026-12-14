@@ -141,7 +141,7 @@ ClassicDialog {
                 ClassicIcon {
                     x: 4
                     y: 3
-                    icon: search.files ? row.modelData.folder ? "folder" : "documents" : "control"
+                    icon: search.files ? row.modelData.folder ? "folder" : "document" : "control"
                     app: !row.modelData.glyph && !search.files ? row.modelData.icon ?? "" : ""
                 }
                 ClassicText {

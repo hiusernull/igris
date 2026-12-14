@@ -34,7 +34,7 @@ FocusScope {
     readonly property var documents: [
         { name: "My Documents", icon: "documents", run: () => Quickshell.execDetached(["igris", "reveal", Places.home + "/Documents"]) },
         { name: "My Pictures", icon: "folder", run: () => Quickshell.execDetached(["igris", "reveal", Places.home + "/Pictures"]) }
-    ].concat(Recent.files.slice(0, 12).map((f, i) => ({ name: f.name, icon: "documents", divider: !i, run: () => Quickshell.execDetached(["xdg-open", f.path]) })))
+    ].concat(Recent.files.slice(0, 12).map((f, i) => ({ name: f.name, icon: "document", divider: !i, run: () => Quickshell.execDetached(["xdg-open", f.path]) })))
 
     function back() {
         delayed.stop();
