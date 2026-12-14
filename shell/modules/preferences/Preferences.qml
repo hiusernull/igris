@@ -565,7 +565,7 @@ Overlay {
                                 spacing: 12
 
                                 Preview {
-                                    title: "Windows"
+                                    title: "Windows 11"
                                     detail: "Taskbar, Start and quick settings"
                                     chosen: Theme.style === "windows"
                                     onPicked: Quickshell.execDetached(["igris", "style", "windows"])

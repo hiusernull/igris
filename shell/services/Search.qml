@@ -80,7 +80,7 @@ Singleton {
         {
             key: "themes",
             group: "personalization",
-            words: "design windows macos gnome kde xp luna dark light tema tasarım",
+            words: "design windows macos gnome kde xp luna 2000 classic dark light tema tasarım",
             name: "Themes",
             icon: "style"
         },
@@ -228,7 +228,7 @@ Singleton {
     ]
     readonly property var builtin: [
         { id: "igris-settings", name: "Settings", genericName: "Ayarlar", keywords: "settings preferences ayarlar tercihler themes temalar tasarım design control panel transparency saydamlık opacity", comment: "Themes, display, power, apps and more", glyph: "settings", panel: "preferences" },
-        { id: "igris-themes", name: "Themes", genericName: "Temalar", keywords: "theme tema windows mac macos gnome kde xp luna design tasarım dark light karanlık aydınlık", comment: "Design style and colors", glyph: "style", panel: "preferences" }
+        { id: "igris-themes", name: "Themes", genericName: "Temalar", keywords: "theme tema windows mac macos gnome kde xp luna 2000 classic design tasarım dark light karanlık aydınlık", comment: "Design style and colors", glyph: "style", panel: "preferences" }
     ]
 
     function mode(text) {

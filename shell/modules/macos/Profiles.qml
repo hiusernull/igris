@@ -18,7 +18,9 @@ Column {
     Repeater {
         model: [
             ["macos", "macOS", "Menu bar, Dock and Spotlight", "laptop_mac"],
-            ["windows", "Windows", "Taskbar, Start and quick settings", "window"],
+            ["windows", "Windows 11", "Taskbar, Start and quick settings", "window"],
+            ["xp", "Windows XP", "Luna taskbar and two-column Start menu", "desktop_windows"],
+            ["2000", "Windows 2000", "Classic menus and beveled controls", "computer"],
             ["gnome", "GNOME", "Top bar, Activities and app grid", "apps"],
             ["kde", "KDE", "Panel, Kickoff and task list", "desktop_windows"]
         ]

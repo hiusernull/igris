@@ -75,19 +75,59 @@ ShellRoot {
         MacOS.Surfaces {}
     }
 
-    Variants {
-        model: Theme.layout === "luna" ? Quickshell.screens : []
+    LazyLoader {
+        active: Theme.layout === "luna"
 
-        LunaBar {}
+        Scope {
+            Variants {
+                model: Quickshell.screens
+                LunaBar {}
+            }
+
+            LunaStart {}
+            LunaGroup {}
+            LunaOff {}
+            LunaDesk {}
+            LunaSound {}
+            LunaLink {}
+            LunaRun {}
+            LunaFind {}
+            LunaHelp {}
+            LunaPanel {}
+            LunaDate {}
+            LunaAccount {}
+            LunaDisplay {}
+            LunaAbout {}
+            LunaPrint {}
+            LunaRecent {}
+            LunaLog {}
+        }
+    }
+
+    LazyLoader {
+        active: Theme.fluent
+
+        Scope {
+            Launcher {}
+            Quick {}
+            Widgets {}
+            Links {}
+            Project {}
+            Run {}
+            WindowMenu {}
+            TrayMenu {}
+            Assist {}
+            Desktop {}
+            Frames {}
+            Picker {}
+        }
     }
 
     Popups {}
     Osd {}
-    Launcher {}
     Grid {}
     Kickoff {}
     Dashboard {}
-    Quick {}
     Snap {}
     TaskView {}
     Switcher {}
@@ -96,23 +136,6 @@ ShellRoot {
         when: !Theme.classic && Theme.layout !== "luna"
     }
 
-    LunaStart {}
-    LunaGroup {}
-    LunaOff {}
-    LunaDesk {}
-    LunaSound {}
-    LunaLink {}
-    LunaRun {}
-    LunaFind {}
-    LunaHelp {}
-    LunaPanel {}
-    LunaDate {}
-    LunaAccount {}
-    LunaDisplay {}
-    LunaAbout {}
-    LunaPrint {}
-    LunaRecent {}
-    LunaLog {}
     Connect.Wifi {}
     Connect.Devices {}
     Connect.Mixer {}
@@ -126,22 +149,10 @@ ShellRoot {
     Layouts {}
     Sidebar {}
     Forecast {}
-    Widgets {}
     Overflow {}
     Jump {}
-    Links {}
-    Project {}
-    Run {}
 
-    WindowMenu {}
-
-    TrayMenu {}
-    Assist {}
-    Desktop {}
-
-    Frames {}
     TaskManager {}
-    Picker {}
 
     System {
         kind: "cpu"
