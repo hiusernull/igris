@@ -8,19 +8,40 @@ Item {
     property string title: ""
     property bool max: false
 
+    property bool navigation: false
+    property bool canGoBack: false
+
+    signal back
+    signal minimized
     signal closed
     signal toggled
 
     width: parent.width
     height: 40
 
+    MouseArea {
+        anchors.fill: parent
+        onDoubleClicked: root.toggled()
+    }
+
+    Button {
+        visible: root.navigation
+        enabled: root.canGoBack
+        opacity: enabled ? 1 : 0.4
+        x: 8
+        anchors.verticalCenter: parent.verticalCenter
+        icon: "arrow_back"
+        onClicked: root.back()
+    }
+
     Row {
-        x: Theme.style === "macos" ? 84 : 16
+        x: root.navigation ? 50 : Theme.style === "macos" ? 84 : 16
         anchors.verticalCenter: parent.verticalCenter
         spacing: 10
 
         Icon {
             anchors.verticalCenter: parent.verticalCenter
+            visible: !root.navigation
             name: root.icon
             size: 16
             color: Theme.c.primary
@@ -65,7 +86,7 @@ Item {
         height: parent.height
 
         Repeater {
-            model: Theme.style === "gnome" ? [["close", "close"]] : [["remove", "close"], [root.max ? "filter_none" : "crop_square", "max"], ["close", "close"]]
+            model: Theme.style === "gnome" ? [["close", "close"]] : [["remove", Theme.fluent ? "min" : "close"], [root.max ? "filter_none" : "crop_square", "max"], ["close", "close"]]
 
             Rectangle {
                 id: control
@@ -91,7 +112,7 @@ Item {
 
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: control.modelData[1] === "max" ? root.toggled() : root.closed()
+                    onClicked: control.modelData[1] === "max" ? root.toggled() : control.modelData[1] === "min" ? root.minimized() : root.closed()
                 }
             }
         }

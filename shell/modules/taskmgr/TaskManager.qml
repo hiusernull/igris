@@ -48,6 +48,26 @@ Overlay {
             readonly property var background: rows.filter(r => !r.app)
             readonly property var picked: stats.groups.find(g => g.name === chosen) ?? null
 
+            function restore() {
+                const state = Panels.take("taskmgr");
+                if (!state)
+                    return;
+                page = state.page;
+                max = state.max;
+                sort = state.sort;
+                graph = state.graph;
+            }
+
+            Component.onCompleted: restore()
+
+            Connections {
+                target: Panels
+                function onOpenChanged() {
+                    if (Panels.open === "taskmgr")
+                        window.restore();
+                }
+            }
+
             function size(bytes) {
                 return bytes >= 1073741824 ? (bytes / 1073741824).toFixed(1) + " GB" : (bytes / 1048576).toFixed(1) + " MB";
             }
@@ -91,6 +111,7 @@ Overlay {
                 icon: "monitoring"
                 title: "Task Manager"
                 max: window.max
+                onMinimized: Panels.minimize("taskmgr", { page: window.page, max: window.max, sort: window.sort, graph: window.graph })
                 onClosed: Panels.close()
                 onToggled: window.max = !window.max
             }

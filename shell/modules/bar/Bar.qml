@@ -356,6 +356,33 @@ PanelWindow {
                 }
             }
 
+            Repeater {
+                model: Theme.fluent ? Object.keys(Panels.minimized) : []
+
+                Slot {
+                    required property string modelData
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: Panels.toggle(modelData)
+
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: modelData === "preferences" ? "settings" : "monitoring"
+                        size: 22
+                        color: Theme.c.primary
+                    }
+
+                    Rectangle {
+                        x: 8
+                        y: parent.height - 4
+                        width: 6
+                        height: 3
+                        radius: 2
+                        color: Theme.alpha(Theme.c.onSurface, 0.5)
+                    }
+                }
+            }
+
             Flickable {
                 visible: !root.dock && tasks.implicitWidth > 0
                 anchors.verticalCenter: parent.verticalCenter

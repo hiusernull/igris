@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 Rectangle {
     id: root
@@ -19,7 +20,7 @@ Rectangle {
     readonly property color ink: highlight && !flat ? Theme.c.onSecondaryContainer : Theme.c.onSurface
 
     radius: flat ? Theme.size.control : card ? 8 : Theme.size.radius
-    color: flat ? (interactive && area.containsMouse ? Theme.alpha(Theme.c.onSurface, card ? 0.08 : 0.06) : highlight ? Theme.alpha(Theme.c.onSurface, 0.05) : card ? Theme.alpha(Theme.c.onSurface, 0.05) : "transparent") : highlight ? Theme.c.secondaryContainer : interactive && area.containsMouse ? Theme.c.surfaceContainerHigh : card ? Theme.c.surfaceContainer : "transparent"
+    color: flat ? (interactive && area.containsMouse ? Theme.alpha(Theme.c.onSurface, card ? 0.08 : 0.06) : highlight ? Theme.alpha(Theme.c.onSurface, 0.05) : card ? Theme.alpha("#ffffff", Theme.mode === "light" && !Settings.contrast ? 0.70 : 0.055) : "transparent") : highlight ? Theme.c.secondaryContainer : interactive && area.containsMouse ? Theme.c.surfaceContainerHigh : card ? Theme.c.surfaceContainer : "transparent"
     border.width: flat && card ? 1 : 0
     border.color: Theme.mode === "dark" ? Qt.rgba(0, 0, 0, 0.1) : Qt.rgba(0, 0, 0, 0.06)
 

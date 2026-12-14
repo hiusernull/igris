@@ -9,6 +9,24 @@ Singleton {
 
     property string open: ""
     property bool locked: false
+    property var minimized: ({})
+
+    function minimize(name, state) {
+        const next = Object.assign({}, minimized);
+        next[name] = state;
+        minimized = next;
+        close();
+    }
+
+    function take(name) {
+        const state = minimized[name];
+        if (state) {
+            const next = Object.assign({}, minimized);
+            delete next[name];
+            minimized = next;
+        }
+        return state;
+    }
     property string query: ""
     property real at: 0
     property var target: null

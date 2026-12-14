@@ -28,11 +28,13 @@ Column {
     }
 
     function open(name) {
-        sub = name;
         opened(name);
-        if (name === "Default apps")
+    }
+
+    onSubChanged: {
+        if (sub === "Default apps")
             readDefaults.running = true;
-        if (name === "Startup")
+        if (sub === "Startup")
             readStartup.running = true;
     }
 

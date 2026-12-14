@@ -7,7 +7,7 @@ import qs.services
 
 Overlay {
     name: "preferences"
-    dim: true
+    dim: !Theme.fluent
 
     content: FocusScope {
         focus: true
@@ -19,15 +19,42 @@ Overlay {
             property string page: Theme.fluent ? "home" : "themes"
             property string sub: ""
 
-            onPageChanged: sub = ""
+            property var history: []
+            readonly property string path: page + (sub ? "/" + sub : "")
+            readonly property bool canGoBack: history.length > 0 || sub !== "" || parentPage !== null || page !== "home"
 
-            function follow() {
-                if (Panels.page === "")
+            function visit(destination, remember = true) {
+                const parts = destination.split("/");
+                if (!pages.some(p => p.key === parts[0]))
                     return;
-                const parts = Panels.page.split("/");
+                if (remember && path !== destination)
+                    history = history.concat([path]).slice(-40);
                 page = parts[0];
                 sub = parts[1] ?? "";
-                Panels.page = "";
+                body.contentY = 0;
+            }
+
+            function back() {
+                if (history.length) {
+                    const previous = history[history.length - 1];
+                    history = history.slice(0, -1);
+                    visit(previous, false);
+                } else {
+                    visit(sub ? page : parentPage?.key ?? "home", false);
+                }
+            }
+
+            function follow() {
+                const state = Panels.take("preferences");
+                if (state) {
+                    history = state.history;
+                    max = state.max;
+                    visit(state.path, false);
+                }
+                if (Panels.page) {
+                    visit(Panels.page);
+                    Panels.page = "";
+                }
             }
 
             Component.onCompleted: follow()
@@ -36,15 +63,39 @@ Overlay {
                 target: Panels
 
                 function onPageChanged() {
-                    window.follow();
+                    if (Panels.page)
+                        window.follow();
+                }
+
+                function onOpenChanged() {
+                    if (Panels.open === "preferences")
+                        window.follow();
                 }
             }
+            readonly property var iconColors: ({
+                home: "#2584d7", system: "#4289ba", bluetooth: "#1684e1", network: "#1b97c5",
+                personalization: "#b46aba", apps: "#3987cc", accounts: "#307dca", time: "#3289bd",
+                gaming: "#299348", access: "#448aca", privacy: "#297bd1", update: "#3189d9"
+            })
             property string query: ""
             property bool max: false
-            readonly property bool wide: width >= 1120
+            readonly property bool wide: !Theme.fluent && width >= 1120
             readonly property var pages: Search.pages.filter(p => Theme.fluent || (p.key !== "system" && p.key !== "gaming"))
-            readonly property var order: ["home", "system", "bluetooth", "network", "personalization", "apps", "accounts", "time", "gaming", "weather", "access", "privacy", "update"]
-            readonly property var shown: query !== "" ? pages.filter(p => (p.name + " " + p.words).toLowerCase().includes(query.toLowerCase()) || Search.options.some(o => o.path.split("/")[0] === p.key && (o.name + " " + o.words).toLowerCase().includes(query.toLowerCase()))) : Theme.fluent ? order.map(k => pages.find(p => p.key === k)).filter(p => p) : pages
+            readonly property var order: ["home", "system", "bluetooth", "network", "personalization", "apps", "accounts", "time", "gaming", "access", "privacy", "update"]
+            readonly property var shown: {
+                if (query === "")
+                    return Theme.fluent ? order.map(k => pages.find(p => p.key === k)).filter(p => p) : pages;
+                const words = query.toLowerCase().split(/\s+/);
+                const matches = text => words.every(w => text.toLowerCase().includes(w));
+                const entries = pages.concat(Search.options.map(o => ({ key: o.path, name: o.name, icon: o.icon, words: o.words })));
+                return entries.filter(p => matches(p.name + " " + p.words)).sort((a, b) => Number(matches(b.name)) - Number(matches(a.name)));
+            }
+
+            function pick(item) {
+                find.text = "";
+                forceActiveFocus();
+                visit(item.key);
+            }
             readonly property var current: pages.find(p => p.key === page) ?? null
             readonly property var parentPage: Theme.fluent && current?.group ? pages.find(p => p.key === current.group) ?? null : null
 
@@ -52,13 +103,26 @@ Overlay {
                 const at = shown.findIndex(p => p.key === page || p.key === current?.group);
                 const next = shown[Math.max(0, Math.min(shown.length - 1, at + by))];
                 if (next)
-                    page = next.key;
+                    visit(next.key);
             }
 
             anchors.centerIn: parent
             width: max ? parent.width : Math.min(parent.width, 1240)
             height: max ? parent.height : Math.min(parent.height, 760)
             focus: true
+            color: Theme.fluent ? Theme.alpha(Theme.c.surface, Settings.transparency ? 0.97 : 1) : Theme.acrylic
+            Keys.onPressed: event => {
+                if (!Theme.fluent)
+                    return;
+                if (event.key === Qt.Key_Left && (event.modifiers & Qt.AltModifier) && canGoBack) {
+                    back();
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)) {
+                    find.forceActiveFocus();
+                    find.selectAll();
+                    event.accepted = true;
+                }
+            }
             Keys.onUpPressed: step(-1)
             Keys.onDownPressed: step(1)
 
@@ -67,6 +131,10 @@ Overlay {
 
                 icon: "settings"
                 title: "Settings"
+                navigation: Theme.fluent
+                canGoBack: window.canGoBack
+                onBack: window.back()
+                onMinimized: Panels.minimize("preferences", { path: window.path, history: window.history, max: window.max })
                 max: window.max
                 onClosed: Panels.close()
                 onToggled: window.max = !window.max
@@ -78,7 +146,7 @@ Overlay {
                 anchors.top: titlebar.bottom
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
-                width: 280
+                width: Theme.fluent ? Math.max(210, Math.min(292, window.width * 0.26)) : 280
                 radius: Theme.size.overlay
                 color: Theme.fluent ? "transparent" : Theme.c.surfaceContainer
 
@@ -160,30 +228,42 @@ Overlay {
                         width: parent.width
                         spacing: 2
 
-                        Row {
+                        Item {
+                            width: parent.width
+                            height: profile.height
                             visible: !window.wide
-                            spacing: 12
-                            bottomPadding: 18
-                            topPadding: 6
-                            leftPadding: 4
 
-                            Avatar {
-                                size: 44
+                            Row {
+                                id: profile
+                                spacing: 12
+                                bottomPadding: 18
+                                topPadding: 6
+                                leftPadding: 4
+
+                                Avatar {
+                                    size: 44
+                                }
+
+                                Column {
+                                    anchors.verticalCenter: parent.verticalCenter
+
+                                    Label {
+                                        text: Quickshell.env("USER") ?? ""
+                                        font.weight: Font.DemiBold
+                                    }
+
+                                    Label {
+                                        text: "Local account"
+                                        font.pixelSize: Theme.font.small
+                                        color: Theme.c.onSurfaceVariant
+                                    }
+                                }
                             }
 
-                            Column {
-                                anchors.verticalCenter: parent.verticalCenter
-
-                                Label {
-                                    text: Quickshell.env("USER") ?? ""
-                                    font.weight: Font.DemiBold
-                                }
-
-                                Label {
-                                    text: "Local account"
-                                    font.pixelSize: Theme.font.small
-                                    color: Theme.c.onSurfaceVariant
-                                }
+                            MouseArea {
+                                anchors.fill: parent
+                                enabled: Theme.fluent
+                                onClicked: window.visit("accounts")
                             }
                         }
 
@@ -191,7 +271,7 @@ Overlay {
                             width: parent.width
                             height: 34
                             radius: Theme.size.control
-                            color: Theme.alpha(Theme.c.onSurface, 0.05)
+                            color: Theme.fluent && Theme.mode === "light" ? Theme.alpha("#ffffff", 0.8) : Theme.alpha(Theme.c.onSurface, 0.05)
                             border.width: 1
                             border.color: Theme.stroke
 
@@ -215,17 +295,10 @@ Overlay {
                                 color: Theme.c.onSurface
                                 font.family: Theme.font.sans
                                 font.pixelSize: Theme.font.body
-                                onTextChanged: {
-                                    window.query = text;
-                                    const q = text.trim().toLowerCase();
-                                    const option = q.length > 2 ? Search.options.find(o => o.name.toLowerCase().includes(q)) : null;
-                                    if (option && !window.shown.some(p => p.name.toLowerCase().includes(q))) {
-                                        const parts = option.path.split("/");
-                                        window.page = parts[0];
-                                        window.sub = parts[1] ?? "";
-                                    } else if (window.shown.length > 0) {
-                                        window.page = window.shown[0].key;
-                                    }
+                                onTextChanged: window.query = text.trim()
+                                onAccepted: {
+                                    if (window.shown.length > 0)
+                                        window.pick(window.shown[0]);
                                 }
                                 Keys.onEscapePressed: text === "" ? Panels.close() : text = ""
 
@@ -252,6 +325,14 @@ Overlay {
                         Item {
                             width: 1
                             height: 8
+                        }
+
+                        Label {
+                            visible: !window.shown.length
+                            width: parent.width
+                            padding: 10
+                            text: "No settings found"
+                            color: Theme.c.onSurfaceVariant
                         }
 
                         Repeater {
@@ -288,16 +369,18 @@ Overlay {
                                     anchors.leftMargin: 14
                                     anchors.verticalCenter: parent.verticalCenter
                                     spacing: 14
+                                    width: parent.width - 20
 
                                     Icon {
                                         name: item.modelData.icon
                                         size: 20
                                         fill: item.chosen ? 1 : 0
-                                        color: item.chosen ? Theme.c.primary : Theme.c.onSurface
+                                        color: Theme.fluent && !Settings.contrast ? window.iconColors[item.modelData.key] ?? Theme.c.primary : item.chosen ? Theme.c.primary : Theme.c.onSurface
                                     }
 
                                     Label {
                                         anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width - 36
                                         text: item.modelData.name
                                         font.weight: item.chosen ? Font.DemiBold : Font.Normal
                                     }
@@ -309,7 +392,7 @@ Overlay {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: window.page = item.modelData.key
+                                    onClicked: window.pick(item.modelData)
                                 }
                             }
                         }
@@ -317,9 +400,11 @@ Overlay {
                 }
             }
 
-            Aside {
+            Loader {
                 id: aside
 
+                active: window.wide
+                sourceComponent: Aside {}
                 visible: window.wide
                 anchors.top: titlebar.bottom
                 anchors.bottom: parent.bottom
@@ -336,35 +421,37 @@ Overlay {
                 anchors.topMargin: 8
                 anchors.rightMargin: 20
 
-                Row {
+                Flow {
                     id: heading
+
+                    width: parent.width
 
                     spacing: 12
 
                     Label {
                         visible: window.parentPage !== null
                         text: window.parentPage?.name ?? ""
-                        font.pixelSize: 28
+                        font.pixelSize: heading.width < 600 ? 22 : 28
                         font.weight: Font.DemiBold
                         color: Theme.c.onSurfaceVariant
 
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: window.page = window.parentPage.key
+                            onClicked: window.visit(window.parentPage.key)
                         }
                     }
 
                     Icon {
                         visible: window.parentPage !== null
-                        anchors.verticalCenter: parent.verticalCenter
+                        height: 36
                         name: "chevron_right"
                         size: 20
                     }
 
                     Label {
                         text: window.current?.name ?? ""
-                        font.pixelSize: 28
+                        font.pixelSize: heading.width < 600 ? 22 : 28
                         font.weight: Font.DemiBold
                         color: window.sub ? Theme.c.onSurfaceVariant : Theme.c.onSurface
 
@@ -372,13 +459,13 @@ Overlay {
                             anchors.fill: parent
                             enabled: window.sub !== ""
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: window.sub = ""
+                            onClicked: window.visit(window.page)
                         }
                     }
 
                     Icon {
                         visible: window.sub !== ""
-                        anchors.verticalCenter: parent.verticalCenter
+                        height: 36
                         name: "chevron_right"
                         size: 20
                     }
@@ -386,13 +473,15 @@ Overlay {
                     Label {
                         visible: window.sub !== ""
                         text: window.sub
-                        font.pixelSize: 28
+                        font.pixelSize: heading.width < 600 ? 22 : 28
                         font.weight: Font.DemiBold
                     }
                 }
 
 
                 Flickable {
+                    id: body
+
                     anchors.top: heading.bottom
                     anchors.topMargin: 20
                     anchors.bottom: parent.bottom
@@ -412,7 +501,7 @@ Overlay {
                             width: parent.width
                             visible: window.page === "system"
                             pages: window.pages
-                            onGo: key => window.page = key
+                            onGo: key => window.visit(key)
                         }
 
                         Multitasking {
@@ -429,21 +518,30 @@ Overlay {
                             width: parent.width
                             visible: window.page === "network"
                             sub: window.sub
-                            onOpened: name => window.sub = name
+                            onOpened: name => window.visit(window.page + (name ? "/" + name : ""))
+                        }
+
+                        Loader {
+                            width: parent.width
+                            active: Theme.fluent && window.page === "home"
+                            visible: active
+                            sourceComponent: WindowsHome {
+                                onGo: path => window.visit(path)
+                            }
                         }
 
                         Home {
                             width: parent.width
-                            visible: ["home", "bluetooth", "sound"].includes(window.page) && window.sub === ""
+                            visible: ((!Theme.fluent && window.page === "home") || ["bluetooth", "sound"].includes(window.page)) && window.sub === ""
                             page: window.page
-                            onGo: key => window.page = key
+                            onGo: key => window.visit(key)
                         }
 
                         Devices {
                             width: parent.width
                             visible: window.page === "bluetooth"
                             sub: window.sub
-                            onOpened: name => window.sub = name
+                            onOpened: name => window.visit(window.page + (name ? "/" + name : ""))
                         }
 
                         Column {
@@ -830,8 +928,7 @@ Overlay {
                             width: parent.width
                             visible: window.page === "personalization" && (window.sub === "Start" || window.sub === "Start › Folders")
                             folders: window.sub === "Start › Folders"
-                            onFoldersChanged: if (folders)
-                                window.sub = "Start › Folders"
+                            onRequested: window.visit("personalization/Start › Folders")
                         }
 
                         Column {
@@ -861,7 +958,7 @@ Overlay {
                                 icon: "palette"
                                 title: "Colors"
                                 detail: "Accent color, transparency effects, color theme"
-                                onClicked: window.sub = "Colors"
+                                onClicked: window.visit("personalization/Colors")
 
                                 Icon {
                                     name: "chevron_right"
@@ -876,7 +973,7 @@ Overlay {
                                 icon: "style"
                                 title: "Themes"
                                 detail: "Design, dark and light mode, colors"
-                                onClicked: window.page = "themes"
+                                onClicked: window.visit("themes")
 
                                 Icon {
                                     name: "chevron_right"
@@ -890,7 +987,7 @@ Overlay {
                                 icon: "lock"
                                 title: "Lock screen"
                                 detail: "Lock screen status, media controls, timeout"
-                                onClicked: window.sub = "Lock screen"
+                                onClicked: window.visit("personalization/Lock screen")
 
                                 Icon {
                                     name: "chevron_right"
@@ -904,7 +1001,7 @@ Overlay {
                                 icon: "apps"
                                 title: "Start"
                                 detail: "Layout, recommendations, folders"
-                                onClicked: window.sub = "Start"
+                                onClicked: window.visit("personalization/Start")
 
                                 Icon {
                                     name: "chevron_right"
@@ -918,7 +1015,7 @@ Overlay {
                                 icon: "window"
                                 title: "Taskbar"
                                 detail: "Taskbar items, taskbar behaviors"
-                                onClicked: window.sub = "Taskbar"
+                                onClicked: window.visit("personalization/Taskbar")
 
                                 Icon {
                                     name: "chevron_right"
@@ -932,7 +1029,7 @@ Overlay {
                                 icon: "text_fields"
                                 title: "Fonts"
                                 detail: "Install, manage"
-                                onClicked: window.sub = "Fonts"
+                                onClicked: window.visit("personalization/Fonts")
 
                                 Icon {
                                     name: "chevron_right"
@@ -1390,16 +1487,18 @@ Overlay {
                             visible: window.page === "privacy"
                         }
 
-                        Updates {
+                        Loader {
                             width: parent.width
-                            visible: window.page === "update"
+                            active: window.page === "update"
+                            visible: active
+                            sourceComponent: Updates {}
                         }
 
                         Apps {
                             width: parent.width
                             visible: window.page === "apps"
                             sub: window.sub
-                            onOpened: name => window.sub = name
+                            onOpened: name => window.visit(window.page + (name ? "/" + name : ""))
                         }
 
                         Column {

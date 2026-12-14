@@ -7,6 +7,7 @@ Column {
     id: root
 
     property bool folders: false
+    signal requested
 
     spacing: Theme.fluent ? 3 : 6
 
@@ -46,7 +47,7 @@ Column {
         icon: "folder_open"
         title: "Folders"
         detail: "These folders appear on Start next to the Power button"
-        onClicked: root.folders = true
+        onClicked: root.requested()
 
         Icon {
             name: "chevron_right"
