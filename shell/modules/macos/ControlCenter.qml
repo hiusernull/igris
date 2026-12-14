@@ -248,11 +248,12 @@ Overlay {
                     Row {
                         width: parent.width
                         Button {
+                            id: settingsButton
                             icon: "settings"
                             text: "System Settings"
                             onClicked: Panels.toggle("preferences")
                         }
-                        Item { width: stack.width - parent.children[0].width - 72; height: 32 }
+                        Item { width: stack.width - settingsButton.width - 72; height: 32 }
                         Button { icon: "lock"; onClicked: Panels.locked = true }
                         Button { icon: "power_settings_new"; onClicked: Panels.toggle("session") }
                     }

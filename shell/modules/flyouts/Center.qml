@@ -13,13 +13,13 @@ Overlay {
         Column {
             anchors.right: parent.right
             anchors.bottom: Theme.bottom ? parent.bottom : undefined
-            width: 380
+            width: Theme.style === "macos" ? Math.min(364, parent.width) : 380
             spacing: Theme.size.gap
             Component.onCompleted: Notifs.unread = 0
 
             Panel {
                 width: parent.width
-                height: Math.min(460, Math.max(120, 80 + Notifs.history.length * 96))
+                height: Math.min(Theme.style === "macos" ? Math.max(92, Math.min(460, parent.parent.height - 398)) : 460, Math.max(120, 80 + Notifs.history.length * 96))
 
                 History {
                     anchors.fill: parent

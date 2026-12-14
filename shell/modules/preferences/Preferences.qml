@@ -41,7 +41,8 @@ Overlay {
             }
             property string query: ""
             property bool max: false
-            readonly property bool wide: width >= 1120
+            readonly property bool mac: Theme.style === "macos"
+            readonly property bool wide: !mac && width >= 1120
             readonly property var pages: Search.pages.filter(p => Theme.fluent || (p.key !== "system" && p.key !== "gaming"))
             readonly property var order: ["home", "system", "bluetooth", "network", "personalization", "apps", "accounts", "time", "gaming", "weather", "access", "privacy", "update"]
             readonly property var shown: query !== "" ? pages.filter(p => (p.name + " " + p.words).toLowerCase().includes(query.toLowerCase()) || Search.options.some(o => o.path.split("/")[0] === p.key && (o.name + " " + o.words).toLowerCase().includes(query.toLowerCase()))) : Theme.fluent ? order.map(k => pages.find(p => p.key === k)).filter(p => p) : pages
@@ -56,8 +57,9 @@ Overlay {
             }
 
             anchors.centerIn: parent
-            width: max ? parent.width : Math.min(parent.width, 1240)
-            height: max ? parent.height : Math.min(parent.height, 760)
+            anchors.verticalCenterOffset: mac && !max ? -30 : 0
+            width: max ? parent.width : Math.min(parent.width, mac ? 960 : 1240)
+            height: max ? parent.height : Math.min(parent.height - (mac ? 72 : 0), mac ? 700 : 760)
             focus: true
             Keys.onUpPressed: step(-1)
             Keys.onDownPressed: step(1)
@@ -66,7 +68,7 @@ Overlay {
                 id: titlebar
 
                 icon: "settings"
-                title: "Settings"
+                title: window.mac ? "System Settings" : "Settings"
                 max: window.max
                 onClosed: Panels.close()
                 onToggled: window.max = !window.max
@@ -78,7 +80,7 @@ Overlay {
                 anchors.top: titlebar.bottom
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
-                width: 280
+                width: window.mac ? 224 : 280
                 radius: Theme.size.overlay
                 color: Theme.fluent ? "transparent" : Theme.c.surfaceContainer
 
@@ -264,15 +266,15 @@ Overlay {
                                 readonly property bool chosen: window.page === modelData.key || window.parentPage?.key === modelData.key
 
                                 width: parent.width
-                                height: 36
-                                radius: Theme.fluent ? Theme.size.control : 6
-                                color: chosen ? Theme.alpha(Theme.c.onSurface, 0.09) : itemArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.05) : "transparent"
+                                height: window.mac ? 32 : 36
+                                radius: window.mac ? 10 : Theme.fluent ? Theme.size.control : 6
+                                color: chosen ? (window.mac ? "#096eda" : Theme.alpha(Theme.c.onSurface, 0.09)) : itemArea.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.05) : "transparent"
 
                                 Rectangle {
                                     anchors.left: parent.left
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 3
-                                    height: item.chosen ? 18 : 0
+                                    height: !window.mac && item.chosen ? 18 : 0
                                     radius: 2
                                     color: Theme.c.primary
 
@@ -293,12 +295,14 @@ Overlay {
                                         name: item.modelData.icon
                                         size: 20
                                         fill: item.chosen ? 1 : 0
-                                        color: item.chosen ? Theme.c.primary : Theme.c.onSurface
+                                        color: item.chosen ? (window.mac ? "white" : Theme.c.primary) : Theme.c.onSurface
                                     }
 
                                     Label {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: item.modelData.name
+                                        width: window.mac ? item.width - 60 : implicitWidth
+                                        color: window.mac && item.chosen ? "white" : Theme.c.onSurface
                                         font.weight: item.chosen ? Font.DemiBold : Font.Normal
                                     }
                                 }
