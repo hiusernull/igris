@@ -191,6 +191,20 @@ Column {
     Entry {
         width: root.width
         card: true
+        icon: "password"
+        title: "Password"
+        detail: "Change the password you use to sign in and unlock"
+        interactive: false
+
+        Button {
+            text: "Change"
+            onClicked: Quickshell.execDetached(["igris", "term", "passwd"])
+        }
+    }
+
+    Entry {
+        width: root.width
+        card: true
         icon: "computer"
         title: "Device name"
         detail: root.info.host
