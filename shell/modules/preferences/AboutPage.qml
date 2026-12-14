@@ -13,7 +13,7 @@ Column {
     readonly property var device: [["Device name", specs.name], ["Device model", specs.model], ["Processor", specs.processor ? specs.processor + " (" + specs.threads + " threads)" : ""], ["Installed RAM", specs.memory ? (specs.memory / 1073741824).toFixed(1) + " GB" : ""], ["System type", specs.type]]
     readonly property var system: [["Edition", specs.os], ["Kernel", specs.kernel], ["Installed on", specs.installed], ["Compositor", specs.sway], ["Shell", "igris on Quickshell"]]
 
-    Component.onCompleted: if (Theme.mac && visible) specRead.running = true
+    Component.onCompleted: if (visible) specRead.running = true
     onVisibleChanged: if (visible && !specs.name)
         specRead.running = true
 

@@ -582,21 +582,27 @@ Overlay {
                         width: parent.width
                         spacing: Theme.legacy ? 2 : Theme.fluent ? 3 : 6
 
-                        System {
+                        component PageSlot: Loader {
                             width: parent.width
-                            visible: window.page === "system"
-                            pages: window.pages
-                            onGo: key => window.visit(key)
+                            visible: active
                         }
 
-                        Multitasking {
-                            width: parent.width
-                            visible: window.page === "multitasking"
+                        PageSlot {
+                            active: window.page === "system"
+                            sourceComponent: System {
+                                pages: window.pages
+                                onGo: key => window.visit(key)
+                            }
                         }
 
-                        ClipboardPage {
-                            width: parent.width
-                            visible: window.page === "clipboard"
+                        PageSlot {
+                            active: window.page === "multitasking"
+                            sourceComponent: Multitasking {}
+                        }
+
+                        PageSlot {
+                            active: window.page === "clipboard"
+                            sourceComponent: ClipboardPage {}
                         }
 
                         Network {
@@ -615,11 +621,12 @@ Overlay {
                             }
                         }
 
-                        Home {
-                            width: parent.width
-                            visible: ((!Theme.fluent && window.page === "home") || ["bluetooth", "sound"].includes(window.page)) && window.sub === ""
-                            page: window.page
-                            onGo: key => window.visit(key)
+                        PageSlot {
+                            active: ((!Theme.fluent && window.page === "home") || ["bluetooth", "sound"].includes(window.page)) && window.sub === ""
+                            sourceComponent: Home {
+                                page: window.page
+                                onGo: key => window.visit(key)
+                            }
                         }
 
                         Devices {
@@ -629,10 +636,13 @@ Overlay {
                             onOpened: name => window.visit(window.page + (name ? "/" + name : ""))
                         }
 
-                        Column {
-                            width: parent.width
+                        PageSlot {
+                            active: window.page === "themes"
+                            sourceComponent: DesignChoices {}
+                        }
+
+                        component DesignChoices: Column {
                             spacing: 10
-                            visible: window.page === "themes"
 
                             Label {
                                 text: "Design"
@@ -1109,43 +1119,48 @@ Overlay {
                             }
                         }
 
-                        LegacyMenu {
-                            width: parent.width
-                            visible: Theme.legacy && window.page === "personalization" && ["Taskbar", "Start", "Start › Folders"].includes(window.sub)
-                            start: window.sub !== "Taskbar"
+                        PageSlot {
+                            active: Theme.legacy && window.page === "personalization" && ["Taskbar", "Start", "Start › Folders"].includes(window.sub)
+                            sourceComponent: LegacyMenu {
+                                start: window.sub !== "Taskbar"
+                            }
                         }
 
-                        TaskbarPage {
-                            width: parent.width
-                            visible: !Theme.legacy && window.page === "personalization" && window.sub === "Taskbar"
+                        PageSlot {
+                            active: !Theme.legacy && window.page === "personalization" && window.sub === "Taskbar"
+                            sourceComponent: TaskbarPage {}
                         }
 
-                        ColorsPage {
-                            width: parent.width
-                            visible: window.page === "personalization" && window.sub === "Colors"
+                        PageSlot {
+                            active: window.page === "personalization" && window.sub === "Colors"
+                            sourceComponent: ColorsPage {}
                         }
 
-                        LockPage {
-                            width: parent.width
-                            visible: window.page === "personalization" && window.sub === "Lock screen"
+                        PageSlot {
+                            active: window.page === "personalization" && window.sub === "Lock screen"
+                            sourceComponent: LockPage {}
                         }
 
-                        FontsPage {
-                            width: parent.width
-                            visible: window.page === "personalization" && window.sub === "Fonts"
+                        PageSlot {
+                            active: window.page === "personalization" && window.sub === "Fonts"
+                            sourceComponent: FontsPage {}
                         }
 
-                        StartPage {
-                            width: parent.width
-                            visible: !Theme.legacy && window.page === "personalization" && (window.sub === "Start" || window.sub === "Start › Folders")
-                            folders: window.sub === "Start › Folders"
-                            onRequested: window.visit("personalization/Start › Folders")
+                        PageSlot {
+                            active: !Theme.legacy && window.page === "personalization" && (window.sub === "Start" || window.sub === "Start › Folders")
+                            sourceComponent: StartPage {
+                                folders: window.sub === "Start › Folders"
+                                onRequested: window.visit("personalization/Start › Folders")
+                            }
                         }
 
-                        Column {
-                            width: parent.width
+                        PageSlot {
+                            active: window.page === "personalization" && window.sub === ""
+                            sourceComponent: AppearanceChoices {}
+                        }
+
+                        component AppearanceChoices: Column {
                             spacing: Theme.fluent ? 3 : 6
-                            visible: window.page === "personalization" && window.sub === ""
 
                             Entry {
                                 visible: Theme.fluent
@@ -1404,40 +1419,40 @@ Overlay {
                             visible: window.page === "display"
                         }
 
-                        NightPage {
-                            width: parent.width
-                            visible: window.page === "display"
+                        PageSlot {
+                            active: window.page === "display"
+                            sourceComponent: NightPage {}
                         }
                         Language {
                             width: parent.width
                             visible: window.page === "time"
                         }
 
-                        ClockPage {
-                            width: parent.width
-                            visible: window.page === "time"
+                        PageSlot {
+                            active: window.page === "time"
+                            sourceComponent: ClockPage {}
                         }
-                        PowerPage {
-                            width: parent.width
-                            visible: window.page === "power"
+                        PageSlot {
+                            active: window.page === "power"
+                            sourceComponent: PowerPage {}
                         }
-                        AlertsPage {
-                            width: parent.width
-                            visible: window.page === "notifications"
+                        PageSlot {
+                            active: window.page === "notifications"
+                            sourceComponent: AlertsPage {}
                         }
-                        Accounts {
-                            width: parent.width
-                            visible: window.page === "accounts"
-                        }
-
-                        Access {
-                            width: parent.width
-                            visible: window.page === "access"
+                        PageSlot {
+                            active: window.page === "accounts"
+                            sourceComponent: Accounts {}
                         }
 
-                        Gaming {
-                            width: parent.width
-                            visible: window.page === "gaming"
+                        PageSlot {
+                            active: window.page === "access"
+                            sourceComponent: Access {}
+                        }
+
+                        PageSlot {
+                            active: window.page === "gaming"
+                            sourceComponent: Gaming {}
                         }
 
                         Privacy {
@@ -1452,29 +1467,30 @@ Overlay {
                             sourceComponent: Updates {}
                         }
 
-                        Apps {
-                            width: parent.width
-                            visible: window.page === "apps"
-                            sub: window.sub
-                            onOpened: name => window.visit(window.page + (name ? "/" + name : ""))
+                        PageSlot {
+                            active: window.page === "apps"
+                            sourceComponent: Apps {
+                                sub: window.sub
+                                onOpened: name => window.visit(window.page + (name ? "/" + name : ""))
+                            }
                         }
 
-                        ResultLimit {
-                            width: parent.width
-                            visible: window.page === "apps" && window.sub === ""
+                        PageSlot {
+                            active: window.page === "apps" && window.sub === ""
+                            sourceComponent: ResultLimit {}
                         }
-                        WeatherPage {
-                            width: parent.width
-                            visible: window.page === "weather"
+                        PageSlot {
+                            active: window.page === "weather"
+                            sourceComponent: WeatherPage {}
                         }
                         Storage {
                             width: parent.width
                             visible: window.page === "storage"
                         }
 
-                        AboutPage {
-                            width: parent.width
-                            visible: window.page === "about"
+                        PageSlot {
+                            active: window.page === "about"
+                            sourceComponent: AboutPage {}
                         }
                     }
                 }
