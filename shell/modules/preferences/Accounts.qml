@@ -76,6 +76,7 @@ Column {
     Entry {
         width: root.width
         card: true
+        interactive: !Theme.mac
         icon: "image"
         title: "Choose a file"
         detail: "Adjust your photo"
@@ -210,6 +211,7 @@ Column {
     Entry {
         width: root.width
         card: true
+        interactive: !Theme.mac
         icon: "computer"
         title: "Device name"
         detail: root.info.host

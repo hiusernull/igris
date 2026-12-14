@@ -144,6 +144,7 @@ Column {
 
             width: root.width
             card: true
+            interactive: !Theme.mac
             icon: "inventory"
             title: modelData.name
             detail: modelData.from + "  →  " + modelData.to

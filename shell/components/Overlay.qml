@@ -50,7 +50,10 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "igris-" + root.name
-            WlrLayershell.keyboardFocus: root.keyboard
+            WlrLayershell.keyboardFocus: Theme.mac && !root.open ? WlrKeyboardFocus.None : root.keyboard
+            mask: Theme.mac && !root.open ? inactive : null
+
+            Region { id: inactive }
 
             Rectangle {
                 anchors.fill: parent

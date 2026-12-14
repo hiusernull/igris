@@ -112,6 +112,7 @@ Column {
     Entry {
         width: root.width
         card: true
+        interactive: !Theme.mac
         icon: "auto_awesome"
         title: "Animation effects"
 
@@ -124,6 +125,7 @@ Column {
     Entry {
         width: root.width
         card: true
+        interactive: !Theme.mac
         icon: "opacity"
         title: "Transparency effects"
 
@@ -136,6 +138,7 @@ Column {
     Entry {
         width: root.width
         card: true
+        interactive: !Theme.mac
         icon: "mouse"
         title: "Mouse pointer size"
         detail: root.pointer + " px"
@@ -177,6 +180,7 @@ Column {
     Entry {
         width: root.width
         card: true
+        interactive: !Theme.mac
         icon: "notifications"
         title: "Dismiss notifications after this amount of time"
         detail: Settings.notificationSeconds + " seconds"

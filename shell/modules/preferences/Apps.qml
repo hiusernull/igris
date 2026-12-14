@@ -253,6 +253,7 @@ Column {
 
             width: root.width
             card: true
+            interactive: !Theme.mac
             icon: modelData[2]
             title: modelData[1]
             detail: Search.apps.find(a => a.id + ".desktop" === chosen || a.id === chosen)?.name ?? (chosen || "Not set")
@@ -289,6 +290,7 @@ Column {
 
             width: root.width
             card: true
+            interactive: !Theme.mac
             icon: "open_in_new"
             title: modelData.name
             detail: modelData.enabled ? "On" : "Off"
