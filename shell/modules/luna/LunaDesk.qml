@@ -4,6 +4,7 @@ import Quickshell.Io
 import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Wayland
+import qs.components
 import qs.theme
 import qs.services
 
@@ -14,7 +15,7 @@ Variants {
         id: root
 
         required property ShellScreen modelData
-        readonly property url folder: Core.StandardPaths.writableLocation(Core.StandardPaths.DesktopLocation)
+        readonly property string folder: Luna.path(Core.StandardPaths.DesktopLocation)
         readonly property int cell: [56, 68, 92][Settings.desktopIconSize] ?? 68
         property int picked: -1
         property point spot: Qt.point(-1, -1)
@@ -86,10 +87,10 @@ Variants {
             font.pixelSize: Luna.text
         }
 
-        FolderListModel {
+        LocalFolder {
             id: files
 
-            folder: root.folder
+            path: root.folder
             showDirsFirst: true
             showHidden: false
             sortField: FolderListModel.Name
@@ -108,8 +109,7 @@ Variants {
             boundsBehavior: Flickable.StopAtBounds
             cellWidth: root.cell + 21
             cellHeight: root.cell + 12
-            readonly property bool desktop: files.folder.toString() === root.folder.toString()
-            model: Settings.desktopIcons ? root.fixed.length + (desktop ? files.count : 0) : 0
+            model: Settings.desktopIcons ? root.fixed.length + files.available : 0
 
             delegate: Item {
                 id: tile

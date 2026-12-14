@@ -77,7 +77,7 @@ Overlay {
             }
 
             Button {
-                visible: Theme.mac && files.count <= 0
+                visible: Theme.mac && files.available <= 0
                 anchors.centerIn: parent
                 text: "Open Wallpaper Settings…"
                 icon: "wallpaper"
@@ -101,7 +101,7 @@ Overlay {
                 keyNavigationWraps: true
                 boundsBehavior: Flickable.StopAtBounds
                 cacheBuffer: 0
-                model: panel.bundled.length + files.count
+                model: panel.bundled.length + files.available
 
                 function pathAt(at) {
                     return at < panel.bundled.length ? panel.bundledPath(panel.bundled[at]) : files.get(at - panel.bundled.length, "filePath");
@@ -112,10 +112,10 @@ Overlay {
                         Quickshell.execDetached(["igris", "wall", pathAt(at)]);
                 }
 
-                FolderListModel {
+                LocalFolder {
                     id: files
 
-                    folder: "file://" + panel.folder
+                    path: panel.folder
                     nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp"]
                     showDirs: false
                     sortField: FolderListModel.Name
@@ -128,7 +128,6 @@ Overlay {
                     readonly property string filePath: grid.pathAt(index)
                     required property int index
                     readonly property bool active: Theme.wallpaper === filePath
-
 
                     width: grid.cellWidth
                     height: grid.cellHeight
