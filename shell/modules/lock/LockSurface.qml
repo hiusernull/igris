@@ -165,6 +165,49 @@ WlSessionLockSurface {
             font.weight: Font.Medium
             color: "#ffffff"
         }
+
+        Item {
+            width: 1
+            height: 24
+        }
+
+        Rectangle {
+            visible: Settings.weather && Weather.ready
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: sky.implicitWidth + 32
+            height: 44
+            radius: Theme.size.control * 2
+            color: Qt.rgba(0, 0, 0, 0.28)
+
+            Row {
+                id: sky
+
+                anchors.centerIn: parent
+                spacing: 10
+
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: Weather.icon
+                    size: 22
+                    fill: 1
+                    color: "#ffffff"
+                }
+
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Weather.temperature + "°C"
+                    font.pixelSize: Theme.font.title
+                    font.weight: Font.DemiBold
+                    color: "#ffffff"
+                }
+
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Weather.condition
+                    color: "#ffffff"
+                }
+            }
+        }
     }
 
     Column {
@@ -313,6 +356,26 @@ WlSessionLockSurface {
         anchors.bottom: parent.bottom
         anchors.margins: 28
         spacing: 18
+
+        Row {
+            visible: Notifs.history.length > 0
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 6
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: "notifications"
+                size: 22
+                color: "#ffffff"
+            }
+
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Notifs.history.length
+                font.weight: Font.DemiBold
+                color: "#ffffff"
+            }
+        }
 
         Repeater {
             model: [Net.icon, Power.present ? Power.icon : ""].filter(i => i !== "")
