@@ -6,6 +6,7 @@ import qs.services
 
 Overlay {
     name: "session"
+    when: !Theme.classic
     dim: true
 
     content: Item {

@@ -6,7 +6,7 @@ import qs.components
 import qs.services
 
 Overlay {
-    name: "preferences"
+    name: Theme.classic ? "properties" : "preferences"
     dim: true
 
     content: FocusScope {

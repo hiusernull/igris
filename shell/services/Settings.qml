@@ -46,6 +46,10 @@ Singleton {
     property alias switcherAll: data.switcherAll
     property alias textSize: data.textSize
     property alias desktopIcons: data.desktopIcons
+    property alias classicQuick: data.classicQuick
+    property alias classicClock: data.classicClock
+    property alias classicSolid: data.classicSolid
+    property alias classicIcons: data.classicIcons
     property alias senders: data.senders
     property alias muted: data.muted
     property alias desktopIconSize: data.desktopIconSize
@@ -129,6 +133,10 @@ Singleton {
             property list<string> startFolders: ["settings", "explorer"]
             property int textSize: 100
             property bool desktopIcons: true
+            property bool classicQuick: true
+            property bool classicClock: true
+            property bool classicSolid: false
+            property bool classicIcons: true
             property list<string> senders: []
             property list<string> muted: []
             property int desktopIconSize: 1
