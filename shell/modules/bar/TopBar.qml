@@ -79,25 +79,25 @@ PanelWindow {
 
     Pill {
         x: 6
-        open: Panels.open === "launcher"
-        onClicked: Panels.toggle("launcher")
+        open: ["launcher", "apps"].includes(Panels.open)
+        onClicked: Panels.open === "apps" ? Panels.close() : Panels.toggle("launcher")
 
         Row {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 5
 
             Repeater {
-                model: root.spaces
+                model: root.spaces.slice(0, Math.max(1, Math.floor((root.width / 3 - 80) / 13)))
 
                 Rectangle {
                     required property var modelData
 
                     anchors.verticalCenter: parent.verticalCenter
-                    width: modelData.focused ? 34 : 8
+                    width: modelData.active || modelData.focused ? 26 : 8
                     height: 8
                     radius: 4
                     color: "#ffffff"
-                    opacity: modelData.focused ? 1 : 0.5
+                    opacity: modelData.active || modelData.focused ? 1 : 0.5
 
                     Behavior on width {
                         NumberAnimation {
@@ -121,7 +121,7 @@ PanelWindow {
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: Qt.formatDateTime(clock.date, Settings.clock24 ? "MMM d  HH:mm" : "MMM d  h:mm AP")
+                text: Qt.formatDateTime(clock.date, (Settings.showDate ? "MMM d  " : "") + (Settings.clock24 ? "HH:mm" : "h:mm AP"))
                 color: "#ffffff"
                 font.family: Theme.font.sans
                 font.pixelSize: Theme.font.body
