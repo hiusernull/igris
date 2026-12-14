@@ -109,12 +109,14 @@ Column {
     Entry {
         width: parent.width
         card: true
-        interactive: !Theme.mac
+        interactive: !Theme.mac && scaleMenu.visible && scaleMenu.enabled
         icon: "search"
         title: "Scale"
         detail: "Change the size of text, apps and other items"
+        onClicked: scaleMenu.showMenu()
 
         Choice {
+            id: scaleMenu
             options: root.scales.map(s => Math.round(s * 100) + "%" + (s === 1.25 ? " (Recommended)" : ""))
             current: root.scales.findIndex(s => Math.abs(s - (root.output?.scale ?? 1)) < 0.01)
             onPicked: index => Displays.set(root.output.name, "scale " + root.scales[index])
@@ -124,12 +126,14 @@ Column {
     Entry {
         width: parent.width
         card: true
-        interactive: !Theme.mac
+        interactive: !Theme.mac && sizeMenu.visible && sizeMenu.enabled
         icon: "fullscreen"
         title: "Display resolution"
         detail: "Adjust the resolution to fit your connected display"
+        onClicked: sizeMenu.showMenu()
 
         Choice {
+            id: sizeMenu
             options: root.sizes
             current: root.sizes.indexOf(root.size)
             onPicked: index => Displays.set(root.output.name, "mode " + root.sizes[index].replace(" × ", "x"))
@@ -139,11 +143,13 @@ Column {
     Entry {
         width: parent.width
         card: true
-        interactive: !Theme.mac
+        interactive: !Theme.mac && rotationMenu.visible && rotationMenu.enabled
         icon: "autorenew"
         title: "Display orientation"
+        onClicked: rotationMenu.showMenu()
 
         Choice {
+            id: rotationMenu
             options: root.turns.map(t => t[1])
             current: Math.max(0, root.turns.findIndex(t => t[0] === root.output?.transform))
             onPicked: index => Displays.set(root.output.name, "transform " + root.turns[index][0])
@@ -153,12 +159,14 @@ Column {
     Entry {
         width: parent.width
         card: true
-        interactive: !Theme.mac
+        interactive: !Theme.mac && rateMenu.visible && rateMenu.enabled
         icon: "speed"
         title: "Refresh rate"
         detail: "A higher rate gives smoother motion"
+        onClicked: rateMenu.showMenu()
 
         Choice {
+            id: rateMenu
             options: root.rates.map(r => root.hz(r))
             current: root.rates.indexOf(root.output?.current_mode?.refresh ?? 0)
             onPicked: index => Displays.set(root.output.name, `mode ${root.output.current_mode.width}x${root.output.current_mode.height}@${(root.rates[index] / 1000).toFixed(3)}Hz`)
@@ -169,7 +177,7 @@ Column {
         visible: Displays.list.length > 1
         width: parent.width
         card: true
-        interactive: !Theme.mac
+        interactive: false
         icon: "desktop_access_disabled"
         title: "Disconnect this display"
         detail: root.output ? root.output.make + " " + root.output.model : ""

@@ -12,38 +12,40 @@ Rectangle {
     signal picked(int index)
 
     function showMenu() {
-        if (open || (Theme.mac && !options.length))
+        if (open || !enabled || !options.length)
             return;
         let top = root;
         while (top.parent && top.objectName !== "host")
             top = top.parent;
         open = true;
-        if (Theme.mac)
+        if (Theme.mac || Theme.windowsFamily)
             popup.createObject(top, {control: root});
         else
             list.createObject(top);
     }
 
     Component { id: popup; ChoiceMenu {} }
-    activeFocusOnTab: Theme.mac && options.length > 0
+    enabled: options.length > 0
+    opacity: enabled ? 1 : 0.6
+    activeFocusOnTab: (Theme.mac || Theme.windowsFamily) && options.length > 0
     Keys.onPressed: event => {
-        if (Theme.mac && [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Down].includes(event.key)) {
+        if (activeFocusOnTab && [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Down].includes(event.key)) {
             showMenu();
             event.accepted = true;
         }
     }
-    implicitWidth: Theme.mac ? Math.min(214, Math.max(132, label.implicitWidth + 42)) : Math.max(160, label.implicitWidth + 48)
+    implicitWidth: Theme.mac ? Math.min(214, Math.max(132, label.implicitWidth + 42)) : Math.min(256, Math.max(160, label.implicitWidth + 48))
     implicitHeight: Theme.mac ? Math.max(27, Theme.font.body + 10) : 32
     radius: Theme.mac ? 9 : Theme.size.control
     color: area.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.09) : Theme.alpha(Theme.c.onSurface, 0.06)
-    border.width: Theme.mac && activeFocus ? 2 : 1
-    border.color: Theme.mac && activeFocus ? Theme.macAccent : Theme.stroke
+    border.width: activeFocusOnTab && activeFocus ? 2 : 1
+    border.color: activeFocus ? Theme.mac ? Theme.macAccent : Theme.c.onSurface : Theme.stroke
 
     Label {
         id: label
 
         x: 12
-        width: Theme.mac ? parent.width - 39 : implicitWidth
+        width: parent.width - 39
         anchors.verticalCenter: parent.verticalCenter
         text: root.options[root.current] ?? root.placeholder
         color: root.current < 0 ? Theme.c.onSurfaceVariant : Theme.c.onSurface

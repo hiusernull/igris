@@ -51,17 +51,24 @@ Column {
         id: look
 
         command: ["igris", "updates", "check"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    root.state = JSON.parse(text);
-                } catch (e) {}
+        stdout: StdioCollector { id: output }
+        stderr: StdioCollector { id: problem }
+        onExited: code => {
+            root.busy = false;
+            if (code !== 0) {
+                root.error = problem.text.trim() || "Unable to check for updates";
+                return;
+            }
+            try {
+                const result = JSON.parse(output.text);
+                if (result.checked && Array.isArray(result.list))
+                    root.state = result;
+                else
+                    root.error = "No update information available";
+            } catch (e) {
+                root.error = "Invalid update information";
             }
         }
-        stderr: StdioCollector {
-            onStreamFinished: root.error = text.trim()
-        }
-        onExited: root.busy = false
     }
 
     Rectangle {
@@ -77,9 +84,9 @@ Column {
 
             x: 24
             anchors.verticalCenter: parent.verticalCenter
-            name: Theme.mac && !root.busy && (root.error || !root.state.checked) ? "system_update" : root.busy ? "autorenew" : root.state.list.length > 0 ? "update" : "check_circle"
+            name: !root.busy && (root.error || !root.state.checked) ? "system_update" : root.busy ? "autorenew" : root.state.list.length > 0 ? "update" : "check_circle"
             size: 44
-            color: Theme.mac && (root.error || !root.state.checked) ? Theme.macAccent : root.state.list.length > 0 || root.busy ? Theme.c.primary : "#6ccb5f"
+            color: root.error ? Theme.c.error : !root.state.checked ? (Theme.mac ? Theme.macAccent : Theme.c.primary) : root.state.list.length > 0 || root.busy ? Theme.c.primary : "#6ccb5f"
 
             RotationAnimation on rotation {
                 running: root.busy
@@ -100,8 +107,10 @@ Column {
             spacing: 2
 
             Label {
-                width: Theme.mac ? parent.width : implicitWidth
-                text: Theme.mac && !root.busy && root.error ? "Check failed" : Theme.mac && !root.busy && !root.state.checked ? "Check for updates" : root.busy ? "Checking for updates..." : root.state.list.length > 0 ? "Updates available" : "You're up to date"
+                width: parent.width
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+                text: !root.busy && root.error ? "Check failed" : !root.busy && !root.state.checked ? "Check for updates" : root.busy ? "Checking for updates..." : root.state.list.length > 0 ? "Updates available" : "You're up to date"
                 font.pixelSize: Theme.font.title + (Theme.mac ? 1 : 4)
                 font.weight: Font.DemiBold
             }
@@ -121,10 +130,10 @@ Column {
             anchors.rightMargin: 20
             anchors.verticalCenter: parent.verticalCenter
             active: true
-            enabled: !Theme.mac || !root.busy
+            enabled: !root.busy
             opacity: enabled ? 1 : 0.5
-            text: Theme.mac && !root.state.checked ? "Check Now" : root.state.list.length > 0 && !root.busy ? "Download & install all" : "Check for updates"
-            onClicked: root.state.list.length > 0 && !root.busy ? Quickshell.execDetached(["igris", "updates", "install"]) : root.check()
+            text: Theme.mac && !root.state.checked ? "Check Now" : !root.error && root.state.list.length > 0 && !root.busy ? "Download & install all" : "Check for updates"
+            onClicked: !root.error && root.state.list.length > 0 && !root.busy ? Quickshell.execDetached(["igris", "updates", "install"]) : root.check()
         }
     }
 
@@ -144,7 +153,7 @@ Column {
 
             width: root.width
             card: true
-            interactive: !Theme.mac
+            interactive: false
             icon: "inventory"
             title: modelData.name
             detail: modelData.from + "  →  " + modelData.to

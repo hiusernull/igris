@@ -244,12 +244,14 @@ Column {
 
             width: root.width
             card: true
-            interactive: !Theme.mac
+            interactive: !Theme.mac && defaultMenu.visible && defaultMenu.enabled
             icon: modelData[2]
             title: modelData[1]
             detail: Search.apps.find(a => a.id + ".desktop" === chosen || a.id === chosen)?.name ?? (chosen || "Not set")
+            onClicked: defaultMenu.showMenu()
 
             Choice {
+                id: defaultMenu
                 visible: kind.list.length > 0
                 options: kind.list.map(a => a.name)
                 current: kind.list.findIndex(a => a.id + ".desktop" === kind.chosen || a.id === kind.chosen)
@@ -281,12 +283,15 @@ Column {
 
             width: root.width
             card: true
-            interactive: !Theme.mac
+            interactive: !Theme.mac && startup.visible && startup.enabled
             icon: "open_in_new"
             title: modelData.name
             detail: modelData.enabled ? "On" : "Off"
+            onClicked: startup.toggled(!startup.checked)
 
             Switch {
+                id: startup
+                enabled: !write.running
                 checked: item.modelData.enabled
                 onToggled: value => {
                     write.command = ["igris", "startup", "set", item.modelData.id, value ? "on" : "off"];

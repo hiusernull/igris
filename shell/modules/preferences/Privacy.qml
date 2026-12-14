@@ -57,14 +57,16 @@ Column {
             Entry {
                 width: parent.width
                 card: true
-                interactive: !Theme.mac
+                interactive: !Theme.mac && mic.visible && mic.enabled
                 icon: group.modelData[2]
                 title: group.modelData[1]
                 detail: group.apps.length > 0 ? "In use by " + group.apps.join(", ") : "Not in use right now"
+                onClicked: mic.toggled(!mic.checked)
 
                 Switch {
+                    id: mic
                     visible: group.modelData[0] === "microphone"
-                    enabled: !Theme.mac || !!Audio.source?.ready
+                    enabled: !!Audio.source?.ready
                     opacity: enabled ? 1 : 0.4
                     checked: !Audio.micMuted
                     onToggled: Audio.toggleMic()
@@ -115,7 +117,7 @@ Column {
     Entry {
         width: root.width
         card: true
-        interactive: !Theme.mac
+        interactive: false
         icon: "location_on"
         title: "Location"
         detail: "No location service is installed"
@@ -145,7 +147,7 @@ Column {
     Entry {
         width: root.width
         card: true
-        interactive: !Theme.mac
+        interactive: false
         icon: "content_paste"
         title: "Clipboard history"
         detail: "Clear everything copied so far"

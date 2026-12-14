@@ -20,8 +20,10 @@ Column {
         card: true
         icon: "search"
         title: "Search"
+        onClicked: searchBox.showMenu()
 
         Choice {
+            id: searchBox
             options: ["Hide", "Search icon only", "Search box"]
             current: Settings.taskbarSearch
             onPicked: index => Settings.taskbarSearch = index
@@ -61,8 +63,10 @@ Column {
         card: true
         icon: "vertical_align_bottom"
         title: "Taskbar alignment"
+        onClicked: alignment.showMenu()
 
         Choice {
+            id: alignment
             options: ["Left", "Center"]
             current: Settings.taskbarLeft ? 0 : 1
             onPicked: index => Settings.taskbarLeft = index === 0
@@ -74,6 +78,7 @@ Column {
         card: true
         icon: "minimize"
         title: "Show smaller taskbar buttons"
+        onClicked: Settings.taskbarSmall = !Settings.taskbarSmall
 
         Switch {
             checked: Settings.taskbarSmall
@@ -86,6 +91,7 @@ Column {
         card: true
         icon: "notifications_unread"
         title: "Show badges on taskbar apps"
+        onClicked: Settings.taskbarBadges = !Settings.taskbarBadges
 
         Switch {
             checked: Settings.taskbarBadges
@@ -98,6 +104,7 @@ Column {
         card: true
         icon: "vertical_align_bottom"
         title: "Automatically hide the taskbar"
+        onClicked: Settings.taskbarHide = !Settings.taskbarHide
 
         Switch {
             checked: Settings.taskbarHide
@@ -110,6 +117,7 @@ Column {
         card: true
         icon: "desktop_windows"
         title: "Select the far corner of the taskbar to show the desktop"
+        onClicked: Settings.taskbarCorner = !Settings.taskbarCorner
 
         Switch {
             checked: Settings.taskbarCorner
@@ -123,7 +131,7 @@ Column {
         icon: "desktop_windows"
         title: "Show my taskbar on all displays"
         detail: Quickshell.screens.length + (Quickshell.screens.length === 1 ? " display connected" : " displays connected")
-        interactive: false
+        onClicked: Settings.taskbarAll = !Settings.taskbarAll
 
         Switch {
             checked: Settings.taskbarAll
@@ -136,9 +144,10 @@ Column {
         card: true
         icon: "apps"
         title: "When using multiple displays, show my taskbar apps on"
-        interactive: false
+        onClicked: taskFilter.showMenu()
 
         Choice {
+            id: taskFilter
             options: ["All taskbars", "Main taskbar and taskbar where window is open", "Taskbar where window is open"]
             current: Settings.taskbarWhere
             onPicked: index => Settings.taskbarWhere = index

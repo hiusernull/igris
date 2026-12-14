@@ -50,7 +50,14 @@ ClassicDialog {
             width: parent.width - 4
             height: 24
             color: "#d4d0c8"
-            ClassicButton { x: 2; y: 2; text: "Start"; icon: "flag"; height: 21; width: 56; activeFocusOnTab: false }
+            Bevel {
+                x: 2
+                y: 2
+                height: 21
+                width: 56
+                ClassicIcon { x: 4; y: 2; icon: "flag" }
+                ClassicText { x: 22; anchors.verticalCenter: parent.verticalCenter; text: "Start"; font.bold: true }
+            }
             ClassicIcon { x: 71; y: 4; icon: "desktop"; visible: options.display ? Settings.classicQuick : options.first }
             ClassicText {
                 anchors.right: parent.right

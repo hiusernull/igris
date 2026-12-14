@@ -92,6 +92,31 @@ Overlay {
             readonly property var current: pages.find(p => p.key === page) ?? null
             readonly property var parentPage: Theme.fluent && current?.group ? pages.find(p => p.key === current.group) ?? null : null
 
+            function reveal(item, view) {
+                const y = item.mapToItem(view.contentItem, 0, 0).y;
+                if (view === navigation && y + item.height <= view.height)
+                    view.contentY = 0;
+                else if (y < view.contentY)
+                    view.contentY = Math.max(0, y - 6);
+                else if (y + item.height > view.contentY + view.height)
+                    view.contentY = Math.max(0, Math.min(view.contentHeight - view.height, y + item.height + 6 - view.height));
+            }
+
+            Connections {
+                target: window.Window.window
+                function onActiveFocusItemChanged() {
+                    if (!window || !body || !navigation || !Theme.windowsFamily)
+                        return;
+                    const item = window.Window.window?.activeFocusItem;
+                    for (let node = item; node; node = node.parent) {
+                        if (node === column || node === sideColumn) {
+                            window.reveal(item, node === column ? body : navigation);
+                            break;
+                        }
+                    }
+                }
+            }
+
             function step(by) {
                 const at = shown.findIndex(p => p.key === page || p.key === current?.group);
                 const next = shown[Math.max(0, Math.min(shown.length - 1, at + by))];
@@ -209,6 +234,7 @@ Overlay {
                 }
 
                 Flickable {
+                    id: navigation
                     anchors.fill: parent
                     anchors.margins: 14
                     contentHeight: sideColumn.implicitHeight
@@ -336,6 +362,14 @@ Overlay {
 
                                 required property var modelData
                                 readonly property bool chosen: window.page === modelData.key || window.parentPage?.key === modelData.key
+
+                                onChosenChanged: if (chosen && Theme.windowsFamily && !window.query)
+                                    Qt.callLater(revealSelection)
+
+                                function revealSelection() {
+                                    if (chosen && navigation.height > 0 && !find.activeFocus)
+                                        window.reveal(item, navigation);
+                                }
 
                                 width: parent.width
                                 height: 36

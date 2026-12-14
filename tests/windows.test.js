@@ -83,3 +83,37 @@ assert.equal(icons.file("Notes.txt"), "document");
 for (const name of [...Object.values(icons.apps), ...Object.values(icons.sections)])
     assert.ok(read("shell/assets/windows/" + name + ".svg").startsWith("<svg"));
 console.log("ok    Windows Start defaults, custom pins and system artwork");
+
+const search = read("shell/services/Search.qml");
+const descriptors = key => JSON.parse(search.split("readonly property var " + key + ": ")[1].split("\n    ]")[0].replace(/(\w+): /g, '"$1": ') + "]");
+const routes = new Set([...descriptors("pages").map(p => p.key), ...descriptors("options").map(p => p.path)]);
+const preferences = read("shell/modules/preferences/Preferences.qml");
+const children = {network: "Network", bluetooth: "Devices", apps: "Apps"};
+for (const route of routes) {
+    const [page, sub] = route.split("/");
+    assert.ok(preferences.includes('window.page === "' + page + '"') || preferences.includes('"' + page + '"].includes(window.page)'), route);
+    if (sub) {
+        const view = children[page] ? read("shell/modules/preferences/" + children[page] + ".qml") : preferences;
+        assert.ok(view.includes('sub === "' + sub + '"'), "Missing settings view for " + route);
+    }
+}
+console.log("ok    " + routes.size + " Windows settings routes have matching views");
+
+const controls = {Entry: "onClicked", Button: "onClicked", Switch: "onToggled", Choice: "onPicked", Slider: "onMoved", ClassicButton: "onClicked", LunaButton: "onClicked"};
+const block = new RegExp("^( *)(?:delegate: )?(" + Object.keys(controls).join("|") + ") \\{(?=([^\\n}]*\\}|\\n[\\s\\S]*?^\\1\\}))", "gm");
+let total = 0;
+for (const dir of ["preferences", "flyouts", "classic", "luna", "taskmgr", "dashboard", "taskview", "session", "bar", "launcher", "connect", "clipboard", "desktop", "snap", "keys", "notifications", "wallpaper", "capture"]) {
+    const folder = "shell/modules/" + dir;
+    for (const file of fs.readdirSync(path.join(__dirname, "..", folder)).filter(name => name.endsWith(".qml"))) {
+        const source = read(folder + "/" + file);
+        for (const match of source.matchAll(block)) {
+            const [, indent, type, body] = match;
+            const direct = body.startsWith("\n") ? body.split("\n").filter(line => line.search(/\S/) === indent.length + 4).join("\n") : body;
+            const inert = type === "Entry" && direct.includes("interactive: false");
+            assert.ok(inert || direct.includes(controls[type] + ":"),
+                file + " line " + source.slice(0, match.index).split("\n").length + " needs " + controls[type]);
+            total++;
+        }
+    }
+}
+console.log("ok    " + total + " Windows control declarations and settings rows");

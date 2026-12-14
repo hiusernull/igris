@@ -12,6 +12,7 @@ Column {
             zone: "",
             sync: true
         })
+    readonly property bool clockKnown: !!clock.zone && typeof clock.sync === "boolean"
     property var zones: []
     property var layouts: ({
             active: "",
@@ -126,12 +127,17 @@ Column {
     Entry {
         width: root.width
         card: true
-        interactive: !Theme.mac
+        interactive: !Theme.mac && syncTime.visible && syncTime.enabled
         icon: "autorenew"
         title: "Set time automatically"
+        detail: root.clockKnown ? "" : "Internet time unavailable"
+        onClicked: syncTime.toggled(!syncTime.checked)
 
         Switch {
-            checked: root.clock.sync
+            id: syncTime
+            enabled: root.clockKnown && !write.running
+            opacity: enabled ? 1 : 0.5
+            checked: root.clockKnown && root.clock.sync
             onToggled: value => root.run(["igris", "clock", "sync", value ? "on" : "off"])
         }
     }
@@ -139,11 +145,13 @@ Column {
     Entry {
         width: root.width
         card: true
-        interactive: !Theme.mac
+        interactive: !Theme.mac && zoneMenu.visible && zoneMenu.enabled
         icon: "public"
         title: "Time zone"
+        onClicked: zoneMenu.showMenu()
 
         Choice {
+            id: zoneMenu
             implicitWidth: 260
             options: root.zones
             current: root.zones.indexOf(root.clock.zone)
@@ -170,7 +178,7 @@ Column {
 
             width: root.width
             card: true
-            interactive: !Theme.mac
+            interactive: false
             icon: "keyboard"
             title: root.name(modelData)
             detail: board.index === 0 ? "Default input · " + modelData.toUpperCase() : modelData.toUpperCase()
@@ -195,12 +203,14 @@ Column {
     Entry {
         width: root.width
         card: true
-        interactive: !Theme.mac
+        interactive: !Theme.mac && keyboardMenu.visible && keyboardMenu.enabled
         icon: "add"
         title: "Add a keyboard"
         detail: Theme.mac ? "Use the input menu in the menu bar to switch keyboards." : "Switch between keyboards with the language button on the taskbar"
+        onClicked: keyboardMenu.showMenu()
 
         Choice {
+            id: keyboardMenu
             implicitWidth: 260
             options: root.spare.map(l => l[1])
             current: -1

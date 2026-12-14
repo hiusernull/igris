@@ -5,7 +5,7 @@ MouseArea {
     id: root
 
     required property var control
-    readonly property int stride: Math.max(29, Theme.font.body + 10)
+    readonly property int stride: Math.max(Theme.mac ? 29 : 34, Theme.font.body + 10)
     anchors.fill: parent
     z: 99
     focus: true
@@ -51,8 +51,8 @@ MouseArea {
         height: Math.min(parent.height - 16, root.stride * Math.min(list.count, 11) + 10)
         x: Math.max(8, Math.min(parent.width - width - 8, at.x + root.control.width - width + 4))
         y: Math.max(8, Math.min(parent.height - height - 8, at.y - Math.min(5, Math.max(0, root.control.current)) * root.stride - 5))
-        radius: 14
-        color: Theme.alpha(Theme.macSurface, 1)
+        radius: Theme.mac ? 14 : Theme.size.overlay
+        color: Theme.mac ? Theme.alpha(Theme.macSurface, 1) : Theme.c.surfaceContainerHigh
         border.color: Theme.stroke
 
         Shade { radius: parent.radius; depth: 13 }
@@ -72,22 +72,22 @@ MouseArea {
                 readonly property bool selected: ListView.isCurrentItem
                 width: list.width
                 height: root.stride
-                radius: 9
-                color: selected ? Theme.macAccent : "transparent"
+                radius: Theme.mac ? 9 : Theme.size.control
+                color: selected ? Theme.mac ? Theme.macAccent : Theme.c.primary : "transparent"
                 Icon {
                     visible: option.index === root.control.current
                     name: "check"
                     x: 5
                     size: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    color: option.selected ? Theme.macInk : Theme.c.onSurface
+                    color: option.selected ? Theme.mac ? Theme.macInk : Theme.c.onPrimary : Theme.c.onSurface
                 }
                 Label {
                     x: 26
                     width: parent.width - 34
                     anchors.verticalCenter: parent.verticalCenter
                     text: option.modelData
-                    color: option.selected ? Theme.macInk : Theme.c.onSurface
+                    color: option.selected ? Theme.mac ? Theme.macInk : Theme.c.onPrimary : Theme.c.onSurface
                 }
                 MouseArea {
                     anchors.fill: parent

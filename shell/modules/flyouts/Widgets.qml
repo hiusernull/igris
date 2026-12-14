@@ -103,17 +103,17 @@ Overlay {
                     Card {
                         title: "Weather"
                         glyph: "partly_cloudy_day"
-                        height: Weather.ready ? 236 : 88
+                        height: Settings.weather && Weather.ready ? 236 : 88
 
                         Label {
-                            visible: !Weather.ready
+                            visible: !Settings.weather || !Weather.ready
                             x: 14
                             text: Settings.weather ? "Weather unavailable" : "Weather is turned off"
                             color: Theme.c.onSurfaceVariant
                         }
 
                         Column {
-                            visible: Weather.ready
+                            visible: Settings.weather && Weather.ready
                             x: 14
                             width: parent.width - 28
                             spacing: 10
@@ -276,7 +276,7 @@ Overlay {
                     }
 
                     Card {
-                        visible: Weather.days.length > 0
+                        visible: Settings.weather && Weather.ready && Weather.days.length > 0
                         title: "This week"
                         glyph: "date_range"
                         height: 44 + Weather.days.length * 32

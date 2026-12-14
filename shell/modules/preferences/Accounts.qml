@@ -80,6 +80,7 @@ Column {
         icon: "image"
         title: "Choose a file"
         detail: "Adjust your photo"
+        onClicked: root.picking = !root.picking
 
         Choice {
             width: Theme.mac ? Math.min(150, root.width * 0.31) : implicitWidth
@@ -211,7 +212,7 @@ Column {
     Entry {
         width: root.width
         card: true
-        interactive: !Theme.mac
+        interactive: false
         icon: "computer"
         title: "Device name"
         detail: root.info.host

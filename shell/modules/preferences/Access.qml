@@ -115,6 +115,7 @@ Column {
         interactive: !Theme.mac
         icon: "auto_awesome"
         title: "Animation effects"
+        onClicked: Settings.animations = !Settings.animations
 
         Switch {
             checked: Settings.animations
@@ -128,6 +129,7 @@ Column {
         interactive: !Theme.mac
         icon: "opacity"
         title: "Transparency effects"
+        onClicked: Settings.transparency = !Settings.transparency
 
         Switch {
             checked: Settings.transparency
@@ -138,12 +140,14 @@ Column {
     Entry {
         width: root.width
         card: true
-        interactive: !Theme.mac
+        interactive: !Theme.mac && pointerSize.visible && pointerSize.enabled
         icon: "mouse"
         title: "Mouse pointer size"
         detail: root.pointer + " px"
+        onClicked: pointerSize.showMenu()
 
         Choice {
+            id: pointerSize
             readonly property var sizes: [24, 32, 48, 64, 96]
 
             options: sizes.map(s => s + " px")
@@ -180,12 +184,14 @@ Column {
     Entry {
         width: root.width
         card: true
-        interactive: !Theme.mac
+        interactive: !Theme.mac && delayMenu.visible && delayMenu.enabled
         icon: "notifications"
         title: "Dismiss notifications after this amount of time"
         detail: Settings.notificationSeconds + " seconds"
+        onClicked: delayMenu.showMenu()
 
         Choice {
+            id: delayMenu
             readonly property var times: [5, 7, 15, 30, 60, 300]
 
             options: ["5 seconds", "7 seconds", "15 seconds", "30 seconds", "1 minute", "5 minutes"]
