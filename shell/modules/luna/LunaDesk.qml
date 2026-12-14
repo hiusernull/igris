@@ -106,9 +106,10 @@ Variants {
             interactive: true
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            cellWidth: root.cell + 10
+            cellWidth: root.cell + 21
             cellHeight: root.cell + 12
-            model: Settings.desktopIcons ? root.fixed.length + (files.folder.toString() === root.folder.toString() ? files.count : 0) : 0
+            readonly property bool desktop: files.folder.toString() === root.folder.toString()
+            model: Settings.desktopIcons ? root.fixed.length + (desktop ? files.count : 0) : 0
 
             delegate: Item {
                 id: tile

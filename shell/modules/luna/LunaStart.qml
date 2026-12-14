@@ -26,7 +26,7 @@ Overlay {
             { name: "My Network Places", page: "lunanet", icon: "network-workgroup" },
             { name: "Control Panel", page: "lunapanel", icon: "preferences-system" },
             { name: "Printers and Faxes", page: "lunaprint", icon: "printer" },
-            { name: "Help and Support", page: "lunahelp", icon: "help-browser" },
+            { name: "Help and Support", page: "keys", icon: "help-browser" },
             { name: "Search", page: "lunafind", icon: "system-search" },
             { name: "Run...", page: "run", icon: "utilities-terminal" }
         ]
@@ -134,11 +134,26 @@ Overlay {
 
         anchors.fill: parent
         focus: true
+        function redirect() {
+            if (Panels.open === "launcher" && (Panels.query || Panels.seeking))
+                Panels.open = "lunafind";
+        }
+
         Component.onCompleted: {
-            if (Panels.query || Panels.seeking)
-                Qt.callLater(() => { if (Panels.open === "launcher") Panels.open = "lunafind"; });
-            else
-                forceActiveFocus();
+            forceActiveFocus();
+            Qt.callLater(redirect);
+        }
+
+        Connections {
+            target: Panels
+
+            function onQueryChanged() {
+                Qt.callLater(scope.redirect);
+            }
+
+            function onSeekingChanged() {
+                Qt.callLater(scope.redirect);
+            }
         }
         Keys.onEscapePressed: back()
         Keys.onUpPressed: move(-1)

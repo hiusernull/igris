@@ -60,7 +60,7 @@ Rectangle {
                 x: 4
                 anchors.verticalCenter: parent.verticalCenter
                 size: 16
-                name: row.modelData.icon
+                name: row.modelData.icon || "application-x-executable"
             }
 
             Text {

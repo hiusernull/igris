@@ -15,84 +15,39 @@ Overlay {
         focus: true
         Component.onCompleted: forceActiveFocus()
         Keys.onEscapePressed: Panels.close()
-        Keys.onReturnPressed: Net.toggleWifi()
-        Keys.onEnterPressed: Net.toggleWifi()
+        Keys.onReturnPressed: Panels.settings("network")
+        Keys.onEnterPressed: Panels.settings("network")
 
-        Rectangle {
-            anchors.bottom: parent.bottom
-            x: Math.max(8, Math.min(Panels.at - width + 16, parent.width - width - 8))
-            width: 240
-            height: 108
-            color: "#ece9d8"
-            border.width: 2
-            border.color: Luna.blueEdge
-
-            Rectangle {
-                id: caption
-
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                height: 24
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Luna.blueTop }
-                    GradientStop { position: 1; color: Luna.blueBottom }
-                }
-
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "Network"
-                    color: "#ffffff"
-                    font.family: Luna.face
-                    font.pixelSize: Luna.text
-                    font.bold: true
-                }
-            }
+        LunaBox {
+            title: "Network Connections"
+            boxWidth: 292
+            boxHeight: 132
+            task: true
+            position: Panels.at
 
             Text {
-                id: state
-
-                anchors.top: caption.bottom
-                anchors.topMargin: 10
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
-                text: Net.online ? Net.label : "Not connected"
-                color: Luna.ink
+                width: parent.width
                 elide: Text.ElideRight
-                horizontalAlignment: Text.AlignHCenter
+                text: Net.online ? Net.label : Net.wifi ? "Not connected" : "No active network connection"
+                color: Luna.ink
                 font.family: Luna.face
                 font.pixelSize: Luna.text
             }
 
-            Rectangle {
-                anchors.top: state.bottom
-                anchors.topMargin: 12
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 140
-                height: 24
-                radius: 2
-                color: "#f7f4ea"
-                border.width: 1
-                border.color: "#8d8a7b"
+            Row {
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                spacing: 6
 
-                Text {
-                    anchors.centerIn: parent
-                    width: parent.width - 8
-                    text: Networking.wifiEnabled ? "Turn Wi-Fi off" : "Turn Wi-Fi on"
-                    color: Luna.ink
-                    elide: Text.ElideRight
-                    horizontalAlignment: Text.AlignHCenter
-                    font.family: Luna.face
-                    font.pixelSize: Luna.text
+                LunaButton {
+                    visible: !!Net.wifi
+                    label: Networking.wifiEnabled ? "Turn Wi-Fi off" : "Turn Wi-Fi on"
+                    onClicked: Net.toggleWifi()
                 }
 
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: Net.toggleWifi()
+                LunaButton {
+                    label: "Network Settings"
+                    onClicked: Panels.settings("network")
                 }
             }
         }

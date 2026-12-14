@@ -63,10 +63,10 @@ ShellRoot {
         Dock {}
     }
 
-    Variants {
-        model: Theme.layout === "luna" ? Quickshell.screens : []
+    LazyLoader {
+        active: Theme.layout === "luna"
 
-        LunaBar {}
+        LunaProfile {}
     }
 
     Popups {}
@@ -84,28 +84,13 @@ ShellRoot {
         when: Theme.layout !== "luna"
     }
 
-    LunaStart {}
-    LunaGroup {}
-    LunaOff {}
-    LunaDesk {}
-    LunaSound {}
-    LunaLink {}
-    LunaRun {}
-    LunaFind {}
-    LunaHelp {}
-    LunaPanel {}
-    LunaDate {}
-    LunaAccount {}
-    LunaDisplay {}
-    LunaAbout {}
-    LunaPrint {}
-    LunaRecent {}
-    LunaLog {}
     Wifi {}
     Devices {}
     Mixer {}
     Polkit {}
-    Keys {}
+    Keys {
+        when: Theme.layout !== "luna"
+    }
     Preferences {}
     Clipboard {}
     Capture {}

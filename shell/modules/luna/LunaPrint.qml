@@ -16,6 +16,7 @@ Overlay {
         property var printers: []
         property int index: 0
         property string problem: ""
+        property string confirm: ""
         readonly property var current: printers[index] || null
 
         function reload() {
@@ -25,8 +26,14 @@ Overlay {
 
         function act(kind) {
             const printer = current;
-            if (!printer)
+            if (!printer || job.running)
                 return;
+            if (kind === "cancel" && confirm !== printer.name) {
+                confirm = printer.name;
+                problem = "Choose Cancel jobs again to cancel all jobs for " + printer.name + ".";
+                return;
+            }
+            confirm = "";
             job.command = ["igris", "printers", kind, printer.name];
             job.running = true;
         }

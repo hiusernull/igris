@@ -1,0 +1,11 @@
+# Windows XP
+
+Select **Windows XP** in Settings → Themes, or run `igris style xp`. The profile keeps your wallpaper. It uses Liberation Sans when available, local application icons and original artwork for the desktop. Applications that draw their own title bars may retain their own colors and buttons.
+
+Press **Super** or **Ctrl+Esc** to open Start. The account name opens the home folder and the picture opens User Accounts. Select My Documents to open the configured documents folder. Right-click a program to pin or unpin it. The XP pin list lives in `$XDG_CONFIG_HOME/igris/xp.json`, defaulting to `~/.config/igris/xp.json`.
+
+From a freshly opened Start menu, press **Right** for All Programs and **Right** again to enter the selected folder. Use arrows or type the beginning of a name, then press **Enter**. **Esc** backs out one level. **Super+R** opens Run and accepts `control`, `explorer`, `cmd`, `taskmgr`, `winver`, `desk.cpl` and `timedate.cpl` alongside ordinary Igris commands. **Super+S** searches applications and files.
+
+Click a task group to choose a window. A single task toggles minimization and restoration. Middle-click a recognized application to launch another instance. Right-click an empty area of the taskbar for Task Manager. Right-click the desktop to show or hide icons or open Display Properties.
+
+**Super+I** opens Control Panel. Choose **Appearance and Themes → Themes** to switch profiles, or **All Settings** for the shared settings pages. **Super+F1** lists the active bindings. **Super+Ctrl+L** locks the computer. **Super+Esc** opens the power dialog. Select an action twice to confirm it.

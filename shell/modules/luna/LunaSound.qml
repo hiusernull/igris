@@ -21,44 +21,18 @@ Overlay {
         Keys.onReturnPressed: Audio.toggleMute()
         Keys.onEnterPressed: Audio.toggleMute()
 
-        Rectangle {
-            anchors.bottom: parent.bottom
-            x: Math.max(8, Math.min(Panels.at - width + 16, parent.width - width - 8))
-            width: 230
-            height: 108
-            color: "#ece9d8"
-            border.width: 2
-            border.color: Luna.blueEdge
-
-            Rectangle {
-                id: caption
-
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                height: 24
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Luna.blueTop }
-                    GradientStop { position: 1; color: Luna.blueBottom }
-                }
-
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "Volume"
-                    color: "#ffffff"
-                    font.family: Luna.face
-                    font.pixelSize: Luna.text
-                    font.bold: true
-                }
-            }
+        LunaBox {
+            title: "Volume"
+            boxWidth: 240
+            boxHeight: 150
+            task: true
+            position: Panels.at
 
             Text {
                 id: state
 
-                anchors.top: caption.bottom
-                anchors.topMargin: 8
+                anchors.top: parent.top
+                anchors.topMargin: 4
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: !Audio.ready ? "No audio device" : Audio.muted ? "Muted" : Math.round(Math.min(1, Audio.volume) * 100) + "%"
                 color: Luna.ink
@@ -70,7 +44,7 @@ Overlay {
                 id: track
 
                 anchors.top: state.bottom
-                anchors.topMargin: 8
+                anchors.topMargin: 4
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: parent.width - 24
                 height: 14
@@ -96,29 +70,20 @@ Overlay {
                 }
             }
 
-            Rectangle {
-                anchors.top: track.visible ? track.bottom : state.bottom
-                anchors.topMargin: 8
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 88
-                height: 22
-                radius: 2
-                color: "#f7f4ea"
-                border.width: 1
-                border.color: "#8d8a7b"
-                visible: Audio.ready
+            Row {
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                spacing: 6
 
-                Text {
-                    anchors.centerIn: parent
-                    text: Audio.muted ? "Unmute" : "Mute"
-                    color: Luna.ink
-                    font.family: Luna.face
-                    font.pixelSize: Luna.text
+                LunaButton {
+                    enabled: Audio.ready
+                    label: Audio.muted ? "Unmute" : "Mute"
+                    onClicked: Audio.toggleMute()
                 }
 
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: Audio.toggleMute()
+                LunaButton {
+                    label: "Sound Settings"
+                    onClicked: Panels.settings("sound")
                 }
             }
         }

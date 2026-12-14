@@ -393,7 +393,7 @@ PanelWindow {
                 id: clockText
 
                 anchors.centerIn: parent
-                text: Qt.formatTime(clock.date, "h:mm AP")
+                text: Qt.formatTime(clock.date, Settings.clock24 ? "HH:mm" : "h:mm AP")
                 color: "#ffffff"
                 font.family: Luna.face
                 font.pixelSize: Luna.text
