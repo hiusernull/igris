@@ -58,6 +58,8 @@ Singleton {
     property alias animations: data.animations
     property alias transparency: data.transparency
     property alias opacity: data.opacity
+    property alias startExpanded: data.startExpanded
+    property alias startRecommended: data.startRecommended
     property alias startView: data.startView
     property alias wallpaperDir: data.wallpaperDir
     property alias screenshotDir: data.screenshotDir
@@ -111,6 +113,8 @@ Singleton {
             property bool animations: true
             property bool transparency: true
             property int opacity: 94
+            property bool startExpanded: false
+            property bool startRecommended: true
             property string startView: "category"
             property string wallpaperDir: ""
             property string screenshotDir: ""

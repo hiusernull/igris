@@ -14,6 +14,35 @@ Column {
         visible: !root.folders
         width: root.width
         card: true
+        icon: "keep"
+        title: "Show all pinned apps"
+        onClicked: Settings.startExpanded = !Settings.startExpanded
+
+        Switch {
+            checked: Settings.startExpanded
+            onToggled: value => Settings.startExpanded = value
+        }
+    }
+
+    Entry {
+        visible: !root.folders
+        width: root.width
+        card: true
+        icon: "history"
+        title: "Show recommendations"
+        detail: "Recently added and opened apps and files"
+        onClicked: Settings.startRecommended = !Settings.startRecommended
+
+        Switch {
+            checked: Settings.startRecommended
+            onToggled: value => Settings.startRecommended = value
+        }
+    }
+
+    Entry {
+        visible: !root.folders
+        width: root.width
+        card: true
         icon: "folder_open"
         title: "Folders"
         detail: "These folders appear on Start next to the Power button"
