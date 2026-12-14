@@ -8,6 +8,7 @@ import qs.theme
 
 Overlay {
     name: "dashboard"
+    when: !Mac.liquid
 
     content: FocusScope {
         focus: true

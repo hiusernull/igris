@@ -6,6 +6,7 @@ Scope {
     Menu {}
     Spotlight {}
     ControlCenter {}
+    LiquidCenter {}
     Connect.Devices {}
     Wallpaper.Picker {}
 }
