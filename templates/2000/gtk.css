@@ -1,0 +1,21 @@
+* { border-radius: 0; transition: none; }
+window, dialog, menubar, toolbar, headerbar, popover > contents, menu {
+    color: black;
+    background: #d4d0c8;
+}
+headerbar { min-height: 24px; padding: 2px; }
+button {
+    color: black;
+    background: #d4d0c8;
+    border: 1px solid;
+    border-color: white #404040 #404040 white;
+    box-shadow: inset -1px -1px #808080;
+    padding: 2px 6px;
+}
+button:active, button:checked, entry {
+    border: 1px solid;
+    border-color: #404040 white white #404040;
+    box-shadow: inset 1px 1px #808080;
+}
+entry, treeview.view, textview text { color: black; background: white; }
+selection, menuitem:hover, row:selected, treeview.view:selected { background: #0a246a; color: white; }

@@ -15,11 +15,13 @@ Singleton {
     property string style: "windows"
     readonly property string layout: ({
             windows: "taskbar",
+            "2000": "classic",
             macos: "dock",
             gnome: "gnome",
             kde: "panel"
         })[style] ?? "taskbar"
-    readonly property bool bottom: (layout === "taskbar" || layout === "panel") && Settings.barBottom
+    readonly property bool classic: style === "2000"
+    readonly property bool bottom: classic || (layout === "taskbar" || layout === "panel") && Settings.barBottom
     property string wallpaper: ""
     property var scheme: ({
         primary: "#a8c7fa",
@@ -75,6 +77,7 @@ Singleton {
 
     readonly property QtObject font: QtObject {
         readonly property string sans: ({
+                "2000": "Liberation Sans",
                 gnome: "Adwaita Sans",
                 kde: "Noto Sans"
             })[root.style] ?? "Inter"
@@ -89,6 +92,7 @@ Singleton {
 
     readonly property QtObject size: QtObject {
         readonly property int bar: ({
+                "2000": 28,
                 windows: Settings.taskbarSmall ? 36 : 48,
                 macos: 30,
                 gnome: 32,
@@ -97,18 +101,21 @@ Singleton {
         readonly property int gap: 8
         readonly property int pad: 12
         readonly property int radius: ({
+                "2000": 0,
                 windows: 8,
                 macos: 14,
                 gnome: 16,
                 kde: 8
             })[root.style] ?? 12
         readonly property int overlay: ({
+                "2000": 0,
                 windows: 8,
                 macos: 20,
                 gnome: 22,
                 kde: 14
             })[root.style] ?? 18
         readonly property int control: ({
+                "2000": 0,
                 windows: 4,
                 macos: 6,
                 gnome: 8,
@@ -119,9 +126,9 @@ Singleton {
     }
 
     readonly property QtObject anim: QtObject {
-        readonly property int fast: Settings.animations ? 120 : 0
-        readonly property int normal: Settings.animations ? 200 : 0
-        readonly property int slow: Settings.animations ? 320 : 0
+        readonly property int fast: !root.classic && Settings.animations ? 120 : 0
+        readonly property int normal: !root.classic && Settings.animations ? 200 : 0
+        readonly property int slow: !root.classic && Settings.animations ? 320 : 0
     }
 
     readonly property bool fluent: style === "windows"

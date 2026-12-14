@@ -1,0 +1,10 @@
+font pango:{{font}} Bold 8
+default_border normal 3
+default_floating_border normal 3
+gaps inner 0
+gaps outer 0
+client.focused          #d4d0c8 #0a246a #ffffff #a6caf0 #d4d0c8
+client.focused_inactive #d4d0c8 #808080 #d4d0c8 #808080 #d4d0c8
+client.unfocused        #d4d0c8 #808080 #d4d0c8 #808080 #d4d0c8
+client.urgent           #d4d0c8 #800000 #ffffff #800000 #d4d0c8
+client.background       #008080

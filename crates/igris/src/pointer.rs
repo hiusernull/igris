@@ -16,7 +16,8 @@ fn theme(paths: &Paths, windows: bool) -> &'static str {
 }
 
 fn windows(paths: &Paths) -> bool {
-    fs::read_to_string(paths.state.join("style")).is_ok_and(|s| s.trim() == "windows")
+    fs::read_to_string(paths.state.join("style"))
+        .is_ok_and(|s| matches!(s.trim(), "windows" | "2000"))
 }
 
 pub fn parse(text: &str) -> u32 {

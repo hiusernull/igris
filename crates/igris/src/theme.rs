@@ -122,6 +122,9 @@ impl State {
             let mut text = fs::read_to_string(&path)
                 .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
             if let Ok(extra) = fs::read_to_string(templates.join(self.style.name()).join(name)) {
+                if self.style == Style::Classic && name == "sway" {
+                    text.clear();
+                }
                 text.push('\n');
                 text.push_str(&extra);
             }
@@ -130,7 +133,7 @@ impl State {
 
         crate::outputs::ensure(paths);
         crate::layouts::ensure(paths);
-        crate::pointer::ensure(paths, self.style == Style::Windows);
+        crate::pointer::ensure(paths, matches!(self.style, Style::Windows | Style::Classic));
         crate::mouse::ensure(paths);
         let keys = paths.root.join("config/sway/keys");
         let profile = fs::read_to_string(keys.join(self.style.name()))
@@ -174,7 +177,7 @@ impl State {
             "gaps inner all set {gaps}; gaps outer all set {}",
             gaps / 3
         ));
-        if sway::fx() {
+        if sway::fx() && self.style != Style::Classic {
             let _ = sway::run(&format!(
                 "corner_radius {}; shadow_blur_radius {}",
                 self.style.radius(),

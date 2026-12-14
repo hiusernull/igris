@@ -511,6 +511,42 @@ Overlay {
                                 }
 
                                 Preview {
+                                    title: "Windows 2000"
+                                    detail: "Classic Start and cascading menus"
+                                    chosen: Theme.classic
+                                    onPicked: Quickshell.execDetached(["igris", "style", "2000"])
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        color: "#3a6ea5"
+
+                                        Rectangle {
+                                            anchors.bottom: parent.bottom
+                                            width: parent.width
+                                            height: 12
+                                            color: "#d4d0c8"
+                                        }
+
+                                        Rectangle {
+                                            anchors.bottom: parent.bottom
+                                            anchors.bottomMargin: 12
+                                            width: 64
+                                            height: parent.height * 0.66
+                                            color: "#d4d0c8"
+                                            border.color: "white"
+
+                                            Rectangle {
+                                                x: 2
+                                                y: 2
+                                                width: 8
+                                                height: parent.height - 4
+                                                color: "#0a246a"
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Preview {
                                     title: "macOS"
                                     detail: "Menu bar, Dock and Launchpad"
                                     chosen: Theme.style === "macos"
