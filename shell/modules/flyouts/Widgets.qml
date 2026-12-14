@@ -22,7 +22,7 @@ Overlay {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: 660
+            width: Math.min(660, parent.width)
             Component.onCompleted: {
                 Stats.users++;
                 Stats.watchers++;
@@ -103,9 +103,17 @@ Overlay {
                     Card {
                         title: "Weather"
                         glyph: "partly_cloudy_day"
-                        height: 236
+                        height: Weather.ready ? 236 : 88
+
+                        Label {
+                            visible: !Weather.ready
+                            x: 14
+                            text: Settings.weather ? "Weather unavailable" : "Weather is turned off"
+                            color: Theme.c.onSurfaceVariant
+                        }
 
                         Column {
+                            visible: Weather.ready
                             x: 14
                             width: parent.width - 28
                             spacing: 10
@@ -268,6 +276,7 @@ Overlay {
                     }
 
                     Card {
+                        visible: Weather.days.length > 0
                         title: "This week"
                         glyph: "date_range"
                         height: 44 + Weather.days.length * 32

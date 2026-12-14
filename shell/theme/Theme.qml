@@ -149,6 +149,7 @@ Singleton {
         readonly property int slow: !root.classic && Settings.animations ? 320 : 0
     }
 
+    readonly property bool windowsFamily: fluent || classic || layout === "luna"
     readonly property bool fluent: style === "windows"
     readonly property bool mac: style === "macos"
     readonly property color macAccent: Settings.contrast ? c.primary : Settings.accent || "#087afb"

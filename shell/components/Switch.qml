@@ -8,18 +8,18 @@ Rectangle {
 
     signal toggled(bool value)
 
-    activeFocusOnTab: Theme.mac
+    activeFocusOnTab: (Theme.mac || Theme.windowsFamily)
     Keys.onSpacePressed: event => {
-        event.accepted = Theme.mac;
-        if (event.accepted)
+        event.accepted = activeFocusOnTab;
+        if (event.accepted && !event.isAutoRepeat)
             toggled(!checked);
     }
     implicitWidth: Theme.mac ? 35 : Theme.fluent ? 40 : 44
     implicitHeight: Theme.mac ? 21 : Theme.fluent ? 20 : 24
     radius: height / 2
     color: Theme.mac ? (checked ? Theme.macAccent : Theme.alpha(Theme.c.onSurface, 0.22)) : checked ? Theme.c.primary : Theme.fluent ? "transparent" : Theme.c.surfaceContainerHighest
-    border.width: Theme.mac ? (activeFocus ? 2 : 0) : checked ? 0 : Theme.fluent ? 1 : 2
-    border.color: Theme.c.outline
+    border.width: activeFocus && activeFocusOnTab ? 2 : Theme.mac ? 0 : checked ? 0 : Theme.fluent ? 1 : 2
+    border.color: activeFocus && Theme.windowsFamily ? Theme.c.onSurface : Theme.c.outline
 
     Behavior on color {
         ColorAnimation {

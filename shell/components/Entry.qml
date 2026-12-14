@@ -21,18 +21,19 @@ Rectangle {
     readonly property color ink: highlight && !flat ? Theme.c.onSecondaryContainer : Theme.c.onSurface
 
     readonly property color macFill: highlight ? Theme.alpha(Theme.macAccent, 0.22) : card ? Theme.macCard : "transparent"
-    activeFocusOnTab: Theme.mac && interactive
+    activeFocusOnTab: (Theme.mac || Theme.windowsFamily) && interactive
     Keys.onPressed: event => {
-        if (Theme.mac && interactive && [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
-            clicked();
+        if (activeFocusOnTab && [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
+            if (!event.isAutoRepeat)
+                clicked();
             event.accepted = true;
         }
     }
 
     radius: Theme.mac ? (Theme.glass ? 16 : 12) : flat ? Theme.size.control : card ? 8 : Theme.size.radius
     color: Theme.mac ? (interactive && area.containsMouse ? Qt.tint(macFill, Theme.alpha(Theme.c.onSurface, 0.06)) : macFill) : flat ? (interactive && area.containsMouse ? Theme.alpha(Theme.c.onSurface, card ? 0.08 : 0.06) : highlight ? Theme.alpha(Theme.c.onSurface, 0.05) : card ? Theme.alpha("#ffffff", Theme.mode === "light" && !Settings.contrast ? 0.70 : 0.055) : "transparent") : highlight ? Theme.c.secondaryContainer : interactive && area.containsMouse ? Theme.c.surfaceContainerHigh : card ? Theme.c.surfaceContainer : "transparent"
-    border.width: Theme.mac && activeFocus ? 2 : (flat || Theme.mac) && card ? 1 : 0
-    border.color: Theme.mac && activeFocus ? Theme.macAccent : Theme.fluent ? Theme.alpha("#000000", Theme.mode === "dark" ? 0.1 : 0.06) : Theme.stroke
+    border.width: activeFocusOnTab && activeFocus ? 2 : (flat || Theme.mac) && card ? 1 : 0
+    border.color: Theme.windowsFamily && activeFocus ? Theme.c.onSurface : Theme.mac && activeFocus ? Theme.macAccent : Theme.fluent ? Theme.alpha("#000000", Theme.mode === "dark" ? 0.1 : 0.06) : Theme.stroke
 
     Rectangle {
         visible: root.flat && root.highlight

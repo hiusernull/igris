@@ -51,7 +51,7 @@ Scope {
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "igris-" + root.name
             WlrLayershell.keyboardFocus: root.open ? root.keyboard : WlrKeyboardFocus.None
-            mask: !root.open ? inactive : Theme.fluent && !root.dim ? workspace : null
+            mask: !root.open ? inactive : (Theme.fluent || Theme.layout === "luna") && !root.dim ? workspace : null
 
             Region { id: inactive }
 

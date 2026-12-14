@@ -59,16 +59,18 @@ Column {
         model: root.folders ? Places.list : []
 
         Entry {
+            id: folderRow
             required property var modelData
 
             width: root.width
             card: true
             icon: modelData.icon
             title: modelData.name
+            onClicked: Places.toggle(modelData.key, !Settings.startFolders.includes(modelData.key))
 
             Switch {
-                checked: Settings.startFolders.includes(parent.parent.modelData.key)
-                onToggled: value => Places.toggle(parent.parent.modelData.key, value)
+                checked: Settings.startFolders.includes(folderRow.modelData.key)
+                onToggled: value => Places.toggle(folderRow.modelData.key, value)
             }
         }
     }

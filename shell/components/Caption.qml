@@ -86,7 +86,7 @@ Item {
         height: parent.height
 
         Repeater {
-            model: Theme.style === "gnome" ? [["close", "close"]] : [["remove", Theme.fluent ? "min" : "close"], [root.max ? "filter_none" : "crop_square", "max"], ["close", "close"]]
+            model: Theme.style === "gnome" ? [["close", "close"]] : (Theme.fluent ? [["remove", "min"]] : []).concat([[root.max ? "filter_none" : "crop_square", "max"], ["close", "close"]])
 
             Rectangle {
                 id: control
@@ -97,7 +97,7 @@ Item {
                 width: Theme.style === "gnome" ? 40 : 46
                 height: parent.height
                 radius: Theme.style === "gnome" ? 20 : 0
-                topRightRadius: Theme.style !== "gnome" && index === 2 ? Theme.size.overlay : radius
+                topRightRadius: Theme.style !== "gnome" && modelData[1] === "close" ? Theme.size.overlay : radius
                 color: !hit.containsMouse ? "transparent" : modelData[0] === "close" && Theme.style !== "gnome" ? "#c42b1c" : Theme.alpha(Theme.c.onSurface, 0.08)
 
                 Icon {

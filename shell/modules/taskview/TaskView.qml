@@ -57,7 +57,16 @@ Overlay {
                 visible: view.windows.length === 0
                 text: view.mac ? "No windows in this space" : "No open windows on this desktop"
                 font.pixelSize: Theme.font.title
-                color: view.mac ? "white" : Theme.c.onSurfaceVariant
+                color: "white"
+
+                Rectangle {
+                    visible: !view.mac
+                    z: -1
+                    anchors.fill: parent
+                    anchors.margins: -12
+                    radius: Theme.size.control
+                    color: "#99000000"
+                }
             }
 
             Grid {
