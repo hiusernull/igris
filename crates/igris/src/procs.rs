@@ -383,7 +383,7 @@ fn details(by_user: bool) -> Result<(), String> {
         println!("[{}]", body.join(","));
         return Ok(());
     }
-    rows.sort_by(|a, b| b.0.cmp(&a.0));
+    rows.sort_by_key(|row| std::cmp::Reverse(row.0));
     let body: Vec<String> = rows.into_iter().map(|(_, r)| r).collect();
     println!("[{}]", body.join(","));
     Ok(())
@@ -422,7 +422,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 if writeln!(out, "{line}").and_then(|_| out.flush()).is_err() {
                     return Ok(());
                 }
-                if args.first().is_none() {
+                if args.is_empty() {
                     return Ok(());
                 }
                 thread::sleep(Duration::from_millis(every));

@@ -116,13 +116,12 @@ pub fn run() -> Result<(), String> {
     let mut reader = Reader::default();
     let mut out = std::io::stdout();
     for line in BufReader::new(stdout).lines().map_while(Result::ok) {
-        if let Some(update) = reader.feed(&line) {
-            if writeln!(out, "{}", update.json())
+        if let Some(update) = reader.feed(&line)
+            && writeln!(out, "{}", update.json())
                 .and_then(|_| out.flush())
                 .is_err()
-            {
-                break;
-            }
+        {
+            break;
         }
     }
     let _ = child.kill();

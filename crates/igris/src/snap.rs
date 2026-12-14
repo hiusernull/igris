@@ -78,11 +78,7 @@ fn rect(item: &str) -> Option<Rect> {
     let field = |name: &str| -> Option<i64> {
         let key = format!("\"{name}\":");
         let at = body.find(&key)? + key.len();
-        body[at..]
-            .split(|c: char| c == ',' || c == '}')
-            .next()?
-            .parse()
-            .ok()
+        body[at..].split([',', '}']).next()?.parse().ok()
     };
     Some(Rect {
         x: field("x")?,

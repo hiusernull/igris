@@ -104,7 +104,7 @@ fn report() -> Result<(), String> {
         size(Path::new("/var/cache/pacman/pkg")),
     ));
     let known: u64 = parts.iter().map(|p| p.1).sum();
-    parts.sort_by(|a, b| b.1.cmp(&a.1));
+    parts.sort_by_key(|row| std::cmp::Reverse(row.1));
     parts.push(("Other".to_string(), used.saturating_sub(known)));
     let body: Vec<String> = parts
         .iter()

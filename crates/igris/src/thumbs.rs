@@ -7,7 +7,9 @@ use std::io::{Read, Seek, SeekFrom};
 use std::os::fd::AsFd;
 use std::path::{Path, PathBuf};
 use wayland_client::protocol::{wl_buffer, wl_registry, wl_shm, wl_shm_pool};
-use wayland_client::{Connection, Dispatch, EventQueue, Proxy, QueueHandle, WEnum, event_created_child};
+use wayland_client::{
+    Connection, Dispatch, EventQueue, Proxy, QueueHandle, WEnum, event_created_child,
+};
 use wayland_protocols::ext::foreign_toplevel_list::v1::client::{
     ext_foreign_toplevel_handle_v1::{self, ExtForeignToplevelHandleV1},
     ext_foreign_toplevel_list_v1::{self, ExtForeignToplevelListV1},
@@ -46,9 +48,15 @@ pub fn run(args: &[String]) -> Result<(), String> {
     connection.display().get_registry(&handle, ());
     let mut state = State::default();
     for _ in 0..2 {
-        queue.roundtrip(&mut state).map_err(|e| format!("wayland: {e}"))?;
+        queue
+            .roundtrip(&mut state)
+            .map_err(|e| format!("wayland: {e}"))?;
     }
-    let (Some(shm), Some(sources), Some(copier)) = (state.shm.clone(), state.sources.clone(), state.copier.clone()) else {
+    let (Some(shm), Some(sources), Some(copier)) = (
+        state.shm.clone(),
+        state.sources.clone(),
+        state.copier.clone(),
+    ) else {
         return Err("thumbs: the compositor cannot capture windows".into());
     };
     let mut done = Vec::new();
@@ -62,17 +70,28 @@ pub fn run(args: &[String]) -> Result<(), String> {
         state.sized = false;
         state.format = None;
         while !state.sized {
-            queue.blocking_dispatch(&mut state).map_err(|e| format!("wayland: {e}"))?;
+            queue
+                .blocking_dispatch(&mut state)
+                .map_err(|e| format!("wayland: {e}"))?;
         }
-        if let (Some((w, h)), Some(format)) = (state.size.filter(|(w, h)| *w > 0 && *h > 0), state.format) {
-            if let Some(image) = grab(&mut queue, &mut state, &handle, &shm, &session, w, h, format)? {
-                let height = (h as u64 * width as u64 / w as u64).max(1) as u32;
-                let small = imageops::thumbnail(&image, width.min(w), height.min(h));
-                let path = dir.join(format!("{id}.jpg"));
-                let draft = dir.join(format!("{id}.part.jpg"));
-                if small.save(&draft).is_ok() && fs::rename(&draft, &path).is_ok() {
-                    done.push(id.to_string());
-                }
+        if let (Some((w, h)), Some(format)) =
+            (state.size.filter(|(w, h)| *w > 0 && *h > 0), state.format)
+            && let Some(image) = grab(
+                &mut queue,
+                &mut state,
+                &handle,
+                &shm,
+                &session,
+                (w, h),
+                format,
+            )?
+        {
+            let height = (h as u64 * width as u64 / w as u64).max(1) as u32;
+            let small = imageops::thumbnail(&image, width.min(w), height.min(h));
+            let path = dir.join(format!("{id}.jpg"));
+            let draft = dir.join(format!("{id}.part.jpg"));
+            if small.save(&draft).is_ok() && fs::rename(&draft, &path).is_ok() {
+                done.push(id.to_string());
             }
         }
         session.destroy();
@@ -89,8 +108,7 @@ fn grab(
     handle: &QueueHandle<State>,
     shm: &wl_shm::WlShm,
     session: &ExtImageCopyCaptureSessionV1,
-    w: u32,
-    h: u32,
+    (w, h): (u32, u32),
     format: wl_shm::Format,
 ) -> Result<Option<RgbImage>, String> {
     let bytes = w as usize * h as usize * 4;
@@ -103,7 +121,9 @@ fn grab(
     frame.capture();
     state.result = None;
     while state.result.is_none() {
-        queue.blocking_dispatch(state).map_err(|e| format!("wayland: {e}"))?;
+        queue
+            .blocking_dispatch(state)
+            .map_err(|e| format!("wayland: {e}"))?;
     }
     let mut image = None;
     if state.result == Some(true) {
@@ -127,8 +147,16 @@ fn known(format: wl_shm::Format) -> bool {
 }
 
 pub fn rgb(raw: &[u8], swap: bool) -> Vec<u8> {
-    raw.chunks_exact(4)
-        .flat_map(|p| if swap { [p[2], p[1], p[0]] } else { [p[0], p[1], p[2]] })
+    raw.as_chunks::<4>()
+        .0
+        .iter()
+        .flat_map(|p| {
+            if swap {
+                [p[2], p[1], p[0]]
+            } else {
+                [p[0], p[1], p[2]]
+            }
+        })
         .collect()
 }
 
@@ -183,13 +211,29 @@ fn sweep(dir: &Path, ids: &HashMap<String, i64>) {
 }
 
 impl Dispatch<wl_registry::WlRegistry, ()> for State {
-    fn event(state: &mut Self, registry: &wl_registry::WlRegistry, event: wl_registry::Event, _: &(), _: &Connection, handle: &QueueHandle<Self>) {
-        if let wl_registry::Event::Global { name, interface, .. } = event {
+    fn event(
+        state: &mut Self,
+        registry: &wl_registry::WlRegistry,
+        event: wl_registry::Event,
+        _: &(),
+        _: &Connection,
+        handle: &QueueHandle<Self>,
+    ) {
+        if let wl_registry::Event::Global {
+            name, interface, ..
+        } = event
+        {
             match interface.as_str() {
                 "wl_shm" => state.shm = Some(registry.bind(name, 1, handle, ())),
-                "ext_foreign_toplevel_list_v1" => state.list = Some(registry.bind(name, 1, handle, ())),
-                "ext_foreign_toplevel_image_capture_source_manager_v1" => state.sources = Some(registry.bind(name, 1, handle, ())),
-                "ext_image_copy_capture_manager_v1" => state.copier = Some(registry.bind(name, 1, handle, ())),
+                "ext_foreign_toplevel_list_v1" => {
+                    state.list = Some(registry.bind(name, 1, handle, ()))
+                }
+                "ext_foreign_toplevel_image_capture_source_manager_v1" => {
+                    state.sources = Some(registry.bind(name, 1, handle, ()))
+                }
+                "ext_image_copy_capture_manager_v1" => {
+                    state.copier = Some(registry.bind(name, 1, handle, ()))
+                }
                 _ => {}
             }
         }
@@ -197,7 +241,14 @@ impl Dispatch<wl_registry::WlRegistry, ()> for State {
 }
 
 impl Dispatch<ExtForeignToplevelListV1, ()> for State {
-    fn event(state: &mut Self, _: &ExtForeignToplevelListV1, event: ext_foreign_toplevel_list_v1::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {
+    fn event(
+        state: &mut Self,
+        _: &ExtForeignToplevelListV1,
+        event: ext_foreign_toplevel_list_v1::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
         if let ext_foreign_toplevel_list_v1::Event::Toplevel { toplevel } = event {
             state.handles.push((toplevel, String::new()));
         }
@@ -209,34 +260,56 @@ impl Dispatch<ExtForeignToplevelListV1, ()> for State {
 }
 
 impl Dispatch<ExtForeignToplevelHandleV1, ()> for State {
-    fn event(state: &mut Self, proxy: &ExtForeignToplevelHandleV1, event: ext_foreign_toplevel_handle_v1::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {
-        if let ext_foreign_toplevel_handle_v1::Event::Identifier { identifier } = event {
-            if let Some(entry) = state.handles.iter_mut().find(|(h, _)| h.id() == proxy.id()) {
-                entry.1 = identifier;
-            }
+    fn event(
+        state: &mut Self,
+        proxy: &ExtForeignToplevelHandleV1,
+        event: ext_foreign_toplevel_handle_v1::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        if let ext_foreign_toplevel_handle_v1::Event::Identifier { identifier } = event
+            && let Some(entry) = state.handles.iter_mut().find(|(h, _)| h.id() == proxy.id())
+        {
+            entry.1 = identifier;
         }
     }
 }
 
 impl Dispatch<ExtImageCopyCaptureSessionV1, ()> for State {
-    fn event(state: &mut Self, _: &ExtImageCopyCaptureSessionV1, event: ext_image_copy_capture_session_v1::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {
+    fn event(
+        state: &mut Self,
+        _: &ExtImageCopyCaptureSessionV1,
+        event: ext_image_copy_capture_session_v1::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
         match event {
-            ext_image_copy_capture_session_v1::Event::BufferSize { width, height } => state.size = Some((width, height)),
-            ext_image_copy_capture_session_v1::Event::ShmFormat { format } => {
-                if let WEnum::Value(format) = format {
-                    if known(format) && state.format.is_none() {
-                        state.format = Some(format);
-                    }
-                }
+            ext_image_copy_capture_session_v1::Event::BufferSize { width, height } => {
+                state.size = Some((width, height))
             }
-            ext_image_copy_capture_session_v1::Event::Done | ext_image_copy_capture_session_v1::Event::Stopped => state.sized = true,
+            ext_image_copy_capture_session_v1::Event::ShmFormat {
+                format: WEnum::Value(format),
+            } if known(format) && state.format.is_none() => {
+                state.format = Some(format);
+            }
+            ext_image_copy_capture_session_v1::Event::Done
+            | ext_image_copy_capture_session_v1::Event::Stopped => state.sized = true,
             _ => {}
         }
     }
 }
 
 impl Dispatch<ExtImageCopyCaptureFrameV1, ()> for State {
-    fn event(state: &mut Self, _: &ExtImageCopyCaptureFrameV1, event: ext_image_copy_capture_frame_v1::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {
+    fn event(
+        state: &mut Self,
+        _: &ExtImageCopyCaptureFrameV1,
+        event: ext_image_copy_capture_frame_v1::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
         match event {
             ext_image_copy_capture_frame_v1::Event::Ready => state.result = Some(true),
             ext_image_copy_capture_frame_v1::Event::Failed { .. } => state.result = Some(false),
@@ -268,7 +341,10 @@ mod tests {
 
     #[test]
     fn swaps_blue_and_red() {
-        assert_eq!(rgb(&[1, 2, 3, 255, 4, 5, 6, 0], true), vec![3, 2, 1, 6, 5, 4]);
+        assert_eq!(
+            rgb(&[1, 2, 3, 255, 4, 5, 6, 0], true),
+            vec![3, 2, 1, 6, 5, 4]
+        );
         assert_eq!(rgb(&[1, 2, 3, 255], false), vec![1, 2, 3]);
     }
 }

@@ -102,7 +102,10 @@ fn draw(cursor: &Cursor, size: u32) -> Vec<u8> {
             let mut sum = [0.0f64; 4];
             for sy in 0..4 {
                 for sx in 0..4 {
-                    let point = ((x as f64 + (sx as f64 + 0.5) / 4.0) * scale, (y as f64 + (sy as f64 + 0.5) / 4.0) * scale);
+                    let point = (
+                        (x as f64 + (sx as f64 + 0.5) / 4.0) * scale,
+                        (y as f64 + (sy as f64 + 0.5) / 4.0) * scale,
+                    );
                     if let Some(color) = sample(cursor, point, stroke) {
                         for (total, part) in sum.iter_mut().zip(color) {
                             *total += part as f64;
@@ -125,7 +128,11 @@ fn sample(cursor: &Cursor, point: Point, stroke: f64) -> Option<[u8; 3]> {
         }
     }
     for layer in cursor.layers.iter().rev() {
-        if layer.parts.iter().any(|part| distance(part, point) <= stroke) {
+        if layer
+            .parts
+            .iter()
+            .any(|part| distance(part, point) <= stroke)
+        {
             return Some(layer.line);
         }
     }
@@ -142,7 +149,9 @@ fn inside(part: &Part, point: Point) -> bool {
             let mut hit = false;
             let mut last = points[points.len() - 1];
             for &next in points {
-                if (next.1 > point.1) != (last.1 > point.1) && point.0 < (last.0 - next.0) * (point.1 - next.1) / (last.1 - next.1) + next.0 {
+                if (next.1 > point.1) != (last.1 > point.1)
+                    && point.0 < (last.0 - next.0) * (point.1 - next.1) / (last.1 - next.1) + next.0
+                {
                     hit = !hit;
                 }
                 last = next;
@@ -164,7 +173,11 @@ fn distance(part: &Part, point: Point) -> f64 {
             for &next in points {
                 let (dx, dy) = (next.0 - last.0, next.1 - last.1);
                 let length = dx * dx + dy * dy;
-                let t = if length == 0.0 { 0.0 } else { (((point.0 - last.0) * dx + (point.1 - last.1) * dy) / length).clamp(0.0, 1.0) };
+                let t = if length == 0.0 {
+                    0.0
+                } else {
+                    (((point.0 - last.0) * dx + (point.1 - last.1) * dy) / length).clamp(0.0, 1.0)
+                };
                 best = best.min((point.0 - last.0 - t * dx).hypot(point.1 - last.1 - t * dy));
                 last = next;
             }
@@ -185,7 +198,10 @@ fn turn(points: &[Point], degrees: f64) -> Vec<Point> {
 }
 
 fn shift(points: &[Point], by: Point, scale: f64) -> Vec<Point> {
-    points.iter().map(|(x, y)| (x * scale + by.0, y * scale + by.1)).collect()
+    points
+        .iter()
+        .map(|(x, y)| (x * scale + by.0, y * scale + by.1))
+        .collect()
 }
 
 fn bar(a: Point, b: Point) -> Part {
@@ -193,25 +209,92 @@ fn bar(a: Point, b: Point) -> Part {
 }
 
 fn light(parts: Vec<Part>) -> Layer {
-    Layer { parts, fill: WHITE, line: BLACK }
+    Layer {
+        parts,
+        fill: WHITE,
+        line: BLACK,
+    }
 }
 
 fn set() -> Vec<Cursor> {
-    let arrow = vec![(1.5, 1.5), (1.5, 18.0), (5.4, 14.4), (8.0, 20.6), (10.6, 19.5), (8.0, 13.4), (13.4, 13.4)];
-    let double = vec![(2.0, 12.0), (6.5, 7.5), (6.5, 10.8), (17.5, 10.8), (17.5, 7.5), (22.0, 12.0), (17.5, 16.5), (17.5, 13.2), (6.5, 13.2), (6.5, 16.5)];
-    let hand = vec![
-        Part::Polygon(vec![(9.0, 3.0), (10.2, 2.0), (11.6, 2.0), (12.8, 3.0), (12.8, 13.0), (9.0, 13.0)]),
-        Part::Polygon(vec![(9.0, 10.0), (18.6, 10.4), (20.2, 12.4), (20.2, 17.0), (18.2, 22.0), (10.0, 22.0), (5.4, 16.2), (5.4, 13.6), (7.4, 13.0), (9.0, 14.6)]),
+    let arrow = vec![
+        (1.5, 1.5),
+        (1.5, 18.0),
+        (5.4, 14.4),
+        (8.0, 20.6),
+        (10.6, 19.5),
+        (8.0, 13.4),
+        (13.4, 13.4),
     ];
-    let slash = turn(&[(4.0, 10.9), (20.0, 10.9), (20.0, 13.1), (4.0, 13.1)], 45.0);
+    let double = vec![
+        (2.0, 12.0),
+        (6.5, 7.5),
+        (6.5, 10.8),
+        (17.5, 10.8),
+        (17.5, 7.5),
+        (22.0, 12.0),
+        (17.5, 16.5),
+        (17.5, 13.2),
+        (6.5, 13.2),
+        (6.5, 16.5),
+    ];
+    let hand = vec![
+        Part::Polygon(vec![
+            (9.0, 3.0),
+            (10.2, 2.0),
+            (11.6, 2.0),
+            (12.8, 3.0),
+            (12.8, 13.0),
+            (9.0, 13.0),
+        ]),
+        Part::Polygon(vec![
+            (9.0, 10.0),
+            (18.6, 10.4),
+            (20.2, 12.4),
+            (20.2, 17.0),
+            (18.2, 22.0),
+            (10.0, 22.0),
+            (5.4, 16.2),
+            (5.4, 13.6),
+            (7.4, 13.0),
+            (9.0, 14.6),
+        ]),
+    ];
+    let slash = turn(
+        &[(4.0, 10.9), (20.0, 10.9), (20.0, 13.1), (4.0, 13.1)],
+        45.0,
+    );
     vec![
         Cursor {
-            names: &["default", "left_ptr", "arrow", "top_left_arrow", "context-menu", "help", "question_arrow", "left_ptr_help", "copy", "alias", "dnd-copy", "dnd-link"],
+            names: &[
+                "default",
+                "left_ptr",
+                "arrow",
+                "top_left_arrow",
+                "context-menu",
+                "help",
+                "question_arrow",
+                "left_ptr_help",
+                "copy",
+                "alias",
+                "dnd-copy",
+                "dnd-link",
+            ],
             hot: (1.5, 1.5),
             layers: vec![light(vec![Part::Polygon(arrow.clone())])],
         },
         Cursor {
-            names: &["pointer", "hand1", "hand2", "pointing_hand", "grab", "grabbing", "openhand", "closedhand", "dnd-move"],
+            names: &[
+                "pointer",
+                "hand1",
+                "hand2",
+                "pointing_hand",
+                "grab",
+                "grabbing",
+                "openhand",
+                "closedhand",
+                "dnd-move",
+            ],
             hot: (10.8, 2.0),
             layers: vec![light(hand)],
         },
@@ -225,37 +308,85 @@ fn set() -> Vec<Cursor> {
             ])],
         },
         Cursor {
-            names: &["ew-resize", "col-resize", "e-resize", "w-resize", "sb_h_double_arrow", "left_side", "right_side", "h_double_arrow", "size_hor", "split_h"],
+            names: &[
+                "ew-resize",
+                "col-resize",
+                "e-resize",
+                "w-resize",
+                "sb_h_double_arrow",
+                "left_side",
+                "right_side",
+                "h_double_arrow",
+                "size_hor",
+                "split_h",
+            ],
             hot: (12.0, 12.0),
             layers: vec![light(vec![Part::Polygon(double.clone())])],
         },
         Cursor {
-            names: &["ns-resize", "row-resize", "n-resize", "s-resize", "sb_v_double_arrow", "top_side", "bottom_side", "v_double_arrow", "size_ver", "split_v"],
+            names: &[
+                "ns-resize",
+                "row-resize",
+                "n-resize",
+                "s-resize",
+                "sb_v_double_arrow",
+                "top_side",
+                "bottom_side",
+                "v_double_arrow",
+                "size_ver",
+                "split_v",
+            ],
             hot: (12.0, 12.0),
             layers: vec![light(vec![Part::Polygon(turn(&double, 90.0))])],
         },
         Cursor {
-            names: &["nwse-resize", "nw-resize", "se-resize", "top_left_corner", "bottom_right_corner", "size_fdiag"],
+            names: &[
+                "nwse-resize",
+                "nw-resize",
+                "se-resize",
+                "top_left_corner",
+                "bottom_right_corner",
+                "size_fdiag",
+            ],
             hot: (12.0, 12.0),
             layers: vec![light(vec![Part::Polygon(turn(&double, 45.0))])],
         },
         Cursor {
-            names: &["nesw-resize", "ne-resize", "sw-resize", "top_right_corner", "bottom_left_corner", "size_bdiag"],
+            names: &[
+                "nesw-resize",
+                "ne-resize",
+                "sw-resize",
+                "top_right_corner",
+                "bottom_left_corner",
+                "size_bdiag",
+            ],
             hot: (12.0, 12.0),
             layers: vec![light(vec![Part::Polygon(turn(&double, -45.0))])],
         },
         Cursor {
             names: &["move", "fleur", "all-scroll", "size_all"],
             hot: (12.0, 12.0),
-            layers: vec![light(vec![Part::Polygon(double.clone()), Part::Polygon(turn(&double, 90.0))])],
+            layers: vec![light(vec![
+                Part::Polygon(double.clone()),
+                Part::Polygon(turn(&double, 90.0)),
+            ])],
         },
         Cursor {
             names: &["crosshair", "cross", "tcross", "cell"],
             hot: (12.0, 12.0),
-            layers: vec![light(vec![bar((11.4, 2.5), (12.6, 21.5)), bar((2.5, 11.4), (21.5, 12.6))])],
+            layers: vec![light(vec![
+                bar((11.4, 2.5), (12.6, 21.5)),
+                bar((2.5, 11.4), (21.5, 12.6)),
+            ])],
         },
         Cursor {
-            names: &["not-allowed", "no-drop", "forbidden", "crossed_circle", "dnd-no-drop"],
+            names: &[
+                "not-allowed",
+                "no-drop",
+                "forbidden",
+                "crossed_circle",
+                "dnd-no-drop",
+            ],
             hot: (12.0, 12.0),
             layers: vec![Layer {
                 parts: vec![Part::Ring((12.0, 12.0), 9.0, 6.8), Part::Polygon(slash)],

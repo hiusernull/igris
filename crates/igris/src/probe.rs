@@ -35,7 +35,7 @@ pub fn sensors() {
             found.push((format!("{} {label}", chip.trim()), milli / 1000));
         }
     }
-    found.sort_by(|a, b| b.1.cmp(&a.1));
+    found.sort_by_key(|row| std::cmp::Reverse(row.1));
     for (label, degrees) in found.into_iter().take(6) {
         println!("{label}\t{degrees}");
     }
@@ -63,7 +63,7 @@ pub fn top(by: &str) {
     }
     let mut list: Vec<_> = apps.into_iter().collect();
     if by == "memory" {
-        list.sort_by(|a, b| b.1.1.cmp(&a.1.1));
+        list.sort_by_key(|row| std::cmp::Reverse(row.1.1));
     } else {
         list.sort_by(|a, b| b.1.0.total_cmp(&a.1.0));
     }

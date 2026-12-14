@@ -116,39 +116,6 @@ fn leaves(node: &Value, visit: &mut dyn FnMut(&Value)) {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn lists_windows_per_workspace() {
-        let tree = json::parse(
-            r#"{"nodes": [
-                {"name": "__i3", "nodes": [{"type": "workspace", "name": "__i3_scratch", "nodes": [], "floating_nodes": []}]},
-                {"name": "eDP-1", "nodes": [
-                    {"type": "workspace", "name": "2", "num": 2, "nodes": [
-                        {"id": 9, "nodes": [
-                            {"id": 10, "pid": 1, "app_id": "foot", "name": "shell", "focused": true, "nodes": []},
-                            {"id": 11, "pid": 2, "app_id": null, "window_properties": {"class": "Burp"}, "name": "Burp", "nodes": []}
-                        ]}
-                    ], "floating_nodes": [
-                        {"id": 12, "pid": 3, "app_id": "pavucontrol", "name": "Volume", "nodes": []}
-                    ]}
-                ]}
-            ]}"#,
-        )
-        .unwrap();
-        let list = collect(&tree);
-        assert_eq!(list.len(), 3);
-        assert!(list.iter().all(|w| !w.minimized));
-        assert_eq!(list[0].app, "foot");
-        assert!(list[0].focused);
-        assert_eq!(list[1].app, "Burp");
-        assert_eq!(list[2].workspace, "2");
-        assert!(list[2].floating);
-    }
-}
-
 pub fn desktop(args: &[String]) -> Result<(), String> {
     let spaces = json::parse(&sway::workspaces()?).ok_or("sway: unreadable workspaces")?;
     let Value::Arr(spaces) = spaces else {
@@ -250,4 +217,37 @@ pub fn restore() -> Result<(), String> {
         return Ok(());
     }
     sway::run(&commands.join("; ")).map(|_| ())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lists_windows_per_workspace() {
+        let tree = json::parse(
+            r#"{"nodes": [
+                {"name": "__i3", "nodes": [{"type": "workspace", "name": "__i3_scratch", "nodes": [], "floating_nodes": []}]},
+                {"name": "eDP-1", "nodes": [
+                    {"type": "workspace", "name": "2", "num": 2, "nodes": [
+                        {"id": 9, "nodes": [
+                            {"id": 10, "pid": 1, "app_id": "foot", "name": "shell", "focused": true, "nodes": []},
+                            {"id": 11, "pid": 2, "app_id": null, "window_properties": {"class": "Burp"}, "name": "Burp", "nodes": []}
+                        ]}
+                    ], "floating_nodes": [
+                        {"id": 12, "pid": 3, "app_id": "pavucontrol", "name": "Volume", "nodes": []}
+                    ]}
+                ]}
+            ]}"#,
+        )
+        .unwrap();
+        let list = collect(&tree);
+        assert_eq!(list.len(), 3);
+        assert!(list.iter().all(|w| !w.minimized));
+        assert_eq!(list[0].app, "foot");
+        assert!(list[0].focused);
+        assert_eq!(list[1].app, "Burp");
+        assert_eq!(list[2].workspace, "2");
+        assert!(list[2].floating);
+    }
 }
