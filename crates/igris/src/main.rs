@@ -30,6 +30,7 @@ mod sddm;
 mod services;
 mod snap;
 mod startup;
+mod storage;
 mod style;
 mod sway;
 mod theme;
@@ -66,6 +67,7 @@ helpers the shell calls:
   clip decode <id> <file> | copy <id> | delete <line> | store | history [on|off]
   clip pin <id> | unpin <n> | paste <n>
   sensors | top cpu|memory | recent | jump <app id> | fonts
+  storage [clean temp|trash|packages]
   net [up|down|forget <uuid> | files | import <file> | device connect|disconnect <name>]
   run <dir> <command...>  run with no stdin from a directory
   focus <app_id> <command...>  focus a window or start the app
@@ -149,6 +151,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "jump" => jump::run(arg(1)),
         "net" => net::run(rest(1)),
         "fonts" => fonts::run(),
+        "storage" => storage::run(rest(1)),
         "sensors" => {
             probe::sensors();
             Ok(())
