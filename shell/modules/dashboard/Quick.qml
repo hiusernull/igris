@@ -16,17 +16,28 @@ Overlay {
         id: quick
 
         property bool editing: false
+        property int page: 0
+        readonly property int pages: Math.max(1, Math.ceil(chosen.length / 6))
+        onEditingChanged: page = 0
+        onPagesChanged: page = Math.min(page, pages - 1)
+        Keys.onPressed: event => {
+            if (!editing && (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp)) {
+                page = Math.max(0, Math.min(pages - 1, page + (event.key === Qt.Key_PageDown ? 1 : -1)));
+                event.accepted = true;
+            }
+        }
         property bool airplane: false
 
         readonly property var all: ["wifi", "bluetooth", "mic", "energy", "night", "dnd", "dark", "awake", "keyboard", "airplane", "vpn", "access"]
         property var vpn: null
-        readonly property var chosen: Settings.quickTiles.filter(k => all.includes(k))
+        readonly property var chosen: Settings.quickTiles.filter((k, i, list) => all.includes(k) && list.indexOf(k) === i)
         readonly property var order: editing ? chosen.concat(all.filter(k => !chosen.includes(k))) : chosen
         property string lifted: ""
         property int over: -1
 
         function shows(key) {
-            return editing || Settings.quickTiles.includes(key);
+            const i = chosen.indexOf(key);
+            return editing || (i >= page * 6 && i < (page + 1) * 6);
         }
 
         function slot(key) {
@@ -34,12 +45,12 @@ Overlay {
             if (lifted !== "" && over >= 0)
                 shown.splice(over, 0, lifted);
             const i = Math.max(0, shown.indexOf(key));
-            return Qt.point((i % 3) * 108, Math.floor(i / 3) * 80);
+            return Qt.point((i % 3) * 108, Math.floor((editing ? i : i % 6) / 3) * 82);
         }
 
         function drag(key, x, y) {
             lifted = key;
-            over = Math.max(0, Math.min(chosen.length - 1, Math.floor(y / 80) * 3 + Math.floor(x / 108)));
+            over = Math.max(0, Math.min(chosen.length - 1, Math.floor(y / 82) * 3 + Math.floor(x / 108)));
         }
 
         function drop() {
@@ -213,43 +224,69 @@ Overlay {
                     Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: 3 * 108 - 12
-                        height: Math.ceil(quick.order.length / 3) * 80 - 4
+                        height: quick.editing ? Math.ceil(quick.order.length / 3) * 82 - 4 : quick.chosen.length > 3 ? 160 : 78
 
-                        Toggle {
-                            key: "wifi"
-                            visible: quick.shows(key)
-                            editing: quick.editing
-                            chosen: Settings.quickTiles.includes(key)
-                            onFlip: quick.flip(key)
-                            x: quick.slot(key).x
-                            y: quick.slot(key).y
-                            onDragged: (px, py) => {
-                                x = px - width / 2;
-                                y = py - 24;
-                                quick.drag(key, px, py);
-                            }
-                            onDropped: {
-                                quick.drop();
-                                x = Qt.binding(() => quick.slot(key).x);
-                                y = Qt.binding(() => quick.slot(key).y);
-                            }
-                            readonly property bool on: Networking.wifiEnabled || Net.wired !== null
-
-                            icon: Net.icon
-                            title: Net.wired ? "Ethernet" : Networking.wifiEnabled ? Net.label : "Wi-Fi"
-                            active: on
-                            more: "wifi"
-                            onClicked: Net.toggleWifi()
+                        WheelHandler {
+                            enabled: !quick.editing && quick.pages > 1
+                            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                            onWheel: event => quick.page = Math.max(0, Math.min(quick.pages - 1, quick.page - Math.sign(event.angleDelta.y)))
                         }
 
-                        Toggle {
-                            key: "bluetooth"
+                        Label {
+                            visible: !quick.editing && !quick.chosen.length
+                            anchors.centerIn: parent
+                            text: "Select Edit to add quick settings"
+                        }
+
+                        Column {
+                            visible: !quick.editing && quick.pages > 1
+                            x: parent.width + 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 7
+
+                            Button {
+                                width: 20
+                                height: 28
+                                icon: "keyboard_arrow_up"
+                                iconSize: 14
+                                enabled: quick.page > 0
+                                opacity: enabled ? 1 : 0.35
+                                onClicked: quick.page--
+                            }
+
+                            Repeater {
+                                model: quick.pages
+
+                                Rectangle {
+                                    required property int index
+
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    width: 4
+                                    height: index === quick.page ? 12 : 4
+                                    radius: 2
+                                    color: index === quick.page ? Theme.c.primary : Theme.c.outline
+                                }
+                            }
+
+                            Button {
+                                width: 20
+                                height: 28
+                                icon: "keyboard_arrow_down"
+                                iconSize: 14
+                                enabled: quick.page + 1 < quick.pages
+                                opacity: enabled ? 1 : 0.35
+                                onClicked: quick.page++
+                            }
+                        }
+
+                        component Action: Toggle {
                             visible: quick.shows(key)
                             editing: quick.editing
-                            chosen: Settings.quickTiles.includes(key)
+                            chosen: quick.chosen.includes(key)
                             onFlip: quick.flip(key)
                             x: quick.slot(key).x
                             y: quick.slot(key).y
+                            z: lifted ? 2 : 0
                             onDragged: (px, py) => {
                                 x = px - width / 2;
                                 y = py - 24;
@@ -260,6 +297,21 @@ Overlay {
                                 x = Qt.binding(() => quick.slot(key).x);
                                 y = Qt.binding(() => quick.slot(key).y);
                             }
+                        }
+
+                        Action {
+                            key: "wifi"
+                            readonly property bool on: Networking.wifiEnabled && Net.wifi !== null
+
+                            icon: on ? "wifi" : "wifi_off"
+                            title: Net.active?.name || "Wi-Fi"
+                            active: on
+                            more: "wifi"
+                            onClicked: Net.wifi ? Net.toggleWifi() : Panels.toggle("wifi")
+                        }
+
+                        Action {
+                            key: "bluetooth"
                             readonly property var adapter: Bluetooth.defaultAdapter
                             readonly property var device: Bluetooth.devices.values.find(d => d.connected)
 
@@ -267,220 +319,79 @@ Overlay {
                             title: device ? device.name : "Bluetooth"
                             active: adapter?.enabled ?? false
                             more: "bluetooth"
-                            onClicked: if (adapter)
-                                adapter.enabled = !adapter.enabled
+                            onClicked: {
+                                if (adapter)
+                                    adapter.enabled = !adapter.enabled;
+                                else
+                                    Panels.toggle("bluetooth");
+                            }
                         }
 
-                        Toggle {
+                        Action {
                             key: "mic"
-                            visible: quick.shows(key)
-                            editing: quick.editing
-                            chosen: Settings.quickTiles.includes(key)
-                            onFlip: quick.flip(key)
-                            x: quick.slot(key).x
-                            y: quick.slot(key).y
-                            onDragged: (px, py) => {
-                                x = px - width / 2;
-                                y = py - 24;
-                                quick.drag(key, px, py);
-                            }
-                            onDropped: {
-                                quick.drop();
-                                x = Qt.binding(() => quick.slot(key).x);
-                                y = Qt.binding(() => quick.slot(key).y);
-                            }
                             icon: Audio.micMuted ? "mic_off" : "mic"
                             title: "Microphone"
                             active: !Audio.micMuted
-                            onClicked: Audio.toggleMic()
+                            onClicked: Audio.source?.ready ? Audio.toggleMic() : Panels.settings("sound")
                         }
 
-                        Toggle {
+                        Action {
                             key: "energy"
-                            visible: quick.shows(key)
-                            editing: quick.editing
-                            chosen: Settings.quickTiles.includes(key)
-                            onFlip: quick.flip(key)
-                            x: quick.slot(key).x
-                            y: quick.slot(key).y
-                            onDragged: (px, py) => {
-                                x = px - width / 2;
-                                y = py - 24;
-                                quick.drag(key, px, py);
-                            }
-                            onDropped: {
-                                quick.drop();
-                                x = Qt.binding(() => quick.slot(key).x);
-                                y = Qt.binding(() => quick.slot(key).y);
-                            }
                             icon: "eco"
                             title: Power.present ? "Energy saver" : "Power mode"
                             active: Power.profile === "Saver"
                             onClicked: Power.cycleProfile()
                         }
 
-                        Toggle {
+                        Action {
                             key: "night"
-                            visible: quick.shows(key)
-                            editing: quick.editing
-                            chosen: Settings.quickTiles.includes(key)
-                            onFlip: quick.flip(key)
-                            x: quick.slot(key).x
-                            y: quick.slot(key).y
-                            onDragged: (px, py) => {
-                                x = px - width / 2;
-                                y = py - 24;
-                                quick.drag(key, px, py);
-                            }
-                            onDropped: {
-                                quick.drop();
-                                x = Qt.binding(() => quick.slot(key).x);
-                                y = Qt.binding(() => quick.slot(key).y);
-                            }
                             icon: "nightlight"
                             title: "Night light"
                             active: Settings.night
-                            more: "preferences"
                             onClicked: Settings.night = !Settings.night
                         }
 
-                        Toggle {
+                        Action {
                             key: "dnd"
-                            visible: quick.shows(key)
-                            editing: quick.editing
-                            chosen: Settings.quickTiles.includes(key)
-                            onFlip: quick.flip(key)
-                            x: quick.slot(key).x
-                            y: quick.slot(key).y
-                            onDragged: (px, py) => {
-                                x = px - width / 2;
-                                y = py - 24;
-                                quick.drag(key, px, py);
-                            }
-                            onDropped: {
-                                quick.drop();
-                                x = Qt.binding(() => quick.slot(key).x);
-                                y = Qt.binding(() => quick.slot(key).y);
-                            }
                             icon: Settings.dnd ? "notifications_off" : "notifications"
                             title: "Do not disturb"
                             active: Settings.dnd
                             onClicked: Settings.dnd = !Settings.dnd
                         }
 
-                        Toggle {
+                        Action {
                             key: "dark"
-                            visible: quick.shows(key)
-                            editing: quick.editing
-                            chosen: Settings.quickTiles.includes(key)
-                            onFlip: quick.flip(key)
-                            x: quick.slot(key).x
-                            y: quick.slot(key).y
-                            onDragged: (px, py) => {
-                                x = px - width / 2;
-                                y = py - 24;
-                                quick.drag(key, px, py);
-                            }
-                            onDropped: {
-                                quick.drop();
-                                x = Qt.binding(() => quick.slot(key).x);
-                                y = Qt.binding(() => quick.slot(key).y);
-                            }
                             icon: "dark_mode"
                             title: "Dark mode"
                             active: Theme.mode === "dark"
                             onClicked: Quickshell.execDetached(["igris", "mode"])
                         }
 
-                        Toggle {
+                        Action {
                             key: "awake"
-                            visible: quick.shows(key)
-                            editing: quick.editing
-                            chosen: Settings.quickTiles.includes(key)
-                            onFlip: quick.flip(key)
-                            x: quick.slot(key).x
-                            y: quick.slot(key).y
-                            onDragged: (px, py) => {
-                                x = px - width / 2;
-                                y = py - 24;
-                                quick.drag(key, px, py);
-                            }
-                            onDropped: {
-                                quick.drop();
-                                x = Qt.binding(() => quick.slot(key).x);
-                                y = Qt.binding(() => quick.slot(key).y);
-                            }
                             icon: "coffee"
                             title: "Stay awake"
                             active: Display.awake
                             onClicked: Display.awake = !Display.awake
                         }
 
-                        Toggle {
+                        Action {
                             key: "keyboard"
-                            visible: quick.shows(key)
-                            editing: quick.editing
-                            chosen: Settings.quickTiles.includes(key)
-                            onFlip: quick.flip(key)
-                            x: quick.slot(key).x
-                            y: quick.slot(key).y
-                            onDragged: (px, py) => {
-                                x = px - width / 2;
-                                y = py - 24;
-                                quick.drag(key, px, py);
-                            }
-                            onDropped: {
-                                quick.drop();
-                                x = Qt.binding(() => quick.slot(key).x);
-                                y = Qt.binding(() => quick.slot(key).y);
-                            }
                             icon: "keyboard"
                             title: Keyboard.layout && Keyboard.layout !== "Unknown" ? Keyboard.layout : "Keyboard"
-                            onClicked: Keyboard.next()
+                            onClicked: Keyboard.names.length > 1 ? Panels.toggle("layouts") : Panels.settings("time")
                         }
 
-                        Toggle {
+                        Action {
                             key: "airplane"
-                            visible: quick.shows(key)
-                            editing: quick.editing
-                            chosen: Settings.quickTiles.includes(key)
-                            onFlip: quick.flip(key)
-                            x: quick.slot(key).x
-                            y: quick.slot(key).y
-                            onDragged: (px, py) => {
-                                x = px - width / 2;
-                                y = py - 24;
-                                quick.drag(key, px, py);
-                            }
-                            onDropped: {
-                                quick.drop();
-                                x = Qt.binding(() => quick.slot(key).x);
-                                y = Qt.binding(() => quick.slot(key).y);
-                            }
                             icon: "flight"
                             title: "Airplane mode"
                             active: quick.airplane
                             onClicked: flipRadios.running = true
                         }
 
-                        Toggle {
+                        Action {
                             key: "vpn"
-                            visible: quick.shows(key)
-                            editing: quick.editing
-                            chosen: Settings.quickTiles.includes(key)
-                            onFlip: quick.flip(key)
-                            x: quick.slot(key).x
-                            y: quick.slot(key).y
-                            onDragged: (px, py) => {
-                                x = px - width / 2;
-                                y = py - 24;
-                                quick.drag(key, px, py);
-                            }
-                            onDropped: {
-                                quick.drop();
-                                x = Qt.binding(() => quick.slot(key).x);
-                                y = Qt.binding(() => quick.slot(key).y);
-                            }
                             icon: "vpn_key"
                             title: quick.vpn ? quick.vpn.name : "VPN"
                             active: quick.vpn?.active ?? false
@@ -494,24 +405,8 @@ Overlay {
                             }
                         }
 
-                        Toggle {
+                        Action {
                             key: "access"
-                            visible: quick.shows(key)
-                            editing: quick.editing
-                            chosen: Settings.quickTiles.includes(key)
-                            onFlip: quick.flip(key)
-                            x: quick.slot(key).x
-                            y: quick.slot(key).y
-                            onDragged: (px, py) => {
-                                x = px - width / 2;
-                                y = py - 24;
-                                quick.drag(key, px, py);
-                            }
-                            onDropped: {
-                                quick.drop();
-                                x = Qt.binding(() => quick.slot(key).x);
-                                y = Qt.binding(() => quick.slot(key).y);
-                            }
                             icon: "accessibility"
                             title: "Accessibility"
                             onClicked: Panels.settings("access")
@@ -531,11 +426,26 @@ Overlay {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: parent.width - 40
 
-                        Slider {
-                            width: parent.width - 32
+                        Button {
+                            anchors.verticalCenter: parent.verticalCenter
                             icon: Audio.icon
+                            onClicked: Audio.ready ? Audio.toggleMute() : Panels.toggle("audio")
+                        }
+
+                        Slider {
+                            visible: Audio.ready
+                            width: parent.width - 64
                             value: Audio.muted ? 0 : Audio.volume
                             onMoved: v => Audio.setVolume(v)
+                        }
+
+                        Label {
+                            visible: !Audio.ready
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 64
+                            leftPadding: 8
+                            text: "No audio output"
+                            color: Theme.c.onSurfaceVariant
                         }
 
                         Button {
@@ -553,8 +463,9 @@ Overlay {
                     anchors.bottom: parent.bottom
                     width: parent.width
                     height: 48
-                    radius: Theme.size.overlay
-                    color: Theme.alpha(Theme.c.surfaceContainerLowest, 0.5)
+                    bottomLeftRadius: Theme.size.overlay
+                    bottomRightRadius: Theme.size.overlay
+                    color: Theme.alpha(Theme.c.onSurface, 0.035)
 
                     Rectangle {
                         width: parent.width
@@ -591,18 +502,8 @@ Overlay {
                         }
 
                         Button {
-                            icon: "screenshot_region"
-                            onClicked: Panels.toggle("capture")
-                        }
-
-                        Button {
-                            icon: "content_paste"
-                            onClicked: Panels.toggle("clipboard")
-                        }
-
-                        Button {
                             icon: "settings"
-                            onClicked: Panels.toggle("preferences")
+                            onClicked: Panels.settings("home")
                         }
                     }
                 }

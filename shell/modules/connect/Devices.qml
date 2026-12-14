@@ -46,7 +46,7 @@ Overlay {
 
             anchors.right: parent.right
             anchors.bottom: Theme.bottom ? parent.bottom : undefined
-            width: 400
+            width: Theme.fluent ? 360 : 400
             height: Math.min(parent.height, column.implicitHeight + Theme.size.pad * 2)
             focus: true
             Component.onDestruction: if (adapter?.discovering)
@@ -138,6 +138,12 @@ Overlay {
                     padding: 6
                     text: "No devices. Press search to scan."
                     color: Theme.c.onSurfaceVariant
+                }
+
+                Button {
+                    visible: Theme.fluent
+                    text: "More Bluetooth settings"
+                    onClicked: Panels.settings("bluetooth")
                 }
             }
         }

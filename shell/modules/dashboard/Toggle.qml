@@ -46,7 +46,7 @@ Item {
         width: parent.width
         height: 48
         radius: Theme.size.control
-        color: root.active ? (main.containsMouse ? Qt.lighter(Theme.c.primary, 1.08) : Theme.c.primary) : main.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.09) : Theme.alpha(Theme.c.onSurface, 0.05)
+        color: root.active ? (main.containsMouse ? Qt.lighter(Theme.c.primary, 1.08) : Theme.c.primary) : main.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.09) : Theme.alpha("#ffffff", Theme.mode === "light" ? 0.64 : 0.06)
         border.width: root.active ? 0 : 1
         border.color: Theme.stroke
 
@@ -86,6 +86,10 @@ Item {
             onReleased: if (root.lifted) {
                 root.dropped();
                 Qt.callLater(() => root.lifted = false);
+            }
+            onCanceled: if (root.lifted) {
+                root.lifted = false;
+                root.dropped();
             }
             onClicked: mouse => root.lifted ? undefined : root.editing ? root.flip() : mouse.button === Qt.RightButton && root.more ? Panels.toggle(root.more) : root.clicked()
         }
@@ -151,6 +155,11 @@ Item {
             name: root.chosen ? "remove" : "add"
             size: 12
             color: root.chosen ? Theme.c.onSurface : Theme.c.onPrimary
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.flip()
         }
     }
 }

@@ -159,7 +159,7 @@ Singleton {
             property bool lockStatus: true
             property bool lockMedia: true
             property bool switcherAll: true
-            property list<string> quickTiles: ["wifi", "bluetooth", "airplane", "energy", "night", "dnd", "mic", "dark", "keyboard"]
+            property list<string> quickTiles: ["wifi", "bluetooth", "airplane", "energy", "night", "access", "vpn", "dnd", "mic", "dark", "keyboard", "awake"]
         }
     }
 }

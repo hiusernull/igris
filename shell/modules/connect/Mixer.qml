@@ -30,7 +30,7 @@ Overlay {
 
             anchors.right: parent.right
             anchors.bottom: Theme.bottom ? parent.bottom : undefined
-            width: 420
+            width: Theme.fluent ? 360 : 420
             height: Math.min(parent.height, column.implicitHeight + Theme.size.pad * 2)
             focus: true
 
@@ -59,6 +59,7 @@ Overlay {
 
                         Button {
                             anchors.verticalCenter: parent.verticalCenter
+                            visible: Audio.ready
                             icon: Audio.icon
                             active: !Audio.muted
                             onClicked: Audio.toggleMute()
@@ -66,6 +67,7 @@ Overlay {
                     }
 
                     Slider {
+                        visible: Audio.ready
                         width: parent.width
                         icon: Audio.icon
                         value: Audio.muted ? 0 : Audio.volume
@@ -73,6 +75,7 @@ Overlay {
                     }
 
                     Label {
+                        visible: panel.outputs.length > 0
                         text: "Output"
                         topPadding: 10
                         leftPadding: 6
@@ -96,6 +99,7 @@ Overlay {
                     }
 
                     Label {
+                        visible: panel.inputs.length > 0
                         text: "Input"
                         topPadding: 10
                         leftPadding: 6
@@ -160,6 +164,12 @@ Overlay {
                                 }
                             }
                         }
+                    }
+
+                    Button {
+                        visible: Theme.fluent
+                        text: "More sound settings"
+                        onClicked: Panels.settings("sound")
                     }
                 }
             }

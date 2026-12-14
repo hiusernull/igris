@@ -42,7 +42,7 @@ Overlay {
 
             anchors.right: parent.right
             anchors.bottom: Theme.bottom ? parent.bottom : undefined
-            width: 400
+            width: Theme.fluent ? 360 : 400
             height: Math.min(parent.height, column.implicitHeight + Theme.size.pad * 2)
             focus: true
             Component.onCompleted: if (device)
@@ -73,6 +73,7 @@ Overlay {
 
                     Switch {
                         anchors.verticalCenter: parent.verticalCenter
+                        visible: panel.device !== null
                         checked: Networking.wifiEnabled
                         onToggled: value => Networking.wifiEnabled = value
                     }
@@ -199,8 +200,12 @@ Overlay {
                     icon: Theme.fluent ? "" : "settings_ethernet"
                     text: Theme.fluent ? "More Wi-Fi settings" : "Advanced"
                     onClicked: {
-                        Panels.close();
-                        Quickshell.execDetached(["nm-connection-editor"]);
+                        if (Theme.fluent) {
+                            Panels.settings("network");
+                        } else {
+                            Panels.close();
+                            Quickshell.execDetached(["nm-connection-editor"]);
+                        }
                     }
                 }
             }
