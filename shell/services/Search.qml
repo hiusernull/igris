@@ -66,7 +66,7 @@ Singleton {
         },
         {
             key: "bluetooth",
-            words: "bluetooth devices pair headphones mouse keyboard cihaz",
+            words: "bluetooth devices pair headphones mouse touchpad tap scroll pointer speed primary button keyboard cihaz fare dokunmatik",
             name: "Bluetooth & devices",
             icon: "bluetooth"
         },

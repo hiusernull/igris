@@ -426,9 +426,16 @@ Overlay {
 
                         Home {
                             width: parent.width
-                            visible: ["home", "bluetooth", "sound"].includes(window.page)
+                            visible: ["home", "bluetooth", "sound"].includes(window.page) && window.sub === ""
                             page: window.page
                             onGo: key => window.page = key
+                        }
+
+                        Devices {
+                            width: parent.width
+                            visible: window.page === "bluetooth"
+                            sub: window.sub
+                            onOpened: name => window.sub = name
                         }
 
                         Column {
