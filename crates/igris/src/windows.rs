@@ -173,7 +173,18 @@ pub fn desktop(args: &[String]) -> Result<(), String> {
             "[workspace=__focused__] move container to workspace prev_on_output; workspace prev_on_output".to_string()
         }
         Some("restore") => return restore(),
-        _ => return Err("usage: igris desktop show|new|close|restore".into()),
+        Some("quit") => {
+            if list()?.iter().any(|w| w.focused) {
+                "kill".to_string()
+            } else {
+                std::process::Command::new("qs")
+                    .args(["-c", "igris", "ipc", "call", "panel", "toggle", "session"])
+                    .spawn()
+                    .map_err(|e| format!("qs: {e}"))?;
+                return Ok(());
+            }
+        }
+        _ => return Err("usage: igris desktop show|new|close|restore|quit".into()),
     };
     sway::run(&command).map(|_| ())
 }
