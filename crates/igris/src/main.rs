@@ -23,6 +23,7 @@ mod palette;
 mod paths;
 mod pick;
 mod pointer;
+mod printers;
 mod privacy;
 mod probe;
 mod procs;
@@ -96,6 +97,7 @@ helpers the shell calls:
   account [face [<image>]] show the account or set or clear its picture
   pointer [<size>]        show or set the mouse pointer size
   mouse [set <key> <value>]  mouse and touchpad: left speed scroll pad tap natural padspeed dwt
+  printers [add|default|test|cancel <name>]  printers and their queues
   updates [check|install] show, look for or install system updates
   startup [set <id> on|off]
                           list or switch apps that start with the session
@@ -155,6 +157,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "fonts" => fonts::run(),
         "open" => open::run(&rest(1).join(" ")),
         "storage" => storage::run(rest(1)),
+        "printers" => printers::run(rest(1)),
         "sensors" => {
             probe::sensors();
             Ok(())

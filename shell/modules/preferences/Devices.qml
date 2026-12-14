@@ -20,6 +20,7 @@ Column {
             touchpad: false
         })
     property var pending: ({})
+    property var printers: []
 
     signal opened(string name)
 
@@ -35,8 +36,34 @@ Column {
         commit.restart();
     }
 
-    onVisibleChanged: if (visible)
-        read.running = true
+    onVisibleChanged: if (visible) {
+        read.running = true;
+        printing.running = true;
+    }
+
+    Process {
+        id: printing
+
+        command: ["igris", "printers"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.printers = JSON.parse(text);
+                } catch (e) {}
+            }
+        }
+    }
+
+    Process {
+        id: printer
+
+        onExited: printing.running = true
+    }
+
+    function act(...args) {
+        printer.command = ["igris", "printers"].concat(args);
+        printer.running = true;
+    }
 
     Process {
         id: read
@@ -150,6 +177,12 @@ Column {
             icon: "touch_app"
             name: "Touchpad"
             summary: "Taps, gestures, scrolling, zooming"
+        }
+
+        Pick {
+            icon: "print"
+            name: "Printers & scanners"
+            summary: root.printers.length > 0 ? root.printers.length + (root.printers.length === 1 ? " printer" : " printers") : "Preferences, troubleshoot"
         }
 
         Entry {
@@ -273,6 +306,92 @@ Column {
             title: "Three- and four-finger gestures"
             detail: "Swipe left or right to switch desktops, up for widgets, four fingers up for Start"
             interactive: false
+        }
+    }
+
+    Column {
+        width: root.width
+        spacing: 6
+        visible: root.sub === "Printers & scanners"
+
+        Entry {
+            width: root.width
+            card: true
+            icon: "print"
+            title: "Add a printer or scanner"
+            interactive: false
+
+            Button {
+                text: "Add device"
+                active: true
+                onClicked: root.act("add")
+            }
+        }
+
+        Label {
+            visible: root.printers.length === 0
+            leftPadding: 4
+            topPadding: 6
+            text: "No printers have been added"
+            color: Theme.c.onSurfaceVariant
+        }
+
+        Repeater {
+            model: root.printers
+
+            Entry {
+                id: device
+
+                required property var modelData
+
+                width: root.width
+                card: true
+                icon: "print"
+                title: modelData.name
+                detail: (modelData.default ? "Default, " : "") + modelData.state + (modelData.jobs > 0 ? ", " + modelData.jobs + " in queue" : "")
+                interactive: false
+
+                Row {
+                    spacing: 4
+
+                    Button {
+                        visible: !device.modelData.default
+                        text: "Set as default"
+                        onClicked: root.act("default", device.modelData.name)
+                    }
+
+                    Button {
+                        text: "Print test page"
+                        onClicked: root.act("test", device.modelData.name)
+                    }
+
+                    Button {
+                        visible: device.modelData.jobs > 0
+                        text: "Cancel all"
+                        onClicked: root.act("cancel", device.modelData.name)
+                    }
+                }
+            }
+        }
+
+        Label {
+            topPadding: 14
+            bottomPadding: 4
+            text: "Related settings"
+            font.weight: Font.DemiBold
+        }
+
+        Entry {
+            width: root.width
+            card: true
+            icon: "settings"
+            title: "Print server properties"
+            onClicked: root.act("add")
+
+            Icon {
+                name: "open_in_new"
+                size: 16
+            }
         }
     }
 }

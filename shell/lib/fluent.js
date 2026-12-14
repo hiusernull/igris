@@ -159,6 +159,7 @@ const glyphs = {
     "photo_camera": [62037, 62037],
     "play_arrow": [62982, 62992],
     "power_settings_new": [62991, 63001],
+    "print": [63019, 63029],
     "progress_activity": [61841, 61841],
     "public": [62555, 62559],
     "push_pin": [62978, 62988],

@@ -184,6 +184,7 @@ Singleton {
         { name: "Clipboard history", path: "clipboard", icon: "content_paste", words: "copy paste pin pano" },
         { name: "Device specifications", path: "about", icon: "info", words: "pc name processor ram cihaz özellikleri" },
         { name: "Mouse pointer speed", path: "bluetooth/Mouse", icon: "speed", words: "cursor sensitivity fare hızı" },
+        { name: "Printers & scanners", path: "bluetooth/Printers & scanners", icon: "print", words: "printer scanner yazıcı tarayıcı cups" },
         { name: "Primary mouse button", path: "bluetooth/Mouse", icon: "mouse", words: "left handed right fare tuşu" },
         { name: "Mouse scroll speed", path: "bluetooth/Mouse", icon: "swap_vert", words: "wheel lines kaydırma" },
         { name: "Touchpad tap to click", path: "bluetooth/Touchpad", icon: "touch_app", words: "tap touchpad dokunmatik" },
