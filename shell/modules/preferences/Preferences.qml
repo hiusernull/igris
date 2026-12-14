@@ -417,9 +417,16 @@ Overlay {
                             visible: window.page === "clipboard"
                         }
 
+                        Network {
+                            width: parent.width
+                            visible: window.page === "network"
+                            sub: window.sub
+                            onOpened: name => window.sub = name
+                        }
+
                         Home {
                             width: parent.width
-                            visible: ["home", "network", "bluetooth", "sound"].includes(window.page)
+                            visible: ["home", "bluetooth", "sound"].includes(window.page)
                             page: window.page
                             onGo: key => window.page = key
                         }

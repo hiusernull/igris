@@ -60,7 +60,7 @@ Singleton {
         },
         {
             key: "network",
-            words: "wifi wi-fi ethernet internet network ağ kablosuz",
+            words: "wifi wi-fi ethernet internet network vpn wireguard openvpn airplane adapter ip saved networks ağ kablosuz uçak modu",
             name: "Network & internet",
             icon: "wifi"
         },

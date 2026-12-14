@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
-import Quickshell.Networking
 import qs.theme
 import qs.components
 import qs.services
@@ -199,50 +198,6 @@ Column {
                     size: 18
                     color: Theme.c.onSurfaceVariant
                 }
-            }
-        }
-    }
-
-    Column {
-        width: parent.width
-        spacing: 6
-        visible: root.page === "network"
-
-        Entry {
-            width: parent.width
-            card: true
-            icon: Net.icon
-            title: Net.wired ? "Ethernet" : Net.active ? Net.active.name : "Wi-Fi"
-            detail: Net.online ? "Connected, secured" : Networking.wifiEnabled ? "Not connected" : "Off"
-            interactive: false
-        }
-
-        Entry {
-            width: parent.width
-            card: true
-            icon: "wifi"
-            title: "Wi-Fi"
-            detail: "Connect, manage known networks"
-            interactive: false
-
-            Switch {
-                checked: Networking.wifiEnabled
-                onToggled: Net.toggleWifi()
-            }
-        }
-
-        Entry {
-            width: parent.width
-            card: true
-            icon: "list"
-            title: "Show available networks"
-            detail: "Join a network or forget a saved one"
-            onClicked: Panels.toggle("wifi")
-
-            Icon {
-                name: "chevron_right"
-                size: 18
-                color: Theme.c.onSurfaceVariant
             }
         }
     }
