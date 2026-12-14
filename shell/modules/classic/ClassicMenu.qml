@@ -15,7 +15,7 @@ Bevel {
     width: branded ? 178 : 211
     height: Math.min(maximum, 6 + entries.length * rowHeight + entries.filter(e => e.divider).length * 5)
 
-    onPickedChanged: if (picked >= 0)
+    onPickedChanged: if (picked >= 0 && list.count > picked)
         list.positionViewAtIndex(picked, ListView.Contain)
 
     Rectangle {

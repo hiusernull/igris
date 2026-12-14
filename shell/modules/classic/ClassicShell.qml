@@ -47,7 +47,7 @@ Scope {
     }
 
     LazyLoader {
-        active: ["launcher", "run", "session", "preferences", "classicSearch", "classicFiles", "classicWeb", "classicOptions", "classicDisplay", "classicContext", "classicDate", "classicVolume"].includes(Panels.open)
+        active: (Panels.open === "preferences" && !Panels.page) || ["launcher", "run", "session", "classicSearch", "classicFiles", "classicWeb", "classicOptions", "classicDisplay", "classicContext", "classicDate", "classicVolume"].includes(Panels.open)
 
         PanelWindow {
             screen: Quickshell.screens.find(s => s.name === I3.focusedMonitor?.name) ?? Quickshell.screens[0]
