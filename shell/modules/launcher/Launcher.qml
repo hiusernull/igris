@@ -201,8 +201,8 @@ Overlay {
             height: column.implicitHeight + Theme.size.pad * 2
             focus: true
             radius: Theme.size.overlay
-            border.width: fluent ? 1 : 0
-            border.color: fluent ? Theme.stroke : Theme.alpha(Theme.c.outlineVariant, 0.8)
+            showShadow: false
+            border.width: 0
             Component.onCompleted: Recent.refresh()
 
             Column {
