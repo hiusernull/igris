@@ -5,6 +5,7 @@ mod capture;
 mod clip;
 mod clock;
 mod color;
+mod cursors;
 mod defaults;
 mod doctor;
 mod files;
@@ -99,6 +100,7 @@ helpers the shell calls:
   layouts [set <codes>]   show or choose keyboard layouts, such as tr,us
   account [face [<image>]] show the account or set or clear its picture
   pointer [<size>]        show or set the mouse pointer size
+  cursors                 write the Igris pointer theme
   mouse [set <key> <value>]  mouse and touchpad: left speed scroll pad tap natural padspeed dwt
   printers [add|default|test|cancel <name>]  printers and their queues
   progress                follow app progress and badge updates as JSON lines
@@ -215,6 +217,7 @@ fn execute(args: &[String]) -> Result<(), String> {
         Some("layouts") => layouts::run(&paths, &args[1..]),
         Some("account") => account::run(&paths.home, &args[1..]),
         Some("pointer") => pointer::run(&paths, &args[1..]),
+        Some("cursors") => cursors::run(&paths),
         Some("mouse") => mouse::run(&paths, &args[1..]),
         Some("updates") => updates::run(&paths, &args[1..]),
         Some("install") => {

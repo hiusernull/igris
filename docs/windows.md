@@ -221,7 +221,7 @@ Sol menü Windows sırasındadır; Display, Sound, Notifications, Power, Storage
 | Sağ tık menüleri (GTK, Qt, tepsi) Fluent görünümde | Var | | GTK ve Qt şablonlarda; tepsi menüleri kabuğun kendi menüsüyle (alt menüler dahil) |
 | Dosya gezgini Windows Gezgini'ne benzesin | Kısmi | P2 | pcmanfm-qt için Fluent QSS: araç çubuğu, yol çubuğu, yan bölme, sekmeler, başlıklar, durum çubuğu; komut çubuğu ve ayrıntı bölmesi yok |
 | Terminal (foot) Windows Terminal hissi | Kısmi | P2 | Renkler şemadan, sekme yok |
-| İmleç seti | Yok | P2 | Kendi imleçlerimiz |
+| İmleç seti | Var | | `igris cursors` açık renkli, koyu çerçeveli Igris imleç temasını üretir (ok, el, metin, boyutlandırma, taşıma, bekleme, yasak); Windows stilinde tema uygulanırken seçilir |
 | Sistem sesleri | Kısmi | P3 | Bildirim sesi (freedesktop ses teması, `pw-play`), Bildirimler ayarından kapatılabilir; kendi ses setimiz yok |
 
 ### 4.9 Kişiselleştirme
