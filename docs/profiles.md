@@ -2,22 +2,22 @@
 
 Igris is a single Sway dotfiles repository for Arch Linux. It aims to deliver seven distinct graphical desktops and a terminal-only workspace. A user familiar with the reference desktop should recognize where to open an app, change a setting, manage a window and end a session without reading a manual.
 
-This document distinguishes project goals from released behavior. A feature listed under a target profile still requires implementation and verification. The status table describes the starting point before the profile integration.
+This document distinguishes project goals from released behavior. A feature listed under a target profile still requires implementation and verification. The initial implementation column records the starting point before the profile integration. The last column links to the current implementation notes.
 
 ## 1. Scope and ownership
 
-| Profile | Initial implementation | Goal | Current assignment |
+| Profile | Initial implementation | Goal | Implementation notes |
 | --- | --- | --- | --- |
-| Windows 11 | Taskbar, Start, search, quick settings, Task View and system tools | Fluent appearance and Windows keyboard and pointer behavior throughout | Desktop team |
-| macOS | Basic menu bar and Dock, shared application grid | Current Golden Gate visual language, application menus, Spotlight, Control Center and Spaces | Desktop team |
+| Windows 11 | Taskbar, Start, search, quick settings, Task View and system tools | Fluent appearance and Windows keyboard and pointer behavior throughout | [Windows 11](windows11.md) |
+| macOS | Basic menu bar and Dock, shared application grid | Current Golden Gate visual language, application menus, Spotlight, Control Center and Spaces | [macOS](macos.md) |
 | GNOME | Top bar and shared grid | Overview-first navigation and coherent Adwaita surfaces | Planned refinement |
 | KDE Plasma | Panel and Kickoff | Configurable Plasma workspace with Breeze controls and KRunner | Planned refinement |
 | Hyprland-inspired | No profile | Keyboard-first tiling and a restrained, wallpaper-aware bar on Sway | Planned |
-| Windows XP | No profile | Luna desktop, two-column Start and period-specific controls | Planned |
-| Windows 2000 | No profile | Compact classic desktop, cascading menus and beveled controls | Planned |
+| Windows XP | No profile | Luna desktop, two-column Start and period-specific controls | [Windows XP](luna.md) |
+| Windows 2000 | No profile | Compact classic desktop, cascading menus and beveled controls | [Windows 2000](classic.md) |
 | Terminal | Foot configuration only | Direct terminal session without the graphical shell | Planned |
 
-The split between macOS and Windows supersedes the earlier serial roadmap. Parallel work has separate owners. The remaining profile order is open. Adding another editor to a shared file requires coordination.
+Keep profile changes in focused commits. Coordinate edits to shared files and use the test queue across all checkouts.
 
 ## 2. Engineering rules
 
@@ -79,7 +79,7 @@ Use [Apple's macOS Golden Gate design](https://www.apple.com/macos/) as the visu
 
 ### Windows 11
 
-Keep implementation in the Windows branch. Consult [the detailed Windows inventory](windows.md) and validate historical completion claims against the current build.
+Consult [the detailed Windows inventory](windows.md) and validate historical completion claims against the current build.
 
 - Fluent taskbar, centered Start, search, pinned and running apps, notification area, system tray, clock and optional weather and resource buttons. Keep the left-side buttons individually actionable.
 - Start folders, recommendations and app views. Quick Settings, notification calendar, widgets, Task View, window switching, Snap layouts and assistance, Run, clipboard, emoji and capture panels.
@@ -125,7 +125,7 @@ Start with a single opaque Foot window filling the available area. Use a plain b
 
 ## 6. Profile lifecycle and keyboard policy
 
-- Preserve the existing `igris style windows|macos|gnome|kde` interface. Treat new names as proposals until parsing, rendering, settings, bindings and tests support them.
+- Preserve the existing `igris style windows|xp|2000|macos|gnome|kde` interface. Treat new names as proposals until parsing, rendering, settings, bindings and tests support them.
 - Switch styling and active components together. Preserve running applications, independent pin lists and the user's wallpaper. Save the last graphical profile before entering terminal mode. Prevent transitions while locked. Recover the last working configuration after an error.
 - Keep `Super+Enter` for a terminal, `Super+F1` for help and `Super+Ctrl+L` for lock. Use profile-specific keys for launch, overview, settings, search and notification controls. Generate help from the active bindings and common bindings together.
 - The proposed terminal defaults use Super with arrows for focus, Shift with those keys for movement, Super with digits for workspaces, Super+Shift with digits for transfers, Super+F for full screen, Super+Q for close and Super+Shift+F12 for graphical return. Check every combination against the installed layout.
