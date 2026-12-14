@@ -88,7 +88,7 @@ PanelWindow {
 
         Rectangle {
             anchors.fill: parent
-            color: Settings.accentBars && Theme.fluent ? Theme.alpha(Theme.tinted, 0.96) : Theme.alpha(Theme.c.surfaceContainer, 0.96)
+            color: Settings.accentBars && Theme.fluent ? Theme.alpha(Theme.tinted, 0.96) : Theme.fluent ? Theme.alpha(Theme.c.surface, Settings.transparency ? 0.8 : 1) : Theme.alpha(Theme.c.surfaceContainer, 0.96)
 
             Rectangle {
                 anchors.left: parent.left
@@ -96,7 +96,7 @@ PanelWindow {
                 anchors.top: Theme.bottom ? parent.top : undefined
                 anchors.bottom: Theme.bottom ? undefined : parent.bottom
                 height: 1
-                color: Theme.alpha(Theme.c.outlineVariant, 0.7)
+                color: Theme.alpha(Theme.c.outlineVariant, Theme.fluent ? 0.35 : 0.7)
             }
         }
 
@@ -117,7 +117,7 @@ PanelWindow {
             Slot {
                 id: weatherSlot
 
-                boxed: true
+                boxed: !Theme.fluent
                 visible: Settings.weather && Weather.ready
                 open: Panels.open === "weather"
                 onClicked: root.toggleAt("weather", weatherSlot)
@@ -175,7 +175,7 @@ PanelWindow {
 
                     required property var modelData
 
-                    boxed: true
+                    boxed: !Theme.fluent
                     visible: Settings.meters && (modelData.kind !== "temp" || Stats.temperature > 0)
                     open: Panels.open === modelData.kind
                     onClicked: root.toggleAt(modelData.kind, meterSlot)
@@ -220,20 +220,60 @@ PanelWindow {
                 }
 
                 Icon {
+                    visible: !Theme.fluent
                     anchors.verticalCenter: parent.verticalCenter
                     name: "cloud"
                     size: 26
                     fill: 1
                     color: Theme.c.primary
                 }
+
+                Grid {
+                    visible: Theme.fluent
+                    anchors.verticalCenter: parent.verticalCenter
+                    columns: 2
+                    spacing: 2
+
+                    Repeater {
+                        model: 4
+
+                        Rectangle {
+                            required property int index
+
+                            width: 11
+                            height: 11
+                            radius: 1.5
+                            color: Qt.lighter(Theme.mode === "dark" ? "#35a8f0" : "#0a7cd6", 1 + (index % 2) * 0.12 - Math.floor(index / 2) * 0.06)
+                        }
+                    }
+                }
             }
 
             Slot {
                 visible: !root.dock && Settings.taskbarSearch > 0
                 onClicked: Theme.fluent ? Panels.seek() : Panels.search("")
+                id: searchSlot
+
+                readonly property bool pill: Theme.fluent && Settings.taskbarSearch === 2 && root.width > 1300
+
                 pad: Settings.taskbarSearch === 2 ? 12 : 10
+                color: pill ? "transparent" : open ? Theme.alpha(Theme.c.onSurface, 0.12) : hovered ? Theme.alpha(Theme.c.onSurface, 0.08) : "transparent"
+
+                Rectangle {
+                    visible: searchSlot.pill
+                    x: -8
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: searchRow.width + 16
+                    height: 32
+                    radius: 16
+                    color: Theme.mode === "dark" ? Theme.alpha(Theme.c.onSurface, searchSlot.hovered ? 0.12 : 0.08) : Theme.alpha("#ffffff", searchSlot.hovered ? 0.95 : 0.75)
+                    border.width: 1
+                    border.color: Theme.alpha(Theme.c.onSurface, 0.1)
+                }
 
                 Row {
+                    id: searchRow
+
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 8
 
@@ -248,7 +288,7 @@ PanelWindow {
                         visible: root.width > 1300 && Settings.taskbarSearch === 2
                         text: "Search"
                         color: Theme.c.onSurfaceVariant
-                        rightPadding: 40
+                        rightPadding: searchSlot.pill ? 96 : 40
                     }
                 }
             }
