@@ -135,6 +135,8 @@ Start with a single opaque Foot window filling the available area. Use a plain b
 
 **Known baseline issues.** Recheck installation rollback, startup file preservation, ordinary Sway compatibility, duplicate QML type names, the first window-switch selection, concurrent theme writes, shortcut discovery, failed update queries and failed recordings. Existing tests do not exercise all of these paths.
 
+**Shared test queue.** Run one check at a time across all worktrees. Wait for any earlier unwrapped run to finish. From the repository root, use `tests/serial cargo test --locked`, `tests/serial node tests/shell.test.js` or the same prefix with another command. The wrapper takes a common Git lock, lowers CPU priority and limits Cargo jobs and Rust test threads to one. It only coordinates participating invocations. Wrap a whole foreground compositor test once, including its cleanup. Never nest the wrapper or leave test processes running after releasing the lock.
+
 **Verification order**
 
 1. Run `cargo fmt --all -- --check`, `cargo test --locked`, `node tests/shell.test.js` and the relevant profile tests. Track `cargo clippy --locked --all-targets -- -D warnings` separately from build success.

@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+if [ "$#" -eq 0 ]; then
+    echo "Usage: tests/serial command [arguments...]" >&2
+    exit 2
+fi
+
+common=$(git rev-parse --path-format=absolute --git-common-dir)
+lock=$common/igris-tests.lock
+export CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1
+
+printf 'Waiting for the shared Igris test lock.\n' >&2
+exec flock --exclusive --close "$lock" nice -n 10 "$@"
