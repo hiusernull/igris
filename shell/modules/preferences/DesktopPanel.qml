@@ -3,6 +3,7 @@ import Quickshell
 import qs.components
 import qs.services
 import qs.theme
+import "../../lib/favorites.js" as Favorites
 
 Column {
     id: root
@@ -76,16 +77,10 @@ Column {
             required property int index
 
             function changeFavorite(offset) {
-                const values = Array.from(root.favorites);
-                const i = values.indexOf(modelData.id);
-                if (i < 0)
-                    return;
-                if (!offset)
-                    values.splice(i, 1);
-                else {
-                    const other = values.indexOf(root.entries[index + offset].id);
-                    [values[i], values[other]] = [values[other], values[i]];
-                }
+                const id = modelData.id;
+                const values = offset
+                    ? Favorites.swap(root.favorites, id, root.entries[index + offset]?.id)
+                    : root.favorites.filter(value => value !== id);
                 if (Theme.plasma)
                     Settings.kdeFavorites = values;
                 else

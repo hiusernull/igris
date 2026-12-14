@@ -4,6 +4,7 @@ import Quickshell.I3
 import qs.theme
 import qs.components
 import qs.services
+import "../../lib/favorites.js" as Favorites
 
 Overlay {
     name: Panels.open === "apps" ? "apps" : "launcher"
@@ -32,8 +33,7 @@ Overlay {
         }
 
         function pin(id) {
-            const favorites = Settings.gnomeFavorites;
-            Settings.gnomeFavorites = favorites.includes(id) ? favorites.filter(f => f !== id) : [...favorites, id];
+            Settings.gnomeFavorites = Favorites.toggle(Settings.gnomeFavorites, id);
         }
 
         function menu(app, point) {

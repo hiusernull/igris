@@ -4,6 +4,7 @@ import Quickshell.Widgets
 import qs.components
 import qs.services
 import qs.theme
+import "../../lib/favorites.js" as Favorites
 
 GridView {
     id: root
@@ -45,8 +46,7 @@ GridView {
         const app = entry?.id;
         if (!app || (task && entry.glyph))
             return;
-        const pins = Array.from(task ? Settings.kdePins : Settings.kdeFavorites);
-        const next = pins.includes(app) ? pins.filter(id => id !== app) : pins.concat([app]);
+        const next = Favorites.toggle(task ? Settings.kdePins : Settings.kdeFavorites, app);
         if (task)
             Settings.kdePins = next;
         else

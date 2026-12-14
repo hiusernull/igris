@@ -6,6 +6,7 @@ import Quickshell.Widgets
 import qs.theme
 import qs.services
 import qs.components
+import "../../lib/favorites.js" as Favorites
 
 PanelWindow {
     id: menu
@@ -72,7 +73,7 @@ PanelWindow {
             lines.push({
                 name: item.pinned ? "Unpin from Task Manager" : "Pin to Task Manager",
                 glyph: "push_pin",
-                run: () => Settings.kdePins = item.pinned ? Settings.kdePins.filter(id => id !== item.key) : Settings.kdePins.concat([item.key])
+                run: () => Settings.kdePins = Favorites.toggle(Settings.kdePins, item.key)
             });
             const pins = bar.groups.filter(g => g.pinned);
             const index = pins.indexOf(item);
@@ -85,7 +86,7 @@ PanelWindow {
     }
 
     function swap(a, b) {
-        Settings.kdePins = Settings.kdePins.map(id => id === a ? b : id === b ? a : id);
+        Settings.kdePins = Favorites.swap(Settings.kdePins, a, b);
     }
 
     function windowItems(window) {
