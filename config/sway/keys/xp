@@ -17,7 +17,7 @@ bindsym $mod+w exec $qs panel toggle walls
 bindsym $mod+p exec $qs panel settings display
 bindsym $mod+Pause exec $qs panel toggle lunaabout
 bindsym Ctrl+Shift+Escape exec $qs panel toggle taskmgr
-bindsym Mod1+F4 exec $igris desktop quit
+bindsym --no-repeat Mod1+F4 exec $qs panel quit
 bindsym $mod+Left focus left
 bindsym $mod+Down focus down
 bindsym $mod+Up focus up

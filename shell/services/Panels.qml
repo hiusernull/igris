@@ -118,6 +118,15 @@ Singleton {
                 root.toggle(name);
         }
 
+        function quit(): void {
+            if (root.locked)
+                return;
+            if (root.open)
+                root.close();
+            else
+                Quickshell.execDetached(["igris", "desktop", "quit"]);
+        }
+
         function close(): void {
             root.close();
         }

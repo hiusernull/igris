@@ -17,8 +17,11 @@ Overlay {
         property string problem: ""
 
         function leave() {
+            if (power.running)
+                return;
             if (!armed) {
                 armed = true;
+                disarm.restart();
                 problem = "Choose Log Off again to leave the session";
                 return;
             }
@@ -29,9 +32,26 @@ Overlay {
         anchors.fill: parent
         focus: true
         Component.onCompleted: forceActiveFocus()
+        Connections {
+            target: Panels
+            function onOpenChanged() {
+                scope.armed = false;
+                scope.problem = "";
+                disarm.stop();
+            }
+        }
         Keys.onEscapePressed: Panels.close()
-        Keys.onReturnPressed: leave()
-        Keys.onEnterPressed: leave()
+        Keys.onReturnPressed: event => { if (!event.isAutoRepeat) leave(); }
+        Keys.onEnterPressed: event => { if (!event.isAutoRepeat) leave(); }
+
+        Timer {
+            id: disarm
+            interval: 4500
+            onTriggered: {
+                scope.armed = false;
+                scope.problem = "";
+            }
+        }
 
         Process {
             id: power

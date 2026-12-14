@@ -92,12 +92,13 @@ Overlay {
         Keys.onLeftPressed: index = (index + actions.length - 1) % actions.length
         Keys.onRightPressed: index = (index + 1) % actions.length
         Keys.onTabPressed: index = (index + 1) % actions.length
-        Keys.onReturnPressed: Theme.fluent ? finish() : run(index)
-        Keys.onEnterPressed: Theme.fluent ? finish() : run(index)
+        Keys.onReturnPressed: event => { if (!event.isAutoRepeat) Theme.fluent ? finish() : run(index); }
+        Keys.onEnterPressed: event => { if (!event.isAutoRepeat) Theme.fluent ? finish() : run(index); }
         Keys.onPressed: event => {
             const i = actions.findIndex(a => a.key === event.key);
             if (i >= 0) {
-                run(i);
+                if (!event.isAutoRepeat)
+                    run(i);
                 event.accepted = true;
             }
         }

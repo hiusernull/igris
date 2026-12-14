@@ -29,7 +29,7 @@ bindsym $mod+7 exec $qs taskbar open 7
 bindsym $mod+8 exec $qs taskbar open 8
 bindsym $mod+9 exec $qs taskbar open 9
 bindsym Ctrl+Shift+Escape exec $qs panel toggle taskmgr
-bindsym Mod1+F4 exec $igris desktop quit
+bindsym --no-repeat Mod1+F4 exec $qs panel quit
 bindsym $mod+x exec $qs panel toggle winx
 bindsym $mod+p exec $qs panel toggle project
 bindsym $mod+Shift+Left move container to output left, focus output left

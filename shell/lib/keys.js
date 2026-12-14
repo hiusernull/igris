@@ -63,6 +63,7 @@ const labels = {
     "Shot window": "Screenshot a window",
     "Shot screen": "Screenshot the output",
     "Seek": "Search",
+    "Quit": "Close panel or window",
     "Lunafind": "Search",
     "Lunapanel": "Control Panel",
     "Lunaabout": "System Properties",

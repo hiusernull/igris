@@ -10,6 +10,15 @@ ClassicDialog {
     frameHeight: 232
     property int choice: 1
     property bool listing: false
+    property int candidate: choice
+    onListingChanged: candidate = choice
+    function step(delta) {
+        const next = ((listing ? candidate : choice) + actions.length + delta) % actions.length;
+        if (listing)
+            candidate = next;
+        else
+            choice = next;
+    }
     property string error: ""
     readonly property var actions: [
         {name: "Log off " + Quickshell.env("USER"), detail: "Ends your session, leaving the computer running.", command: ["swaymsg", "exit"]},
@@ -19,7 +28,10 @@ ClassicDialog {
         {name: "Lock Computer", detail: "Keeps your programs running while you are away."}
     ]
     function confirm() {
+        if (process.running)
+            return;
         if (listing) {
+            choice = candidate;
             listing = false;
             return;
         }
@@ -37,9 +49,10 @@ ClassicDialog {
         process.command = actions[choice].command;
         process.running = true;
     }
-    Keys.onDownPressed: choice = (choice + 1) % actions.length
-    Keys.onUpPressed: choice = (choice + actions.length - 1) % actions.length
-    Keys.onReturnPressed: confirm()
+    Keys.onDownPressed: step(1)
+    Keys.onUpPressed: step(-1)
+    Keys.onReturnPressed: event => { if (!event.isAutoRepeat) confirm(); }
+    Keys.onEnterPressed: event => { if (!event.isAutoRepeat) confirm(); }
     Keys.onEscapePressed: listing ? listing = false : Panels.close()
     onChoiceChanged: error = ""
 
@@ -130,8 +143,8 @@ ClassicDialog {
         maximum: 130
         visible: session.listing
         entries: session.actions
-        picked: session.choice
-        onHighlighted: item => session.choice = item
+        picked: session.candidate
+        onHighlighted: item => session.candidate = item
         onActivated: item => {
             session.choice = item;
             session.listing = false;

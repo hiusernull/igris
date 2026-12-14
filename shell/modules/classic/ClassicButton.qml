@@ -12,9 +12,9 @@ Bevel {
     height: 23
     activeFocusOnTab: true
     sunken: hit.pressed || chosen
-    Keys.onSpacePressed: clicked()
-    Keys.onReturnPressed: clicked()
-    Keys.onEnterPressed: clicked()
+    Keys.onSpacePressed: event => { if (!event.isAutoRepeat) clicked(); }
+    Keys.onReturnPressed: event => { if (!event.isAutoRepeat) clicked(); }
+    Keys.onEnterPressed: event => { if (!event.isAutoRepeat) clicked(); }
 
     Rectangle {
         visible: button.activeFocus || button.strong

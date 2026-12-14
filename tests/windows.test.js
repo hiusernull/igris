@@ -46,6 +46,8 @@ for (const profile of ["windows", "xp", "2000", "default"]) {
     expect("Random wallpaper", profile === "windows" ? "Super + Shift + Alt + R" : "Super + Alt + R");
     if (profile !== "default") {
         expect("Run dialog", "Super + R");
+        expect("Close panel or window", "Alt + F4");
+        assert.match(config, /^bindsym --no-repeat Mod1\+F4 exec \$qs panel quit$/m);
         expect("Home folder", "Super + E");
         expect("Search", "Super + S");
     }

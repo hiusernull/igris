@@ -10,9 +10,9 @@ Rectangle {
     implicitHeight: 24
     radius: 3
     activeFocusOnTab: true
-    Keys.onSpacePressed: clicked()
-    Keys.onReturnPressed: clicked()
-    Keys.onEnterPressed: clicked()
+    Keys.onSpacePressed: event => { if (!event.isAutoRepeat) clicked(); }
+    Keys.onReturnPressed: event => { if (!event.isAutoRepeat) clicked(); }
+    Keys.onEnterPressed: event => { if (!event.isAutoRepeat) clicked(); }
     gradient: Gradient {
         GradientStop { position: 0; color: area.pressed ? "#c8c5b5" : "#ffffff" }
         GradientStop { position: 0.7; color: area.pressed ? "#edead9" : "#f5f4ee" }

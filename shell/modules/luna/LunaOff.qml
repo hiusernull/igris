@@ -43,6 +43,8 @@ Overlay {
             }
             if (action.intent === "standby")
                 Panels.locked = true;
+            armed = "";
+            disarm.stop();
             power.command = commandFor(action.intent);
             power.running = true;
         }
@@ -58,6 +60,14 @@ Overlay {
             onTriggered: scope.armed = ""
         }
 
+        Connections {
+            target: Panels
+            function onOpenChanged() {
+                scope.armed = "";
+                scope.problem = "";
+                disarm.stop();
+            }
+        }
         Keys.onEscapePressed: Panels.close()
         Keys.onLeftPressed: {
             armed = "";
@@ -75,8 +85,8 @@ Overlay {
             armed = "";
             index = (index + 1) % actions.length;
         }
-        Keys.onReturnPressed: choose(index)
-        Keys.onEnterPressed: choose(index)
+        Keys.onReturnPressed: event => { if (!event.isAutoRepeat) choose(index); }
+        Keys.onEnterPressed: event => { if (!event.isAutoRepeat) choose(index); }
 
         Process {
             id: power
