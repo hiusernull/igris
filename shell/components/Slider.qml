@@ -10,7 +10,7 @@ Item {
 
     signal moved(real value)
 
-    readonly property bool thin: Theme.fluent || Theme.mac
+    readonly property bool thin: Theme.windowsFamily || Theme.mac
     activeFocusOnTab: Theme.mac || Theme.windowsFamily
     Keys.onPressed: event => {
         if (activeFocusOnTab && [Qt.Key_Left, Qt.Key_Right].includes(event.key)) {
@@ -18,7 +18,7 @@ Item {
             event.accepted = true;
         }
     }
-    implicitHeight: 36
+    implicitHeight: Theme.legacy ? 26 : 36
 
     function pick(x) {
         root.moved(Math.max(0, Math.min(1, (x - rail.x) / rail.width)));
@@ -85,6 +85,7 @@ Item {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width * root.level
+            visible: !Theme.legacy
             height: 4
             radius: 2
             color: Theme.mac ? Theme.macAccent : Theme.c.primary
@@ -93,15 +94,24 @@ Item {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             x: parent.width * root.level - width / 2
-            width: 20
+            width: Theme.legacy ? 12 : 20
             height: 20
-            radius: 10
+            radius: Theme.legacy ? 0 : 10
             color: Theme.mac ? "white" : Theme.c.surfaceContainerHigh
             border.width: root.activeFocusOnTab && root.activeFocus ? 2 : 1
             border.color: root.activeFocus ? Theme.mac ? Theme.macAccent : Theme.c.onSurface : Theme.stroke
 
+            Loader {
+                active: Theme.legacy
+                anchors.fill: parent
+                sourceComponent: LegacyFace {
+                    hot: area.containsMouse
+                    marked: root.activeFocus
+                }
+            }
+
             Rectangle {
-                visible: !Theme.mac
+                visible: !Theme.mac && !Theme.legacy
                 anchors.centerIn: parent
                 width: area.pressed ? 10 : area.containsMouse ? 14 : 12
                 height: width

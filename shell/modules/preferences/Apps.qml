@@ -101,7 +101,7 @@ Column {
         height: 40
 
         Rectangle {
-            width: Theme.mac ? Math.max(60, root.width - sort.width - 10) : 300
+            width: Math.min(300, Math.max(60, root.width - sort.width - 10))
             height: 32
             radius: Theme.size.control
             color: Theme.alpha(Theme.c.onSurface, 0.05)

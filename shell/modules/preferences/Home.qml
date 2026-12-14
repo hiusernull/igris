@@ -41,7 +41,7 @@ Column {
 
                 x: 16
                 anchors.verticalCenter: parent.verticalCenter
-                width: 168
+                width: Theme.legacy ? 112 : 168
                 height: 100
                 radius: Theme.size.control
                 color: Theme.c.surfaceContainerHigh
@@ -80,6 +80,7 @@ Column {
             }
 
             Row {
+                visible: parent.width >= 570
                 anchors.right: parent.right
                 anchors.rightMargin: 16
                 anchors.verticalCenter: parent.verticalCenter

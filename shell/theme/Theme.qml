@@ -22,6 +22,8 @@ Singleton {
             xp: "luna"
         })[style] ?? (style ? "taskbar" : "")
     readonly property bool classic: style === "2000"
+    readonly property bool luna: style === "xp"
+    readonly property bool legacy: classic || luna
     readonly property bool bottom: classic || layout === "luna" || (layout === "taskbar" || layout === "panel") && Settings.barBottom
     property string wallpaper: ""
     property var scheme: ({
@@ -74,7 +76,14 @@ Singleton {
             surfaceContainerHigh: "#e5e3de", surfaceContainerHighest: "#ffffff", onSurfaceVariant: "#353535",
             outline: "#404040", outlineVariant: "#808080", error: "#900000", onError: "#ffffff"
         }) : scheme
-    readonly property var c: Settings.contrast !== "" && contrasts[Settings.contrast] ? Object.assign({}, classicScheme, contrasts[Settings.contrast]) : classicScheme
+    readonly property var desktopScheme: luna ? Object.assign({}, scheme, {
+            primary: "#316ac5", onPrimary: "#ffffff", primaryContainer: "#dceaff", onPrimaryContainer: "#003399",
+            background: "#ece9d8", onBackground: "#000000", surface: "#ffffff", onSurface: "#000000",
+            surfaceContainer: "#ffffff", surfaceContainerLow: "#ece9d8", surfaceContainerLowest: "#ffffff",
+            surfaceContainerHigh: "#e6efff", surfaceContainerHighest: "#d6dff7", onSurfaceVariant: "#384d70",
+            outline: "#003c74", outlineVariant: "#7f9db9", error: "#990000", onError: "#ffffff"
+        }) : classicScheme
+    readonly property var c: Settings.contrast !== "" && contrasts[Settings.contrast] ? Object.assign({}, desktopScheme, contrasts[Settings.contrast]) : desktopScheme
 
     readonly property Loader fluentFonts: Loader {
         active: root.fluent
@@ -100,8 +109,8 @@ Singleton {
         readonly property string icon: "Material Symbols Rounded"
         readonly property real zoom: Settings.textSize / 100
         readonly property int small: Math.round(11 * zoom)
-        readonly property int body: Math.round(13 * zoom)
-        readonly property int title: Math.round(16 * zoom)
+        readonly property int body: Math.round((root.classic ? 12 : root.luna ? 11 : 13) * zoom)
+        readonly property int title: Math.round((root.legacy ? 13 : 16) * zoom)
         readonly property int display: 44
     }
 
@@ -150,7 +159,7 @@ Singleton {
         readonly property int slow: !root.classic && Settings.animations ? 320 : 0
     }
 
-    readonly property bool windowsFamily: fluent || classic || layout === "luna"
+    readonly property bool windowsFamily: fluent || legacy
     readonly property bool fluent: style === "windows"
     readonly property bool mac: style === "macos"
     readonly property color macAccent: Settings.contrast ? c.primary : Settings.accent || "#087afb"

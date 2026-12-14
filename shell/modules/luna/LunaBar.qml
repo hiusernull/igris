@@ -10,7 +10,9 @@ PanelWindow {
     id: root
 
     required property ShellScreen modelData
-    readonly property var groups: Luna.groups
+    readonly property var groups: Panels.minimized.preferences
+        ? Luna.groups.concat([{ settings: true, windows: [], name: "Control Panel" }])
+        : Luna.groups
     readonly property int room: Math.max(0, width - start.width - deskButton.width - trayWell.width - 16)
     readonly property int each: groups.length ? Math.max(1, Math.min(160, Math.floor(room / groups.length) - 2)) : 0
 
@@ -25,6 +27,10 @@ PanelWindow {
     }
 
     function press(item, button, menu = false) {
+        if (item.settings) {
+            Panels.toggle("preferences");
+            return;
+        }
         if (!menu && item.windows.length === 1) {
             const top = item.windows[0];
             if (top.activated)
@@ -212,7 +218,7 @@ PanelWindow {
                         x: 4
                         anchors.verticalCenter: parent.verticalCenter
                         size: 16
-                        name: task.modelData.entry?.icon || task.modelData.name
+                        name: task.modelData.settings ? "preferences-system" : task.modelData.entry?.icon || task.modelData.name
                         app: task.modelData.entry?.id ?? ""
                     }
 

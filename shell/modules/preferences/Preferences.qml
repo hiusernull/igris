@@ -4,6 +4,8 @@ import Quickshell.Io
 import qs.theme
 import qs.components
 import qs.services
+import qs.modules.luna as XP
+import qs.modules.classic as Classic
 import "../../lib/winlayout.js" as Layout
 
 Overlay {
@@ -75,7 +77,7 @@ Overlay {
             }
             property string query: ""
             property bool max: false
-            readonly property bool wide: !Theme.fluent && width >= 1120
+            readonly property bool wide: !Theme.legacy && !Theme.fluent && width >= 1120
             readonly property var pages: Search.pages.filter(p => Theme.fluent || (p.key !== "system" && p.key !== "gaming"))
             readonly property var order: ["home", "system", "bluetooth", "network", "personalization", "apps", "accounts", "time", "gaming", "access", "privacy", "update"]
             readonly property var shown: {
@@ -125,11 +127,30 @@ Overlay {
             }
 
             anchors.centerIn: parent
-            width: max ? parent.width : Math.min(parent.width, 1240)
-            height: max ? parent.height : Math.min(parent.height, 760)
+            width: max ? parent.width : Math.min(parent.width, Theme.classic ? 880 : Theme.luna ? 950 : 1240)
+            height: max ? parent.height : Math.min(parent.height, Theme.classic ? 600 : Theme.luna ? 652 : 760)
             focus: true
-            color: Theme.fluent ? Theme.alpha(Theme.c.surface, Settings.transparency ? 0.97 : 1) : Theme.acrylic
+            border.width: Theme.legacy ? 0 : 1
+            color: Theme.legacy ? "transparent" : Theme.fluent ? Theme.alpha(Theme.c.surface, Settings.transparency ? 0.97 : 1) : Theme.acrylic
             Keys.onPressed: event => {
+                if (frame.item) {
+                    const alt = event.modifiers & Qt.AltModifier;
+                    const ctrl = event.modifiers & Qt.ControlModifier;
+                    if (ctrl && event.key === Qt.Key_F)
+                        frame.item.focusSearch();
+                    else if (alt && event.key === Qt.Key_Left)
+                        Theme.classic ? frame.item.goBack() : frame.item.back();
+                    else if (Theme.classic && ctrl && [Qt.Key_Tab, Qt.Key_Backtab].includes(event.key))
+                        frame.item.stepTab(event.modifiers & Qt.ShiftModifier ? -1 : 1);
+                    else if (Theme.luna && event.key === Qt.Key_F6)
+                        frame.item.focusList();
+                    else if (Theme.luna && alt && event.key === Qt.Key_Right)
+                        frame.item.forward();
+                    else
+                        return;
+                    event.accepted = true;
+                    return;
+                }
                 if (!Theme.fluent)
                     return;
                 if (event.key === Qt.Key_Left && (event.modifiers & Qt.AltModifier) && canGoBack) {
@@ -141,11 +162,28 @@ Overlay {
                     event.accepted = true;
                 }
             }
-            Keys.onUpPressed: step(-1)
+            Keys.onUpPressed: event => {
+                if (Theme.luna && (event.modifiers & Qt.AltModifier))
+                    frame.item.up();
+                else
+                    step(-1);
+            }
             Keys.onDownPressed: step(1)
+
+            Loader {
+                id: frame
+                anchors.fill: parent
+                active: Theme.legacy
+                focus: active
+                sourceComponent: Theme.classic ? classicFrame : lunaFrame
+            }
+
+            Component { id: classicFrame; Classic.ClassicSettings { host: window } }
+            Component { id: lunaFrame; XP.LunaSettings { host: window } }
 
             Caption {
                 id: titlebar
+                visible: !Theme.legacy
 
                 icon: "settings"
                 title: "Settings"
@@ -160,6 +198,7 @@ Overlay {
 
             Rectangle {
                 id: sidebar
+                visible: !Theme.legacy
 
                 anchors.top: titlebar.bottom
                 anchors.bottom: parent.bottom
@@ -452,6 +491,8 @@ Overlay {
             }
 
             Item {
+                id: modern
+                visible: !Theme.legacy
                 anchors.top: titlebar.bottom
                 anchors.bottom: parent.bottom
                 anchors.left: sidebar.right
@@ -521,8 +562,9 @@ Overlay {
                 Flickable {
                     id: body
 
-                    anchors.top: heading.bottom
-                    anchors.topMargin: 20
+                    parent: frame.item?.viewport ?? modern
+                    anchors.top: parent === modern ? heading.bottom : parent.top
+                    anchors.topMargin: parent === modern ? 20 : 0
                     anchors.bottom: parent.bottom
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -534,7 +576,7 @@ Overlay {
                         id: column
 
                         width: parent.width
-                        spacing: Theme.fluent ? 3 : 6
+                        spacing: Theme.legacy ? 2 : Theme.fluent ? 3 : 6
 
                         System {
                             width: parent.width

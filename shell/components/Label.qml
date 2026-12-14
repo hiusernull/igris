@@ -7,5 +7,6 @@ Text {
     font.pixelSize: Theme.font.body
     verticalAlignment: Text.AlignVCenter
     elide: Text.ElideRight
+    font.hintingPreference: Theme.legacy ? Font.PreferFullHinting : Font.PreferDefaultHinting
     renderType: Text.NativeRendering
 }

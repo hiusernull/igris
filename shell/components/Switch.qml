@@ -14,11 +14,11 @@ Rectangle {
         if (event.accepted && !event.isAutoRepeat)
             toggled(!checked);
     }
-    implicitWidth: Theme.mac ? 35 : Theme.fluent ? 40 : 44
-    implicitHeight: Theme.mac ? 21 : Theme.fluent ? 20 : 24
+    implicitWidth: Theme.legacy ? 17 : Theme.mac ? 35 : Theme.fluent ? 40 : 44
+    implicitHeight: Theme.legacy ? 17 : Theme.mac ? 21 : Theme.fluent ? 20 : 24
     radius: height / 2
-    color: Theme.mac ? (checked ? Theme.macAccent : Theme.alpha(Theme.c.onSurface, 0.22)) : checked ? Theme.c.primary : Theme.fluent ? "transparent" : Theme.c.surfaceContainerHighest
-    border.width: activeFocus && activeFocusOnTab ? 2 : Theme.mac ? 0 : checked ? 0 : Theme.fluent ? 1 : 2
+    color: Theme.legacy ? "transparent" : Theme.mac ? (checked ? Theme.macAccent : Theme.alpha(Theme.c.onSurface, 0.22)) : checked ? Theme.c.primary : Theme.fluent ? "transparent" : Theme.c.surfaceContainerHighest
+    border.width: Theme.legacy ? 0 : activeFocus && activeFocusOnTab ? 2 : Theme.mac ? 0 : checked ? 0 : Theme.fluent ? 1 : 2
     border.color: activeFocus && Theme.windowsFamily ? Theme.c.onSurface : Theme.c.outline
 
     Behavior on color {
@@ -27,7 +27,28 @@ Rectangle {
         }
     }
 
+    Loader {
+        anchors.centerIn: parent
+        width: 14
+        height: 14
+        active: Theme.legacy
+        sourceComponent: LegacyFace {
+            field: true
+            marked: root.activeFocus
+
+            Text {
+                anchors.centerIn: parent
+                visible: root.checked
+                text: "✓"
+                font.pixelSize: 13
+                font.bold: true
+                color: Theme.classic ? "#000000" : "#21a121"
+            }
+        }
+    }
+
     Rectangle {
+        visible: !Theme.legacy
         width: Theme.mac ? parent.height - 4 : Theme.fluent ? (hover.containsMouse ? 14 : 12) : root.checked ? 16 : 12
         height: width
         radius: width / 2
