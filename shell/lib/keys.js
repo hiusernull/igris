@@ -91,6 +91,10 @@ function describe(cmd) {
         return { group: "Windows", text: "Close window" };
     if (cmd === "reload")
         return { group: "Sway", text: "Reload configuration" };
+    if (cmd === 'exec xdg-open "$HOME"')
+        return { group: "Apps", text: "Home folder" };
+    if (cmd === 'exec xdg-open "$HOME/Downloads"')
+        return { group: "Apps", text: "Downloads" };
     m = cmd.match(/^exec (\S+)/);
     if (m)
         return { group: "Apps", text: words(m[1]) };

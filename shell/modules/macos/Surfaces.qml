@@ -4,6 +4,7 @@ import qs.modules.wallpaper as Wallpaper
 
 Scope {
     Menu {}
+    Spotlight {}
     Connect.Devices {}
     Wallpaper.Picker {}
 }

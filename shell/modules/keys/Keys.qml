@@ -16,7 +16,7 @@ Overlay {
         Panel {
             id: panel
 
-            readonly property var binds: Parser.parse(source.text())
+            readonly property var binds: Parser.parse(source.text() + "\n" + profile.text())
             readonly property var groups: ["Shell", "Apps", "Theme", "Windows", "Workspaces", "Sway"].filter(g => binds.some(b => b.group === g))
 
             anchors.centerIn: parent
@@ -28,6 +28,13 @@ Overlay {
                 id: source
 
                 path: Quickshell.env("HOME") + "/.config/sway/config"
+                printErrors: false
+            }
+
+            FileView {
+                id: profile
+
+                path: Theme.style === "macos" ? Theme.state + "/igris/generated/keys" : ""
                 printErrors: false
             }
 
