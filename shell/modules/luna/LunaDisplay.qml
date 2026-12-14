@@ -31,7 +31,7 @@ Overlay {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                text: "Theme: Luna\nFont: Noto Sans\nScreen: " + (scope.screen ? scope.screen.name + "  " + scope.screen.width + " × " + scope.screen.height : "No screen")
+                text: "Theme: Luna\nFont: " + Luna.face + "\nScreen: " + (scope.screen ? scope.screen.name + "  " + scope.screen.width + " × " + scope.screen.height : "No screen")
                 color: Luna.ink
                 font.family: Luna.face
                 font.pixelSize: Luna.text
@@ -63,6 +63,27 @@ Overlay {
                 elide: Text.ElideMiddle
                 font.family: Luna.face
                 font.pixelSize: Math.max(10, Luna.text - 1)
+            }
+
+            Row {
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
+                spacing: 6
+
+                LunaButton {
+                    label: "Themes"
+                    onClicked: Panels.settings("themes")
+                }
+
+                LunaButton {
+                    label: "Desktop"
+                    onClicked: Panels.toggle("walls")
+                }
+
+                LunaButton {
+                    label: "Settings"
+                    onClicked: Panels.settings("display")
+                }
             }
 
             LunaButton {

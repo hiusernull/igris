@@ -21,12 +21,16 @@ Overlay {
             { name: "Printers and Faxes", page: "lunaprint", icon: "printer" },
             { name: "User Accounts", page: "lunaaccount", icon: "avatar-default" },
             { name: "Date, Time, Language, and Regional Options", page: "lunadate", icon: "x-office-calendar" },
-            { name: "System", page: "lunaabout", icon: "computer" }
+            { name: "System", page: "lunaabout", icon: "computer" },
+            { name: "All Settings", page: "preferences", icon: "preferences-system" }
         ]
 
         function open(page) {
             Panels.at = parent ? parent.width / 2 : 0;
-            Panels.open = page;
+            if (page === "preferences")
+                Panels.settings("themes");
+            else
+                Panels.open = page;
         }
 
         anchors.fill: parent
@@ -41,7 +45,7 @@ Overlay {
         LunaBox {
             title: "Control Panel"
             boxWidth: 520
-            boxHeight: 392
+            boxHeight: 412
 
             Text {
                 id: lead
@@ -103,6 +107,8 @@ Overlay {
 
                     MouseArea {
                         anchors.fill: parent
+                        hoverEnabled: true
+                        onPositionChanged: scope.index = row.index
                         onClicked: {
                             scope.index = row.index;
                             scope.open(row.modelData.page);

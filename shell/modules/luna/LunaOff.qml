@@ -13,14 +13,13 @@ Overlay {
     content: FocusScope {
         id: scope
 
-        property int index: 0
+        property int index: 1
         property string armed: ""
         property string problem: ""
         readonly property var actions: [
-            { name: "Stand By", intent: "standby", confirm: false },
-            { name: "Turn Off", intent: "turnoff", confirm: true },
-            { name: "Restart", intent: "restart", confirm: true },
-            { name: "Log Off", intent: "logoff", confirm: true }
+            { name: "Stand By", intent: "standby" },
+            { name: "Turn Off", intent: "turnoff" },
+            { name: "Restart", intent: "restart" }
         ]
 
         function commandFor(intent) {
@@ -28,9 +27,7 @@ Overlay {
                 return ["systemctl", "suspend"];
             if (intent === "turnoff")
                 return ["systemctl", "poweroff"];
-            if (intent === "restart")
-                return ["systemctl", "reboot"];
-            return ["swaymsg", "exit"];
+            return ["systemctl", "reboot"];
         }
 
         function choose(at) {
@@ -38,8 +35,9 @@ Overlay {
             if (!action || power.running)
                 return;
             index = at;
-            if (action.confirm && armed !== action.intent) {
+            if (armed !== action.intent) {
                 armed = action.intent;
+                disarm.restart();
                 problem = "";
                 return;
             }
@@ -51,11 +49,15 @@ Overlay {
 
         anchors.fill: parent
         focus: true
-        Component.onCompleted: {
-            const at = actions.findIndex(action => action.intent === Luna.intent);
-            index = at < 0 ? 1 : at;
-            forceActiveFocus();
+        Component.onCompleted: forceActiveFocus()
+        onIndexChanged: armed = ""
+
+        Timer {
+            id: disarm
+            interval: 4500
+            onTriggered: scope.armed = ""
         }
+
         Keys.onEscapePressed: Panels.close()
         Keys.onLeftPressed: {
             armed = "";
@@ -91,162 +93,103 @@ Overlay {
             id: dialog
 
             anchors.centerIn: parent
-            width: Math.min(440, parent.width)
-            height: 250
-            color: "#ece9d8"
-            border.width: 3
-            border.color: Luna.blueEdge
+            width: Math.min(326, parent.width)
+            height: 208
+            color: "#003399"
+            border.color: "#001551"
 
-            Rectangle {
-                id: caption
-
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                height: 28
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Luna.blueTop }
-                    GradientStop { position: 1; color: Luna.blueBottom }
-                }
-
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "Turn off computer"
-                    color: "#ffffff"
-                    font.family: Luna.face
-                    font.pixelSize: Luna.text
-                    font.bold: true
-                }
+            Text {
+                x: 10
+                y: 10
+                text: "Turn off computer"
+                color: "white"
+                font.family: Luna.face
+                font.pixelSize: Luna.text + 6
+                font.bold: true
             }
 
-            Row {
-                anchors.top: caption.bottom
-                anchors.topMargin: 18
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 12
+            Image {
+                x: parent.width - 43
+                y: 5
+                width: 32
+                height: 32
+                source: "flag.svg"
+            }
 
-                Repeater {
-                    model: scope.actions.slice(0, 3)
+            Rectangle {
+                x: 1
+                y: 43
+                width: parent.width - 2
+                height: 121
+                gradient: Gradient {
+                    GradientStop { position: 0; color: "#86a8ed" }
+                    GradientStop { position: 0.03; color: "#597ede" }
+                    GradientStop { position: 0.5; color: "#7b9feb" }
+                    GradientStop { position: 0.98; color: "#597ede" }
+                    GradientStop { position: 1; color: "#f1b158" }
+                }
 
-                    Rectangle {
-                        id: choice
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 24
 
-                        required property var modelData
-                        required property int index
-                        readonly property bool chosen: scope.index === index
-                        width: 112
-                        height: 92
-                        radius: 4
-                        color: chosen ? "#d7e4f8" : "#f7f4ea"
-                        border.width: chosen ? 2 : 1
-                        border.color: chosen ? Luna.highlight : "#8d8a7b"
+                    Repeater {
+                        model: scope.actions
 
-                        Rectangle {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.top: parent.top
-                            anchors.topMargin: 14
-                            width: 28
-                            height: 28
-                            radius: 14
-                            color: "transparent"
-                            border.width: 3
-                            border.color: Luna.ink
+                        Item {
+                            id: choice
 
-                            Rectangle {
-                                visible: choice.modelData.intent === "standby"
+                            required property var modelData
+                            required property int index
+                            width: 89
+                            height: 68
+
+                            LunaSymbol {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                anchors.top: parent.top
-                                width: 3
-                                height: 10
-                                color: Luna.ink
-                            }
-
-                            Rectangle {
-                                visible: choice.modelData.intent === "turnoff"
-                                anchors.centerIn: parent
-                                width: 8
-                                height: 8
-                                radius: 4
-                                color: Luna.ink
+                                action: choice.modelData.intent
+                                opacity: scope.index === choice.index ? 1 : 0.87
                             }
 
                             Text {
-                                visible: choice.modelData.intent === "restart"
-                                anchors.centerIn: parent
-                                text: "R"
-                                color: Luna.ink
+                                y: 45
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: choice.modelData.name
+                                color: "white"
                                 font.family: Luna.face
-                                font.pixelSize: 12
+                                font.pixelSize: Luna.text
                                 font.bold: true
+                                font.underline: scope.index === choice.index
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onPositionChanged: scope.index = choice.index
+                                onClicked: scope.choose(choice.index)
                             }
                         }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.bottom: parent.bottom
-                            anchors.bottomMargin: 10
-                            text: choice.modelData.name
-                            color: Luna.ink
-                            font.family: Luna.face
-                            font.pixelSize: Luna.text
-                            font.bold: choice.chosen
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: scope.choose(choice.index)
-                        }
-
-                        Accessible.role: Accessible.Button
-                        Accessible.name: choice.modelData.name
-                        Accessible.onPressAction: scope.choose(choice.index)
                     }
                 }
-            }
-
-            Rectangle {
-                id: logoff
-
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: note.top
-                anchors.bottomMargin: 8
-                width: 160
-                height: 28
-                radius: 3
-                color: scope.index === 3 ? "#d7e4f8" : "#f7f4ea"
-                border.width: scope.index === 3 ? 2 : 1
-                border.color: scope.index === 3 ? Luna.highlight : "#8d8a7b"
 
                 Text {
-                    anchors.centerIn: parent
-                    text: scope.armed === "logoff" ? "Log Off again" : "Log Off"
-                    color: Luna.ink
+                    width: parent.width - 8
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 7
+                    horizontalAlignment: Text.AlignHCenter
+                    color: "white"
+                    text: scope.problem || (scope.armed ? "Choose " + scope.actions[scope.index].name + " again to confirm." : "")
                     font.family: Luna.face
                     font.pixelSize: Luna.text
-                    font.bold: scope.index === 3
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: scope.choose(3)
                 }
             }
 
-            Text {
-                id: note
-
-                anchors.left: parent.left
+            LunaButton {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                anchors.margins: 8
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.Wrap
-                text: scope.problem !== "" ? scope.problem : scope.armed !== "" ? "Choose " + scope.actions[scope.index].name + " again to confirm" : "Stand by, turn off, restart or log off"
-                color: scope.problem !== "" ? "#8a1f11" : Luna.ink
-                font.family: Luna.face
-                font.pixelSize: Luna.text
+                anchors.margins: 10
+                label: "Cancel"
+                onClicked: Panels.close()
             }
         }
     }
