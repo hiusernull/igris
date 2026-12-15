@@ -1,7 +1,7 @@
 bindsym $mod+a exec $qs panel toggle dashboard
 bindsym $mod+d exec $qs panel toggle apps
 bindsym $mod+w kill
-bindsym $mod+m move scratchpad
+bindsym $mod+m exec $igris window minimize
 bindsym $mod+n exec $qs panel toggle center
 bindsym Ctrl+Up exec $qs panel toggle taskview
 bindsym $mod+Shift+o exec $qt xdg-open "$HOME"

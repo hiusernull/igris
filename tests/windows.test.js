@@ -124,3 +124,22 @@ for (const dir of ["preferences", "flyouts", "classic", "luna", "taskmgr", "dash
     }
 }
 console.log("ok    " + total + " Windows control declarations and settings rows");
+
+const captions = new Function(read("shell/lib/captions.js").replace(".pragma library", "") + "\nreturn {visible, transition};")();
+const base = {id: 1, output: "A", x: 0, y: 28, width: 800, height: 570, decoration: 28, visible: true, minimized: false};
+const dialog = {...base, id: 2, x: 630, y: 40, floating: true, focused: true};
+const hidden = {...base, visible: false, minimized: true};
+assert.deepEqual(captions.visible([base, dialog]), [dialog]);
+assert.equal(captions.visible([base, {...dialog, output: "B"}]).length, 2);
+assert.deepEqual(captions.visible([hidden, {...base, fullscreen: true}, {...base, decoration: 0}]), []);
+assert.deepEqual(captions.transition([base], [hidden]), {window: base, down: true});
+assert.deepEqual(captions.transition([hidden], [base]), {window: base, down: false});
+assert.equal(captions.transition([base], [{...base, visible: false}]), null);
+for (const profile of ["windows", "xp", "2000", "macos", "gnome", "kde", "hyprland"]) {
+    const guide = keys.parse(common + "\n" + read("config/sway/keys/" + profile));
+    for (const key of ["Alt + F8", "Alt + F9", "Alt + Shift + F9", "Alt + F10", "Super + Ctrl + M"])
+        assert.ok(guide.some(item => item.keys.split("  ·  ").includes(key)), profile + " missing " + key);
+}
+console.log("ok    caption occlusion, minimize transitions and shared shortcuts");
+assert.deepEqual(captions.transition([base], []), {window: base, down: true});
+assert.deepEqual(captions.transition([], [base]), {window: base, down: false});

@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.I3
 import Quickshell.Widgets
 import qs.theme
 import qs.services
@@ -27,7 +26,7 @@ Item {
         if (!window)
             launch(group);
         else if (window.focused)
-            I3.dispatch("[con_id=" + window.id + "] move scratchpad");
+            Windows.minimize(window.id);
         else
             Windows.focus(window.id);
     }

@@ -14,7 +14,7 @@ Overlay {
 
         readonly property var window: Windows.list.find(w => w.focused) ?? null
         readonly property var screen: Quickshell.screens.find(s => s.name === window?.output) ?? null
-        readonly property var choices: [["restore", "Restore", window?.floating ?? false], ["minimize", "Minimize", true], ["crop_square", "Maximize", true], ["close", "Close", true]]
+        readonly property var choices: [["restore", "Restore", window?.floating ?? false], ["minimize", "Minimize", true], ["open_in_full", "Resize", true], ["crop_square", "Maximize", true], ["close", "Close", true]]
         property int index: 0
 
         function apply(what) {
@@ -25,9 +25,11 @@ Overlay {
             if (what === "Restore")
                 I3.dispatch(`[con_id=${id}] floating disable`);
             else if (what === "Minimize")
-                I3.dispatch(`[con_id=${id}] move scratchpad`);
+                Windows.minimize(id);
+            else if (what === "Resize")
+                Windows.control("resize", id);
             else if (what === "Maximize")
-                Quickshell.execDetached(["igris", "snap", "up", String(id)]);
+                Windows.control("maximize", id);
             else if (what === "Close")
                 I3.dispatch(`[con_id=${id}] kill`);
         }
@@ -43,6 +45,7 @@ Overlay {
             const keys = {
                 [Qt.Key_R]: "Restore",
                 [Qt.Key_N]: "Minimize",
+                [Qt.Key_S]: "Resize",
                 [Qt.Key_X]: "Maximize",
                 [Qt.Key_C]: "Close"
             };

@@ -76,6 +76,12 @@ const labels = {
     "Wallpaper random": "Random wallpaper",
     "Taskmgr": "Task Manager",
     "Desktop show": "Show desktop",
+    "Window minimize": "Minimize window",
+    "Window maximize": "Maximize or restore window",
+    "Window resize": "Free resize · Super + right drag",
+    "Window restore": "Restore last minimized window",
+    "Windows startMinimized": "Toggle opening apps minimized",
+    "Desktop minimize": "Minimize all windows",
     "Desktop restore": "Restore minimized windows",
     "Desktop quit": "Close window or shut down",
     "Xdg-open": "Open personal folder"
@@ -99,7 +105,7 @@ function describe(cmd) {
     }
     m = cmd.match(/^exec (?:\S*\/)?igris (.+)$/);
     if (m)
-        return { group: "Theme", text: words(m[1].replace(/^wall /, "wallpaper ").replace(/^mode$/, "dark or light")) };
+        return { group: /^(window|desktop) /.test(m[1]) ? "Windows" : "Theme", text: words(m[1].replace(/^wall /, "wallpaper ").replace(/^mode$/, "dark or light")) };
     m = cmd.match(/^(move container to )?workspace number \d+$/);
     if (m)
         return { group: "Workspaces", text: m[1] ? "Move window to workspace" : "Go to workspace" };

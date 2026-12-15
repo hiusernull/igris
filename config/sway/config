@@ -67,8 +67,10 @@ bindsym $mod+t layout tabbed
 bindsym $mod+f fullscreen
 bindsym $mod+Shift+space floating toggle
 bindsym $mod+Ctrl+space focus mode_toggle
-bindsym $mod+Shift+minus move scratchpad
-bindsym $mod+minus scratchpad show
+bindsym --no-repeat $mod+Shift+minus exec $igris window minimize
+bindsym --no-repeat $mod+minus exec $igris window restore
+bindsym $mod+F8 exec $igris window resize
+bindsym $mod+Ctrl+F8 mode "resize"
 floating_modifier $mod normal
 
 mode "resize" {

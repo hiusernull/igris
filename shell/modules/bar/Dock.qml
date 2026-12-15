@@ -41,6 +41,8 @@ PanelWindow {
     function open(item, group) {
         if (item.run)
             item.run();
+        else if (group.length === 1 && group[0].activated)
+            Windows.minimize();
         else if (group.length)
             Windows.raise(group[(group.findIndex(t => t.activated) + 1) % group.length]);
         else

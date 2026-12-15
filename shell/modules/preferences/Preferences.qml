@@ -135,8 +135,17 @@ Overlay {
             }
 
             anchors.centerIn: parent
-            width: max ? parent.width : Math.min(parent.width, Theme.classic ? 880 : Theme.luna ? 950 : Theme.gnome ? 1020 : Theme.plasma ? 1100 : 1240)
-            height: max ? parent.height : Math.min(parent.height, Theme.classic ? 600 : Theme.luna ? 652 : 760)
+            width: max ? parent.width : Math.min(parent.width, grip.preferredWidth)
+            height: max ? parent.height : Math.min(parent.height, grip.preferredHeight)
+
+            ResizeGrip {
+                id: grip
+                panelKey: "preferences"
+                visible: !window.max
+                initialWidth: Theme.classic ? 880 : Theme.luna ? 950 : 1240
+                initialHeight: Theme.classic ? 600 : Theme.luna ? 652 : 760
+            }
+
             focus: true
             border.width: Theme.legacy ? 0 : 1
             color: Theme.legacy ? "transparent" : Theme.fluent ? Theme.alpha(Theme.c.surface, Settings.transparency ? 0.97 : 1) : Theme.acrylic

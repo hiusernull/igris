@@ -11,6 +11,41 @@ Column {
     Entry {
         width: root.width
         card: true
+        title: "Window controls"
+        detail: "Show minimize, maximize and close on system title bars"
+        interactive: false
+
+        Switch {
+            checked: Settings.windowButtons
+            onToggled: value => Settings.windowButtons = value
+        }
+    }
+
+    Entry {
+        width: root.width
+        card: true
+        title: "Start apps minimized"
+        detail: "Hide new main windows until you select them · Super + Ctrl + M"
+        interactive: false
+
+        Switch {
+            checked: Settings.startMinimized
+            onToggled: value => Settings.startMinimized = value
+        }
+    }
+
+    Entry {
+        width: root.width
+        card: true
+        icon: "open_in_full"
+        title: "Resize a window"
+        detail: "Press Alt + F8, then drag with Super and the right mouse button"
+        interactive: false
+    }
+
+    Entry {
+        width: root.width
+        card: true
         visible: !Theme.legacy
         icon: "splitscreen"
         title: "Snap windows"

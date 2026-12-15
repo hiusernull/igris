@@ -31,6 +31,9 @@ Singleton {
     property alias taskbarCorner: data.taskbarCorner
     property alias startFolders: data.startFolders
     property alias quickTiles: data.quickTiles
+    property alias startMinimized: data.startMinimized
+    property alias panelSizes: data.panelSizes
+    property alias windowButtons: data.windowButtons
     property alias snapAssist: data.snapAssist
     property alias gameMode: data.gameMode
     property alias contrast: data.contrast
@@ -170,6 +173,9 @@ Singleton {
             property list<string> senders: []
             property list<string> muted: []
             property int desktopIconSize: 1
+            property bool startMinimized: false
+            property var panelSizes: ({})
+            property bool windowButtons: true
             property bool snapAssist: true
             property bool gameMode: false
             property string contrast: ""

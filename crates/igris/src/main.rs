@@ -88,6 +88,8 @@ helpers the shell calls:
   reveal <dir>            create and open a folder
   snap <x> <y> <w> <h>    float the focused window into a screen zone (fractions), or snap tile
   windows                 list windows as JSON
+  window minimize|restore|focus|resize|maximize [id]
+                          control a window, defaulting to the active or last hidden one
   desktop show|new|close|restore
                           show the desktop, add or close a desktop, restore minimized windows
   raise <app> <title>     focus a window, restoring it when minimized
@@ -197,7 +199,8 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         "remove" => failed(launch::uninstall(arg(1))),
         "locate" => failed(launch::locate(arg(1))),
         "snap" => snap::run(rest(1)),
-        "windows" => windows::run(),
+        "windows" => windows::run(arg(1) == "--stream"),
+        "window" => windows::control(rest(1)),
         "desktop" => windows::desktop(rest(1)),
         "raise" => windows::raise(rest(1)),
         "procs" => procs::run(rest(1)),

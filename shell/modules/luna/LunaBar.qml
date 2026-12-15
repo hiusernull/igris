@@ -3,7 +3,6 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
-import Quickshell.I3
 import qs.services
 
 PanelWindow {
@@ -34,7 +33,7 @@ PanelWindow {
         if (!menu && item.windows.length === 1) {
             const top = item.windows[0];
             if (top.activated)
-                I3.dispatch("move scratchpad");
+                Windows.minimize();
             else
                 Windows.raise(top);
             Panels.close();

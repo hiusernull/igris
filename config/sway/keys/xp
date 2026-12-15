@@ -11,7 +11,7 @@ bindsym $mod+l exec $qs lock lock
 bindsym $mod+Ctrl+l exec $qs lock lock
 bindsym $mod+v exec $qs panel toggle clipboard
 bindsym $mod+Shift+v exec $qs panel toggle clipboard
-bindsym $mod+m [workspace=__focused__] move scratchpad
+bindsym $mod+m exec $igris desktop minimize
 bindsym $mod+Shift+m exec $igris desktop restore
 bindsym $mod+n exec $qs panel toggle center
 bindsym $mod+w exec $qs panel toggle walls

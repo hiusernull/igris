@@ -35,6 +35,7 @@ ShellRoot {
     settings.watchFiles: false
 
     Dimmer {}
+    WindowControls {}
 
     LazyLoader {
         active: source !== ""

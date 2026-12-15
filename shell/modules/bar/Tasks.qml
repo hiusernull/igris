@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.theme
+import qs.services
 
 Row {
     id: root
@@ -74,7 +75,7 @@ Row {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-                onClicked: mouse => mouse.button === Qt.MiddleButton ? task.modelData.close() : task.modelData.activate()
+                onClicked: mouse => mouse.button === Qt.MiddleButton ? task.modelData.close() : task.modelData.activated ? Windows.minimize() : Windows.raise(task.modelData)
             }
         }
     }

@@ -191,6 +191,26 @@ These bindings describe the default layout. Profile shortcuts can override them.
 | `Super+Shift+Alt+R` | Random wallpaper in Windows 11 |
 | `Print` / `Ctrl+Print` / `Shift+Print` | region / window / output screenshot, saved and copied |
 
+### Window controls
+
+All seven graphical profiles use the same window shortcuts. System title bars have minimize, maximize or restore, and close buttons. Apps with client-side decorations keep their own title bars. Use the keyboard shortcuts for those apps too.
+
+| Shortcut | Action |
+| --- | --- |
+| `Alt+F9` or `Super+Shift+-` | Minimize the focused window |
+| `Alt+Shift+F9` or `Super+-` | Restore the last minimized window to the current desktop |
+| `Alt+F10` | Maximize within the work area or restore the previous size |
+| `Alt+F8` or `Super+F8` | Float the window for manual resizing |
+| `Super` + right drag | Resize a floating window from anywhere inside it |
+| `Super` + left drag | Move a floating window |
+| `Super+Ctrl+F8` | Resize with the arrow keys and finish with Enter or Esc |
+| `Super+Shift+Space` | Toggle between floating and tiling |
+| `Super+Ctrl+M` | Toggle starting new main windows minimized |
+
+You can also drag a floating window's edges or corners. Applications may enforce a minimum size. The resize grip in the bottom right of Settings and Task Manager remembers each panel's dimensions per profile. Double-click the grip to reset them.
+
+In **Settings → System → Multitasking**, choose whether to show title bar controls or start apps minimized. New installations open apps normally by default. The settings keys are `windowButtons` and `startMinimized`. When animations are on, an app icon moves toward the panel during minimize or close and back during restore or open. Compatible SwayFX versions also animate the window itself. Game mode turns off these effects.
+
 ## IPC
 
 Everything the keys do is available from scripts:
@@ -240,7 +260,7 @@ The shell renders in software by default (`//@ pragma Env QT_QUICK_BACKEND=softw
 
 ## Robustness
 
-The shell runs as the `igris.service` systemd user unit with `Restart=on-failure` and a 450 MB memory ceiling. The lock state is written to `~/.local/state/igris/locked`, so if the shell dies while the session is locked, the restarted shell locks again and the password prompt comes back instead of a dead screen. The marker is cleared at login by `igris restore`.
+The shell runs as the `igris.service` systemd user unit with `Restart=on-failure`. Helpers from launched apps sometimes stay in this unit. Its memory pressure threshold is 4 GiB and its hard limit is 8 GiB for the group. Neither setting reserves memory. After updating an existing linked installation, run `systemctl --user daemon-reload` to apply the limits. The lock state is written to `~/.local/state/igris/locked`, so if the shell dies while the session is locked, the restarted shell locks again and the password prompt comes back instead of a dead screen. The marker is cleared at login by `igris restore`.
 
 ## Idle
 

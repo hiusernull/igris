@@ -16,7 +16,7 @@ bindsym $mod+Left exec $igris snap left
 bindsym $mod+Right exec $igris snap right
 bindsym $mod+Up exec $igris snap up
 bindsym $mod+Down exec $igris snap down
-bindsym $mod+m [workspace=__focused__] move scratchpad
+bindsym $mod+m exec $igris desktop minimize
 bindsym $mod+Shift+m exec $igris desktop restore
 bindsym $mod+Ctrl+d exec $igris desktop new
 bindsym $mod+Ctrl+F4 exec $igris desktop close

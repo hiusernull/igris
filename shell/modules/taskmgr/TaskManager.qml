@@ -85,8 +85,17 @@ Overlay {
             }
 
             anchors.centerIn: parent
-            width: max ? parent.width : Math.min(parent.width, 1080)
-            height: max ? parent.height : Math.min(parent.height, 720)
+            width: max ? parent.width : Math.min(parent.width, grip.preferredWidth)
+            height: max ? parent.height : Math.min(parent.height, grip.preferredHeight)
+
+            ResizeGrip {
+                id: grip
+                panelKey: "taskmgr"
+                visible: !window.max
+                initialWidth: 1080
+                initialHeight: 720
+            }
+
             focus: true
             Keys.onDeletePressed: end()
             Keys.onEscapePressed: Panels.close()

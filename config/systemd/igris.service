@@ -11,8 +11,9 @@ ExecCondition=/bin/sh -c 'test "$(%h/.local/bin/igris style)" != terminal'
 ExecStart=/bin/sh -c 'PATH="$HOME/.local/bin:$PATH" exec /usr/bin/qs -c igris'
 Restart=on-failure
 RestartSec=1
-MemoryHigh=300M
-MemoryMax=450M
+# GUI helpers may share this cgroup even after the main window moves to its own scope.
+MemoryHigh=4G
+MemoryMax=8G
 Nice=-2
 
 [Install]

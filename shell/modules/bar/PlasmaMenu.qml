@@ -102,7 +102,8 @@ PanelWindow {
         const lines = [{name: window.minimized ? "Restore" : "Activate", glyph: "open_in_new", run: () => Windows.focus(id)}];
         if (!window.minimized)
             lines.push(
-                {name: "Minimize", glyph: "remove", run: () => I3.dispatch(prefix + "move scratchpad")},
+                {name: "Minimize", glyph: "remove", run: () => Windows.minimize(id)},
+                {name: "Resize", glyph: "open_in_full", run: () => Windows.control("resize", id)},
                 {name: window.floating ? "Tile Window" : "Float Window", glyph: "filter_none", run: () => I3.dispatch(prefix + "floating toggle")},
                 {name: "Full Screen", glyph: "fullscreen", run: () => I3.dispatch(prefix + "fullscreen toggle")},
                 {name: "Move to Desktop", glyph: "desktop_windows", more: () => moving = true}

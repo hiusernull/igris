@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.I3
 import Quickshell.Wayland
 import qs.theme
 import qs.components
@@ -32,7 +31,7 @@ PanelWindow {
                 ["Lock Screen", () => Panels.locked = true, "⌃ ⌘ L"], ["Sleep, Restart or Shut Down…", () => Panels.toggle("session")]];
         case "Application":
             return [application && ["Open " + app, () => Search.launch(application)], !top && files, settings, [],
-                top && ["Minimize", () => I3.dispatch("move scratchpad"), "⌘ M"], close, ["Applications", () => Panels.toggle("apps")]];
+                top && ["Minimize", () => Windows.minimize(), "⌘ M"], close, ["Applications", () => Panels.toggle("apps")]];
         case "File":
             return [files, terminal, ["Applications", () => Panels.toggle("apps")], [], ["Take Screenshot…", () => Panels.toggle("capture"), "⇧ ⌘ S"], close];
         case "Edit":
@@ -49,7 +48,7 @@ PanelWindow {
         case "Window":
             return [overview, ["New Desktop", () => Quickshell.execDetached(["igris", "desktop", "new"])],
                 top && ["Toggle Full Screen", () => top.fullscreen = !top.fullscreen, "⌘ F"],
-                top && ["Minimize", () => I3.dispatch("move scratchpad"), "⌘ M"], windows.length ? [] : null].concat(windows);
+                top && ["Minimize", () => Windows.minimize(), "⌘ M"], windows.length ? [] : null].concat(windows);
         default:
             return [search, ["Keyboard Shortcuts", () => Panels.toggle("keys"), "⌘ F1"], ["About Igris", () => Panels.settings("about")]];
         }

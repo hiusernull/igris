@@ -26,7 +26,7 @@ Singleton {
             return at < 0 ? 1e6 + id : at;
         };
         const here = I3.focusedWorkspace?.name ?? "";
-        return list.filter(w => Settings.switcherAll || w.workspace === here).sort((a, b) => rank(a.id) - rank(b.id));
+        return list.filter(w => Settings.switcherAll || w.minimized || w.workspace === here).sort((a, b) => rank(a.id) - rank(b.id));
     }
 
     readonly property var running: ToplevelManager.toplevels.values
@@ -92,7 +92,7 @@ Singleton {
         }
         const active = list.findIndex(t => t.activated);
         if (active >= 0 && list.length === 1) {
-            I3.dispatch("move scratchpad");
+            minimize();
             return;
         }
         raise(list[(active + 1) % list.length]);
@@ -105,7 +105,10 @@ Singleton {
     }
 
     function refresh() {
-        tree.running = true;
+        if (tree.running)
+            tree.write("refresh\n");
+        else
+            tree.running = true;
     }
 
     function snapped(toplevel) {
@@ -124,9 +127,19 @@ Singleton {
         return list.filter(w => w.workspace === workspace);
     }
 
+    function control(action, id) {
+        const cmd = ["igris", "window", action];
+        if (id !== undefined)
+            cmd.push(String(id));
+        Quickshell.execDetached(cmd);
+    }
+
+    function minimize(id) {
+        control("minimize", id);
+    }
+
     function focus(id) {
-        const window = list.find(w => w.id === id);
-        I3.dispatch(window && window.minimized ? `[con_id=${id}] scratchpad show, floating disable, focus` : `[con_id=${id}] focus`);
+        control("focus", id);
     }
 
     function close(id) {
@@ -189,17 +202,39 @@ Singleton {
     Process {
         id: tree
 
-        command: ["igris", "windows"]
-        stdout: StdioCollector {
-            onStreamFinished: {
+        command: ["igris", "windows", "--stream"]
+        stdinEnabled: true
+        stdout: SplitParser {
+            onRead: line => {
                 try {
-                    root.list = JSON.parse(text);
+                    const next = JSON.parse(line);
+                    if (next.some(w => {
+                        const old = root.list.find(p => p.id === w.id);
+                        return old && (old.x !== w.x || old.y !== w.y || old.width !== w.width || old.height !== w.height);
+                    }))
+                        adjusting.restart();
+                    root.list = next;
                 } catch (e) {
-                    root.list = [];
+                    console.warn("Invalid window list", e);
                 }
                 root.finishSwitch();
             }
         }
+    }
+
+    // Sway does not emit move events while dragging a frame. Request only
+    // changed trees, with a short fast interval during an active drag.
+    Timer {
+        id: adjusting
+        interval: 450
+    }
+
+    Timer {
+        interval: adjusting.running ? 40 : 320
+        repeat: true
+        running: tree.running && Settings.windowButtons && !Panels.locked
+            && (root.list.some(w => w.visible && w.floating && !w.fullscreen) || root.list.filter(w => w.visible).length > 1)
+        onTriggered: tree.write("changed\n")
     }
 
     Process {
@@ -216,7 +251,7 @@ Singleton {
     Timer {
         id: settle
 
-        interval: 120
+        interval: 48
         onTriggered: root.refresh()
     }
 
@@ -225,12 +260,31 @@ Singleton {
         onIpcEvent: event => {
             const data = JSON.parse(event.data);
             const id = data.container?.id;
+            if (data.change === "new" && Settings.startMinimized && !Panels.locked
+                    && id && data.container.type === "con" && !data.container.fullscreen_mode
+                    && !data.container.window_properties?.transient_for)
+                root.minimize(id);
             if (data.change === "focus" && id !== undefined)
                 root.recent = [id].concat(root.recent.filter(r => r !== id)).slice(0, 64);
             if (data.change === "close")
                 root.recent = root.recent.filter(r => r !== id);
             if (root.users > 0 || Panels.open === "switcher")
                 settle.restart();
+        }
+    }
+
+    I3IpcListener {
+        subscriptions: ["workspace", "output"]
+        onIpcEvent: settle.restart()
+    }
+
+    IpcHandler {
+        target: "windows"
+
+        function startMinimized(): void {
+            Settings.startMinimized = !Settings.startMinimized;
+            Quickshell.execDetached(["notify-send", "Igris", Settings.startMinimized
+                        ? "New apps will start minimized" : "New apps will open normally"]);
         }
     }
 

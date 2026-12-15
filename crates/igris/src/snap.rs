@@ -170,7 +170,10 @@ fn step(side: &str, id: Option<i64>) -> Result<(), String> {
     let current = if window.floating {
         Zone::ALL.into_iter().find(|z| {
             let (x, y, w, h) = z.frac();
-            near(&place(&area, x, y, w, h, 6), &window.rect)
+            let mut expected = place(&area, x, y, w, h, 6);
+            expected.y += window.decoration;
+            expected.height -= window.decoration;
+            near(&expected, &window.rect)
         })
     } else {
         None
@@ -191,7 +194,7 @@ fn step(side: &str, id: Option<i64>) -> Result<(), String> {
             )
         }
         Move::Tile => "floating disable".to_string(),
-        Move::Minimize => "move scratchpad".to_string(),
+        Move::Minimize => return crate::windows::dispatch(&window.minimize()),
     };
     let command = match id {
         Some(id) => format!("[con_id={id}] focus, {command}"),

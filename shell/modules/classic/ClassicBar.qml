@@ -139,11 +139,12 @@ PanelWindow {
                     if (mouse.button !== Qt.RightButton)
                         Panels.close();
                     const id = task.windowId;
-                    const minimize = () => I3.dispatch("[con_id=" + id + "] move scratchpad");
+                    const minimize = () => Windows.minimize(id);
                     if (mouse.button === Qt.RightButton) {
                         const items = [{name: task.modelData.minimized ? "Restore" : "Switch To", run: () => Windows.focus(id)}];
                         if (!task.modelData.minimized)
                             items.push({name: "Minimize", run: minimize},
+                                {name: "Resize", run: () => Windows.control("resize", id)},
                                 {name: "Full Screen", run: () => I3.dispatch("[con_id=" + id + "] fullscreen toggle")},
                                 {name: task.modelData.floating ? "Tile" : "Float", run: () => I3.dispatch("[con_id=" + id + "] floating toggle")});
                         const app = task.app;

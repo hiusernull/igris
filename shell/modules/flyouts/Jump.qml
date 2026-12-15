@@ -149,6 +149,25 @@ Overlay {
                     }
                 }
 
+                Repeater {
+                    model: scope.list.length === 1 ? ["Minimize", "Resize", "Maximize"] : []
+
+                    Entry {
+                        required property string modelData
+                        width: parent.width
+                        implicitHeight: 36
+                        icon: modelData === "Resize" ? "open_in_full" : modelData === "Maximize" ? "crop_square" : "remove"
+                        readonly property var target: scope.list.length ? Windows.list.find(w => w.id === Windows.find(scope.list[0])) : null
+                        title: modelData === "Minimize" && target?.minimized ? "Restore" : modelData === "Maximize" && target?.maximized ? "Restore size" : modelData
+                        onClicked: {
+                            const id = target?.id;
+                            if (id !== undefined)
+                                Windows.control(title === "Restore" ? "restore" : modelData.toLowerCase(), id);
+                            Panels.close();
+                        }
+                    }
+                }
+
                 Entry {
                     visible: scope.list.length > 0
                     width: parent.width
