@@ -14,6 +14,7 @@ alias ip='ip -color=auto'
 alias diff='diff --color=auto'
 alias v='nvim'
 
+export QT_QPA_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-qt6ct:qt5ct}"
 export EDITOR=nvim
 export VISUAL=nvim
 export MANPAGER='nvim +Man!'

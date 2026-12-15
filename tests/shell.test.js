@@ -89,6 +89,16 @@ test("keys expands variables and names", () => {
     assert.strictEqual(binds.find(b => b.text === "Mute").keys, "Mute");
 });
 
+test("app launches inherit the Qt theme and keep readable shortcut names", () => {
+    const read = file => fs.readFileSync(path.join(__dirname, "../config", file), "utf8");
+    const theme = read("environment/igris.conf").match(/^QT_QPA_PLATFORMTHEME=.+$/m)[0];
+    assert.ok(read("sway/config").includes("set $qt env " + theme));
+    assert.doesNotMatch(read("systemd/igris.service"), /^Environment=QT_QPA_PLATFORMTHEME=$/m);
+    const bindings = keys.parse(read("sway/config") + "\n" + read("sway/keys/macos"));
+    for (const name of ["Terminal", "Home folder", "Downloads"])
+        assert.ok(bindings.some(b => b.group === "Apps" && b.text === name), name);
+});
+
 test("keys collapses numbered workspaces and skips modes", () => {
     const binds = keys.parse(config);
     assert.strictEqual(binds.find(b => b.text === "Go to workspace").keys, "Super + 1…0");

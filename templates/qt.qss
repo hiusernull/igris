@@ -1,3 +1,74 @@
 QMenu {
     border-radius: {{radius}}px;
 }
+
+QMainWindow, QDialog, QMenuBar, QStatusBar {
+    background: {{surface}};
+    color: {{onSurface}};
+}
+
+QToolBar, QHeaderView::section {
+    background: {{surfaceContainer}};
+    color: {{onSurface}};
+    border: none;
+    border-bottom: 1px solid {{outlineVariant}};
+    padding: 4px;
+}
+
+QMenu, QToolTip {
+    background: {{surfaceContainerHigh}};
+    color: {{onSurface}};
+    border: 1px solid {{outlineVariant}};
+}
+
+QMenu::item:selected, QMenuBar::item:selected {
+    background: {{primaryContainer}};
+    color: {{onPrimaryContainer}};
+}
+
+QLineEdit, QComboBox, QAbstractSpinBox, QPushButton {
+    border: 1px solid {{outlineVariant}};
+    border-radius: {{control}}px;
+    padding: 4px 8px;
+}
+
+QLineEdit:focus, QComboBox:focus, QAbstractSpinBox:focus, QPushButton:focus {
+    border-color: {{primary}};
+}
+
+QPushButton:default {
+    background: {{primary}};
+    color: {{onPrimary}};
+}
+
+QAbstractItemView, QTextEdit, QPlainTextEdit, QLineEdit {
+    background: {{surfaceContainerLow}};
+    color: {{onSurface}};
+    selection-background-color: {{primary}};
+    selection-color: {{onPrimary}};
+}
+
+QAbstractItemView {
+    alternate-background-color: {{surfaceContainer}};
+}
+
+Fm--SidePane, Fm--PlacesView, Fm--DirTreeView, QSidebar, KFilePlacesView {
+    background: {{surfaceContainer}};
+    color: {{onSurface}};
+    border: none;
+}
+
+Fm--FolderViewListView, Fm--FolderViewTreeView, QFileDialog QAbstractItemView {
+    background: {{surfaceContainerLowest}};
+    border: none;
+}
+
+Fm--PlacesView::item, Fm--DirTreeView::item, KFilePlacesView::item {
+    padding: 4px;
+    border-radius: {{control}}px;
+}
+
+Fm--PlacesView::item:selected, Fm--DirTreeView::item:selected, KFilePlacesView::item:selected {
+    background: {{primaryContainer}};
+    color: {{onPrimaryContainer}};
+}

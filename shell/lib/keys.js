@@ -88,6 +88,7 @@ function words(text) {
 }
 
 function describe(cmd) {
+    cmd = cmd.replace(/^exec env QT_QPA_PLATFORMTHEME=\S+ /, "exec ");
     let m = cmd.match(/^exec qs -c igris ipc call (\S+) (\S+)(?: (\S+))?/);
     if (m) {
         if (m[1] === "panel" && m[2] === "search")

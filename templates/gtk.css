@@ -77,3 +77,70 @@ frame > border {
 * {
     font-family: "{{font}}", "Inter", sans-serif;
 }
+
+window.background,
+dialog.background {
+    background-color: @window_bg_color;
+    color: @window_fg_color;
+}
+
+headerbar,
+menubar,
+toolbar,
+.toolbar,
+notebook > header,
+statusbar {
+    background-color: @headerbar_bg_color;
+    color: @headerbar_fg_color;
+}
+
+.view,
+treeview.view,
+iconview.view,
+textview > text,
+listview.view,
+gridview.view,
+filechooser treeview {
+    background-color: @view_bg_color;
+    color: @view_fg_color;
+}
+
+.sidebar,
+.sidebar .view,
+placessidebar,
+placessidebar list,
+.navigation-sidebar,
+.thunar .sidebar treeview {
+    background-color: @sidebar_bg_color;
+    color: @sidebar_fg_color;
+}
+
+.view:selected,
+treeview.view:selected,
+iconview.view:selected,
+.sidebar .view:selected,
+filechooser treeview:selected,
+selection {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+}
+
+entry,
+searchentry {
+    background-color: @view_bg_color;
+    color: @view_fg_color;
+    caret-color: @accent_color;
+}
+
+popover > contents,
+menu,
+.context-menu {
+    background-color: @popover_bg_color;
+    color: @popover_fg_color;
+}
+
+button.suggested-action,
+button.suggested-action:checked {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+}

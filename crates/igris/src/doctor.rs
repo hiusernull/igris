@@ -2,7 +2,7 @@ use std::env;
 use std::path::Path;
 use std::process::Command;
 
-const TOOLS: [(&str, &str, bool); 20] = [
+const TOOLS: [(&str, &str, bool); 22] = [
     ("sway", "compositor", true),
     ("qs", "quickshell, the shell runtime", true),
     ("swaybg", "wallpaper", true),
@@ -24,6 +24,12 @@ const TOOLS: [(&str, &str, bool); 20] = [
     (
         "/usr/lib/xdg-desktop-portal-wlr",
         "screen sharing portal",
+        false,
+    ),
+    ("qt6ct", "Qt application themes", false),
+    (
+        "/usr/lib/xdg-desktop-portal-gtk",
+        "desktop settings and file dialogs",
         false,
     ),
     ("pcmanfm-qt", "file manager", false),

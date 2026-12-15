@@ -3,6 +3,7 @@ set $left h
 set $down j
 set $up k
 set $right l
+set $qt env QT_QPA_PLATFORMTHEME=qt6ct:qt5ct
 set $term sh -c 'footclient || foot'
 set $qs qs -c igris ipc call
 set $igris ~/.local/bin/igris
@@ -99,6 +100,6 @@ focus_on_window_activation urgent
 
 include ~/.local/state/igris/generated/keys
 
-bindsym $mod+Return exec $term
+bindsym $mod+Return exec $qt $term
 
 include /etc/sway/config.d/*

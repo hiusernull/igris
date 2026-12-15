@@ -36,7 +36,7 @@ bindsym $mod+b splith
 bindsym $mod+v exec $qs panel toggle center
 bindsym $mod+Ctrl+v splitv
 bindsym $mod+Ctrl+s layout stacking
-bindsym $mod+e exec xdg-open $HOME
+bindsym $mod+e exec $qt xdg-open "$HOME"
 bindsym $mod+Ctrl+e layout toggle split
 bindsym $mod+p focus parent
 bindsym $mod+r mode "resize"
