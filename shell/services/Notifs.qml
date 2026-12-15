@@ -74,7 +74,7 @@ Singleton {
                 return;
             }
             notification.tracked = true;
-            if (!notification.transient && Panels.open !== "dashboard")
+            if (!notification.transient && Panels.open !== "center" && (Theme.hypr || Panels.open !== "dashboard"))
                 root.unread++;
             notification.closed.connect(() => root.hide(notification));
             if (!Settings.dnd || notification.urgency === NotificationUrgency.Critical) {

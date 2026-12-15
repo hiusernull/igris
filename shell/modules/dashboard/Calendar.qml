@@ -8,7 +8,7 @@ Island {
 
     property date today: new Date()
     property int shift: 0
-    readonly property bool interactive: Theme.gnome || Theme.plasma
+    readonly property bool interactive: Theme.gnome || Theme.plasma || Theme.hypr
     property date selected: today
 
     function reset() {

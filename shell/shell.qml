@@ -48,7 +48,7 @@ ShellRoot {
 
     LazyLoader {
         active: source !== ""
-        source: ["dock", "gnome", "panel"].includes(Theme.layout) ? "modules/bar/AlternateBars.qml" : ""
+        source: ["dock", "gnome", "panel", "hypr"].includes(Theme.layout) ? "modules/bar/AlternateBars.qml" : ""
     }
 
     LazyLoader {
@@ -91,12 +91,14 @@ ShellRoot {
         }
     }
 
+    Surface { panel: "launcher"; file: "launcher/HyprLauncher"; available: Theme.hypr }
+    Surface { panel: Panels.open === "center" ? "center" : "dashboard"; file: "dashboard/HyprSidebar"; available: Theme.hypr }
     Surface { panel: "launcher"; file: "launcher/Launcher"; available: Theme.fluent }
     Surface { panel: "launcher"; file: "launcher/Kickoff"; available: Theme.style === "kde" }
     Surface { panel: "apps"; file: "launcher/Grid"; available: Theme.mac }
     Surface { panel: Panels.open === "apps" ? "apps" : "launcher"; file: "launcher/Activities"; available: Theme.gnome }
     Surface { panel: "runner"; file: "launcher/Runner"; available: Theme.plasma }
-    Surface { panel: "dashboard"; file: Theme.fluent ? "dashboard/Quick" : Theme.gnome ? "dashboard/GnomeQuick" : Theme.plasma ? "dashboard/PlasmaTray" : "dashboard/Dashboard"; available: !Theme.mac }
+    Surface { panel: "dashboard"; file: Theme.fluent ? "dashboard/Quick" : Theme.gnome ? "dashboard/GnomeQuick" : Theme.plasma ? "dashboard/PlasmaTray" : "dashboard/Dashboard"; available: !Theme.mac && !Theme.hypr }
     Surface { panel: "weather"; file: Theme.fluent ? "flyouts/Widgets" : "flyouts/Forecast" }
     Surface { panel: "winx"; file: "flyouts/Links"; available: Theme.fluent }
     Surface { panel: "project"; file: "flyouts/Project"; available: Theme.fluent }
@@ -117,7 +119,7 @@ ShellRoot {
     Surface { panel: "clipboard"; file: "clipboard/Clipboard" }
     Surface { panel: "capture"; file: "capture/Capture" }
     Surface { panel: "battery"; file: "flyouts/Battery" }
-    Surface { panel: "center"; file: Theme.gnome || Theme.plasma ? "dashboard/Agenda" : "flyouts/Center" }
+    Surface { panel: "center"; file: Theme.gnome || Theme.plasma ? "dashboard/Agenda" : "flyouts/Center"; available: !Theme.hypr }
     Surface { panel: "layouts"; file: "flyouts/Layouts" }
     Surface { panel: "tray"; file: "flyouts/Overflow" }
     Surface { panel: "jump"; file: "flyouts/Jump" }
