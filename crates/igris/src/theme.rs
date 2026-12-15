@@ -20,7 +20,7 @@ fn read(path: &Path) -> Option<String> {
     fs::read_to_string(path).ok().map(|s| s.trim().to_string())
 }
 
-fn write(path: &Path, text: &str) -> Result<(), String> {
+pub(crate) fn write(path: &Path, text: &str) -> Result<(), String> {
     let temp = path.with_extension("tmp");
     fs::write(&temp, text).map_err(|e| format!("cannot write {}: {e}", temp.display()))?;
     fs::rename(&temp, path).map_err(|e| format!("cannot write {}: {e}", path.display()))
@@ -108,7 +108,7 @@ impl State {
             vars.insert(name.clone(), hex);
         }
 
-        let effects = self.style != Style::Classic && sway::fx();
+        let effects = !matches!(self.style, Style::Classic | Style::Terminal) && sway::fx();
         let templates = paths.root.join("templates");
         let entries = fs::read_dir(&templates)
             .map_err(|e| format!("cannot read {}: {e}", templates.display()))?;
@@ -149,12 +149,19 @@ impl State {
         );
         crate::mouse::ensure(paths);
         let keys = paths.root.join("config/sway/keys");
-        let profile = fs::read_to_string(keys.join(self.style.name()))
-            .or_else(|_| fs::read_to_string(keys.join("default")))
-            .unwrap_or_default();
+        let mut profile = String::new();
+        if self.style != Style::Terminal {
+            profile = fs::read_to_string(keys.join("graphical"))
+                .map_err(|e| format!("cannot read graphical bindings: {e}"))?;
+            profile.push('\n');
+        }
+        profile.push_str(
+            &fs::read_to_string(keys.join(self.style.name()))
+                .map_err(|e| format!("cannot read {} bindings: {e}", self.style.name()))?,
+        );
         let before = fs::read_to_string(paths.generated.join("keys")).ok();
         write(&paths.generated.join("keys"), &profile)?;
-        let rebind = before.is_some_and(|b| b != profile);
+        let rebind = before.as_deref() != Some(&profile);
 
         let scheme = format!(
             "{{\n  \"mode\": {},\n  \"style\": {},\n  \"wallpaper\": {},\n  \"colors\": {{\n{}\n  }}\n}}\n",
@@ -196,6 +203,9 @@ impl State {
                 self.style.radius(),
                 self.style.shadow()
             ));
+        }
+        if self.style == Style::Terminal {
+            return Ok(());
         }
         let dark = self.mode == Mode::Dark;
         quiet("pkill", &["-USR1", "-x", "nvim"]);

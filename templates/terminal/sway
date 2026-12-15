@@ -1,0 +1,8 @@
+default_border pixel 1
+default_floating_border pixel 1
+hide_edge_borders both
+gaps inner 0
+gaps outer 0
+client.focused #6e8496 #101215 #dce1e7 #99bad5 #6e8496
+client.unfocused #23282e #101215 #a0a8b2 #23282e #23282e
+client.background #101215

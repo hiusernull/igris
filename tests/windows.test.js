@@ -33,7 +33,7 @@ for (const screen of [800, 1280, 1920]) {
 console.log("Windows layout checks passed");
 
 const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
-const common = read("config/sway/config");
+const common = read("config/sway/config") + "\n" + read("config/sway/keys/graphical");
 const keys = new Function(read("shell/lib/keys.js").replace(".pragma library", "") + "\nreturn {parse};")();
 const aliases = { alt: "mod1", control: "ctrl" };
 for (const profile of ["windows", "xp", "2000", "default"]) {

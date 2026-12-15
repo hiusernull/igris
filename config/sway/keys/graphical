@@ -1,0 +1,38 @@
+bindgesture swipe:3:up exec qs -c igris ipc call panel toggle dashboard
+bindgesture swipe:3:down exec qs -c igris ipc call panel close
+bindgesture swipe:4:up exec qs -c igris ipc call panel toggle launcher
+exec wl-paste --type text --watch $igris clip store
+exec wl-paste --type image --watch $igris clip store
+exec sh -c 'export PATH="$HOME/.local/bin:$PATH" XDG_CURRENT_DESKTOP=sway && dbus-update-activation-environment --systemd --all && systemctl --user start sway-session.target'
+bindsym $mod+space exec $qs panel toggle launcher
+bindsym $mod+period exec $qs panel search .
+bindsym $mod+Escape exec $qs panel toggle session
+bindsym $mod+z exec $qs panel toggle snap
+bindsym $mod+Shift+n exec $qs notifications clear
+bindsym $mod+Shift+t exec $igris mode
+bindsym $mod+Alt+Right exec $igris wall next
+bindsym $mod+Alt+Left exec $igris wall prev
+bindsym $mod+Shift+e exec $qs panel toggle session
+bindsym $mod+Shift+s exec $qs panel toggle capture
+bindsym $mod+Shift+w exec $qs panel toggle wifi
+bindsym $mod+Shift+b exec $qs panel toggle bluetooth
+bindsym $mod+Shift+a exec $qs panel toggle audio
+bindsym $mod+Shift+r exec $qs record region
+bindsym $mod+Ctrl+r exec $qs record screen
+bindsym $mod+Shift+p exec $igris pick
+bindsym $mod+F1 exec $qs panel toggle keys
+bindsym --locked XF86AudioRaiseVolume exec $qs audio up
+bindsym --locked XF86AudioLowerVolume exec $qs audio down
+bindsym --locked XF86AudioMute exec $qs audio mute
+bindsym --locked XF86AudioMicMute exec $qs audio mic
+bindsym --locked XF86MonBrightnessUp exec $qs brightness up
+bindsym --locked XF86MonBrightnessDown exec $qs brightness down
+bindsym --locked XF86AudioPlay exec $qs media toggle
+bindsym --locked XF86AudioNext exec $qs media next
+bindsym --locked XF86AudioPrev exec $qs media previous
+bindsym Print exec $qs shot region
+bindsym Ctrl+Print exec $qs shot window
+bindsym Shift+Print exec $qs shot screen
+bindsym $mod+Tab exec $qs panel toggle taskview
+bindsym Mod1+Tab exec $qs switcher next
+bindsym Mod1+Shift+Tab exec $qs switcher prev

@@ -1,0 +1,3 @@
+default_border pixel 2
+default_floating_border pixel 2
+client.focused {{primary}} {{surfaceContainerHigh}} {{onSurface}} {{tertiary}} {{primary}}

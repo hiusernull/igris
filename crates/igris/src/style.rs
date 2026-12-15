@@ -5,6 +5,8 @@ pub enum Style {
     Macos,
     Gnome,
     Kde,
+    Hyprland,
+    Terminal,
     Xp,
 }
 
@@ -14,6 +16,8 @@ impl Style {
             "windows" | "win" => Some(Self::Windows),
             "2000" | "win2000" | "windows2000" | "w2k" => Some(Self::Classic),
             "macos" | "mac" => Some(Self::Macos),
+            "hyprland" | "hypr" => Some(Self::Hyprland),
+            "terminal" | "tty" => Some(Self::Terminal),
             "gnome" => Some(Self::Gnome),
             "kde" | "plasma" => Some(Self::Kde),
             "xp" | "winxp" | "windowsxp" | "windows-xp" | "luna" => Some(Self::Xp),
@@ -26,6 +30,8 @@ impl Style {
             Self::Windows => "windows",
             Self::Classic => "2000",
             Self::Macos => "macos",
+            Self::Hyprland => "hyprland",
+            Self::Terminal => "terminal",
             Self::Gnome => "gnome",
             Self::Kde => "kde",
             Self::Xp => "xp",
@@ -35,8 +41,9 @@ impl Style {
     pub fn radius(self) -> u32 {
         match self {
             Self::Windows => 8,
-            Self::Classic => 0,
+            Self::Classic | Self::Terminal => 0,
             Self::Macos => 12,
+            Self::Hyprland => 14,
             Self::Gnome => 12,
             Self::Kde | Self::Xp => 6,
         }
@@ -45,9 +52,9 @@ impl Style {
     pub fn control(self) -> u32 {
         match self {
             Self::Windows => 4,
-            Self::Classic => 0,
+            Self::Classic | Self::Terminal => 0,
             Self::Macos => 6,
-            Self::Gnome => 8,
+            Self::Gnome | Self::Hyprland => 8,
             Self::Kde | Self::Xp => 3,
         }
     }
@@ -55,9 +62,9 @@ impl Style {
     pub fn gaps(self) -> u32 {
         match self {
             Self::Windows => 6,
-            Self::Classic => 0,
+            Self::Classic | Self::Terminal => 0,
             Self::Macos => 10,
-            Self::Gnome => 8,
+            Self::Gnome | Self::Hyprland => 8,
             Self::Kde => 4,
             Self::Xp => 0,
         }
@@ -66,7 +73,8 @@ impl Style {
     pub fn font(self) -> &'static str {
         match self {
             Self::Classic => "Liberation Sans",
-            Self::Windows | Self::Macos => "Inter",
+            Self::Windows | Self::Macos | Self::Hyprland => "Inter",
+            Self::Terminal => "monospace",
             Self::Gnome => "Adwaita Sans",
             Self::Kde => "Noto Sans",
             Self::Xp => "Liberation Sans",
@@ -77,19 +85,22 @@ impl Style {
         match self {
             Self::Macos => "close,minimize,maximize:",
             Self::Gnome => "appmenu:close",
-            Self::Windows | Self::Classic | Self::Kde | Self::Xp => {
-                "appmenu:minimize,maximize,close"
-            }
+            Self::Windows
+            | Self::Classic
+            | Self::Kde
+            | Self::Xp
+            | Self::Hyprland
+            | Self::Terminal => "appmenu:minimize,maximize,close",
         }
     }
 
     pub fn shadow(self) -> u32 {
         match self {
             Self::Windows => 20,
-            Self::Classic => 0,
+            Self::Classic | Self::Terminal => 0,
             Self::Macos => 34,
             Self::Gnome => 24,
-            Self::Kde => 16,
+            Self::Kde | Self::Hyprland => 16,
             Self::Xp => 6,
         }
     }
@@ -116,11 +127,12 @@ mod tests {
         );
     }
 
-    const ALL: [Style; 5] = [
+    const ALL: [Style; 6] = [
         Style::Windows,
         Style::Macos,
         Style::Gnome,
         Style::Kde,
+        Style::Hyprland,
         Style::Xp,
     ];
 

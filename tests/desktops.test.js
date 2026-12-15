@@ -15,7 +15,7 @@ assert.deepEqual(swap(saved, "missing-id", "editor"), saved);
 console.log("Desktop favorites checks passed");
 
 const { parse } = library("keys", "parse");
-const common = read("config/sway/config");
+const common = read("config/sway/config") + "\n" + read("config/sway/keys/graphical");
 const aliases = { alt: "mod1", control: "ctrl" };
 for (const profile of ["gnome", "kde"]) {
     const config = common + "\n" + read("config/sway/keys/" + profile);

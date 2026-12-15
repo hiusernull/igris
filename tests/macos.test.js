@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
-const base = read("config/sway/config");
+const base = read("config/sway/config") + "\n" + read("config/sway/keys/graphical");
 const mac = read("config/sway/keys/macos");
 const keys = new Function(read("shell/lib/keys.js").replace(".pragma library", "") + "\nreturn {parse};")();
 const help = keys.parse(base + "\n" + mac);
