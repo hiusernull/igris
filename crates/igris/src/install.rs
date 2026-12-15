@@ -166,7 +166,7 @@ fn links(paths: &Paths) -> Vec<(PathBuf, PathBuf)> {
             config.join("gtk-4.0/settings.ini"),
         ),
         (
-            paths.generated.join("gtk.css"),
+            paths.generated.join("gtk3.css"),
             config.join("gtk-3.0/gtk.css"),
         ),
         (
@@ -224,6 +224,40 @@ pub fn remove(paths: &Paths) -> Result<(), String> {
     Ok(())
 }
 
+fn folders(paths: &Paths) -> Result<(), String> {
+    let file = paths.config.join("user-dirs.dirs");
+    if file.symlink_metadata().is_ok() {
+        return Ok(());
+    }
+    let mut entries = String::new();
+    for name in [
+        "Desktop",
+        "Documents",
+        "Downloads",
+        "Music",
+        "Pictures",
+        "Videos",
+        "Templates",
+        "Public",
+    ] {
+        if paths.home.join(name).is_dir() {
+            let key = match name {
+                "Downloads" => "DOWNLOAD".into(),
+                "Public" => "PUBLICSHARE".into(),
+                _ => name.to_uppercase(),
+            };
+            entries.push_str(&format!("XDG_{key}_DIR=\"$HOME/{name}\"\n"));
+        }
+    }
+    if !entries.is_empty() {
+        use std::io::Write;
+        fs::File::create_new(&file)
+            .and_then(|mut f| f.write_all(entries.as_bytes()))
+            .map_err(|e| format!("cannot write {}: {e}", file.display()))?;
+    }
+    Ok(())
+}
+
 pub fn run(paths: &Paths) -> Result<(), String> {
     State::load(paths).apply(paths)?;
     shaders(&paths.root)?;
@@ -237,6 +271,7 @@ pub fn run(paths: &Paths) -> Result<(), String> {
         }
         link(source, target)?;
     }
+    folders(paths)?;
     binary(paths)?;
     bashrc(&paths.home)?;
     crate::defaults::fill(&paths.config);

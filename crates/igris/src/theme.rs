@@ -149,22 +149,26 @@ impl State {
         let colors = palette::desktop(self.seed, self.mode, self.style);
 
         let dark = self.mode == Mode::Dark && self.style != Style::Classic;
-        let gtk = match (dark, Path::new("/usr/share/themes/adw-gtk3").is_dir()) {
-            (true, true) => "adw-gtk3-dark",
-            (false, true) => "adw-gtk3",
-            (true, false) => "Adwaita-dark",
-            (false, false) => "Adwaita",
+        let base = if dark { "adw-gtk3-dark" } else { "adw-gtk3" };
+        let theme = Path::new("/usr/share/themes").join(base);
+        let named = theme.join("gtk-3.0/gtk.css").is_file() && self.style != Style::Terminal;
+        let gtk = if named {
+            format!(
+                "Igris-{}-{}",
+                self.style.name(),
+                if dark { "dark" } else { "light" }
+            )
+        } else if dark {
+            "Adwaita-dark".into()
+        } else {
+            "Adwaita".into()
         };
         let mut vars = HashMap::new();
-        vars.insert("gtk".to_string(), gtk.to_string());
+        vars.insert("gtk".to_string(), gtk.clone());
         vars.insert("dark".to_string(), dark.to_string());
         vars.insert("mode".to_string(), self.mode.name().to_string());
-        let icons = if dark {
-            "Papirus-Dark"
-        } else {
-            "Papirus-Light"
-        };
-        vars.insert("icons".to_string(), icons.to_string());
+        let icons = crate::icons::generate(paths, self.style, dark)?;
+        vars.insert("icons".to_string(), icons.clone());
         vars.insert("wallpaper".to_string(), self.wallpaper.clone());
         vars.insert("style".to_string(), self.style.name().to_string());
         vars.insert("radius".to_string(), self.style.radius().to_string());
@@ -226,7 +230,29 @@ impl State {
                 Some("gtk.css" | "qt.qss" | "qt6ct-colors.conf") => &applications,
                 _ => &vars,
             };
-            write(&paths.generated.join(name), &render::fill(&text, values))?;
+            let rendered = render::fill(&text, values);
+            if name == "gtk.css" {
+                let user = if named {
+                    let dir = paths.data().join("themes").join(&gtk);
+                    for version in ["gtk-3.0", "gtk-4.0"] {
+                        let source = theme.join(version).join("gtk.css");
+                        if !source.is_file() {
+                            continue;
+                        }
+                        let folder = dir.join(version);
+                        fs::create_dir_all(&folder)
+                            .map_err(|e| format!("cannot create {gtk}: {e}"))?;
+                        let css =
+                            format!("@import url(\"file://{}\");\n{rendered}", source.display());
+                        write(&folder.join("gtk.css"), &css)?;
+                    }
+                    "window.csd > decoration, menu, popover > contents { box-shadow: none; }\n"
+                } else {
+                    &rendered
+                };
+                write(&paths.generated.join("gtk3.css"), user)?;
+            }
+            write(&paths.generated.join(name), &rendered)?;
         }
 
         crate::outputs::ensure(paths);
@@ -294,7 +320,7 @@ impl State {
         );
         quiet(
             "gsettings",
-            &["set", "org.gnome.desktop.interface", "gtk-theme", gtk],
+            &["set", "org.gnome.desktop.interface", "gtk-theme", &gtk],
         );
         quiet(
             "gsettings",
@@ -314,15 +340,10 @@ impl State {
                 &format!("{} 10", self.style.font()),
             ],
         );
-        if std::path::Path::new("/usr/share/icons")
-            .join(icons)
-            .is_dir()
-        {
-            quiet(
-                "gsettings",
-                &["set", "org.gnome.desktop.interface", "icon-theme", icons],
-            );
-        }
+        quiet(
+            "gsettings",
+            &["set", "org.gnome.desktop.interface", "icon-theme", &icons],
+        );
         Ok(())
     }
 }

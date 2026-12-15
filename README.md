@@ -151,6 +151,10 @@ sway starts `sway-session.target`, which binds `graphical-session.target`, so us
 
 Igris generates a shared palette, font and icon theme for GTK 3, GTK 4 and Qt Widgets. The launcher, folder shortcuts and interactive Bash sessions pass the Qt theme on to new applications. PCManFM-Qt uses `qt6ct` and Thunar uses GTK. For older Qt 5 applications, install the optional `qt5ct` plugin. Windows 2000 keeps its classic light controls in both modes.
 
+Folder and navigation icons follow the active desktop. The Windows profiles reuse the artwork from their desktop and Start menu. macOS, KDE and Hyprland use their own folder drawings. GNOME uses Adwaita. The custom themes inherit additional icons from Papirus, Adwaita and hicolor. If `user-dirs.dirs` is missing, the installer registers existing standard folders without moving them.
+
+With adw-gtk-theme installed, Igris publishes a named GTK theme per profile and mode. PCManFM-Qt and Thunar can change appearance while open. Other applications may cache some settings.
+
 When updating an existing installation, run `igris install` to link the new settings and sign back in. Reopen apps that cache their theme at startup. In applications with their own appearance selector, choose the system theme. Sandboxed apps, browsers, games and custom interfaces may use only the light or dark preference or keep their own design.
 
 ## Login screen

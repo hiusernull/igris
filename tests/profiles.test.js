@@ -22,6 +22,7 @@ function style(name, fail = false) {
 try {
     fs.mkdirSync(state, { recursive: true });
     fs.symlinkSync(path.join(root, "templates"), path.join(home, "templates"));
+    fs.symlinkSync(path.join(root, "shell"), path.join(home, "shell"));
     const keys = path.join(home, "config/sway/keys");
     fs.cpSync(path.join(root, "config/sway/keys"), keys, { recursive: true });
     write("wallpaper", "/home/example/My wallpaper.jpg");
@@ -44,7 +45,13 @@ try {
         const gtk = read("generated/gtk-settings.ini");
         const qt = read("generated/qt6ct.conf");
         const classic = profile === "2000";
-        const icons = classic ? "Papirus-Light" : "Papirus-Dark";
+        const icons = profile === "gnome" ? "Adwaita" : `Igris-${profile}-${classic ? "light" : "dark"}`;
+        if (profile !== "gnome") {
+            const base = path.join(home, ".local/share/icons", icons);
+            assert.match(fs.readFileSync(path.join(base, "index.theme"), "utf8"), /Inherits=Papirus-.*Adwaita,hicolor/);
+            for (const icon of ["folder", "folder-documents", "go-up", "user-home"])
+                assert.match(fs.readFileSync(path.join(base, "scalable", icon + ".svg"), "utf8"), /<svg /);
+        }
         assert.ok(gtk.includes("gtk-icon-theme-name=" + icons));
         assert.ok(gtk.includes("gtk-application-prefer-dark-theme=" + !classic));
         assert.ok(qt.includes("icon_theme=" + icons));

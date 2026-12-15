@@ -13,6 +13,7 @@ mod files;
 mod fonts;
 mod gradient;
 mod hide;
+mod icons;
 mod install;
 mod json;
 mod jump;

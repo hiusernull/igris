@@ -37,6 +37,10 @@ impl Paths {
         })
     }
 
+    pub fn data(&self) -> PathBuf {
+        xdg("XDG_DATA_HOME", &self.home, ".local/share")
+    }
+
     pub fn expand(&self, text: &str) -> PathBuf {
         match text.strip_prefix("~/") {
             Some(rest) => self.home.join(rest),
