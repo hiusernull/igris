@@ -39,8 +39,8 @@ Scope {
         }
     }
 
-    // Only the button strip receives input. Sway still owns the draggable
-    // title, borders, focus, and double-click behavior of the window.
+    // Leave client toolbars and tabs alone. On a frameless window only the
+    // small center grip accepts input until the pointer pauses over it.
     Variants {
         model: root.buttons.map(w => w.id)
 
@@ -50,12 +50,18 @@ Scope {
             required property int modelData
             readonly property var win: root.buttons.find(w => w.id === modelData)
             readonly property var output: Quickshell.screens.find(s => s.name === win?.output)
+            readonly property bool edge: (win?.decoration ?? 0) < 18
+            property bool expanded: false
+            readonly property bool showing: !edge || expanded
+            readonly property color surface: Theme.luna ? "#0054e3"
+                : Theme.classic || (Theme.fluent && Settings.accentFrames) ? Theme.c.primary
+                : Theme.c.surfaceContainer
             readonly property color ink: Theme.legacy ? "#ffffff"
                 : win?.focused && Theme.fluent && Settings.accentFrames ? Theme.c.onPrimary
                 : win?.focused ? Theme.c.onSurface : Theme.c.onSurfaceVariant
-            readonly property int unit: Math.max(20, Math.min(Theme.legacy ? 27 : 40, Math.floor(((win?.width ?? 128) - 8) / 3)))
-            readonly property int left: (win?.x ?? 0) + (win?.width ?? 0) - (output?.x ?? 0) - implicitWidth - 4
-            readonly property int topEdge: (win?.y ?? 0) - (win?.decoration ?? 0) - (output?.y ?? 0) + 1
+            readonly property int unit: Math.max(20, Math.min(Theme.mac ? 24 : Theme.legacy ? 27 : Theme.fluent ? 40 : 34, Math.floor(((win?.width ?? 128) - 8) / 3)))
+            readonly property int left: (win?.x ?? 0) - (output?.x ?? 0) + (edge ? Math.floor(((win?.width ?? 0) - implicitWidth) / 2) : (win?.width ?? 0) - implicitWidth - 4)
+            readonly property int topEdge: (win?.y ?? 0) - (output?.y ?? 0) + (edge ? 0 : 1 - (win?.decoration ?? 0))
 
             visible: !!win && !!output && left >= 0 && topEdge >= 0 && left + implicitWidth <= output.width && topEdge + implicitHeight <= output.height
             screen: output ?? Quickshell.screens[0]
@@ -63,30 +69,81 @@ Scope {
             margins.left: Math.max(0, left)
             margins.top: Math.max(0, topEdge)
             implicitWidth: unit * 3
-            implicitHeight: Math.max(1, (win?.decoration ?? 26) - 2)
+            implicitHeight: edge ? 32 : Math.max(1, (win?.decoration ?? 26) - 2)
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.namespace: "igris-caption"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             color: "transparent"
 
+            mask: Region { item: targetArea }
+
+            Item {
+                id: targetArea
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: strip.showing ? parent.width : 56
+                height: strip.showing ? parent.height : 4
+            }
+            HoverHandler {
+                id: hover
+                onHoveredChanged: if (!hovered) strip.expanded = false
+            }
+            Timer {
+                interval: 130
+                running: strip.edge && hover.hovered && !strip.expanded
+                onTriggered: strip.expanded = true
+            }
+
+            Rectangle {
+                visible: !strip.showing
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 30
+                height: 3
+                radius: Theme.classic ? 0 : 2
+                color: Theme.c.primary
+                border.color: Theme.alpha(Theme.c.onPrimary, 0.45)
+            }
+            Rectangle {
+                visible: strip.edge && strip.expanded
+                anchors.fill: parent
+                color: strip.surface
+                border.color: Theme.stroke
+                bottomLeftRadius: Theme.size.radius
+                bottomRightRadius: Theme.size.radius
+            }
+
             Row {
+                visible: strip.showing
                 Repeater {
-                    model: ["Minimize", "Maximize", "Close"]
+                    model: Theme.mac ? ["Close", "Minimize", "Maximize"] : ["Minimize", "Maximize", "Close"]
 
                     Rectangle {
                         id: button
 
-                        required property int index
                         required property string modelData
-                        readonly property bool restore: index === 1 && !!strip.win?.maximized
-                        readonly property color ink: index === 2 && hit.containsMouse ? "white" : strip.ink
+                        readonly property bool closeButton: modelData === "Close"
+                        readonly property bool maximize: modelData === "Maximize"
+                        readonly property bool restore: maximize && !!strip.win?.maximized
+                        readonly property color ink: Theme.mac || Theme.classic ? "#171717"
+                            : closeButton && hit.containsMouse ? "white" : strip.ink
                         width: strip.unit
                         height: strip.implicitHeight
-                        // Let the actual Sway title color show through on every profile.
-                        color: !hit.containsMouse ? "transparent"
-                            : index === 2 ? (hit.pressed ? "#a52317" : "#c42b1c")
-                            : Theme.alpha(strip.ink, hit.pressed ? 0.16 : 0.09)
+                        color: "transparent"
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            height: Theme.mac ? 14 : Theme.legacy ? Math.min(parent.height - 2, 21)
+                                : Theme.fluent ? parent.height - 2 : Math.min(parent.height - 2, 26)
+                            width: Theme.fluent ? parent.width - 2 : height
+                            radius: Theme.mac || Theme.gnome || Theme.plasma ? height / 2 : Theme.size.control
+                            border.width: Theme.legacy ? 1 : 0
+                            border.color: hit.pressed ? "#404040" : "#ffffff"
+                            color: Theme.mac ? (button.closeButton ? "#ff5f57" : button.maximize ? "#28c840" : "#febc2e")
+                                : Theme.classic ? Theme.c.surface
+                                : Theme.luna ? (button.closeButton ? "#df421d" : "#427cf4")
+                                : button.closeButton && hit.containsMouse ? (hit.pressed ? "#a52317" : "#c42b1c")
+                                : Theme.alpha(strip.ink, hit.pressed ? 0.16 : hit.containsMouse ? 0.11 : Theme.gnome ? 0.07 : 0)
+                        }
                         Accessible.role: Accessible.Button
                         Accessible.name: restore ? "Restore size" : modelData
                         Accessible.onPressAction: activate()
@@ -95,19 +152,21 @@ Scope {
                             if (!strip.win)
                                 return;
                             const id = strip.modelData;
-                            if (index === 2)
+                            if (closeButton)
                                 Windows.close(id);
                             else
                                 Windows.control(modelData.toLowerCase(), id);
                         }
 
                         Item {
+                            visible: !Theme.mac || hit.containsMouse
+                            scale: Theme.mac ? 0.7 : 1
                             width: 10
                             height: 10
                             anchors.centerIn: parent
 
                             Rectangle {
-                                visible: button.index === 0
+                                visible: button.modelData === "Minimize"
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 10
                                 height: 1
@@ -125,7 +184,7 @@ Scope {
                                 Rectangle { x: 6; y: 7; width: 2; height: 1; color: button.ink }
                             }
                             Rectangle {
-                                visible: button.index === 1
+                                visible: button.maximize
                                 y: button.restore ? 2 : 0
                                 width: button.restore ? 8 : 10
                                 height: width
@@ -133,7 +192,7 @@ Scope {
                                 border.color: button.ink
                             }
                             Repeater {
-                                model: button.index === 2 ? 2 : 0
+                                model: button.closeButton ? 2 : 0
                                 Rectangle {
                                     required property int index
                                     anchors.centerIn: parent

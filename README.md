@@ -193,7 +193,7 @@ These bindings describe the default layout. Profile shortcuts can override them.
 
 ### Window controls
 
-All seven graphical profiles use the same window shortcuts. System title bars have minimize, maximize or restore, and close buttons. ChatGPT, Kimi Code, ZCode, Brave and other clients listed under `$own_caption` in `config/sway/config` keep their own controls. If an app draws two title bars or you prefer a system frame, use `Super+Ctrl+B` to cycle the border style of that window. The window shortcuts work with either style.
+All seven graphical profiles keep the application's own toolbar and use a thin border by default. Pause over the small grip at the top center of the focused window to reveal minimize, maximize or restore, and close. The controls follow the active profile and hide when the pointer leaves. Fullscreen windows have no grip. Use `Super+Ctrl+B` to cycle the border style of one window. On a system title bar the buttons stay visible.
 
 | Shortcut | Action |
 | --- | --- |

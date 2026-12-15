@@ -1,6 +1,6 @@
 font pango:{{font}} 10
-default_border normal 2
-default_floating_border normal 3
+default_border pixel 1
+default_floating_border pixel 3
 gaps inner {{gaps}}
 gaps outer 2
 client.focused          {{outline}} {{surfaceContainerHighest}} {{onSurface}} {{primary}} {{outline}}

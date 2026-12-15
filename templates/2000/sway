@@ -1,6 +1,6 @@
 font pango:{{font}} Bold 8
-default_border normal 3
-default_floating_border normal 3
+default_border pixel 2
+default_floating_border pixel 3
 gaps inner 0
 gaps outer 0
 client.focused          #d4d0c8 #0a246a #ffffff #a6caf0 #d4d0c8

@@ -3,13 +3,17 @@
 function visible(windows) {
     const shown = windows.filter(w => w.visible && !w.minimized);
     return shown.filter(w => {
-        if (w.fullscreen || w.decoration < 18 || w.width < 76)
+        const edge = w.decoration < 18;
+        if (w.fullscreen || w.width < 76 || (edge && (!w.focused || w.height < 34)))
             return false;
+        const right = w.x + (edge ? (w.width + 124) / 2 : w.width);
+        const top = edge ? w.y : w.y - w.decoration;
+        const bottom = edge ? top + 34 : w.y;
         // Never draw through a floating dialog or over a fullscreen app.
         return !shown.some(other => other.id !== w.id && other.output === w.output &&
             (other.fullscreen || (other.floating && (!w.floating || !w.focused) &&
-             other.x < w.x + w.width && other.x + other.width > w.x + w.width - 124 &&
-             other.y - other.decoration < w.y && other.y + other.height > w.y - w.decoration)));
+             other.x < right && other.x + other.width > right - 124 &&
+             other.y - other.decoration < bottom && other.y + other.height > top)));
     });
 }
 

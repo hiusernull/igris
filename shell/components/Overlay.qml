@@ -14,6 +14,8 @@ Scope {
     property bool dim: false
     property bool when: true
     readonly property bool open: Panels.open === name && when
+    // A translucent fade leaves the compositor blur visible after the menu text.
+    readonly property bool menu: ["launcher", "apps", "runner", "group", "winx", "winmenu", "jump", "tray", "traymenu"].includes(name)
     property bool loaded: false
 
     Component.onCompleted: if (open) loaded = true
@@ -40,6 +42,7 @@ Scope {
         active: root.loaded
 
         PanelWindow {
+            visible: !root.menu || root.open
             screen: Quickshell.screens.find(s => s.name === I3.focusedMonitor?.name) ?? Quickshell.screens[0]
             anchors {
                 top: true
@@ -71,6 +74,7 @@ Scope {
                 opacity: root.dim && root.open && stage.shown ? 0.45 : 0
 
                 Behavior on opacity {
+                    enabled: !root.menu
                     NumberAnimation {
                         duration: Theme.anim.normal
                     }
@@ -92,11 +96,12 @@ Scope {
                 anchors.topMargin: Theme.bottom ? Theme.size.gap : Theme.size.bar + Theme.size.gap * (Theme.fluent || Theme.gnome || Theme.plasma || Theme.hypr ? 1 : 2)
                 anchors.bottomMargin: Theme.bottom ? Theme.size.bar + Theme.size.gap * (Theme.fluent || Theme.gnome || Theme.plasma || Theme.hypr ? 1 : 2) : Theme.size.gap
                 focus: true
-                opacity: shown && root.open ? 1 : 0
+                opacity: (root.menu || shown) && root.open ? 1 : 0
                 transform: Translate {
-                    y: stage.shown && root.open ? 0 : Theme.bottom ? 14 : -14
+                    y: root.menu || (stage.shown && root.open) ? 0 : Theme.bottom ? 14 : -14
 
                     Behavior on y {
+                        enabled: !root.menu
                         NumberAnimation {
                             duration: Theme.anim.normal
                             easing.type: Easing.OutCubic
@@ -107,6 +112,7 @@ Scope {
                 Keys.onEscapePressed: Panels.close()
 
                 Behavior on opacity {
+                    enabled: !root.menu
                     NumberAnimation {
                         duration: Theme.anim.normal
                         easing.type: Easing.OutCubic

@@ -32,6 +32,10 @@ try {
     for (const profile of ["windows", "macos", "gnome", "kde", "xp", "2000", "hyprland"]) {
         style(profile);
         const sway = read("generated/sway");
+        for (const kind of ["default_border", "default_floating_border"]) {
+            const rules = sway.split("\n").filter(line => line.startsWith(kind + " "));
+            assert.match(rules.at(-1), / pixel [1-3]$/, profile + " " + kind);
+        }
         assert.doesNotMatch(sway, /shadows(?:_on_csd)? enable|shadow_blur_radius/);
         if (profile === "2000") {
             assert.doesNotMatch(sway, /corner_radius|shadows|blur enable/);
@@ -39,7 +43,8 @@ try {
             assert.match(sway, /^shadows disable$/m);
             assert.match(sway, /^shadows_on_csd disable$/m);
             assert.match(sway, /^corner_radius \d+$/m);
-            assert.match(sway, /"igris-launcher" "blur enable; blur_ignore_transparent enable"/);
+            for (const menu of ["launcher", "winx", "jump", "tray"])
+                assert.ok(sway.includes(`"igris-${menu}" "blur enable; blur_ignore_transparent enable; shadows disable"`));
         }
         assert.doesNotMatch(read("generated/gtk.css"), /box-shadow: (?!none|inset|0 0 0 )/);
         const gtk = read("generated/gtk-settings.ini");

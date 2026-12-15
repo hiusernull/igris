@@ -144,13 +144,14 @@ console.log("ok    caption occlusion, minimize transitions and shared shortcuts"
 assert.deepEqual(captions.transition([base], []), {window: base, down: true});
 assert.deepEqual(captions.transition([], [base]), {window: base, down: false});
 
-// Check the Sway rule for both Wayland app IDs and XWayland classes.
-const pattern = read("config/sway/config").match(/^set \$own_caption \(\?i\)(.+)$/m)[1];
-const ownCaption = new RegExp(pattern, "i");
-for (const app of ["Chatgpt", "kimi-code", "zcode", "brave-browser", "Cursor", "com.anthropic.Claude"])
-    assert.ok(ownCaption.test(app), app);
-for (const app of ["foot", "pcmanfm-qt", "thunar", "transcode", "brave-browser-helper"])
-    assert.ok(!ownCaption.test(app), app);
-for (const key of ["app_id", "class"])
-    assert.ok(common.includes(`for_window [${key}="$own_caption"] border pixel 1`));
-console.log("ok    native window captions on Wayland and XWayland");
+// A client-provided title or plain border gets the same center grip, regardless of app ID.
+const edge = {...base, decoration: 0, focused: true, app: "unlisted.client"};
+assert.deepEqual(captions.visible([edge]), [edge]);
+for (const patch of [{focused: false}, {fullscreen: true}, {minimized: true}, {width: 54}, {height: 25}])
+    assert.deepEqual(captions.visible([{...edge, ...patch}]), []);
+assert.deepEqual(captions.visible([edge, dialog]), [edge, dialog]);
+const covering = {...dialog, x: 367, width: 90};
+assert.deepEqual(captions.visible([edge, covering]), [covering]);
+assert.deepEqual(captions.visible([edge, {...covering, y: 160}]).length, 2);
+assert.doesNotMatch(common, /\$own_caption/);
+console.log("ok    focused window controls respect floating dialogs and fullscreen");

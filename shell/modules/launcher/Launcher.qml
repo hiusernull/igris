@@ -595,8 +595,10 @@ Overlay {
                     header: Column {
                         width: browser.width
                         spacing: 6
-                        onHeightChanged: if (panel.start && !panel.category && !browser.moving)
-                            browser.rewind()
+                        // Recent items arrive asynchronously. Keep the pinned row
+                        // anchored in the same frame that GridView moves its header.
+                        onYChanged: if (panel.start && !panel.category && !browser.moving)
+                            browser.contentY = y
 
                         Item {
                             visible: panel.displayed.length > 0

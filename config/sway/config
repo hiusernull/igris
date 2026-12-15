@@ -87,12 +87,6 @@ mode "resize" {
     bindsym Escape mode "default"
 }
 
-# Some clients draw their own caption but still ask Sway for a server frame.
-# Match stable Wayland and XWayland identifiers, never the document title.
-set $own_caption (?i)^(chatgpt|kimi-code|zcode|brave-browser(-beta|-nightly)?|google-chrome(-stable|-beta|-unstable)?|chromium|cursor|code(-oss|-insiders)?|antigravity-ide|discord|com[.]anthropic[.]claude|claude-desktop)$
-for_window [app_id="$own_caption"] border pixel 1
-for_window [class="$own_caption"] border pixel 1
-
 for_window [app_id="pavucontrol"] floating enable
 for_window [app_id="nm-connection-editor"] floating enable
 for_window [window_role="pop-up"] floating enable

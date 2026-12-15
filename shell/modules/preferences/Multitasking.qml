@@ -12,7 +12,7 @@ Column {
         width: root.width
         card: true
         title: "Window controls"
-        detail: "Show minimize, maximize and close on system title bars"
+        detail: "Hover at the top center of a window to minimize, maximize or close it"
         interactive: false
 
         Switch {
