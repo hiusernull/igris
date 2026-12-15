@@ -8,4 +8,3 @@ client.focused_inactive {{surfaceContainerHigh}} {{surfaceContainerHigh}} {{onSu
 client.focused_tab_title {{surfaceContainerHighest}} {{surfaceContainerHighest}} {{onSurface}}
 client.unfocused        {{surfaceContainer}} {{surfaceContainer}} {{onSurfaceVariant}} {{outlineVariant}} {{outlineVariant}}
 client.urgent           {{error}} {{error}} {{onError}} {{error}} {{error}}
-client.background       {{background}}

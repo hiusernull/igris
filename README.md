@@ -1,6 +1,7 @@
 # Igris
 
 [![CI](https://github.com/hiusernull/igris/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hiusernull/igris/actions/workflows/ci.yml)
+[![GitHub stars](https://img.shields.io/github/stars/hiusernull/igris?style=social)](https://github.com/hiusernull/igris/stargazers)
 
 **Eight desktops. One Sway.** Igris is a collection of Sway dotfiles for Arch Linux. Switch between seven graphical layouts and a keyboard-only Foot session. Each profile has its own controls and shortcuts. A Rust helper builds the color palette from your wallpaper.
 
@@ -175,7 +176,9 @@ These bindings describe the default layout. Profile shortcuts can override them.
 | three fingers up / down, four up | dashboard / close panels, launcher |
 | `Super+N` / `Super+Shift+N` | do not disturb / clear notifications |
 | `Super+Shift+T` | dark or light |
-| `Super+Alt+Left/Right`, `Super+Alt+R` | previous, next or random wallpaper |
+| `Super+Alt+Left/Right` | Previous or next wallpaper |
+| `Super+Alt+R` | Random wallpaper in the default layout, screen recording in Windows 11 |
+| `Super+Shift+Alt+R` | Random wallpaper in Windows 11 |
 | `Print` / `Ctrl+Print` / `Shift+Print` | region / window / output screenshot, saved and copied |
 
 ## IPC

@@ -24,9 +24,21 @@ pub fn inputs() -> Result<String, String> {
     request(100, "")
 }
 
+fn fx_version(reply: &str) -> bool {
+    let Some(version) = crate::json::parse(reply) else {
+        return false;
+    };
+    let variant = version.str("variant");
+    let current = version.str("human_readable");
+    let base = version.str("sway_original_version");
+    variant.eq_ignore_ascii_case("swayfx")
+        || current.to_ascii_lowercase().starts_with("swayfx ")
+        || (variant == "sway" && !base.is_empty() && !current.is_empty() && current != base)
+}
+
 pub fn fx() -> bool {
     if env::var_os("SWAYSOCK").is_some() {
-        return request(7, "").is_ok_and(|reply| reply.to_ascii_lowercase().contains("swayfx"));
+        return request(7, "").is_ok_and(|reply| fx_version(&reply));
     }
     std::process::Command::new("sway")
         .arg("--version")
@@ -58,4 +70,31 @@ fn request(kind: u32, command: &str) -> Result<String, String> {
         .read_exact(&mut reply)
         .map_err(|e| format!("sway: {e}"))?;
     Ok(String::from_utf8_lossy(&reply).into_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detects_swayfx_with_an_upstream_version() {
+        assert!(fx_version(
+            r#"{"variant":"sway","human_readable":"0.6.1","sway_original_version":"1.12.0"}"#
+        ));
+        assert!(fx_version(
+            r#"{"variant":"swayfx","human_readable":"0.5.3"}"#
+        ));
+        assert!(fx_version(r#"{"human_readable":"SwayFX 0.5.3"}"#));
+    }
+
+    #[test]
+    fn ignores_paths_and_incomplete_version_data() {
+        assert!(!fx_version(
+            r#"{"variant":"sway","human_readable":"1.12","loaded_config_file_name":"/tmp/swayfx/config"}"#
+        ));
+        assert!(!fx_version(
+            r#"{"variant":"sway","sway_original_version":"1.12"}"#
+        ));
+        assert!(!fx_version("invalid"));
+    }
 }
