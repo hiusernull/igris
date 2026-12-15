@@ -70,7 +70,7 @@ impl Style {
         }
     }
 
-    pub fn application_colors(self, _dark: bool) -> &'static [(&'static str, u32)] {
+    pub fn application_colors(self, dark: bool) -> &'static [(&'static str, u32)] {
         match self {
             Self::Classic => &[
                 ("surface", 0xd4d0c8),
@@ -92,6 +92,32 @@ impl Style {
                 ("onPrimary", 0xffffff),
                 ("primaryContainer", 0x316ac5),
                 ("onPrimaryContainer", 0xffffff),
+            ],
+            Self::Macos if dark => &[
+                ("surface", 0x272729),
+                ("surfaceContainerLowest", 0x1e1e20),
+                ("surfaceContainerLow", 0x1e1e20),
+                ("surfaceContainer", 0x303033),
+                ("surfaceContainerHigh", 0x37373a),
+                ("surfaceContainerHighest", 0x454548),
+                ("onSurface", 0xf5f5f7),
+                ("onSurfaceVariant", 0xc7c7cc),
+                ("outlineVariant", 0x454548),
+                ("primary", 0x087ff5),
+                ("onPrimary", 0xffffff),
+            ],
+            Self::Macos => &[
+                ("surface", 0xf4f4f6),
+                ("surfaceContainerLowest", 0xffffff),
+                ("surfaceContainerLow", 0xffffff),
+                ("surfaceContainer", 0xececef),
+                ("surfaceContainerHigh", 0xffffff),
+                ("surfaceContainerHighest", 0xe5e5ea),
+                ("onSurface", 0x1d1d1f),
+                ("onSurfaceVariant", 0x636366),
+                ("outlineVariant", 0xd1d1d6),
+                ("primary", 0x087ff5),
+                ("onPrimary", 0xffffff),
             ],
             _ => &[],
         }

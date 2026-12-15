@@ -45,3 +45,18 @@ QToolButton:hover {
     border-radius: 9px;
     background: rgba({{onSurface.rgb}}, 0.09);
 }
+
+Fm--PlacesView::item:selected, Fm--DirTreeView::item:selected, KFilePlacesView::item:selected {
+    background: #087ff5;
+    color: white;
+}
+
+QToolButton, QTabBar::tab {
+    border: none;
+    border-radius: 7px;
+    padding: 4px 8px;
+}
+
+QTabBar::tab:selected, QToolButton:checked {
+    background: {{surfaceContainerHighest}};
+}

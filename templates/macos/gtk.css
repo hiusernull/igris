@@ -31,3 +31,11 @@ sidebar row:selected, .sidebar row:selected, menuitem:hover, popover modelbutton
     background: #087ff5;
     color: #ffffff;
 }
+
+.sidebar .view:selected,
+treeview.view:selected,
+iconview.view:selected,
+filechooser treeview:selected {
+    background-color: #087ff5;
+    color: white;
+}

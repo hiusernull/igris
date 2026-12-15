@@ -4,8 +4,8 @@ bindsym $mod+w kill
 bindsym $mod+m move scratchpad
 bindsym $mod+n exec $qs panel toggle center
 bindsym Ctrl+Up exec $qs panel toggle taskview
-bindsym $mod+Shift+o exec xdg-open "$HOME"
-bindsym $mod+Shift+d exec xdg-open "$HOME/Downloads"
+bindsym $mod+Shift+o exec $qt xdg-open "$HOME"
+bindsym $mod+Shift+d exec $qt xdg-open "$HOME/Downloads"
 bindsym $mod+Ctrl+w exec $qs panel toggle walls
 bindsym $mod+Ctrl+l exec $qs lock lock
 bindsym $mod+comma exec $qs panel toggle preferences
