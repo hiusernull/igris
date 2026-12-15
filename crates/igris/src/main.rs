@@ -1,6 +1,7 @@
 mod about;
 mod account;
 mod airplane;
+mod brightness;
 mod capture;
 mod clip;
 mod clock;
@@ -65,6 +66,7 @@ commands:
   style [windows|2000|macos|gnome|kde|xp|hyprland|terminal|return]
                           set the design, return to the desktop, or print the design
   terminal open|help|lock open Foot, shortcuts or session lock
+  brightness [list|up|down|set OUTPUT PERCENT]  read or adjust display brightness
   restore                 show the saved wallpaper, used at login
   scheme                  print the current scheme path
   doctor                  check tools and fonts the desktop uses
@@ -162,6 +164,7 @@ fn helper(args: &[String]) -> Option<Result<(), String>> {
         }
     };
     Some(match arg(0) {
+        "brightness" => brightness::run(rest(1)),
         "clip" => clip::run(rest(1)),
         "jump" => jump::run(arg(1)),
         "net" => net::run(rest(1)),

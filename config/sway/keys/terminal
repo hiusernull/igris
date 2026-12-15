@@ -33,3 +33,5 @@ bindsym $mod+p focus parent
 bindsym $mod+r mode "resize"
 bindsym $mod+Shift+Left move left
 bindsym $mod+Shift+Right move right
+bindsym --locked XF86MonBrightnessUp exec $igris brightness up
+bindsym --locked XF86MonBrightnessDown exec $igris brightness down

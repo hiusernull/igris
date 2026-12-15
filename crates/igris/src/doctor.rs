@@ -2,7 +2,7 @@ use std::env;
 use std::path::Path;
 use std::process::Command;
 
-const TOOLS: [(&str, &str, bool); 19] = [
+const TOOLS: [(&str, &str, bool); 20] = [
     ("sway", "compositor", true),
     ("qs", "quickshell, the shell runtime", true),
     ("swaybg", "wallpaper", true),
@@ -10,6 +10,7 @@ const TOOLS: [(&str, &str, bool); 19] = [
     ("foot", "terminal", false),
     ("nvim", "editor", false),
     ("brightnessctl", "brightness keys and slider", false),
+    ("ddcutil", "external monitor brightness with DDC/CI", false),
     ("grim", "screenshots", false),
     ("slurp", "region selection", false),
     ("wl-copy", "clipboard writes", false),

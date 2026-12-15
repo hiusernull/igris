@@ -41,7 +41,7 @@ pub struct Screen {
     pub width: i64,
 }
 
-fn builtin(name: &str) -> bool {
+pub(crate) fn builtin(name: &str) -> bool {
     ["eDP", "LVDS", "DSI"].iter().any(|p| name.starts_with(p))
 }
 
