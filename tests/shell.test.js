@@ -129,7 +129,7 @@ test("emoji keeps qualified emoji without skin tones or components", () => {
     const list = emoji.parse(text);
     assert.strictEqual(list.length, 1);
     assert.deepStrictEqual(list[0], { id: "😀", emoji: "😀", name: "grinning face", comment: "Smileys & Emotion" });
-    const all = emoji.parse(fs.readFileSync("/usr/share/unicode/emoji/emoji-test.txt", "utf8"));
+    const all = emoji.parse(fs.readFileSync(process.env.IGRIS_EMOJI_TEST || "/usr/share/unicode/emoji/emoji-test.txt", "utf8"));
     assert.ok(all.length > 1500 && all.some(e => e.name === "red heart"));
 });
 

@@ -1,6 +1,6 @@
 # Windows 11 on Sway
 
-Select Windows 11 in the profile picker or run `igris style windows` in a Igris installation that contains this profile. Changing profiles preserves your current wallpaper. **Settings → Personalization → Background** offers two original images alongside files in your wallpaper folder. XP also offers these images through **Super+W**.
+Select Windows 11 in the profile picker or run `igris style windows` in an Igris installation that contains this profile. Changing profiles preserves your current wallpaper. **Settings → Personalization → Background** offers two original images alongside files in your wallpaper folder. XP also offers these images through **Super+W**.
 
 ## Start and the taskbar
 
@@ -49,7 +49,7 @@ Before the loading and allocator changes, the Windows 11 dark desktop used 218.2
 
 The shared fallback font `IgrisSymbols.ttf` is a renamed subset of Google's Material Symbols Rounded 2.874. It retains the icon ligatures used by the shell with their variable axes. The original copyright notice is in the font and the [Apache 2.0 license](../shell/assets/fonts/LICENSE.material) accompanies it. When adding symbol names, include their shaped glyphs in the subset and verify each name still forms one glyph. The system font remains available if the bundled font fails to load.
 
-The shell resolves application artwork through `WinArt` so Start, Search, the taskbar and window previews share the same local assets. Applications without a Igris override retain their installed icon. The Settings sidebar uses separate color artwork and falls back to monochrome glyphs in high contrast.
+The shell resolves application artwork through `WinArt` so Start, Search, the taskbar and window previews share the same local assets. Applications without an Igris override retain their installed icon. The Settings sidebar uses separate color artwork and falls back to monochrome glyphs in high contrast.
 
 The home, settings, picture, document, video, cloud, sun and clock SVGs in `shell/assets/windows` use [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) from `@fluentui/svg-icons` 1.1.348. The settings gear has an added blue ring. See the [MIT license](../shell/assets/fonts/LICENSE.fluent).
 

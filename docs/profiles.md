@@ -79,7 +79,7 @@ Use [Apple's macOS Golden Gate design](https://www.apple.com/macos/) as the visu
 
 ### Windows 11
 
-Consult [the detailed Windows inventory](windows.md) and validate historical completion claims against the current build.
+See the [Windows profile comparison](windows.md) and the [verification record](windows-checks.md) for tested behavior and current limits.
 
 - Fluent taskbar, centered Start, search, pinned and running apps, notification area, system tray, clock and optional weather and resource buttons. Keep the left-side buttons individually actionable.
 - Start folders, recommendations and app views. Quick Settings, notification calendar, widgets, Task View, window switching, Snap layouts and assistance, Run, clipboard, emoji and capture panels.

@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: igris-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  verify:
+    name: Verify Igris
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Prepare Rust and Unicode test data
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup override set stable
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --max-time 60 --output emoji-test.txt https://unicode.org/Public/emoji/16.0/emoji-test.txt
+          echo "24f0c534e86cf142e2496953e8f0e46a3e702392911eddcd29c6cced85139697  emoji-test.txt" | sha256sum --check
+      - name: Check Rust, shell scripts and profile behavior
+        env:
+          IGRIS_EMOJI_TEST: ${{ runner.temp }}/emoji-test.txt
+        run: tests/serial tests/check
+      - name: Compile the optimized executable
+        run: tests/serial cargo build --release --locked
+
+  release:
+    name: Publish source release
+    needs: verify
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate tag and create a checksummed archive
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("crates/igris/Cargo.toml", "rb"))["package"]["version"])')
+          test "$GITHUB_REF_NAME" = "v$version"
+          archive="igris-$GITHUB_REF_NAME.tar.gz"
+          git archive --format=tar.gz --prefix="igris-$GITHUB_REF_NAME/" -o "$archive" "$GITHUB_SHA"
+          sha256sum "$archive" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Publish the verified tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            --title "Igris $GITHUB_REF_NAME" "igris-$GITHUB_REF_NAME.tar.gz" SHA256SUMS

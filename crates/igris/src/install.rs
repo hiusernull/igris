@@ -98,10 +98,7 @@ fn bashrc(home: &Path) -> Result<(), String> {
     next.push_str(SOURCE);
     next.push('\n');
     fs::write(&file, next).map_err(|e| format!("cannot update {}: {e}", file.display()))?;
-    println!(
-        "source  ~/.config/igris/igris.bash from {}",
-        file.display()
-    );
+    println!("source  ~/.config/igris/igris.bash from {}", file.display());
     Ok(())
 }
 

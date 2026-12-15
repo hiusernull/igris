@@ -1,16 +1,53 @@
-# igris
+# Igris
 
-A light, fast desktop for sway. One Quickshell process draws the bar, launcher, notifications, OSD, dashboard, Wi-Fi, Bluetooth and sound panels, clipboard history, screenshot and recording tools, settings, wallpaper picker, shortcut sheet, session menu, polkit dialog and lock screen. The wallpaper itself is shown by swaybg, which costs about 12 MB instead of the 70 MB two full screen Qt surfaces would. A small Rust tool derives a full color scheme from the wallpaper and applies it everywhere.
+[![CI](https://github.com/hiusernull/igris/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hiusernull/igris/actions/workflows/ci.yml)
 
-Nothing polls in the background. Every widget is driven by events from sway IPC, PipeWire, UPower, NetworkManager, BlueZ, MPRIS and logind. Panels are created when they open and destroyed when they close. System stats, track position and the weather are read only while the dashboard is visible.
+**Eight desktops. One Sway.** Igris is a collection of Sway dotfiles for Arch Linux. Switch between seven graphical layouts and a keyboard-only Foot session. Each profile has its own controls and shortcuts. A Rust helper builds the color palette from your wallpaper.
 
-Igris has seven graphical profiles and a [terminal-only workspace](docs/workspaces.md#terminal). The [Hyprland profile](docs/workspaces.md#hyprland) keeps Sway as the compositor. In Terminal, press Super+Enter to open Foot and Super+Shift+F12 to restore your previous graphical desktop.
+[Install](#install) · [Requirements](#requirements) · [Profile commands](#choose-a-profile) · [Displays](docs/displays.md) · [Contributing](CONTRIBUTING.md)
+
+## Gallery
+
+| Windows 11 | macOS |
+| :---: | :---: |
+| [![Start menu and centered taskbar](docs/images/windows.jpg)](docs/images/windows.jpg) | [![Liquid Glass controls and Dock](docs/images/macos.jpg)](docs/images/macos.jpg) |
+
+| GNOME | KDE Plasma |
+| :---: | :---: |
+| [![Application grid and dash](docs/images/gnome.jpg)](docs/images/gnome.jpg) | [![Launcher with favorites](docs/images/kde.jpg)](docs/images/kde.jpg) |
+
+| Hyprland | Terminal |
+| :---: | :---: |
+| [![Workspace bar and quick controls](docs/images/hyprland.jpg)](docs/images/hyprland.jpg) | [![Foot with the keyboard guide open](docs/images/terminal.jpg)](docs/images/terminal.jpg) |
+
+| Windows XP | Windows 2000 |
+| :---: | :---: |
+| [![Luna Start menu](docs/images/xp.jpg)](docs/images/xp.jpg) | [![Classic Start menu and taskbar](docs/images/2000.jpg)](docs/images/2000.jpg) |
+
+Open any preview for the full 1440 × 900 capture. These are isolated Sway sessions with a sample application list. Device controls reflect the available services.
+
+## Choose a profile
+
+After [installation](#install), use Desktop Profiles in Settings or run a command from the table. All eight profiles run on Sway. Graphical sessions share one Quickshell process. Press **Super+F1** to see the active shortcuts.
+
+| Profile | Command | Start here |
+| --- | --- | --- |
+| [Windows 11](docs/windows11.md) | `igris style windows` | Press Super for Start or Super+A for Quick Settings. |
+| [macOS](docs/macos.md) | `igris style macos` | Open Spotlight with Super+Space. Choose an appearance in System Settings. |
+| [GNOME](docs/desktops.md#gnome) | `igris style gnome` | Press Super for the overview or Super+A for applications. |
+| [KDE Plasma](docs/desktops.md#kde-plasma) | `igris style kde` | Open the launcher with Super or KRunner with Alt+Space. |
+| [Hyprland](docs/workspaces.md#hyprland) | `igris style hyprland` | Press Super+D to search or Super+M for the sidebar. |
+| [Windows XP](docs/luna.md) | `igris style xp` | Press Ctrl+Esc for Start or Super+I for Control Panel. |
+| [Windows 2000](docs/classic.md) | `igris style 2000` | Open Start with Ctrl+Esc or Run with Super+R. |
+| [Terminal](docs/workspaces.md#terminal) | `igris style terminal` | Open Foot with Super+Enter. Return to the previous desktop with Super+Shift+F12. |
+
+See the [profile specification](docs/profiles.md) for design goals and the [display guide](docs/displays.md) for multi-monitor controls.
 
 ## Layout
 
 ```
 igris/
-├── crates/igris/       Rust: palette, templates, sway IPC, wallpapers, gradients, color picker,
+├── crates/igris/        Rust: palette, templates, sway IPC, wallpapers, gradients, color picker,
 │                        installer, doctor, login theme staging
 ├── shell/               Quickshell (QML, JS, GLSL)
 │   ├── shell.qml
@@ -25,7 +62,7 @@ igris/
 ├── config/              sway, foot, nvim (Lua), bash, fastfetch, btop, mpv, systemd, environment.d,
 │                        xdg-desktop-portal-wlr
 ├── sddm/                login screen theme (QML)
-├── tests/               tests for the shell's JavaScript
+├── tests/               shell, shortcut, profile and multi-display checks
 └── templates/           sway, foot.ini, gtk.css, nvim.lua, btop.theme, imv, sddm.conf
 ```
 
@@ -41,11 +78,12 @@ rustup default stable
 
 ## Install
 
-```
-git clone <this repo> ~/igris
+Keep the checkout in its permanent location. Igris links configuration files to it. Install the [dependencies](#requirements) first.
+
+```sh
+git clone https://github.com/hiusernull/igris.git ~/igris
 cd ~/igris
-cargo run --release -- install
-igris wall ~/Pictures/Wallpapers/some.jpg
+cargo run --locked --release -- install
 ```
 
 Run `igris doctor` to see which tools and fonts are still missing. `install` also picks pcmanfm-qt for folders, imv for images, mpv for audio and video and Neovim for text, but only for types you have not chosen an app for in `~/.config/mimeapps.list`.
@@ -87,12 +125,14 @@ Select a monitor in Display settings or enable **Link brightness** to adjust all
 
 ## Tests
 
-```
-tests/serial cargo build --locked
-tests/serial cargo test --locked
-tests/serial node tests/shell.test.js
+Run the portable checks with Rust, rustfmt, Clippy, Node.js and the Arch `unicode-emoji` package installed. The [monitor suite](docs/displays.md#regression-checks) uses a private Sway session and runs separately.
+
+```sh
+tests/serial tests/check
 tests/serial bash tests/monitors
 ```
+
+The [CI workflow](.github/workflows/ci.yml) runs the portable checks and an optimized build. See [release instructions](CONTRIBUTING.md#releases) for version tags and checksums.
 
 ## Session
 
@@ -107,6 +147,8 @@ sway starts `sway-session.target`, which binds `graphical-session.target`, so us
 `sddm/` is an SDDM theme in the same style. `igris sddm` copies it with the current colors and wallpaper to `~/.local/state/igris/sddm` and prints the commands that install it system wide; nothing outside your home is touched until you run them. Preview it first with `sddm-greeter-qt6 --test-mode --theme ~/.local/state/igris/sddm`.
 
 ## Keys
+
+These bindings describe the default layout. Profile shortcuts can override them. Check the [active key maps](config/sway/keys) or press Super+F1 in a graphical session.
 
 | Key | Action |
 | --- | --- |
@@ -143,7 +185,7 @@ qs -c igris ipc call shot region|window|screen|edit
 qs -c igris ipc call record region|screen|stop
 qs -c igris ipc call display awake|night
 qs -c igris ipc call audio up|down|mute|mic
-qs -c igris ipc call brightness up|down
+qs -c igris ipc call brightness up|down|status
 qs -c igris ipc call media toggle|next|previous
 qs -c igris ipc call notifications clear|dnd
 qs -c igris ipc call lock lock
@@ -151,9 +193,9 @@ qs -c igris ipc call lock lock
 
 ## Settings
 
-The bar sits at the bottom like a taskbar. On the left it shows the weather and CPU, memory and temperature, which open btop on click. In the middle the app menu button, workspaces and an icon for each open window: click to focus, middle click to close. On the right media, tray, screenshot, clipboard, keyboard layout, network, Bluetooth, volume and battery, a clock with the date and the notification bell, and power. `Super+D` or the menu button opens a start menu with pinned and often used apps, All apps, and lock, sleep and power at the bottom; right click pins an app. Typing searches as before. Preferences can move the bar back to the top.
+Choose the settings shortcut for your profile. The Windows taskbar, macOS menu bar, GNOME overview and Plasma panel use different layouts. The [Windows guide](docs/windows.md) compares the three Start menus.
 
-`Super+,` opens the settings panel. Values live in `~/.config/igris/settings.json` and apply instantly, including when the file is edited by hand: dark mode, animations, bar position, clock format, date in bar, lock and screen off delays, do not disturb, popup time, launcher results, wallpaper and screenshot folders.
+Settings live in `~/.config/igris/settings.json` and apply instantly, including when the file is edited by hand: dark mode, animations, bar position, clock format, date in bar, lock and screen off delays, do not disturb, popup time, launcher results, wallpaper and screenshot folders.
 
 ## Panels
 
@@ -185,4 +227,4 @@ The shell runs as the `igris.service` systemd user unit with `Restart=on-failure
 
 ## Idle
 
-The shell dims the backlight 30 seconds before it locks after 5 minutes, restores it on any input, and turns outputs off after 10, honoring idle inhibitors such as video players. It also locks whenever logind prepares for sleep, so closing the lid or running `systemctl suspend` never resumes into an open session. On battery it can suspend after an idle time set in preferences. Below 15% and 5% battery it warns once each.
+By default the shell adds a temporary shade 30 seconds before the five-minute lock timeout. Input clears the shade. The screen turns off after ten minutes. Applications such as video players can inhibit idle actions. It also locks whenever logind prepares for sleep, so closing the lid or running `systemctl suspend` never resumes into an open session. On battery it can suspend after an idle time set in preferences. Below 15% and 5% battery it warns once each.
