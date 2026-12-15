@@ -22,7 +22,9 @@ Column {
             ["xp", "Windows XP", "Luna taskbar and two-column Start menu", "desktop_windows"],
             ["2000", "Windows 2000", "Classic menus and beveled controls", "computer"],
             ["gnome", "GNOME", "Top bar, Activities and app grid", "apps"],
-            ["kde", "KDE", "Panel, Kickoff and task list", "desktop_windows"]
+            ["kde", "KDE", "Panel, Kickoff and task list", "desktop_windows"],
+            ["hyprland", "Hyprland", "Floating bar, launcher and sidebar", "view_quilt"],
+            ["terminal", "Terminal", "Foot only. Return with Super+Shift+F12", "terminal"]
         ]
 
         Entry {
@@ -34,10 +36,7 @@ Column {
             detail: modelData[2]
             icon: modelData[3]
             interactive: modelData[0] !== Theme.style
-            onClicked: {
-                Panels.close();
-                Quickshell.execDetached(["igris", "style", profile.modelData[0]]);
-            }
+            onClicked: Panels.selectProfile(profile.modelData[0])
             Icon {
                 name: profile.interactive ? "chevron_right" : "check_circle"
                 color: profile.interactive ? Theme.c.onSurfaceVariant : Theme.macAccent
