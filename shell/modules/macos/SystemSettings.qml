@@ -133,8 +133,6 @@ Overlay {
                 event.accepted = true;
             }
 
-            shadowDepth: 22
-
             Rectangle {
                 id: rail
 

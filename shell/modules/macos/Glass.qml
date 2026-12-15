@@ -1,5 +1,4 @@
 import QtQuick
-import qs.components
 import qs.services
 import qs.theme
 
@@ -30,11 +29,6 @@ Rectangle {
             pale: !material.dark
             tint: material.floatingDock ? 0.28 : material.dark ? 0.61 : 0.78
         }
-    }
-
-    Shade {
-        depth: 13
-        radius: material.radius
     }
 
     MouseArea {
