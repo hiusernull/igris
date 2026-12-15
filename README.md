@@ -81,11 +81,17 @@ The seed color is the most chromatic hue cluster of the image, measured in OKLab
 
 Add a template by dropping a file into `templates/`. Use `{{name}}` for `#rrggbb`, `{{name.strip}}` for `rrggbb` and `{{name.rgb}}` for `r, g, b`. `{{mode}}` and `{{wallpaper}}` are also available.
 
+## Displays
+
+Select a monitor in Display settings or enable **Link brightness** to adjust all active displays together. See [Displays and brightness](docs/displays.md) for hardware support, optional `ddcutil`, software dimming and Terminal behavior.
+
 ## Tests
 
 ```
-cargo test
-node tests/shell.test.js
+tests/serial cargo build --locked
+tests/serial cargo test --locked
+tests/serial node tests/shell.test.js
+tests/serial bash tests/monitors
 ```
 
 ## Session
