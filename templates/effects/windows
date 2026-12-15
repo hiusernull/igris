@@ -1,1 +1,1 @@
-layer_effects "igris-bar" "blur enable; shadows enable"
+layer_effects "igris-bar" "blur enable; blur_ignore_transparent enable; shadows disable"

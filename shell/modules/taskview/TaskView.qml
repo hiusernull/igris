@@ -94,10 +94,6 @@ Overlay {
                         Drag.hotSpot.x: width / 2
                         Drag.hotSpot.y: height / 2
 
-                        Shade {
-                            radius: parent.radius
-                        }
-
                         Row {
                             x: 12
                             y: 10

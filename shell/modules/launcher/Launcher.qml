@@ -1088,11 +1088,6 @@ Overlay {
                 border.width: 1
                 border.color: Theme.stroke
 
-                Shade {
-                    radius: parent.radius
-                    depth: 12
-                }
-
                 Column {
                     id: folderColumn
 
@@ -1192,11 +1187,6 @@ Overlay {
                 color: Theme.c.surfaceContainerHigh
                 border.width: 1
                 border.color: Theme.stroke
-
-                Shade {
-                    radius: parent.radius
-                    depth: 10
-                }
 
                 Column {
                     id: menuColumn
