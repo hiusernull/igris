@@ -181,7 +181,8 @@ Column {
         card: true
         icon: "schedule"
         title: "Screen timeout"
-        detail: "Lock after " + Settings.lockMinutes + " minutes, turn the screen off after " + Settings.screenOffMinutes
+        detail: (Settings.lockMinutes ? "Lock after " + Settings.lockMinutes + " min" : "No automatic lock")
+            + (Settings.lockOnly || !Settings.screenOffMinutes ? " · Screen stays on" : " · Screen off after " + Settings.screenOffMinutes + " min")
         onClicked: Panels.settings("power")
 
         Icon {

@@ -1,6 +1,7 @@
 set $term ~/.local/bin/igris terminal open
 bindsym $mod+F1 exec $igris terminal help
 bindsym $mod+Ctrl+l exec $igris terminal lock
+bindsym --no-repeat $mod+Shift+u exec $igris terminal lock
 bindsym $mod+Shift+F12 exec $igris style return
 bindsym $mod+BackSpace workspace back_and_forth
 bindsym $mod+$left focus left

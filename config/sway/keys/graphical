@@ -19,6 +19,7 @@ bindsym $mod+Shift+r exec $qs record region
 bindsym $mod+Ctrl+r exec $qs record screen
 bindsym $mod+Shift+p exec $igris pick
 bindsym $mod+F1 exec $qs panel toggle keys
+bindsym --no-repeat $mod+Shift+u exec $qs lock lock
 bindsym Mod1+F8 exec $igris window resize
 bindsym --no-repeat Mod1+F9 exec $igris window minimize
 bindsym --no-repeat Mod1+Shift+F9 exec $igris window restore

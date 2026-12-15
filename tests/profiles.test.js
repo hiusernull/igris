@@ -70,11 +70,13 @@ try {
         const shortcuts = read("generated/keys");
         assert.match(shortcuts, /exec \$qt xdg-open "\$HOME"/);
         assert.match(shortcuts, /panel toggle launcher/);
+        assert.match(shortcuts, /^bindsym --no-repeat \$mod\+Shift\+u exec \$qs lock lock$/m);
         style("terminal");
         style("terminal");
         assert.equal(read("graphical"), profile);
         assert.equal(read("style"), "terminal");
         assert.doesNotMatch(read("generated/keys"), /\$qs|quickshell|\bMod1\+|^bindsym (Ctrl|Alt)\+/im);
+        assert.match(read("generated/keys"), /^bindsym --no-repeat \$mod\+Shift\+u exec \$igris terminal lock$/m);
         assert.match(read("generated/keys"), /\$mod\+Shift\+F12 exec \$igris style return/);
         assert.doesNotMatch(read("generated/sway"), /corner_radius|blur enable|shadows/);
         assert.match(read("generated/foot.ini"), /background=101215/);

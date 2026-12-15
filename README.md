@@ -171,7 +171,7 @@ These bindings describe the default layout. Profile shortcuts can override them.
 | `Super+A` | dashboard |
 | `Super+W` | wallpaper picker (`~/Pictures/Wallpapers` or `$IGRIS_WALLPAPERS`) |
 | `Super+Escape` | session menu |
-| `Super+Ctrl+L` | lock |
+| `Super+Ctrl+L` or `Super+Shift+U` | Lock the session |
 | `Super+,` | settings |
 | `Super+Shift+V` | clipboard history |
 | `Super+Z` | snap layouts for the focused window |
@@ -263,6 +263,8 @@ The shell renders in software by default (`//@ pragma Env QT_QUICK_BACKEND=softw
 The shell runs as the `igris.service` systemd user unit with `Restart=on-failure`. Helpers from launched apps sometimes stay in this unit. Its memory pressure threshold is 4 GiB and its hard limit is 8 GiB for the group. Neither setting reserves memory. After updating an existing linked installation, run `systemctl --user daemon-reload` to apply the limits. The lock state is written to `~/.local/state/igris/locked`, so if the shell dies while the session is locked, the restarted shell locks again and the password prompt comes back instead of a dead screen. The marker is cleared at login by `igris restore`.
 
 ## Idle
+
+Enable **Settings → System → Power & lock → Lock only when idle** to keep background jobs running while the lid is open. Set **Lock after** to the desired inactivity timeout (120 minutes for two hours). The password prompt appears even when a fullscreen app inhibits idle actions. In this mode Igris skips dimming, display power-off and automatic suspend. The previous power timers are restored when the option is turned off. The system still handles lid closure and explicit sleep. The corresponding setting in `settings.json` is `lockOnly`.
 
 By default the shell adds a temporary shade 30 seconds before the five-minute lock timeout. Input clears the shade. The screen turns off after ten minutes. Applications such as video players can inhibit idle actions. It also locks whenever logind prepares for sleep, so closing the lid or running `systemctl suspend` never resumes into an open session. On battery it can suspend after an idle time set in preferences. Below 15% and 5% battery it warns once each.
 

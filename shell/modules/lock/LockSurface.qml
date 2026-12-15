@@ -11,13 +11,13 @@ WlSessionLockSurface {
     required property var lock
     readonly property bool gpu: probe.GraphicsInfo.api !== GraphicsInfo.Software && probe.GraphicsInfo.api !== GraphicsInfo.Unknown
 
-    property bool curtain: Theme.fluent
+    property bool curtain: Theme.fluent && !Settings.lockOnly
     readonly property bool raised: !Theme.fluent || !curtain
 
     color: Theme.c.background
 
     Timer {
-        running: Theme.fluent && !root.curtain && root.lock.input === "" && !root.lock.busy
+        running: Theme.fluent && !Settings.lockOnly && !root.curtain && root.lock.input === "" && !root.lock.busy
         interval: 30000
         onTriggered: root.curtain = true
     }
@@ -373,7 +373,7 @@ WlSessionLockSurface {
     }
 
     Row {
-        visible: Theme.fluent
+        visible: Theme.fluent && !Settings.lockOnly
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 28
@@ -421,7 +421,7 @@ WlSessionLockSurface {
         spacing: 10
 
         Rectangle {
-            visible: Media.player !== null && Settings.lockMedia
+            visible: !Settings.lockOnly && Media.player !== null && Settings.lockMedia
             height: 44
             width: tune.implicitWidth + 24
             radius: Theme.size.round

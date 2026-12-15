@@ -71,6 +71,7 @@ Singleton {
     property alias muted: data.muted
     property alias desktopIconSize: data.desktopIconSize
     property alias showDate: data.showDate
+    property alias lockOnly: data.lockOnly
     property alias lockMinutes: data.lockMinutes
     property alias screenOffMinutes: data.screenOffMinutes
     property alias notificationSeconds: data.notificationSeconds
@@ -134,6 +135,7 @@ Singleton {
             property list<string> pinned: root.defaultPins
             property list<string> windowsPinned: Layout.initialPins(pinned, root.defaultPins)
             property bool showDate: true
+            property bool lockOnly: false
             property int lockMinutes: 5
             property int screenOffMinutes: 10
             property int notificationSeconds: 5

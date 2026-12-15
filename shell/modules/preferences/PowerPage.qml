@@ -8,6 +8,20 @@ Column {
     Entry {
         width: parent.width
         card: true
+        icon: "lock"
+        title: "Lock only when idle"
+        detail: "Keep the screen on and apps running. Closing the lid still works."
+        interactive: false
+
+        Switch {
+            checked: Settings.lockOnly
+            onToggled: value => Settings.lockOnly = value
+        }
+    }
+
+    Entry {
+        width: parent.width
+        card: true
         icon: "lock_clock"
         title: "Lock after"
         interactive: false
@@ -26,6 +40,7 @@ Column {
         width: parent.width
         card: true
         icon: "desktop_access_disabled"
+        visible: !Settings.lockOnly
         title: "Screen off after"
         interactive: false
 
@@ -43,6 +58,7 @@ Column {
         width: parent.width
         card: true
         icon: "bedtime"
+        visible: !Settings.lockOnly
         title: "Suspend after"
         detail: "Only on battery"
         interactive: false

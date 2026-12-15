@@ -93,24 +93,39 @@ Scope {
         }
     }
 
+    // Hold only logind's idle action. Lid switches and explicit sleep still work.
+    // Closing the shell's stdin pipe also releases the inhibitor.
+    Process {
+        running: Settings.lockOnly
+        stdinEnabled: true
+        command: ["systemd-inhibit", "--what=idle", "--mode=block", "--who=Igris",
+            "--why=Lock only while idle and keep background jobs running", "cat"]
+    }
+
     IdleMonitor {
-        enabled: Settings.lockMinutes > 1 && Brightness.available
+        enabled: !Settings.lockOnly && Settings.lockMinutes > 1 && Brightness.available
         timeout: Settings.lockMinutes * 60 - 30
         respectInhibitors: true
         onIsIdleChanged: Brightness.idle = enabled && isIdle
         onEnabledChanged: if (!enabled) Brightness.idle = false
     }
 
-    IdleMonitor {
-        enabled: Settings.lockMinutes > 0
-        timeout: Settings.lockMinutes * 60
-        respectInhibitors: true
-        onIsIdleChanged: if (isIdle)
-            Panels.locked = true
+    // Quickshell may lose idle callbacks when an existing monitor's timeout
+    // or inhibitor policy changes, including the initial settings file load.
+    Variants {
+        model: Settings.lockMinutes > 0 ? [{ seconds: Settings.lockMinutes * 60, respect: !Settings.lockOnly }] : []
+
+        IdleMonitor {
+            required property var modelData
+            timeout: modelData.seconds
+            respectInhibitors: modelData.respect
+            onIsIdleChanged: if (isIdle)
+                Panels.locked = true
+        }
     }
 
     IdleMonitor {
-        enabled: Settings.screenOffMinutes > 0
+        enabled: !Settings.lockOnly && Settings.screenOffMinutes > 0
         timeout: Settings.screenOffMinutes * 60
         respectInhibitors: true
         onIsIdleChanged: Quickshell.execDetached(["swaymsg", "output * power " + (isIdle ? "off" : "on")])
@@ -138,10 +153,10 @@ Scope {
     }
 
     IdleMonitor {
-        enabled: Settings.suspendMinutes > 0 && (!Power.present || !Power.charging)
+        enabled: !Settings.lockOnly && Settings.suspendMinutes > 0 && (!Power.present || !Power.charging)
         timeout: Settings.suspendMinutes * 60
         respectInhibitors: true
-        onIsIdleChanged: if (isIdle) {
+        onIsIdleChanged: if (enabled && isIdle) {
             Panels.locked = true;
             Quickshell.execDetached(["systemctl", "suspend"]);
         }
