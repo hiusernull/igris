@@ -41,7 +41,22 @@ try {
             assert.match(sway, /"igris-launcher" "blur enable; blur_ignore_transparent enable"/);
         }
         assert.doesNotMatch(read("generated/gtk.css"), /box-shadow: (?!none|inset|0 0 0 )/);
+        const gtk = read("generated/gtk-settings.ini");
+        const qt = read("generated/qt6ct.conf");
+        const classic = profile === "2000";
+        const icons = classic ? "Papirus-Light" : "Papirus-Dark";
+        assert.ok(gtk.includes("gtk-icon-theme-name=" + icons));
+        assert.ok(gtk.includes("gtk-application-prefer-dark-theme=" + !classic));
+        assert.ok(qt.includes("icon_theme=" + icons));
+        assert.ok(qt.includes("stylesheets=" + path.join(state, "generated/qt.qss")));
+        assert.match(read("generated/qt.qss"), /Fm--PlacesView/);
+        assert.match(read("generated/gtk.css"), /treeview.view:selected/);
+        for (const file of ["gtk.css", "gtk-settings.ini", "qt.qss", "qt6ct.conf", "qt6ct-colors.conf"])
+            assert.doesNotMatch(read("generated/" + file), /\{\{/);
+        if (classic)
+            assert.match(read("generated/qt6ct-colors.conf"), /active_colors=#000000, #d4d0c8/);
         const shortcuts = read("generated/keys");
+        assert.match(shortcuts, /exec \$qt xdg-open "\$HOME"/);
         assert.match(shortcuts, /panel toggle launcher/);
         style("terminal");
         style("terminal");

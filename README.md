@@ -76,7 +76,7 @@ igris/
 ```
 sudo pacman -S --needed sway swaybg swaylock quickshell qt6-declarative qt6-shadertools qt6-svg \
   foot neovim fastfetch btop pcmanfm-qt qt6ct imv mpv brightnessctl grim slurp wl-clipboard cliphist wtype swappy \
-  network-manager-applet libnotify ripgrep wlsunset wf-recorder xdg-desktop-portal-wlr \
+  network-manager-applet libnotify ripgrep wlsunset wf-recorder xdg-desktop-portal-wlr xdg-desktop-portal-gtk \
   inter-font ttf-jetbrains-mono ttf-material-symbols-variable noto-fonts-emoji wqy-microhei unicode-emoji adw-gtk-theme papirus-icon-theme rustup
 rustup default stable
 ```
@@ -145,7 +145,13 @@ sway starts `sway-session.target`, which binds `graphical-session.target`, so us
 
 ## Session environment
 
-`config/environment/igris.conf` is linked into `~/.config/environment.d`. It makes Electron apps and Qt apps run natively on Wayland, and sets `_JAVA_AWT_WM_NONREPARENTING` so Java tools such as Burp Suite draw their windows under sway. Screen sharing in browsers, Discord and other apps goes through xdg-desktop-portal-wlr; when an app asks, click the output to share. Qt apps such as pcmanfm-qt take the scheme through qt6ct, GTK apps through adw-gtk3 and the generated gtk.css; the shell itself ignores qt6ct. There is no GNOME or XFCE component: browsers keep their passwords in their own store.
+`config/environment/igris.conf` is linked into `~/.config/environment.d`. It enables native Wayland support for Qt and Electron. Screen sharing uses xdg-desktop-portal-wlr. The GTK portal provides desktop preferences and file dialogs.
+
+### Application appearance
+
+Igris generates a shared palette, font and icon theme for GTK 3, GTK 4 and Qt Widgets. The launcher, folder shortcuts and interactive Bash sessions pass the Qt theme on to new applications. PCManFM-Qt uses `qt6ct` and Thunar uses GTK. For older Qt 5 applications, install the optional `qt5ct` plugin. Windows 2000 keeps its classic light controls in both modes.
+
+When updating an existing installation, run `igris install` to link the new settings and sign back in. Reopen apps that cache their theme at startup. In applications with their own appearance selector, choose the system theme. Sandboxed apps, browsers, games and custom interfaces may use only the light or dark preference or keep their own design.
 
 ## Login screen
 
