@@ -1,4 +1,15 @@
-# Igris
+# Contributing to Igris
+
+## Before opening an issue
+
+Use the [issue chooser](https://github.com/hiusernull/igris/issues/new/choose) for bug reports and feature requests. For security concerns, follow the [security policy](SECURITY.md) and report privately. Please follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Proposing a change
+
+1. Fork the repository and create a branch from `main`.
+2. Describe which profile or shared service your change affects. Include a focused regression test when practical.
+3. Run `tests/serial tests/check` from the repository root. Changes to shared display controls also need the [monitor checks](docs/displays.md#regression-checks).
+4. Open a pull request against `main`. Include the checks you ran and any limitations. For visual changes, include the before and after views at the same scale.
 
 Follow [the shared engineering rules](docs/profiles.md). Write project content in English. Avoid unnecessary comments and underscores in module names. Keep macOS and Windows work in separate local commits. Stage only your own changes.
 

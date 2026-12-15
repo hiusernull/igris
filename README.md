@@ -4,7 +4,11 @@
 
 **Eight desktops. One Sway.** Igris is a collection of Sway dotfiles for Arch Linux. Switch between seven graphical layouts and a keyboard-only Foot session. Each profile has its own controls and shortcuts. A Rust helper builds the color palette from your wallpaper.
 
-[Install](#install) · [Requirements](#requirements) · [Profile commands](#choose-a-profile) · [Displays](docs/displays.md) · [Contributing](CONTRIBUTING.md)
+[Install](#install) · [Requirements](#requirements) · [Profile commands](#choose-a-profile) · [Displays](docs/displays.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+
+**Languages** · [QML](shell) · [Rust](crates/igris) · [JavaScript](shell/lib) · [CSS](templates/windows/gtk.css) · [Lua](config/nvim) · [Shell](config/bash) · [GLSL](shell/shaders/frost.frag)
+
+**Maintainer** · [@hiusernull](https://github.com/hiusernull) · [Contributors](https://github.com/hiusernull/igris/graphs/contributors) · [Report a bug](https://github.com/hiusernull/igris/issues/new/choose) · [Report a security concern privately](https://github.com/hiusernull/igris/security/advisories/new)
 
 ## Gallery
 
@@ -228,3 +232,7 @@ The shell runs as the `igris.service` systemd user unit with `Restart=on-failure
 ## Idle
 
 By default the shell adds a temporary shade 30 seconds before the five-minute lock timeout. Input clears the shade. The screen turns off after ten minutes. Applications such as video players can inhibit idle actions. It also locks whenever logind prepares for sleep, so closing the lid or running `systemctl suspend` never resumes into an open session. On battery it can suspend after an idle time set in preferences. Below 15% and 5% battery it warns once each.
+
+## License
+
+Original Igris code is available under the [MIT license](LICENSE). Third-party fonts and artwork retain their own terms. See the [Fluent System Icons license](shell/assets/fonts/LICENSE.fluent), the [Material Symbols license](shell/assets/fonts/LICENSE.material) and the [artwork credits](docs/windows11.md#windows-artwork).
