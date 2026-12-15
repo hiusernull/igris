@@ -12,10 +12,10 @@ This document distinguishes project goals from released behavior. A feature list
 | macOS | Basic menu bar and Dock, shared application grid | Current Golden Gate visual language, application menus, Spotlight, Control Center and Spaces | [macOS](macos.md) |
 | GNOME | Top bar and shared grid | Overview-first navigation and coherent Adwaita surfaces | [GNOME](desktops.md#gnome) |
 | KDE Plasma | Panel and Kickoff | Configurable Plasma workspace with Breeze controls and KRunner | [KDE Plasma](desktops.md#kde-plasma) |
-| Hyprland-inspired | No profile | Keyboard-first tiling and a restrained, wallpaper-aware bar on Sway | Planned |
+| Hyprland-inspired | No profile | Keyboard-first tiling and a restrained, wallpaper-aware bar on Sway | [Hyprland](workspaces.md#hyprland) |
 | Windows XP | No profile | Luna desktop, two-column Start and period-specific controls | [Windows XP](luna.md) |
 | Windows 2000 | No profile | Compact classic desktop, cascading menus and beveled controls | [Windows 2000](classic.md) |
-| Terminal | Foot configuration only | Direct terminal session without the graphical shell | Planned |
+| Terminal | Foot configuration only | Direct terminal session without the graphical shell | [Terminal](workspaces.md#terminal) |
 
 Keep profile changes in focused commits. Coordinate edits to shared files and use the test queue across all checkouts.
 
@@ -125,10 +125,10 @@ Start with a single opaque Foot window filling the available area. Use a plain b
 
 ## 6. Profile lifecycle and keyboard policy
 
-- Preserve the existing `igris style windows|xp|2000|macos|gnome|kde` interface. Treat new names as proposals until parsing, rendering, settings, bindings and tests support them.
+- Preserve the existing `igris style windows|xp|2000|macos|gnome|kde|hyprland|terminal` interface. Use `igris style return` to restore the previous graphical profile.
 - Switch styling and active components together. Preserve running applications, independent pin lists and the user's wallpaper. Save the last graphical profile before entering terminal mode. Prevent transitions while locked. Recover the last working configuration after an error.
 - Keep `Super+Enter` for a terminal, `Super+F1` for help and `Super+Ctrl+L` for lock. Use profile-specific keys for launch, overview, settings, search and notification controls. Generate help from the active bindings and common bindings together.
-- The proposed terminal defaults use Super with arrows for focus, Shift with those keys for movement, Super with digits for workspaces, Super+Shift with digits for transfers, Super+F for full screen, Super+Q for close and Super+Shift+F12 for graphical return. Check every combination against the installed layout.
+- The terminal defaults use Super with arrows for focus, Shift with those keys for movement, Super with digits for workspaces, Super+Shift with digits for transfers, Super+F for full screen, Super+Q for close and Super+Shift+F12 for graphical return. Check every combination against the installed layout.
 - Keep system-wide defaults, user overrides and profile preferences distinct. Honor XDG directories consistently. Serialize concurrent profile and theme updates. Back up ordinary files and symbolic links before installation. Preserve existing shell startup content even when it cannot be decoded as UTF-8.
 
 ## 7. Verification and delivery

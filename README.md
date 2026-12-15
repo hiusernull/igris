@@ -4,6 +4,8 @@ A light, fast desktop for sway. One Quickshell process draws the bar, launcher, 
 
 Nothing polls in the background. Every widget is driven by events from sway IPC, PipeWire, UPower, NetworkManager, BlueZ, MPRIS and logind. Panels are created when they open and destroyed when they close. System stats, track position and the weather are read only while the dashboard is visible.
 
+Igris has seven graphical profiles and a [terminal-only workspace](docs/workspaces.md#terminal). The [Hyprland profile](docs/workspaces.md#hyprland) keeps Sway as the compositor. In Terminal, press Super+Enter to open Foot and Super+Shift+F12 to restore your previous graphical desktop.
+
 ## Layout
 
 ```
@@ -30,7 +32,7 @@ igris/
 ## Requirements
 
 ```
-sudo pacman -S --needed sway swaybg quickshell qt6-declarative qt6-shadertools qt6-svg \
+sudo pacman -S --needed sway swaybg swaylock quickshell qt6-declarative qt6-shadertools qt6-svg \
   foot neovim fastfetch btop pcmanfm-qt qt6ct imv mpv brightnessctl grim slurp wl-clipboard cliphist wtype swappy \
   network-manager-applet libnotify ripgrep wlsunset wf-recorder xdg-desktop-portal-wlr \
   inter-font ttf-jetbrains-mono ttf-material-symbols-variable noto-fonts-emoji wqy-microhei unicode-emoji adw-gtk-theme papirus-icon-theme rustup
@@ -50,7 +52,7 @@ Run `igris doctor` to see which tools and fonts are still missing. `install` als
 
 `install` adds one line to `~/.bashrc` that sources `config/bash/igris.bash`: a short prompt with the git branch and a red marker after failures, shared history and a few aliases. Everything else in your `.bashrc` stays as it is.
 
-`install` writes the first theme, compiles the shaders, links `config/*` and `shell` into `~/.config`, and copies the binary to `~/.local/bin/igris`. Without a wallpaper it paints one from the scheme. Anything it would overwrite is renamed to `*.backup-<time>` first. Reload sway with `Super+Shift+C`, then remove `swaybar`, `swaybg`, `mako`, `swayidle` and `swaylock` if they still run.
+`install` writes the first theme, compiles the shaders, links `config/*` and `shell` into `~/.config`, and copies the binary to `~/.local/bin/igris`. Without a wallpaper it paints one from the scheme. Anything it would overwrite is renamed to `*.backup-<time>` first. Start a new Sway session to pick up the graphical services and clipboard watchers. Keep `swaylock` installed for the Terminal profile.
 
 ## Uninstall
 
@@ -69,7 +71,8 @@ igris pick [theme]                copy a screen color, or use it as the seed
 igris gradient [dark|light]       paint a dithered wallpaper from the current scheme
 igris color <hex> [dark|light]    derive the scheme from one color
 igris mode [dark|light]           toggle or set the mode
-igris style windows|macos|gnome|kde|xp   switch the design
+igris style windows|macos|gnome|kde|xp|2000|hyprland|terminal
+igris style return               return from Terminal to the previous graphical profile
 igris snap <x> <y> <w> <h> | tile  float the focused window into a screen zone, or tile it again
 igris windows                     list windows as JSON
 ```
@@ -87,7 +90,7 @@ node tests/shell.test.js
 
 ## Session
 
-sway starts `sway-session.target`, which binds `graphical-session.target`, so user units tied to the graphical session follow sway. Terminals are `footclient` windows of one socket activated foot server: the server starts with the first terminal, and every further window costs a few MB instead of a whole process. If the server is unavailable, plain `foot` opens instead.
+sway starts `sway-session.target`, which binds `graphical-session.target`, so user units tied to the graphical session follow sway. In graphical profiles, terminals are `footclient` windows of one socket activated foot server: the server starts with the first terminal, and every further window costs a few MB instead of a whole process. If the server is unavailable, plain `foot` opens instead.
 
 ## Session environment
 
