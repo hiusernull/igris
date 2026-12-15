@@ -1438,9 +1438,9 @@ Overlay {
                                 }
                             }
                         }
-                        Screens {
-                            width: parent.width
-                            visible: window.page === "display"
+                        PageSlot {
+                            active: window.page === "display"
+                            sourceComponent: Screens {}
                         }
 
                         PageSlot {

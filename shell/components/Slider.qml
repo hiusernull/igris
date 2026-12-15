@@ -11,7 +11,7 @@ Item {
     signal moved(real value)
 
     readonly property bool thin: Theme.windowsFamily || Theme.mac || Theme.gnome || Theme.plasma
-    activeFocusOnTab: thin
+    activeFocusOnTab: enabled
     Keys.onPressed: event => {
         if (activeFocusOnTab && [Qt.Key_Left, Qt.Key_Right].includes(event.key)) {
             moved(Math.max(0, Math.min(1, value + (event.key === Qt.Key_Left ? -0.05 : 0.05))));

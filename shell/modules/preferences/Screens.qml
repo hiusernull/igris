@@ -7,7 +7,10 @@ Column {
     id: root
 
     property string chosen: ""
-    readonly property var output: Displays.list.find(o => o.name === chosen) ?? Displays.list.find(o => o.focused) ?? Displays.list[0] ?? null
+    readonly property var output: Displays.list.find(o => o.name === chosen) ?? active.find(o => o.focused) ?? active[0] ?? Displays.list[0] ?? null
+    readonly property var active: Displays.list.filter(o => o.active)
+    readonly property var light: Brightness.device(output?.name)
+    readonly property bool software: light?.kind === "software"
     readonly property var scales: [1, 1.25, 1.5, 1.75, 2]
     readonly property var sizes: {
         if (!output)
@@ -39,6 +42,7 @@ Column {
     spacing: Theme.fluent ? 3 : 6
     Component.onCompleted: {
         Displays.refresh();
+        Brightness.refresh();
         Qt.callLater(lift);
     }
 
@@ -55,7 +59,9 @@ Column {
             id: stage
 
             readonly property var bounds: {
-                const list = Displays.list.filter(o => o.active);
+                const list = root.active;
+                if (!list.length)
+                    return {x0: 0, y0: 0, w: 1, h: 1};
                 const x0 = Math.min(...list.map(o => o.rect.x)), y0 = Math.min(...list.map(o => o.rect.y));
                 const x1 = Math.max(...list.map(o => o.rect.x + o.rect.width)), y1 = Math.max(...list.map(o => o.rect.y + o.rect.height));
                 return {
@@ -70,7 +76,7 @@ Column {
             anchors.fill: parent
 
             Repeater {
-                model: Displays.list.filter(o => o.active)
+                model: root.active
 
                 Rectangle {
                     required property var modelData
@@ -83,6 +89,15 @@ Column {
                     radius: Theme.size.control
                     color: root.output?.name === modelData.name ? Theme.c.primary : Theme.alpha(Theme.c.onSurface, 0.14)
 
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: modelData.name
+                    Accessible.checked: root.output?.name === modelData.name
+                    Accessible.onPressAction: root.chosen = modelData.name
+                    Keys.onReturnPressed: root.chosen = modelData.name
+                    Keys.onSpacePressed: root.chosen = modelData.name
+                    border.width: activeFocus ? 2 : 0
+                    border.color: Theme.c.onSurface
                     Label {
                         anchors.centerIn: parent
                         text: String(parent.index + 1)
@@ -96,6 +111,69 @@ Column {
                     }
                 }
             }
+        }
+    }
+
+    Entry {
+        visible: Displays.list.length > 1
+        width: parent.width
+        card: true
+        title: "Display"
+        icon: "desktop_windows"
+        detail: [root.output?.make, root.output?.model].filter(s => s && s !== "Unknown").join(" ")
+        onClicked: picker.showMenu()
+
+        Choice {
+            id: picker
+            options: Displays.list.map(o => o.name + (o.active ? "" : " (off)"))
+            current: Displays.list.indexOf(root.output)
+            onPicked: index => root.chosen = Displays.list[index].name
+        }
+    }
+
+    Entry {
+        visible: !!root.output?.active
+        width: parent.width
+        card: true
+        interactive: false
+        icon: "brightness_6"
+        title: root.software ? "Screen dimming" : "Brightness"
+        detail: root.software ? "Software only · 20–100%" : root.light?.kind === "ddc" ? "DDC/CI" : root.light ? "Backlight" : "Checking display…"
+
+        Slider {
+            width: Math.min(180, root.width * 0.3)
+            enabled: !!root.light
+            Accessible.name: "Brightness on " + (root.output?.name ?? "")
+            value: Brightness.level(root.output?.name)
+            onMoved: value => Brightness.adjust(root.output.name, value)
+        }
+        Label {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 46
+            text: root.light ? Math.round(Brightness.level(root.output?.name) * 100) + "%" : "—"
+            horizontalAlignment: Text.AlignRight
+        }
+    }
+
+    Label {
+        visible: !!Brightness.failure
+        text: Brightness.failure
+        color: Theme.c.error
+        width: parent.width
+        wrapMode: Text.Wrap
+    }
+
+    Entry {
+        visible: root.active.length > 1
+        width: parent.width
+        card: true
+        icon: "desktop_windows"
+        title: "Link brightness"
+        detail: "Apply changes to all active displays"
+        onClicked: Settings.syncBrightness = !Settings.syncBrightness
+        Switch {
+            checked: Settings.syncBrightness
+            onToggled: v => Settings.syncBrightness = v
         }
     }
 
@@ -117,6 +195,7 @@ Column {
 
         Choice {
             id: scaleMenu
+            enabled: !!root.output?.active && options.length > 0
             options: root.scales.map(s => Math.round(s * 100) + "%" + (s === 1.25 ? " (Recommended)" : ""))
             current: root.scales.findIndex(s => Math.abs(s - (root.output?.scale ?? 1)) < 0.01)
             onPicked: index => Displays.set(root.output.name, "scale " + root.scales[index])
@@ -134,6 +213,7 @@ Column {
 
         Choice {
             id: sizeMenu
+            enabled: !!root.output?.active && options.length > 0
             options: root.sizes
             current: root.sizes.indexOf(root.size)
             onPicked: index => Displays.set(root.output.name, "mode " + root.sizes[index].replace(" × ", "x"))
@@ -150,6 +230,7 @@ Column {
 
         Choice {
             id: rotationMenu
+            enabled: !!root.output?.active && options.length > 0
             options: root.turns.map(t => t[1])
             current: Math.max(0, root.turns.findIndex(t => t[0] === root.output?.transform))
             onPicked: index => Displays.set(root.output.name, "transform " + root.turns[index][0])
@@ -167,6 +248,7 @@ Column {
 
         Choice {
             id: rateMenu
+            enabled: !!root.output?.active && options.length > 0
             options: root.rates.map(r => root.hz(r))
             current: root.rates.indexOf(root.output?.current_mode?.refresh ?? 0)
             onPicked: index => Displays.set(root.output.name, `mode ${root.output.current_mode.width}x${root.output.current_mode.height}@${(root.rates[index] / 1000).toFixed(3)}Hz`)
@@ -179,10 +261,11 @@ Column {
         card: true
         interactive: false
         icon: "desktop_access_disabled"
-        title: "Disconnect this display"
-        detail: root.output ? root.output.make + " " + root.output.model : ""
+        title: root.output?.active ? "Disconnect this display" : "Connect this display"
+        detail: root.output?.active && root.active.length < 2 ? "Keep at least one display active" : root.output?.name ?? ""
 
         Button {
+            enabled: !!root.output && (!root.output.active || root.active.length > 1)
             text: root.output?.active ? "Disconnect" : "Connect"
             onClicked: Displays.set(root.output.name, root.output.active ? "disable" : "enable")
         }
