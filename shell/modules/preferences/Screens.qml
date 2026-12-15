@@ -326,10 +326,6 @@ Column {
                 border.width: 1
                 border.color: Theme.stroke
 
-                Shade {
-                    radius: parent.radius
-                }
-
                 Column {
                     x: 24
                     y: 24

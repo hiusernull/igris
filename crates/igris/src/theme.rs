@@ -89,8 +89,19 @@ impl State {
         Ok(profile)
     }
 
-    fn effects(&self) -> bool {
-        !matches!(self.style, Style::Classic | Style::Terminal) && sway::fx()
+    fn effects(&self, paths: &Paths) -> String {
+        if matches!(self.style, Style::Classic | Style::Terminal) || !sway::fx() {
+            return String::new();
+        }
+        let folder = paths.root.join("templates/effects");
+        let mut effects = String::new();
+        for layer in ["common", self.style.name()] {
+            if let Ok(extra) = fs::read_to_string(folder.join(layer)) {
+                effects.push('\n');
+                effects.push_str(&extra);
+            }
+        }
+        effects.replace("{{radius}}", &self.style.radius().to_string())
     }
 
     pub fn refresh(&self, paths: &Paths) -> Result<(), String> {
@@ -98,21 +109,26 @@ impl State {
             .ok()
             .as_ref()
             != Some(&self.bindings(paths)?);
-        if stale || self.effects_changed(paths, self.effects()) {
+        if stale || Self::effects_changed(paths, &self.effects(paths)) {
             self.apply(paths)?;
         }
         Ok(())
     }
 
-    fn effects_changed(&self, paths: &Paths, enabled: bool) -> bool {
-        !fs::read_to_string(paths.generated.join("sway"))
-            .is_ok_and(|text| text.contains("corner_radius ") == enabled)
+    fn effects_changed(paths: &Paths, effects: &str) -> bool {
+        !fs::read_to_string(paths.generated.join("sway")).is_ok_and(|text| {
+            if effects.is_empty() {
+                !text.contains("corner_radius ")
+            } else {
+                text.ends_with(effects)
+            }
+        })
     }
 
     pub fn apply(&self, paths: &Paths) -> Result<(), String> {
         let profile = self.bindings(paths)?;
-        let effects = self.effects();
-        let changed = self.effects_changed(paths, effects);
+        let effects = self.effects(paths);
+        let changed = Self::effects_changed(paths, &effects);
         fs::create_dir_all(&paths.generated)
             .map_err(|e| format!("cannot create {}: {e}", paths.generated.display()))?;
         let colors = palette::desktop(self.seed, self.mode, self.style);
@@ -135,7 +151,6 @@ impl State {
         vars.insert("gaps".to_string(), self.style.gaps().to_string());
         vars.insert("pad".to_string(), (self.style.gaps() * 2).to_string());
         vars.insert("font".to_string(), self.style.font().to_string());
-        vars.insert("spread".to_string(), self.style.shadow().to_string());
         vars.insert("config".to_string(), paths.config.display().to_string());
         vars.insert(
             "generated".to_string(),
@@ -175,14 +190,8 @@ impl State {
                 text.push('\n');
                 text.push_str(&extra);
             }
-            if name == "sway" && effects {
-                let folder = templates.join("effects");
-                for layer in ["common", self.style.name()] {
-                    if let Ok(extra) = fs::read_to_string(folder.join(layer)) {
-                        text.push('\n');
-                        text.push_str(&extra);
-                    }
-                }
+            if name == "sway" {
+                text.push_str(&effects);
             }
             write(&paths.generated.join(name), &render::fill(&text, &vars))?;
         }
@@ -236,13 +245,6 @@ impl State {
             "gaps inner all set {gaps}; gaps outer all set {}",
             gaps / 3
         ));
-        if effects {
-            let _ = sway::run(&format!(
-                "corner_radius {}; shadow_blur_radius {}",
-                self.style.radius(),
-                self.style.shadow()
-            ));
-        }
         if self.style == Style::Terminal {
             return Ok(());
         }

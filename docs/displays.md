@@ -37,6 +37,6 @@ tests/serial cargo test --locked
 tests/serial bash tests/monitors
 ```
 
-The monitor test starts an isolated compositor with 1280 × 800 at scale 1 and 1200 × 900 at scale 1.25. It exercises focus, individual and linked changes, the display panel, removal and reconnection in each graphical profile. A delayed simulated backlight covers queued updates and a failed write alongside a software display.
+The monitor test starts an isolated compositor with 1280 × 800 at scale 1 and 1200 × 900 at scale 1.25. It exercises focus, individual and linked changes, the display panel, removal and reconnection in each graphical profile. When Grim is installed, the test also compares pixels immediately outside both launcher edges with the desktop on Windows 11, macOS, KDE and Hyprland. A delayed simulated backlight covers queued updates and a failed write alongside a software display.
 
 A separate visual check measured the same 200 × 200 wallpaper regions before and after independent dimming in all seven graphical profiles. The RGB sums were 94.9% and 85.1% of their starting values for targets of 95% and 85%. These measurements describe rendered pixels. A separate Terminal run opened Foot on both outputs and confirmed that unsupported brightness controls failed on each one. Physical backlight changes, DDC/CI writes, real cable changes and power savings require device testing.

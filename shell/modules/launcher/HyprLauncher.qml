@@ -106,11 +106,6 @@ Overlay {
             border.color: Theme.alpha(root.accent, Settings.contrast ? 1 : 0.58)
             border.width: Settings.contrast ? 2 : 1
 
-            Shade {
-                radius: frame.radius
-                depth: 18
-            }
-
             Item {
                 id: field
 

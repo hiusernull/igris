@@ -93,17 +93,6 @@ impl Style {
             | Self::Terminal => "appmenu:minimize,maximize,close",
         }
     }
-
-    pub fn shadow(self) -> u32 {
-        match self {
-            Self::Windows => 20,
-            Self::Classic | Self::Terminal => 0,
-            Self::Macos => 34,
-            Self::Gnome => 24,
-            Self::Kde | Self::Hyprland => 16,
-            Self::Xp => 6,
-        }
-    }
 }
 
 #[cfg(test)]
@@ -116,15 +105,7 @@ mod tests {
         for name in [style.name(), "Win2000", "Windows2000", "w2k"] {
             assert_eq!(Style::parse(name), Some(style));
         }
-        assert_eq!(
-            (
-                style.radius(),
-                style.control(),
-                style.gaps(),
-                style.shadow()
-            ),
-            (0, 0, 0, 0)
-        );
+        assert_eq!((style.radius(), style.control(), style.gaps()), (0, 0, 0));
     }
 
     const ALL: [Style; 6] = [

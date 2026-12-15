@@ -88,6 +88,44 @@ PY
     tail -15 shell.log >&2
     return 1
 }
+function edges {
+    command -v grim >/dev/null || return 0
+    case "$profile" in
+        windows|macos|kde|hyprland) ;;
+        *) return 0 ;;
+    esac
+    swaymsg 'output HEADLESS-1 bg #d6cabc solid_color' >/dev/null
+    sleep .4
+    grim -o HEADLESS-1 -t ppm desktop.ppm
+    ipc panel toggle launcher
+    sleep .7
+    grim -o HEADLESS-1 -t ppm launcher.ppm
+    ipc panel close
+    sleep .4
+    python3 - "$profile" <<'PY'
+from pathlib import Path
+import sys
+def capture(name):
+    header, dims, depth, pixels = Path(name).read_bytes().split(b"\n", 3)
+    assert (header, dims, depth) == (b"P6", b"1280 800", b"255")
+    return pixels
+desktop, menu = capture("desktop.ppm"), capture("launcher.ppm")
+left, right, y = {
+    "windows": (304, 976, 380),
+    "macos": (316, 964, 220),
+    "kde": (8, 688, 380),
+    "hyprland": (334, 946, 380),
+}[sys.argv[1]]
+def strip(frame, x, end):
+    return frame[(1280*y+x)*3:(1280*y+end)*3]
+for edge, direction in [(left, 1), (right, -1)]:
+    a, b = sorted((edge, edge + direction * 8))
+    assert strip(menu, a, b) != strip(desktop, a, b), "Missing launcher edge"
+    a, b = sorted((edge, edge - direction * 8))
+    assert strip(menu, a, b) == strip(desktop, a, b), f"Launcher paints outside x={edge}"
+PY
+    echo "ok    $profile launcher edges"
+}
 function settings {
     printf '{"syncBrightness":%s}\n' "$1" > .config/igris/settings.json
 }
@@ -105,6 +143,7 @@ for profile in "$@"; do
     qs -c igris >shell.log 2>&1 &
     shellpid=$!
     levels 100 100
+    edges
     ipc brightness down
     levels 95 100
     swaymsg focus output HEADLESS-2 >/dev/null

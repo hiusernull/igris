@@ -85,8 +85,6 @@ Overlay {
             radius: Theme.size.radius
             color: Theme.c.surfaceContainer
 
-            Shade { radius: menu.radius }
-
             Avatar {
                 x: 14
                 anchors.verticalCenter: field.verticalCenter

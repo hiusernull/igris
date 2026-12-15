@@ -21,8 +21,6 @@ Overlay {
             radius: Theme.size.radius
             color: Theme.c.surfaceContainer
 
-            Shade { radius: runnerPanel.radius }
-
             Connections {
                 target: overlay
                 function onOpenChanged() {

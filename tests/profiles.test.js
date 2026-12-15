@@ -25,8 +25,22 @@ try {
     const keys = path.join(home, "config/sway/keys");
     fs.cpSync(path.join(root, "config/sway/keys"), keys, { recursive: true });
     write("wallpaper", "/home/example/My wallpaper.jpg");
+    style("windows");
+    assert.doesNotMatch(read("generated/sway"), /corner_radius|shadows|blur enable/);
+    fs.writeFileSync(path.join(home, "sway"), '#!/bin/sh\necho "swayfx 0.6.1"\n', { mode: 0o755 });
     for (const profile of ["windows", "macos", "gnome", "kde", "xp", "2000", "hyprland"]) {
         style(profile);
+        const sway = read("generated/sway");
+        assert.doesNotMatch(sway, /shadows(?:_on_csd)? enable|shadow_blur_radius/);
+        if (profile === "2000") {
+            assert.doesNotMatch(sway, /corner_radius|shadows|blur enable/);
+        } else {
+            assert.match(sway, /^shadows disable$/m);
+            assert.match(sway, /^shadows_on_csd disable$/m);
+            assert.match(sway, /^corner_radius \d+$/m);
+            assert.match(sway, /"igris-launcher" "blur enable; blur_ignore_transparent enable"/);
+        }
+        assert.doesNotMatch(read("generated/gtk.css"), /box-shadow: (?!none|inset|0 0 0 )/);
         const shortcuts = read("generated/keys");
         assert.match(shortcuts, /panel toggle launcher/);
         style("terminal");
@@ -35,7 +49,7 @@ try {
         assert.equal(read("style"), "terminal");
         assert.doesNotMatch(read("generated/keys"), /\$qs|quickshell|\bMod1\+|^bindsym (Ctrl|Alt)\+/im);
         assert.match(read("generated/keys"), /\$mod\+Shift\+F12 exec \$igris style return/);
-        assert.doesNotMatch(read("generated/sway"), /corner_radius|blur enable|shadows enable/);
+        assert.doesNotMatch(read("generated/sway"), /corner_radius|blur enable|shadows/);
         assert.match(read("generated/foot.ini"), /background=101215/);
         style("return");
         assert.equal(read("style"), profile);
@@ -53,7 +67,7 @@ try {
     assert.equal(read("style"), "hyprland");
     assert.equal(read("generated/sway"), before);
     assert.equal(JSON.parse(read("scheme.json")).style, "hyprland");
-    console.log("ok    seven graphical round trips, terminal isolation, lock guard and rollback");
+    console.log("ok    shadow-free SwayFX profiles, seven graphical round trips, terminal isolation, lock guard and rollback");
 } finally {
     fs.rmSync(home, { recursive: true, force: true });
 }

@@ -266,15 +266,7 @@ mod tests {
     fn terminal_has_square_edges_and_no_gaps() {
         let style = Style::Terminal;
         assert_eq!(Style::parse(style.name()), Some(style));
-        assert_eq!(
-            (
-                style.radius(),
-                style.control(),
-                style.gaps(),
-                style.shadow()
-            ),
-            (0, 0, 0, 0)
-        );
+        assert_eq!((style.radius(), style.control(), style.gaps()), (0, 0, 0));
         assert_eq!(Style::parse("hypr"), Some(Style::Hyprland));
     }
 }

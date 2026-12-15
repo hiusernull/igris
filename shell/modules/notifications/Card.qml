@@ -33,12 +33,6 @@ Island {
     border.width: Theme.fluent || Theme.mac ? 1 : 0
     border.color: Theme.stroke
 
-    Shade {
-        visible: (Theme.fluent || Theme.mac) && root.popup
-        radius: root.radius
-        depth: 10
-    }
-
     Row {
         visible: Theme.fluent && !root.grouped
         x: Theme.size.pad

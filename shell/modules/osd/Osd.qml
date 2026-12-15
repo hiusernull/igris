@@ -69,11 +69,6 @@ Scope {
                 border.width: 1
                 border.color: Theme.stroke
 
-                Shade {
-                    radius: parent.radius
-                    depth: 8
-                }
-
                 Icon {
                     id: glyph
 

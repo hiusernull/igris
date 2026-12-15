@@ -29,6 +29,13 @@
 
 window.csd,
 window.csd > decoration,
+dialog.csd > decoration,
+popover {
+    box-shadow: none;
+}
+
+window.csd,
+window.csd > decoration,
 window.csd > .titlebar,
 dialog.csd > decoration {
     border-radius: {{radius}}px;
@@ -58,6 +65,7 @@ menu,
 .context-menu,
 tooltip {
     border-radius: {{radius}}px;
+    box-shadow: none;
 }
 
 list.boxed-list,

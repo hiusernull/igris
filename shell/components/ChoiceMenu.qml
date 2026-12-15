@@ -56,7 +56,6 @@ MouseArea {
         color: Theme.legacy ? "white" : Theme.mac ? Theme.alpha(Theme.macSurface, 1) : Theme.c.surfaceContainerHigh
         border.color: Theme.legacy ? Theme.c.outline : Theme.stroke
 
-        Shade { visible: !Theme.legacy; radius: parent.radius; depth: 13 }
         ListView {
             id: list
             anchors.fill: parent
