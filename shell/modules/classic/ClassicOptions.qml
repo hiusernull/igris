@@ -102,10 +102,19 @@ ClassicDialog {
                 MouseArea { anchors.fill: parent; onClicked: check.toggle() }
             }
         }
-        ClassicButton {
-            text: options.display ? "Background..." : "Notifications..."
-            width: 114
-            onClicked: Panels.settings(options.display ? "personalization" : "notifications")
+        Row {
+            spacing: 6
+            ClassicButton {
+                text: options.display ? "Background..." : "Notifications..."
+                width: 114
+                onClicked: Panels.settings(options.display ? "personalization" : "notifications")
+            }
+            ClassicButton {
+                visible: options.display
+                text: "Settings..."
+                width: 94
+                onClicked: Panels.settings("display")
+            }
         }
     }
 
