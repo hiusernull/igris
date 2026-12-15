@@ -49,7 +49,7 @@ Scope {
         active: root.shown
 
         PanelWindow {
-            screen: Quickshell.screens.find(s => s.name === I3.focusedMonitor?.name) ?? Quickshell.screens[0]
+            screen: Quickshell.screens.find(s => s.name === (root.kind === "brightness" ? Brightness.last : I3.focusedMonitor?.name)) ?? Quickshell.screens[0]
             anchors.bottom: true
             margins.bottom: Theme.fluent ? (Theme.bottom ? Theme.size.bar + 16 : 24) : 64
             implicitWidth: Theme.fluent ? 216 : 300
@@ -86,7 +86,7 @@ Scope {
                 Rectangle {
                     id: track
 
-                    readonly property real level: root.kind === "mic" ? (Audio.micMuted ? 0 : 1) : root.kind === "audio" ? (Audio.muted ? 0 : Audio.volume) : Brightness.value
+                    readonly property real level: root.kind === "mic" ? (Audio.micMuted ? 0 : 1) : root.kind === "audio" ? (Audio.muted ? 0 : Audio.volume) : Brightness.level(Brightness.last)
 
                     anchors.left: glyph.right
                     anchors.leftMargin: 14
@@ -119,7 +119,7 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 24
                     horizontalAlignment: Text.AlignRight
-                    text: root.kind === "mic" ? "" : Math.round((root.kind === "audio" ? Audio.volume : Brightness.value) * 100)
+                    text: root.kind === "mic" ? "" : Math.round((root.kind === "audio" ? Audio.volume : Brightness.level(Brightness.last)) * 100)
                 }
             }
 
@@ -155,7 +155,7 @@ Scope {
                     anchors.margins: 10
                     anchors.rightMargin: 56
                     icon: root.kind === "audio" ? Audio.icon : "brightness_6"
-                    value: root.kind === "audio" ? (Audio.muted ? 0 : Audio.volume) : Brightness.value
+                    value: root.kind === "audio" ? (Audio.muted ? 0 : Audio.volume) : Brightness.level(Brightness.last)
                 }
 
                 Label {
@@ -163,7 +163,7 @@ Scope {
                     anchors.right: parent.right
                     anchors.rightMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Math.round((root.kind === "audio" ? Audio.volume : Brightness.value) * 100)
+                    text: Math.round((root.kind === "audio" ? Audio.volume : Brightness.level(Brightness.last)) * 100)
                     font.family: Theme.font.mono
                     font.weight: Font.Medium
                 }

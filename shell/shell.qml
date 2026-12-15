@@ -35,6 +35,8 @@ ShellRoot {
 
     settings.watchFiles: false
 
+    Dimmer {}
+
     LazyLoader {
         active: source !== ""
         source: Theme.classic ? "modules/classic/ClassicShell.qml" : ""

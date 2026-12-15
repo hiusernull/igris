@@ -97,7 +97,8 @@ Scope {
         enabled: Settings.lockMinutes > 1 && Brightness.available
         timeout: Settings.lockMinutes * 60 - 30
         respectInhibitors: true
-        onIsIdleChanged: Quickshell.execDetached(isIdle ? ["brightnessctl", "-q", "-s", "set", "10%"] : ["brightnessctl", "-q", "-r"])
+        onIsIdleChanged: Brightness.idle = enabled && isIdle
+        onEnabledChanged: if (!enabled) Brightness.idle = false
     }
 
     IdleMonitor {

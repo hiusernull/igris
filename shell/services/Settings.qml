@@ -11,6 +11,7 @@ Singleton {
     readonly property string home: Quickshell.env("HOME")
     readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || home + "/.config") + "/igris"
 
+    property alias syncBrightness: data.syncBrightness
     property alias clock24: data.clock24
     property alias barBottom: data.barBottom
     property alias hyprTitle: data.hyprTitle
@@ -116,6 +117,7 @@ Singleton {
         JsonAdapter {
             id: data
 
+            property bool syncBrightness: false
             property bool clock24: true
             property bool barBottom: true
             property bool hyprTitle: true
