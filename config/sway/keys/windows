@@ -4,7 +4,7 @@ bindsym $mod+s exec $qs panel seek
 bindsym $mod+d exec $igris desktop show
 bindsym $mod+w exec $qs panel toggle weather
 bindsym $mod+n exec $qs panel toggle center
-bindsym $mod+e exec xdg-open $HOME
+bindsym $mod+e exec $qt xdg-open "$HOME"
 bindsym $mod+i exec $qs panel toggle preferences
 bindsym $mod+comma exec $qs panel toggle preferences
 bindsym $mod+l exec $qs lock lock

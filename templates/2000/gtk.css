@@ -19,3 +19,6 @@ button:active, button:checked, entry {
 }
 entry, treeview.view, textview text { color: black; background: white; }
 selection, menuitem:hover, row:selected, treeview.view:selected { background: #0a246a; color: white; }
+window.background, dialog.background, statusbar, notebook > header { background: #d4d0c8; color: black; }
+.sidebar .view, iconview.view, filechooser treeview, textview > text { background: white; color: black; }
+.view:selected, treeview.view:selected, iconview.view:selected, .sidebar .view:selected, filechooser treeview:selected { background: #0a246a; color: white; }

@@ -70,6 +70,33 @@ impl Style {
         }
     }
 
+    pub fn application_colors(self, _dark: bool) -> &'static [(&'static str, u32)] {
+        match self {
+            Self::Classic => &[
+                ("surface", 0xd4d0c8),
+                ("surfaceContainerLowest", 0xffffff),
+                ("surfaceContainerLow", 0xffffff),
+                ("surfaceContainer", 0xd4d0c8),
+                ("surfaceContainerHigh", 0xd4d0c8),
+                ("surfaceContainerHighest", 0xffffff),
+                ("onSurface", 0x000000),
+                ("onSurfaceVariant", 0x636363),
+                ("outlineVariant", 0x808080),
+                ("primary", 0x0a246a),
+                ("onPrimary", 0xffffff),
+                ("primaryContainer", 0x0a246a),
+                ("onPrimaryContainer", 0xffffff),
+            ],
+            Self::Xp => &[
+                ("primary", 0x316ac5),
+                ("onPrimary", 0xffffff),
+                ("primaryContainer", 0x316ac5),
+                ("onPrimaryContainer", 0xffffff),
+            ],
+            _ => &[],
+        }
+    }
+
     pub fn font(self) -> &'static str {
         match self {
             Self::Classic => "Liberation Sans",

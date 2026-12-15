@@ -26,6 +26,21 @@ pub(crate) fn write(path: &Path, text: &str) -> Result<(), String> {
     fs::rename(&temp, path).map_err(|e| format!("cannot write {}: {e}", path.display()))
 }
 
+fn refresh_qt(paths: &Paths) {
+    let source = paths.generated.join("qt6ct.conf");
+    for theme in ["qt6ct", "qt5ct"] {
+        let dir = paths.config.join(theme);
+        let link = dir.join(format!("{theme}.conf"));
+        if fs::read_link(&link).as_deref().ok() != Some(source.as_path()) {
+            continue;
+        }
+        let next = dir.join(format!(".igris-{}", std::process::id()));
+        if std::os::unix::fs::symlink(&source, &next).is_ok() && fs::rename(&next, link).is_err() {
+            let _ = fs::remove_file(next);
+        }
+    }
+}
+
 fn quote(text: &str) -> String {
     let mut out = String::with_capacity(text.len() + 2);
     out.push('"');
@@ -133,17 +148,23 @@ impl State {
             .map_err(|e| format!("cannot create {}: {e}", paths.generated.display()))?;
         let colors = palette::desktop(self.seed, self.mode, self.style);
 
+        let dark = self.mode == Mode::Dark && self.style != Style::Classic;
+        let gtk = match (dark, Path::new("/usr/share/themes/adw-gtk3").is_dir()) {
+            (true, true) => "adw-gtk3-dark",
+            (false, true) => "adw-gtk3",
+            (true, false) => "Adwaita-dark",
+            (false, false) => "Adwaita",
+        };
         let mut vars = HashMap::new();
+        vars.insert("gtk".to_string(), gtk.to_string());
+        vars.insert("dark".to_string(), dark.to_string());
         vars.insert("mode".to_string(), self.mode.name().to_string());
-        vars.insert(
-            "icons".to_string(),
-            if self.mode == Mode::Dark {
-                "Papirus-Dark"
-            } else {
-                "Papirus-Light"
-            }
-            .to_string(),
-        );
+        let icons = if dark {
+            "Papirus-Dark"
+        } else {
+            "Papirus-Light"
+        };
+        vars.insert("icons".to_string(), icons.to_string());
         vars.insert("wallpaper".to_string(), self.wallpaper.clone());
         vars.insert("style".to_string(), self.style.name().to_string());
         vars.insert("radius".to_string(), self.style.radius().to_string());
@@ -168,6 +189,14 @@ impl State {
             vars.insert(name.clone(), hex);
         }
 
+        let mut applications = vars.clone();
+        for &(name, color) in self.style.application_colors(dark) {
+            applications.insert(name.to_string(), format!("#{color:06x}"));
+            applications.insert(
+                format!("{name}.rgb"),
+                format!("{}, {}, {}", color >> 16, color >> 8 & 255, color & 255),
+            );
+        }
         let templates = paths.root.join("templates");
         let entries = fs::read_dir(&templates)
             .map_err(|e| format!("cannot read {}: {e}", templates.display()))?;
@@ -193,7 +222,11 @@ impl State {
             if name == "sway" {
                 text.push_str(&effects);
             }
-            write(&paths.generated.join(name), &render::fill(&text, &vars))?;
+            let values = match name.to_str() {
+                Some("gtk.css" | "qt.qss" | "qt6ct-colors.conf") => &applications,
+                _ => &vars,
+            };
+            write(&paths.generated.join(name), &render::fill(&text, values))?;
         }
 
         crate::outputs::ensure(paths);
@@ -248,7 +281,7 @@ impl State {
         if self.style == Style::Terminal {
             return Ok(());
         }
-        let dark = self.mode == Mode::Dark;
+        refresh_qt(paths);
         quiet("pkill", &["-USR1", "-x", "nvim"]);
         quiet(
             "gsettings",
@@ -261,20 +294,7 @@ impl State {
         );
         quiet(
             "gsettings",
-            &[
-                "set",
-                "org.gnome.desktop.interface",
-                "gtk-theme",
-                match (
-                    dark,
-                    std::path::Path::new("/usr/share/themes/adw-gtk3").is_dir(),
-                ) {
-                    (true, true) => "adw-gtk3-dark",
-                    (false, true) => "adw-gtk3",
-                    (true, false) => "Adwaita-dark",
-                    (false, false) => "Adwaita",
-                },
-            ],
+            &["set", "org.gnome.desktop.interface", "gtk-theme", gtk],
         );
         quiet(
             "gsettings",
@@ -294,11 +314,6 @@ impl State {
                 &format!("{} 10", self.style.font()),
             ],
         );
-        let icons = if dark {
-            "Papirus-Dark"
-        } else {
-            "Papirus-Light"
-        };
         if std::path::Path::new("/usr/share/icons")
             .join(icons)
             .is_dir()

@@ -147,11 +147,23 @@ fn links(paths: &Paths) -> Vec<(PathBuf, PathBuf)> {
         ),
         (
             paths.generated.join("qt6ct.conf"),
+            config.join("qt5ct/qt5ct.conf"),
+        ),
+        (
+            paths.generated.join("qt6ct.conf"),
             config.join("qt6ct/qt6ct.conf"),
         ),
         (
             paths.generated.join("qt6ct-colors.conf"),
             config.join("qt6ct/colors/igris.conf"),
+        ),
+        (
+            paths.generated.join("gtk-settings.ini"),
+            config.join("gtk-3.0/settings.ini"),
+        ),
+        (
+            paths.generated.join("gtk-settings.ini"),
+            config.join("gtk-4.0/settings.ini"),
         ),
         (
             paths.generated.join("gtk.css"),
@@ -216,6 +228,13 @@ pub fn run(paths: &Paths) -> Result<(), String> {
     State::load(paths).apply(paths)?;
     shaders(&paths.root)?;
     for (source, target) in &links(paths) {
+        if (source.ends_with("gtk-settings.ini") || target.ends_with("qt5ct.conf"))
+            && target.symlink_metadata().is_ok()
+            && fs::read_link(target).as_deref().ok() != Some(source.as_path())
+        {
+            println!("keep    {}", target.display());
+            continue;
+        }
         link(source, target)?;
     }
     binary(paths)?;
@@ -223,7 +242,6 @@ pub fn run(paths: &Paths) -> Result<(), String> {
     crate::defaults::fill(&paths.config);
     crate::hide::apply(&paths.home.join(".local/share/applications"));
     for (key, value) in [
-        ("font-name", "Inter 11"),
         ("document-font-name", "Inter 11"),
         ("monospace-font-name", "JetBrains Mono 11"),
         ("cursor-theme", "Adwaita"),

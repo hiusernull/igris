@@ -210,3 +210,26 @@ scale slider {
     min-width: 12px;
     min-height: 12px;
 }
+
+menubar, .menubar {
+    background-color: @window_bg_color;
+}
+
+.thunar .view,
+.thunar iconview,
+filechooser treeview {
+    background-color: {{surfaceContainerLowest}};
+    color: @view_fg_color;
+}
+
+.thunar .sidebar .view,
+.thunar .sidebar treeview {
+    background-color: @sidebar_bg_color;
+}
+
+.thunar .view:selected,
+.thunar iconview:selected,
+filechooser treeview:selected {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+}

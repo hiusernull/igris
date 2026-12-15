@@ -2,7 +2,7 @@ bindsym $mod+a exec $qs panel toggle dashboard
 bindsym --release Super_L exec $qs panel toggle launcher
 bindsym Ctrl+Escape exec $qs panel toggle launcher
 bindsym $mod+r exec $qs panel toggle run
-bindsym $mod+e exec xdg-open $HOME
+bindsym $mod+e exec $qt xdg-open "$HOME"
 bindsym $mod+s exec $qs panel seek
 bindsym $mod+i exec $qs panel toggle preferences
 bindsym $mod+Pause exec $qs panel settings about

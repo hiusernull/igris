@@ -3,3 +3,31 @@ QPushButton, QMenu { border: 2px outset #d4d0c8; padding: 2px 6px; }
 QPushButton:pressed, QPushButton:checked { border-style: inset; }
 QLineEdit, QAbstractItemView { background: white; color: black; border: 2px inset #d4d0c8; selection-color: white; selection-background-color: #0a246a; }
 QMenu::item:selected, QMenuBar::item:selected { background: #0a246a; color: white; }
+
+Fm--PlacesView, Fm--DirTreeView, Fm--FolderViewListView, Fm--FolderViewTreeView, KFilePlacesView {
+    background: white;
+    color: black;
+    border: 2px inset #d4d0c8;
+}
+
+QStatusBar, QHeaderView::section {
+    background: #d4d0c8;
+    color: black;
+    border: 1px outset #d4d0c8;
+}
+
+Fm--PlacesView::item:selected, Fm--DirTreeView::item:selected, KFilePlacesView::item:selected {
+    background: #0a246a;
+    color: white;
+}
+
+QToolButton, QTabBar::tab, QComboBox {
+    background: #d4d0c8;
+    color: black;
+    border: 1px outset #d4d0c8;
+    padding: 3px;
+}
+
+QToolButton:pressed, QToolButton:checked, QTabBar::tab:selected {
+    border-style: inset;
+}

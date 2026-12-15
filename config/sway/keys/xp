@@ -3,7 +3,7 @@ bindsym --release Super_L exec $qs panel toggle launcher
 bindsym Ctrl+Escape exec $qs panel toggle launcher
 bindsym $mod+s exec $qs panel toggle lunafind
 bindsym $mod+d exec $igris desktop show
-bindsym $mod+e exec xdg-open $HOME
+bindsym $mod+e exec $qt xdg-open "$HOME"
 bindsym $mod+r exec $qs panel toggle run
 bindsym $mod+i exec $qs panel toggle lunapanel
 bindsym $mod+comma exec $qs panel toggle lunapanel
