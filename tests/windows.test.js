@@ -143,3 +143,14 @@ for (const profile of ["windows", "xp", "2000", "macos", "gnome", "kde", "hyprla
 console.log("ok    caption occlusion, minimize transitions and shared shortcuts");
 assert.deepEqual(captions.transition([base], []), {window: base, down: true});
 assert.deepEqual(captions.transition([], [base]), {window: base, down: false});
+
+// Check the Sway rule for both Wayland app IDs and XWayland classes.
+const pattern = read("config/sway/config").match(/^set \$own_caption \(\?i\)(.+)$/m)[1];
+const ownCaption = new RegExp(pattern, "i");
+for (const app of ["Chatgpt", "kimi-code", "zcode", "brave-browser", "Cursor", "com.anthropic.Claude"])
+    assert.ok(ownCaption.test(app), app);
+for (const app of ["foot", "pcmanfm-qt", "thunar", "transcode", "brave-browser-helper"])
+    assert.ok(!ownCaption.test(app), app);
+for (const key of ["app_id", "class"])
+    assert.ok(common.includes(`for_window [${key}="$own_caption"] border pixel 1`));
+console.log("ok    native window captions on Wayland and XWayland");

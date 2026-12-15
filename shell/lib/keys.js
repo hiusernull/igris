@@ -47,6 +47,7 @@ const labels = {
     "Layout stacking": "Stacked layout",
     "Layout tabbed": "Tabbed layout",
     "Layout toggle split": "Toggle split layout",
+    "Border toggle": "Cycle window title bar and borders",
     "Floating toggle": "Toggle floating",
     "Focus mode_toggle": "Focus tiling or floating",
     "Move scratchpad": "Send to scratchpad",

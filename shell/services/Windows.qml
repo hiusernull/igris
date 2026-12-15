@@ -274,8 +274,12 @@ Singleton {
     }
 
     I3IpcListener {
-        subscriptions: ["workspace", "output"]
-        onIpcEvent: settle.restart()
+        subscriptions: ["workspace", "output", "binding"]
+        onIpcEvent: event => {
+            const binding = JSON.parse(event.data).binding;
+            if (!binding || binding.command === "border toggle")
+                settle.restart();
+        }
     }
 
     IpcHandler {

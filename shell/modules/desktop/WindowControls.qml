@@ -50,8 +50,11 @@ Scope {
             required property int modelData
             readonly property var win: root.buttons.find(w => w.id === modelData)
             readonly property var output: Quickshell.screens.find(s => s.name === win?.output)
+            readonly property color ink: Theme.legacy ? "#ffffff"
+                : win?.focused && Theme.fluent && Settings.accentFrames ? Theme.c.onPrimary
+                : win?.focused ? Theme.c.onSurface : Theme.c.onSurfaceVariant
             readonly property int unit: Math.max(20, Math.min(Theme.legacy ? 27 : 40, Math.floor(((win?.width ?? 128) - 8) / 3)))
-            readonly property int left: (win?.x ?? 0) + (win?.width ?? 0) - (output?.x ?? 0) - implicitWidth - 3
+            readonly property int left: (win?.x ?? 0) + (win?.width ?? 0) - (output?.x ?? 0) - implicitWidth - 4
             readonly property int topEdge: (win?.y ?? 0) - (win?.decoration ?? 0) - (output?.y ?? 0) + 1
 
             visible: !!win && !!output && left >= 0 && topEdge >= 0 && left + implicitWidth <= output.width && topEdge + implicitHeight <= output.height
@@ -77,12 +80,13 @@ Scope {
                         required property int index
                         required property string modelData
                         readonly property bool restore: index === 1 && !!strip.win?.maximized
-                        readonly property color ink: index === 2 && hit.containsMouse ? "white" : Theme.c.onSurface
+                        readonly property color ink: index === 2 && hit.containsMouse ? "white" : strip.ink
                         width: strip.unit
                         height: strip.implicitHeight
-                        color: hit.containsMouse && index === 2 ? (hit.pressed ? "#bc1020" : "#d52031")
-                            : Qt.tint(strip.win?.focused ? Theme.c.surfaceContainerHighest : Theme.c.surfaceContainerHigh,
-                                      Theme.alpha(Theme.c.onSurface, hit.pressed ? 0.15 : hit.containsMouse ? 0.09 : 0))
+                        // Let the actual Sway title color show through on every profile.
+                        color: !hit.containsMouse ? "transparent"
+                            : index === 2 ? (hit.pressed ? "#a52317" : "#c42b1c")
+                            : Theme.alpha(strip.ink, hit.pressed ? 0.16 : 0.09)
                         Accessible.role: Accessible.Button
                         Accessible.name: restore ? "Restore size" : modelData
                         Accessible.onPressAction: activate()
@@ -113,16 +117,19 @@ Scope {
                                 visible: button.restore
                                 x: 2
                                 width: 8
-                                height: 8
-                                color: "transparent"
-                                border.color: button.ink
+                                height: 1
+                                color: button.ink
+
+                                Rectangle { x: 7; width: 1; height: 8; color: button.ink }
+                                Rectangle { width: 1; height: 2; color: button.ink }
+                                Rectangle { x: 6; y: 7; width: 2; height: 1; color: button.ink }
                             }
                             Rectangle {
                                 visible: button.index === 1
                                 y: button.restore ? 2 : 0
                                 width: button.restore ? 8 : 10
                                 height: width
-                                color: button.color
+                                color: "transparent"
                                 border.color: button.ink
                             }
                             Repeater {

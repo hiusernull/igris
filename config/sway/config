@@ -70,6 +70,7 @@ bindsym $mod+Ctrl+space focus mode_toggle
 bindsym --no-repeat $mod+Shift+minus exec $igris window minimize
 bindsym --no-repeat $mod+minus exec $igris window restore
 bindsym $mod+F8 exec $igris window resize
+bindsym $mod+Ctrl+b border toggle
 bindsym $mod+Ctrl+F8 mode "resize"
 floating_modifier $mod normal
 
@@ -85,6 +86,12 @@ mode "resize" {
     bindsym Return mode "default"
     bindsym Escape mode "default"
 }
+
+# Some clients draw their own caption but still ask Sway for a server frame.
+# Match stable Wayland and XWayland identifiers, never the document title.
+set $own_caption (?i)^(chatgpt|kimi-code|zcode|brave-browser(-beta|-nightly)?|google-chrome(-stable|-beta|-unstable)?|chromium|cursor|code(-oss|-insiders)?|antigravity-ide|discord|com[.]anthropic[.]claude|claude-desktop)$
+for_window [app_id="$own_caption"] border pixel 1
+for_window [class="$own_caption"] border pixel 1
 
 for_window [app_id="pavucontrol"] floating enable
 for_window [app_id="nm-connection-editor"] floating enable
