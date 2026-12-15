@@ -74,8 +74,11 @@ try:
     data = json.loads(sys.argv[1])
 except ValueError:
     sys.exit(1)
-expected = {f"HEADLESS-{i}":int(n) for i,n in enumerate(sys.argv[2:],1)}
-actual = {o["name"]:o["level"] for o in data if o["kind"] == "software"}
+def reading(value):
+    kind, _, level = value.rpartition(":")
+    return kind or "software", int(level)
+expected = {f"HEADLESS-{i}":reading(n) for i,n in enumerate(sys.argv[2:],1)}
+actual = {o["name"]:(o["kind"],o["level"]) for o in data}
 sys.exit(actual != expected)
 PY
         then return; fi
@@ -87,6 +90,12 @@ PY
 }
 function settings {
     printf '{"syncBrightness":%s}\n' "$1" > .config/igris/settings.json
+}
+function stopShell {
+    kill "$shellpid"
+    wait "$shellpid" || true
+    shellpid=
+    if grep -Ei 'TypeError|ReferenceError|binding loop|failed to load configuration|cannot assign|ERROR .*qml' shell.log; then exit 1; fi
 }
 if [[ $# == 0 ]]; then set -- windows macos xp 2000 gnome kde hyprland; fi
 for profile in "$@"; do
@@ -115,9 +124,60 @@ for profile in "$@"; do
     levels 85
     swaymsg output HEADLESS-2 enable >/dev/null
     levels 85 100
-    kill "$shellpid"
-    wait "$shellpid" || true
-    shellpid=
-    if grep -Ei 'TypeError|ReferenceError|binding loop|failed to load configuration|cannot assign|ERROR .*qml' shell.log; then exit 1; fi
+    stopShell
     echo "ok    $profile focus, independent levels, linked levels and output reconnect"
 done
+
+mv bin/igris bin/real-igris
+cat > bin/igris <<'MOCK'
+#!/usr/bin/env bash
+set -eu
+if [[ $1 != brightness ]]; then exec "$HOME/bin/real-igris" "$@"; fi
+case $2 in
+    list)
+        echo '[{"name":"HEADLESS-1","kind":"backlight","level":80},{"name":"HEADLESS-2","kind":"software","level":100}]'
+        ;;
+    set)
+        echo "$3 $4" >> "$HOME/writes"
+        sleep .25
+        [[ $3 == HEADLESS-1 && $4 != 85 ]] || exit 1
+        printf '[{"name":"HEADLESS-1","kind":"backlight","level":%s}]\n' "$4"
+        echo "$4" > "$HOME/last"
+        ;;
+    *) exit 1 ;;
+esac
+MOCK
+chmod +x bin/igris
+function written {
+    for i in {1..50}; do
+        if [[ -e last && $(<last) == "$1" ]]; then return; fi
+        sleep .1
+    done
+    cat writes >&2
+    return 1
+}
+settings false
+swaymsg focus output HEADLESS-1 >/dev/null
+qs -c igris >shell.log 2>&1 &
+shellpid=$!
+levels backlight:80 100
+ipc brightness down
+ipc brightness down
+ipc brightness down
+written 65
+levels backlight:65 100
+swaymsg focus output HEADLESS-2 >/dev/null
+sleep .35
+ipc brightness down
+levels backlight:65 95
+settings true
+sleep .5
+ipc brightness down
+written 90
+levels backlight:90 90
+ipc brightness down
+levels backlight:90 85
+[[ $(tail -1 writes) == 'HEADLESS-1 85' ]]
+if grep -v '^HEADLESS-1 ' writes; then exit 1; fi
+stopShell
+echo "ok    mixed backlight and software, queued writes and failed readback"
