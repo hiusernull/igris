@@ -10,11 +10,12 @@ PanelWindow {
     id: bar
 
     required property ShellScreen modelData
+    readonly property string outputName: modelData?.name ?? ""
     readonly property int margin: width < 600 ? 6 : 10
     readonly property int gap: width < 600 ? 4 : 7
     readonly property bool compact: width < 700
     readonly property bool narrow: width < 500
-    readonly property var activeWindow: I3.focusedMonitor?.name === modelData.name ? ToplevelManager.activeToplevel : null
+    readonly property var activeWindow: I3.focusedMonitor?.name === outputName ? ToplevelManager.activeToplevel : null
 
     screen: modelData
     anchors { top: true; left: true; right: true }
@@ -94,7 +95,7 @@ PanelWindow {
         HyprWorkspaces {
             id: spaces
 
-            output: bar.modelData.name
+            output: bar.outputName
             count: bar.width < 390 ? 1 : bar.compact ? 3 : 5
         }
 

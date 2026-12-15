@@ -157,6 +157,14 @@ Overlay {
                         }
                     }
 
+                    Slider {
+                        visible: Brightness.available
+                        width: parent.width
+                        icon: "brightness_6"
+                        Accessible.name: "Brightness"
+                        value: Brightness.value
+                        onMoved: v => Brightness.set(v)
+                    }
                     Rectangle { width: parent.width; height: 1; color: Theme.c.outlineVariant }
 
                     Entry {

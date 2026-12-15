@@ -9,10 +9,11 @@ PanelWindow {
     id: panel
 
     required property ShellScreen modelData
+    readonly property string outputName: modelData?.name ?? ""
     readonly property int controlHeight: frame.height - 6
     readonly property int inset: width < 620 ? 5 : 9
     readonly property bool compact: width < 760
-    readonly property var workspaces: I3.workspaces.values.filter(w => w.monitor?.name === modelData.name).sort((a, b) => a.number - b.number)
+    readonly property var workspaces: I3.workspaces.values.filter(w => w.monitor?.name === outputName).sort((a, b) => a.number - b.number)
     readonly property var current: workspaces.find(w => w.active || w.focused) ?? workspaces[0]
     readonly property var groups: {
         const apps = DesktopEntries.applications.values;
@@ -23,7 +24,7 @@ PanelWindow {
                 groups.push({key: id, name: entry.name, entry, pinned: true, windows: []});
         }
         for (const window of Windows.list.slice().sort((a, b) => a.id - b.id)) {
-            if (!window.minimized && window.output !== modelData.name)
+            if (!window.minimized && window.output !== outputName)
                 continue;
             const entry = Windows.entry(window);
             const key = entry?.id || window.app || String(window.id);
@@ -42,7 +43,7 @@ PanelWindow {
     property string menuType: "panel"
     property string menuKey: ""
     property real menuX: 0
-    readonly property bool menuActive: Panels.open === "plasmaPanelMenu" && (Panels.target?.plasmaScreen ?? I3.focusedMonitor?.name ?? Quickshell.screens[0]?.name) === modelData.name
+    readonly property bool menuActive: Panels.open === "plasmaPanelMenu" && (Panels.target?.plasmaScreen ?? I3.focusedMonitor?.name ?? Quickshell.screens[0]?.name) === outputName
 
     screen: modelData
     anchors {
@@ -66,7 +67,7 @@ PanelWindow {
         menuType = kind;
         menuKey = key;
         menuX = item.mapToItem(contentItem, item.width / 2, 0).x;
-        Panels.target = {plasmaScreen: modelData.name};
+        Panels.target = {plasmaScreen: outputName};
         Panels.open = "plasmaPanelMenu";
     }
 
