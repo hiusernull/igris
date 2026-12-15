@@ -75,6 +75,16 @@ Singleton {
         open = "";
     }
 
+    function selectProfile(name) {
+        if (locked)
+            return;
+        close();
+        if (name === "terminal")
+            Quickshell.execDetached(["swaymsg", "exec", "~/.local/bin/igris style terminal"]);
+        else
+            Quickshell.execDetached(["igris", "style", name]);
+    }
+
     function settings(name) {
         if (locked)
             return;

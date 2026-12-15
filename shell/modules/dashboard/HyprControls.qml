@@ -31,6 +31,8 @@ Flickable {
     Connections {
         target: root.Window.window
         function onActiveFocusItemChanged() {
+            if (!root || !content)
+                return;
             const item = root.Window.window?.activeFocusItem;
             for (let node = item; node; node = node.parent) {
                 if (node !== content)

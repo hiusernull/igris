@@ -52,9 +52,9 @@ Rectangle {
     }
     readonly property string pageTitle: {
         if (host.page === "personalization" && host.sub === "Taskbar")
-            return Theme.gnome ? "Top Bar" : "Plasma Panel";
+            return Theme.gnome || Theme.hypr ? "Top Bar" : "Plasma Panel";
         if (host.page === "personalization" && host.sub.startsWith("Start"))
-            return Theme.gnome ? "Dash" : "Application Launcher";
+            return Theme.hypr ? "Search modes" : Theme.gnome ? "Dash" : "Application Launcher";
         return host.sub || titles[host.page] || host.current?.name || "";
     }
 
@@ -95,7 +95,7 @@ Rectangle {
         target: root.host
         function onPageChanged() { Qt.callLater(root.sync); }
     }
-    radius: Theme.gnome ? 14 : 6
+    radius: Theme.hypr ? Theme.size.radius : Theme.gnome ? 14 : 6
     color: Theme.c.surface
     border.color: Theme.c.outlineVariant
 
@@ -113,7 +113,7 @@ Rectangle {
         Label {
             x: 18
             height: root.header
-            text: Theme.gnome ? "Settings" : "System Settings"
+            text: Theme.hypr ? "Workspace" : Theme.gnome ? "Settings" : "System Settings"
             font.pixelSize: Theme.font.title
             font.bold: true
         }
@@ -237,7 +237,7 @@ Rectangle {
                     y: row.before
                     width: parent.width
                     height: parent.height - y
-                    radius: Theme.gnome ? 9 : 4
+                    radius: Theme.hypr ? Theme.size.control : Theme.gnome ? 9 : 4
                     color: row.chosen ? Theme.c.secondaryContainer : hit.containsMouse ? Theme.alpha(Theme.c.onSurface, 0.06) : "transparent"
                     border.width: row.chosen && (Theme.plasma || pages.activeFocus) ? 1 : 0
                     border.color: Theme.c.primary

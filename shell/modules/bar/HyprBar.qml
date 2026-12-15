@@ -102,7 +102,7 @@ PanelWindow {
             readonly property int room: time.x - leadingGroup.x - launcher.width - spaces.width - 3 * bar.gap
 
             width: Math.max(0, Math.min(room, 320, Math.ceil(titleMetrics.advanceWidth) + 26))
-            visible: room >= 100 && !!windowTitle.text
+            visible: Settings.hyprTitle && room >= 100 && !!windowTitle.text
 
             TextMetrics {
                 id: titleMetrics
@@ -179,7 +179,7 @@ PanelWindow {
         HyprButton {
             readonly property int room: bar.width - bar.margin - controls.width - time.x - time.width - 2 * bar.gap
 
-            visible: room >= 120 && !!Media.player
+            visible: Settings.hyprMedia && room >= 120 && !!Media.player
             width: Math.max(0, Math.min(room, 250, Math.ceil(songMetrics.advanceWidth) + 52))
             title: Media.title + " · " + Media.artist
             onActivated: Media.player?.canTogglePlaying ? Media.player.togglePlaying() : Panels.toggle("dashboard")

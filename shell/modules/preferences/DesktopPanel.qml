@@ -14,6 +14,53 @@ Column {
     spacing: 6
 
     Entry {
+        visible: Theme.hypr && !root.launcher
+        width: parent.width
+        card: true
+        title: "Active window title"
+        icon: "window"
+        onClicked: Settings.hyprTitle = !Settings.hyprTitle
+        Switch {
+            checked: Settings.hyprTitle
+            onToggled: value => Settings.hyprTitle = value
+        }
+    }
+
+    Entry {
+        visible: Theme.hypr && !root.launcher
+        width: parent.width
+        card: true
+        title: "Media controls"
+        detail: "Show the current track when there is room"
+        icon: "music_note"
+        onClicked: Settings.hyprMedia = !Settings.hyprMedia
+        Switch {
+            checked: Settings.hyprMedia
+            onToggled: value => Settings.hyprMedia = value
+        }
+    }
+
+    Repeater {
+        model: Theme.hypr && root.launcher ? [
+            ["Apps", "search", "", "Super+Space"],
+            ["Actions", "tune", ":", "Search desktop actions"],
+            ["Run", "terminal", ">", "Run a command or open a path"],
+            ["Web", "public", "?", "Search the web"],
+            ["Emoji", "mood", ".", "Copy a character"]
+        ] : []
+        Entry {
+            required property var modelData
+            width: root.width
+            card: true
+            title: modelData[0]
+            icon: modelData[1]
+            detail: modelData[3]
+            onClicked: Panels.search(modelData[2])
+            Label { text: modelData[2] }
+        }
+    }
+
+    Entry {
         visible: !root.launcher && Theme.plasma
         width: parent.width
         card: true
@@ -61,7 +108,7 @@ Column {
         Icon { name: "chevron_right" }
     }
     Entry {
-        visible: root.launcher
+        visible: root.launcher && !Theme.hypr
         width: parent.width
         card: true
         icon: "apps"
@@ -71,7 +118,7 @@ Column {
         Icon { name: "chevron_right" }
     }
     Repeater {
-        model: root.launcher ? root.entries : []
+        model: root.launcher && !Theme.hypr ? root.entries : []
         Entry {
             required property var modelData
             required property int index

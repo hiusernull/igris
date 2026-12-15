@@ -13,6 +13,8 @@ Singleton {
 
     property alias clock24: data.clock24
     property alias barBottom: data.barBottom
+    property alias hyprTitle: data.hyprTitle
+    property alias hyprMedia: data.hyprMedia
     property alias kdeBottom: data.kdeBottom
     property alias kdePins: data.kdePins
     property alias kdeFavorites: data.kdeFavorites
@@ -116,6 +118,8 @@ Singleton {
 
             property bool clock24: true
             property bool barBottom: true
+            property bool hyprTitle: true
+            property bool hyprMedia: true
             property bool kdeBottom: true
             property list<string> kdePins: ["pcmanfm-qt", "brave-browser", "firefox", "foot"]
             property list<string> kdeFavorites: root.defaultPins.concat(["igris-settings"])

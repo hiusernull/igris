@@ -11,10 +11,19 @@ Overlay {
     content: FocusScope {
         id: root
 
-        readonly property bool center: Panels.open === "center"
+        property bool center: false
         readonly property int inset: height < 660 ? 12 : 16
         readonly property int span: Math.min(width, Math.max(388, Theme.font.body * 27))
         property bool collapsed: false
+        property var hintSource: null
+
+        Binding {
+            target: root
+            property: "center"
+            when: Panels.open === "center" || Panels.open === "dashboard"
+            value: Panels.open === "center"
+            restoreMode: Binding.RestoreNone
+        }
 
         function expand(name) {
             collapsed = false;
@@ -53,11 +62,20 @@ Overlay {
         }
 
         component Action: Button {
+            id: action
+
             required property string hint
 
             Accessible.role: Accessible.Button
             Accessible.name: hint
             Accessible.onPressAction: clicked()
+            onHoveredChanged: {
+                if (hovered) {
+                    root.hintSource = action;
+                    hintDelay.restart();
+                } else if (root.hintSource === action)
+                    root.hintSource = null;
+            }
             implicitWidth: 36
             implicitHeight: 36
             iconSize: 19
@@ -191,6 +209,29 @@ Overlay {
                 Action { hint: "Settings"; icon: "settings"; onClicked: Panels.toggle("preferences") }
                 Action { hint: "Lock"; icon: "lock"; onClicked: root.lock() }
                 Action { hint: "Session"; icon: "power_settings_new"; onClicked: Panels.toggle("session") }
+            }
+        }
+
+        Timer {
+            id: hintDelay
+            interval: 450
+        }
+
+        Rectangle {
+            visible: !!root.hintSource?.visible && !hintDelay.running
+            anchors.right: panel.left
+            anchors.rightMargin: 8
+            y: visible ? root.hintSource.mapToItem(root, 0, (root.hintSource.height - height) / 2).y : 0
+            width: caption.implicitWidth + 20
+            height: caption.implicitHeight + 14
+            radius: 10
+            color: Theme.c.surfaceContainer
+            border.color: Theme.c.outlineVariant
+            Label {
+                id: caption
+                anchors.centerIn: parent
+                text: root.hintSource?.hint || ""
+                font.pixelSize: Theme.font.small + 1
             }
         }
 

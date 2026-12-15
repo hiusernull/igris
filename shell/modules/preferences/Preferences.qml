@@ -19,7 +19,7 @@ Overlay {
             id: window
 
             objectName: "host"
-            readonly property bool desktop: Theme.gnome || Theme.plasma
+            readonly property bool desktop: Theme.gnome || Theme.plasma || Theme.hypr
             property string page: Theme.gnome ? "network" : Theme.plasma || Theme.fluent ? "home" : "themes"
             property string sub: ""
 
@@ -85,8 +85,8 @@ Overlay {
                 if (query === "")
                     return Theme.fluent ? order.map(k => pages.find(p => p.key === k)).filter(p => p) : pages;
                 const options = desktop ? Search.options.filter(o => !["personalization/Taskbar", "personalization/Start", "personalization/Start › Folders"].includes(o.path)).concat([
-                    {name: Theme.gnome ? "Top Bar" : "Plasma Panel", path: "personalization/Taskbar", icon: "window", words: "clock date taskbar position"},
-                    {name: Theme.gnome ? "Dash" : "Application Launcher", path: "personalization/Start", icon: "apps", words: "favorites pin start kickoff"}
+                    {name: Theme.gnome || Theme.hypr ? "Top Bar" : "Plasma Panel", path: "personalization/Taskbar", icon: "window", words: "clock date taskbar position"},
+                    {name: Theme.hypr ? "Search modes" : Theme.gnome ? "Dash" : "Application Launcher", path: "personalization/Start", icon: "apps", words: "favorites pin start kickoff"}
                 ]) : Theme.legacy ? Search.options.filter(o => !["personalization/Taskbar", "personalization/Start › Folders"].includes(o.path)).concat([
                     {name: "Taskbar and clock", path: "personalization/Taskbar", icon: "window", words: "quick launch clock"},
                     {name: "Start menu", path: "personalization/Start", icon: "apps", words: "programs documents"}
@@ -1006,6 +1006,7 @@ Overlay {
                                         }
                                     }
                                 }
+                                WorkspacePreviews {}
                             }
 
                             Entry {
@@ -1242,8 +1243,8 @@ Overlay {
                                 width: parent.width
                                 card: true
                                 icon: "apps"
-                                title: Theme.gnome ? "Dash" : Theme.plasma ? "Application Launcher" : "Start"
-                                detail: window.desktop ? "Favorite applications and their order" : Theme.legacy ? "Programs and recent documents" : "Layout, recommendations, folders"
+                                title: Theme.hypr ? "Search modes" : Theme.gnome ? "Dash" : Theme.plasma ? "Application Launcher" : "Start"
+                                detail: Theme.hypr ? "Apps, actions, commands, web and emoji" : window.desktop ? "Favorite applications and their order" : Theme.legacy ? "Programs and recent documents" : "Layout, recommendations, folders"
                                 onClicked: window.visit("personalization/Start")
 
                                 Icon {
@@ -1256,7 +1257,7 @@ Overlay {
                                 width: parent.width
                                 card: true
                                 icon: "window"
-                                title: Theme.gnome ? "Top Bar" : Theme.plasma ? "Plasma Panel" : "Taskbar"
+                                title: Theme.gnome || Theme.hypr ? "Top Bar" : Theme.plasma ? "Plasma Panel" : "Taskbar"
                                 detail: window.desktop ? "Clock and notification settings" : Theme.legacy ? "Shortcuts and clock" : "Taskbar items, taskbar behaviors"
                                 onClicked: window.visit("personalization/Taskbar")
 
