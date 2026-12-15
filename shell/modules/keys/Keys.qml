@@ -28,7 +28,7 @@ Overlay {
             FileView {
                 id: source
 
-                path: Quickshell.env("HOME") + "/.config/sway/config"
+                path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/sway/config"
                 printErrors: false
             }
 

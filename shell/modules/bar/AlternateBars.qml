@@ -3,6 +3,12 @@ import qs.theme
 
 Scope {
     Variants {
+        model: Theme.hypr ? Quickshell.screens : []
+
+        HyprBar {}
+    }
+
+    Variants {
         model: Theme.layout === "dock" ? Quickshell.screens : []
 
         MenuBar {}

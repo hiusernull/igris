@@ -18,12 +18,15 @@ Singleton {
             "2000": "classic",
             macos: "dock",
             gnome: "gnome",
+            hyprland: "hypr",
+            terminal: "terminal",
             kde: "panel",
             xp: "luna"
         })[style] ?? (style ? "taskbar" : "")
     readonly property bool classic: style === "2000"
     readonly property bool luna: style === "xp"
     readonly property bool legacy: classic || luna
+    readonly property bool hypr: style === "hyprland"
     readonly property bool gnome: style === "gnome"
     readonly property bool plasma: style === "kde"
     readonly property bool bottom: legacy || (plasma ? Settings.kdeBottom : layout === "taskbar" && Settings.barBottom)
@@ -108,6 +111,7 @@ Singleton {
                 "2000": "Liberation Sans",
                 windows: "Inter Variable",
                 gnome: "Adwaita Sans",
+                hyprland: "Inter",
                 kde: "Noto Sans",
                 xp: "Liberation Sans"
             })[root.style] ?? "Inter Variable"
@@ -126,6 +130,7 @@ Singleton {
                 windows: Settings.taskbarSmall ? 36 : 48,
                 macos: 30,
                 gnome: 32,
+                hyprland: 44,
                 kde: 54,
                 xp: 30
             })[root.style] ?? 38
@@ -136,6 +141,7 @@ Singleton {
                 windows: 8,
                 macos: 14,
                 gnome: 16,
+                hyprland: 18,
                 kde: 8,
                 xp: 4
             })[root.style] ?? 12
@@ -144,6 +150,7 @@ Singleton {
                 windows: 8,
                 macos: 20,
                 gnome: 24,
+                hyprland: 22,
                 kde: 7,
                 xp: 4
             })[root.style] ?? 18
@@ -152,6 +159,7 @@ Singleton {
                 windows: 4,
                 macos: 6,
                 gnome: 8,
+                hyprland: 10,
                 kde: 3,
                 xp: 3
             })[root.style] ?? 6
