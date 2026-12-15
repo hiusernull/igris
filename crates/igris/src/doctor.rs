@@ -2,10 +2,11 @@ use std::env;
 use std::path::Path;
 use std::process::Command;
 
-const TOOLS: [(&str, &str, bool); 18] = [
+const TOOLS: [(&str, &str, bool); 19] = [
     ("sway", "compositor", true),
     ("qs", "quickshell, the shell runtime", true),
     ("swaybg", "wallpaper", true),
+    ("swaylock", "terminal session lock", false),
     ("foot", "terminal", false),
     ("nvim", "editor", false),
     ("brightnessctl", "brightness keys and slider", false),

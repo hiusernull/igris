@@ -33,6 +33,7 @@ mod progress;
 mod render;
 mod sddm;
 mod services;
+mod session;
 mod snap;
 mod startup;
 mod storage;
@@ -61,7 +62,9 @@ commands:
   gradient [mode]         paint a wallpaper from the current scheme
   pick [theme]            copy a color from the screen, or theme from it
   mode [dark|light]       switch or toggle the theme mode
-  style [windows|2000|macos|gnome|kde|xp]  set the design, or print it
+  style [windows|2000|macos|gnome|kde|xp|hyprland|terminal|return]
+                          set the design, return to the desktop, or print the design
+  terminal open|help|lock open Foot, shortcuts or session lock
   restore                 show the saved wallpaper, used at login
   scheme                  print the current scheme path
   doctor                  check tools and fonts the desktop uses
@@ -137,7 +140,7 @@ fn paint(paths: &Paths, state: &mut State) -> Result<(), String> {
     gradient::write(state.seed, state.mode, &file)?;
     state.wallpaper = file.to_string_lossy().into_owned();
     state.apply(paths)?;
-    wallpaper::show(&state.wallpaper)
+    state.show_wallpaper()
 }
 
 fn painted(paths: &Paths, state: &State) -> bool {
@@ -208,6 +211,18 @@ fn execute(args: &[String]) -> Result<(), String> {
         return result;
     }
     let paths = Paths::detect()?;
+    let action = args.first().map(String::as_str);
+    if action == Some("terminal") {
+        return session::terminal(&paths, args.get(1).map_or("", String::as_str));
+    }
+    let _guard = match action {
+        Some("style") if args.len() == 1 => None,
+        Some(
+            "install" | "wall" | "restore" | "color" | "pick" | "gradient" | "mode" | "style"
+            | "sddm",
+        ) => Some(session::writer(&paths)?),
+        _ => None,
+    };
     let mut state = State::load(&paths);
     match args.first().map(String::as_str) {
         Some("uninstall") => install::remove(&paths),
@@ -248,16 +263,20 @@ fn execute(args: &[String]) -> Result<(), String> {
             state.mode = mode(args.get(2), state.mode)?;
             state.wallpaper = image.to_string_lossy().into_owned();
             state.apply(&paths)?;
-            wallpaper::show(&state.wallpaper)
+            state.show_wallpaper()
         }
         Some("restore") => {
-            let _ = std::fs::remove_file(paths.state.join("locked"));
+            session::login(&paths)?;
+            state.refresh(&paths)?;
+            if state.style == style::Style::Terminal {
+                return session::start(&paths);
+            }
             let missing =
                 state.wallpaper.is_empty() || !std::path::Path::new(&state.wallpaper).is_file();
             if missing || !paths.state.join("scheme.json").is_file() {
                 return paint(&paths, &mut state);
             }
-            wallpaper::show(&state.wallpaper)
+            state.show_wallpaper()
         }
         Some("color") => {
             let text = args.get(1).ok_or(USAGE)?;
@@ -297,11 +316,7 @@ fn execute(args: &[String]) -> Result<(), String> {
                 println!("{}", state.style.name());
                 Ok(())
             }
-            Some(name) => {
-                state.style =
-                    style::Style::parse(name).ok_or_else(|| format!("unknown style: {name}"))?;
-                state.apply(&paths)
-            }
+            Some(name) => session::change(&paths, state, name),
         },
         Some("doctor") => doctor::run(&paths.root),
         Some("sddm") => {

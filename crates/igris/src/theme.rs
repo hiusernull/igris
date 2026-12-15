@@ -67,7 +67,52 @@ impl State {
         }
     }
 
+    pub fn show_wallpaper(&self) -> Result<(), String> {
+        if self.style == Style::Terminal {
+            return Ok(());
+        }
+        crate::wallpaper::show(&self.wallpaper)
+    }
+
+    fn bindings(&self, paths: &Paths) -> Result<String, String> {
+        let keys = paths.root.join("config/sway/keys");
+        let mut profile = String::new();
+        if self.style != Style::Terminal {
+            profile = fs::read_to_string(keys.join("graphical"))
+                .map_err(|e| format!("cannot read graphical bindings: {e}"))?;
+            profile.push('\n');
+        }
+        profile.push_str(
+            &fs::read_to_string(keys.join(self.style.name()))
+                .map_err(|e| format!("cannot read {} bindings: {e}", self.style.name()))?,
+        );
+        Ok(profile)
+    }
+
+    fn effects(&self) -> bool {
+        !matches!(self.style, Style::Classic | Style::Terminal) && sway::fx()
+    }
+
+    pub fn refresh(&self, paths: &Paths) -> Result<(), String> {
+        let stale = fs::read_to_string(paths.generated.join("keys"))
+            .ok()
+            .as_ref()
+            != Some(&self.bindings(paths)?);
+        if stale || self.effects_changed(paths, self.effects()) {
+            self.apply(paths)?;
+        }
+        Ok(())
+    }
+
+    fn effects_changed(&self, paths: &Paths, enabled: bool) -> bool {
+        !fs::read_to_string(paths.generated.join("sway"))
+            .is_ok_and(|text| text.contains("corner_radius ") == enabled)
+    }
+
     pub fn apply(&self, paths: &Paths) -> Result<(), String> {
+        let profile = self.bindings(paths)?;
+        let effects = self.effects();
+        let changed = self.effects_changed(paths, effects);
         fs::create_dir_all(&paths.generated)
             .map_err(|e| format!("cannot create {}: {e}", paths.generated.display()))?;
         let colors = palette::desktop(self.seed, self.mode, self.style);
@@ -108,7 +153,6 @@ impl State {
             vars.insert(name.clone(), hex);
         }
 
-        let effects = !matches!(self.style, Style::Classic | Style::Terminal) && sway::fx();
         let templates = paths.root.join("templates");
         let entries = fs::read_dir(&templates)
             .map_err(|e| format!("cannot read {}: {e}", templates.display()))?;
@@ -123,7 +167,9 @@ impl State {
             let mut text = fs::read_to_string(&path)
                 .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
             if let Ok(extra) = fs::read_to_string(templates.join(self.style.name()).join(name)) {
-                if self.style == Style::Classic && name == "sway" {
+                if (self.style == Style::Classic && name == "sway")
+                    || (self.style == Style::Terminal && name == "foot.ini")
+                {
                     text.clear();
                 }
                 text.push('\n');
@@ -148,20 +194,9 @@ impl State {
             matches!(self.style, Style::Windows | Style::Xp | Style::Classic),
         );
         crate::mouse::ensure(paths);
-        let keys = paths.root.join("config/sway/keys");
-        let mut profile = String::new();
-        if self.style != Style::Terminal {
-            profile = fs::read_to_string(keys.join("graphical"))
-                .map_err(|e| format!("cannot read graphical bindings: {e}"))?;
-            profile.push('\n');
-        }
-        profile.push_str(
-            &fs::read_to_string(keys.join(self.style.name()))
-                .map_err(|e| format!("cannot read {} bindings: {e}", self.style.name()))?,
-        );
         let before = fs::read_to_string(paths.generated.join("keys")).ok();
         write(&paths.generated.join("keys"), &profile)?;
-        let rebind = before.as_deref() != Some(&profile);
+        let rebind = changed || before.as_deref() != Some(&profile);
 
         let scheme = format!(
             "{{\n  \"mode\": {},\n  \"style\": {},\n  \"wallpaper\": {},\n  \"colors\": {{\n{}\n  }}\n}}\n",
@@ -189,8 +224,12 @@ impl State {
                 let _ = sway::run(&commands.join("; "));
             }
         }
-        if rebind {
-            let _ = sway::run("reload");
+        if rebind && std::env::var_os("SWAYSOCK").is_some() {
+            let reply = sway::run("reload")?;
+            if !matches!(crate::json::parse(&reply), Some(crate::json::Value::Arr(items)) if !items.is_empty() && items.iter().all(|item| item.flag("success")))
+            {
+                return Err(format!("sway rejected the profile: {reply}"));
+            }
         }
         let gaps = self.style.gaps();
         let _ = sway::run(&format!(

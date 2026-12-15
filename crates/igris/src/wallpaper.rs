@@ -7,6 +7,10 @@ use std::time::Duration;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 fn running() -> Vec<String> {
+    let Ok(display) = std::env::var("WAYLAND_DISPLAY") else {
+        return Vec::new();
+    };
+    let tag = format!("IGRIS_WALLPAPER={display}");
     let Ok(entries) = fs::read_dir("/proc") else {
         return Vec::new();
     };
@@ -18,7 +22,13 @@ fn running() -> Vec<String> {
                 return None;
             }
             let comm = fs::read_to_string(entry.path().join("comm")).ok()?;
-            (comm.trim() == "swaybg").then_some(pid)
+            if comm.trim() != "swaybg" {
+                return None;
+            }
+            let env = fs::read(entry.path().join("environ")).ok()?;
+            env.split(|b| *b == 0)
+                .any(|s| s == tag.as_bytes())
+                .then_some(pid)
         })
         .collect()
 }
@@ -29,6 +39,10 @@ pub fn show(path: &str) -> Result<(), String> {
     }
     let old = running();
     let mut child = Command::new("swaybg")
+        .env(
+            "IGRIS_WALLPAPER",
+            std::env::var("WAYLAND_DISPLAY").unwrap_or_default(),
+        )
         .args(["-m", "fill", "-i", path])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -40,14 +54,22 @@ pub fn show(path: &str) -> Result<(), String> {
     if let Ok(Some(status)) = child.try_wait() {
         return Err(format!("swaybg exited early: {status}"));
     }
+    stop(&old);
+    Ok(())
+}
+
+pub fn hide() {
+    stop(&running());
+}
+
+fn stop(old: &[String]) {
     if !old.is_empty() {
         let _ = Command::new("kill")
-            .args(&old)
+            .args(old)
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .status();
     }
-    Ok(())
 }
 
 const IMAGES: [&str; 4] = ["jpg", "jpeg", "png", "webp"];
