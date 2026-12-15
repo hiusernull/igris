@@ -141,6 +141,12 @@ Overlay {
             border.width: Theme.legacy ? 0 : 1
             color: Theme.legacy ? "transparent" : Theme.fluent ? Theme.alpha(Theme.c.surface, Settings.transparency ? 0.97 : 1) : Theme.acrylic
             Keys.onPressed: event => {
+                if (page === "themes" && (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp)) {
+                    const delta = (event.key === Qt.Key_PageDown ? 1 : -1) * body.height * 0.8;
+                    body.contentY = Math.max(0, Math.min(body.contentHeight - body.height, body.contentY + delta));
+                    event.accepted = true;
+                    return;
+                }
                 if (frame.item) {
                     const alt = event.modifiers & Qt.AltModifier;
                     const ctrl = event.modifiers & Qt.ControlModifier;

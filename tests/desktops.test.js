@@ -17,7 +17,7 @@ console.log("Desktop favorites checks passed");
 const { parse } = library("keys", "parse");
 const common = read("config/sway/config") + "\n" + read("config/sway/keys/graphical");
 const aliases = { alt: "mod1", control: "ctrl" };
-for (const profile of ["gnome", "kde"]) {
+for (const profile of ["gnome", "kde", "hyprland"]) {
     const config = common + "\n" + read("config/sway/keys/" + profile);
     const vars = Object.fromEntries([...config.matchAll(/^set (\$\w+) (\S+)$/gm)].map(m => [m[1], m[2]]));
     const chords = new Set();
@@ -30,17 +30,22 @@ for (const profile of ["gnome", "kde"]) {
     }
     const guide = parse(config);
     const expect = (label, chord) => assert.ok(guide.some(b => b.text === label && b.keys.split("  ·  ").includes(chord)), profile + " missing " + label + " on " + chord);
-    expect("Launcher", "Super");
+    expect("Launcher", profile === "hyprland" ? "Super + D" : "Super");
     expect("Launcher", "Super + Space");
     expect("Terminal", "Super + Enter");
     expect("Preferences", "Super + I");
-    expect("Lock", "Super + L");
+    expect("Lock", profile === "hyprland" ? "Super + Ctrl + L" : "Super + L");
     expect("Notifications and calendar", "Super + M");
     if (profile === "gnome") {
         expect("Apps", "Super + A");
         expect("Quick settings", "Super + S");
         expect("Notifications and calendar", "Super + V");
         expect("Split vertically", "Super + Ctrl + V");
+    } else if (profile === "hyprland") {
+        expect("Quick settings", "Super + A");
+        expect("Resize mode", "Super + R");
+        expect("Move window to workspace", "Super + Shift + 1…0");
+        expect("Go to workspace", "Super + 1…0");
     } else {
         expect("Quick settings", "Super + A");
         expect("KRunner", "Alt + Space");
