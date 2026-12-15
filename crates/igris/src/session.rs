@@ -1,7 +1,7 @@
 use crate::paths::Paths;
 use crate::style::Style;
 use crate::theme::{self, State};
-use crate::{wallpaper, windows};
+use crate::{json, sway, wallpaper, windows};
 use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::Path;
@@ -58,7 +58,7 @@ fn service(start: bool) -> Result<(), String> {
     }
 }
 
-fn open(paths: &Paths, help: bool) -> Result<(), String> {
+fn open(paths: &Paths, help: bool) -> Result<u32, String> {
     let mut command = Command::new("foot");
     command
         .current_dir(&paths.home)
@@ -78,11 +78,37 @@ fn open(paths: &Paths, help: bool) -> Result<(), String> {
     if let Some(status) = child.try_wait().map_err(|e| e.to_string())? {
         return Err(format!("Foot closed during startup: {status}"));
     }
-    Ok(())
+    Ok(child.id())
 }
 
 pub fn start(paths: &Paths) -> Result<(), String> {
-    open(paths, false)
+    open(paths, false).map(|_| ())
+}
+
+fn occupied(spaces: &[json::Value], windows: &[windows::Window]) -> bool {
+    let focused = spaces.iter().find(|s| s.flag("focused"));
+    windows.iter().any(|w| {
+        !w.minimized
+            && (w.focused
+                || spaces.iter().any(|s| {
+                    s.str("name") == w.workspace
+                        && (s.flag("focused") || (focused.is_none() && s.flag("visible")))
+                }))
+    })
+}
+
+fn place(pid: u32, number: i32) -> Result<(), String> {
+    let command = format!("[pid={pid}] move container to workspace number {number}");
+    for _ in 0..40 {
+        let reply = sway::run(&command)?;
+        if matches!(json::parse(&reply), Some(json::Value::Arr(items)) if items.first().is_some_and(|item| item.flag("success")))
+        {
+            sway::run(&format!("workspace number {number}; [pid={pid}] focus"))?;
+            return Ok(());
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    Err("could not move the new Foot window to a free workspace".into())
 }
 
 fn activate(paths: &Paths, state: &State, old: Style) -> Result<(), String> {
@@ -91,10 +117,17 @@ fn activate(paths: &Paths, state: &State, old: Style) -> Result<(), String> {
         return Ok(());
     }
     if state.style == Style::Terminal {
-        if windows::list()?.iter().any(|w| w.focused) {
-            windows::desktop(&["new".into()])?;
+        let Some(json::Value::Arr(spaces)) = json::parse(&sway::workspaces()?) else {
+            return Err("sway: unreadable workspaces".into());
+        };
+        let separate = occupied(&spaces, &windows::list()?);
+        let pid = open(paths, false)?;
+        if separate {
+            let number = (1..)
+                .find(|n| !spaces.iter().any(|s| s.num("num") == *n as f64))
+                .unwrap();
+            place(pid, number)?;
         }
-        start(paths)?;
         service(false)?;
         wallpaper::hide();
     } else if old == Style::Terminal {
@@ -184,7 +217,7 @@ fn guide(paths: &Paths) -> Result<(), String> {
 pub fn terminal(paths: &Paths, action: &str) -> Result<(), String> {
     match action {
         "open" => start(paths),
-        "help" => open(paths, true),
+        "help" => open(paths, true).map(|_| ()),
         "guide" => guide(paths),
         "lock" => {
             let guard = writer(paths)?;
@@ -206,5 +239,42 @@ pub fn terminal(paths: &Paths, action: &str) -> Result<(), String> {
             }
         }
         _ => Err("usage: igris terminal open|help|lock".into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_settings_overlay_can_hold_focus_above_an_occupied_workspace() {
+        let tree = json::parse(r#"{"nodes":[{"name":"HEADLESS-1","nodes":[{"type":"workspace","name":"1","nodes":[{"id":5,"pid":42,"app_id":"foot","focused":false}]}]}]}"#).unwrap();
+        let clients = windows::collect(&tree);
+        let space = |name: &str, focused: bool| {
+            json::parse(&format!(
+                r#"{{"name":"{name}","visible":true,"focused":{focused}}}"#
+            ))
+            .unwrap()
+        };
+        assert!(occupied(&[space("1", false)], &clients));
+        assert!(occupied(&[space("1", true)], &clients));
+        assert!(!occupied(&[space("1", false), space("2", true)], &clients));
+        assert!(!occupied(&[space("1", true)], &[]));
+    }
+
+    #[test]
+    fn terminal_has_square_edges_and_no_gaps() {
+        let style = Style::Terminal;
+        assert_eq!(Style::parse(style.name()), Some(style));
+        assert_eq!(
+            (
+                style.radius(),
+                style.control(),
+                style.gaps(),
+                style.shadow()
+            ),
+            (0, 0, 0, 0)
+        );
+        assert_eq!(Style::parse("hypr"), Some(Style::Hyprland));
     }
 }
