@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ ${1:-} != --isolated ]]; then
+    root=$(git rev-parse --show-toplevel)
+    bin=${IGRIS_BIN:-"$root/target/debug/igris"}
+    [[ -x $bin ]] || { echo 'Build Igris first.' >&2; exit 1; }
+    dir=$(mktemp -d)
+    trap 'rm -rf -- "$dir"' EXIT
+    mkdir -p "$dir"/{bin,run,.config/igris,.config/quickshell,.local/state/igris}
+    chmod 700 "$dir/run"
+    ln -s "$bin" "$dir/bin/igris"
+    ln -s "$root/shell" "$dir/.config/quickshell/igris"
+    ln -s "$root/config/sway" "$dir/.config/sway"
+    for program in pkill gsettings systemctl dbus-update-activation-environment brightnessctl ddcutil nmcli rfkill pacman wlsunset curl pw-play; do
+        ln -s /usr/bin/false "$dir/bin/$program"
+    done
+    cat > "$dir/bus.conf" <<'BUS'
+<busconfig>
+  <type>session</type>
+  <listen>unix:tmpdir=/tmp</listen>
+  <policy context="default">
+    <allow send_destination="*"/>
+    <allow receive_sender="*"/>
+    <allow own="*"/>
+  </policy>
+</busconfig>
+BUS
+    env -i NO_COLOR=1 HOME="$dir" PATH="$dir/bin:$PATH" USER=Igris LANG=C.UTF-8 IGRIS_ROOT="$root" \
+        WLR_BACKENDS=headless WLR_HEADLESS_OUTPUTS=2 WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 \
+        QT_NO_XDG_DESKTOP_PORTAL=1 QT_QPA_PLATFORM=wayland XDG_CURRENT_DESKTOP=sway \
+        DBUS_SYSTEM_BUS_ADDRESS="unix:path=$dir/missing" XDG_RUNTIME_DIR="$dir/run" \
+        timeout 180 dbus-run-session --config-file="$dir/bus.conf" -- bash "$root/tests/monitors" --isolated "$@"
+    exit
+fi
+
+shift
+[[ $WLR_BACKENDS == headless && $XDG_RUNTIME_DIR == "$HOME/run" && -z ${SWAYSOCK:-} ]]
+cd "$HOME"
+ulimit -c 0
+cat >sway.conf <<'CONFIG'
+xwayland disable
+output HEADLESS-1 mode 1280x800 position 0 0
+output HEADLESS-2 mode 1200x900 scale 1.25 position 1280 0
+CONFIG
+sway -c "$HOME/sway.conf" >sway.log 2>&1 &
+server=$!
+function cleanup {
+    if [[ -n ${shellpid:-} ]]; then
+        kill "$shellpid" 2>/dev/null || true
+        wait "$shellpid" || true
+    fi
+    kill "$server" 2>/dev/null || true
+    wait "$server" || true
+}
+trap cleanup EXIT
+for i in {1..100}; do
+    if compgen -G "$XDG_RUNTIME_DIR/sway-ipc.*.sock" >/dev/null; then break; fi
+    sleep .05
+done
+socket=("$XDG_RUNTIME_DIR"/sway-ipc.*.sock)
+export SWAYSOCK="${socket[0]}"
+WAYLAND_DISPLAY=$(find "$XDG_RUNTIME_DIR" -type s -name 'wayland-*' -printf '%f')
+export WAYLAND_DISPLAY
+[[ -S $SWAYSOCK && -S $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY ]] || { cat sway.log; exit 1; }
+function ipc { timeout 4 qs -c igris ipc call "$@"; }
+function levels {
+    local response
+    for i in {1..35}; do
+        response=$(ipc brightness status 2>/dev/null || true)
+        if python3 - "$response" "$@" <<'PY'
+import json,sys
+try:
+    data = json.loads(sys.argv[1])
+except ValueError:
+    sys.exit(1)
+expected = {f"HEADLESS-{i}":int(n) for i,n in enumerate(sys.argv[2:],1)}
+actual = {o["name"]:o["level"] for o in data if o["kind"] == "software"}
+sys.exit(actual != expected)
+PY
+        then return; fi
+        sleep .1
+    done
+    echo "Expected $* for $profile, received $response" >&2
+    tail -15 shell.log >&2
+    return 1
+}
+function settings {
+    printf '{"syncBrightness":%s}\n' "$1" > .config/igris/settings.json
+}
+if [[ $# == 0 ]]; then set -- windows macos xp 2000 gnome kde hyprland; fi
+for profile in "$@"; do
+    settings false
+    igris style "$profile"
+    swaymsg focus output HEADLESS-1 >/dev/null
+    qs -c igris >shell.log 2>&1 &
+    shellpid=$!
+    levels 100 100
+    ipc brightness down
+    levels 95 100
+    swaymsg focus output HEADLESS-2 >/dev/null
+    sleep .35
+    ipc brightness down
+    ipc brightness down
+    levels 95 90
+    settings true
+    sleep .5
+    ipc brightness down
+    levels 85 85
+    ipc panel settings display
+    sleep .7
+    ipc panel close
+    sleep .4
+    swaymsg output HEADLESS-2 disable >/dev/null
+    levels 85
+    swaymsg output HEADLESS-2 enable >/dev/null
+    levels 85 100
+    kill "$shellpid"
+    wait "$shellpid" || true
+    shellpid=
+    if grep -Ei 'TypeError|ReferenceError|binding loop|failed to load configuration|cannot assign|ERROR .*qml' shell.log; then exit 1; fi
+    echo "ok    $profile focus, independent levels, linked levels and output reconnect"
+done
