@@ -141,6 +141,10 @@ fn links(paths: &Paths) -> Vec<(PathBuf, PathBuf)> {
             config.join("systemd/user/igris.service"),
         ),
         (
+            root.join("config/systemd/igris-clipboard@.service"),
+            config.join("systemd/user/igris-clipboard@.service"),
+        ),
+        (
             root.join("config/systemd/sway-session.target"),
             config.join("systemd/user/sway-session.target"),
         ),

@@ -1,8 +1,6 @@
 bindgesture swipe:3:up exec qs -c igris ipc call panel toggle dashboard
 bindgesture swipe:3:down exec qs -c igris ipc call panel close
 bindgesture swipe:4:up exec qs -c igris ipc call panel toggle launcher
-exec wl-paste --type text --watch $igris clip store
-exec wl-paste --type image --watch $igris clip store
 exec sh -c 'export PATH="$HOME/.local/bin:$PATH" XDG_CURRENT_DESKTOP=sway && dbus-update-activation-environment --systemd --all && systemctl --user start sway-session.target'
 bindsym $mod+space exec $qs panel toggle launcher
 bindsym $mod+period exec $qs panel search .

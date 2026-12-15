@@ -1,0 +1,8 @@
+[Unit]
+Description=Igris %i clipboard history
+PartOf=igris.service
+After=igris.service
+Requisite=igris.service
+
+[Service]
+ExecStart=/usr/bin/wl-paste --type %i --watch %h/.local/bin/igris clip store

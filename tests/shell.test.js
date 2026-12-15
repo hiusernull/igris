@@ -98,7 +98,7 @@ test("keys collapses numbered workspaces and skips modes", () => {
 });
 
 test("sway exec lines keep shell separators quoted", () => {
-    const config = fs.readFileSync(path.join(__dirname, "..", "config", "sway", "config"), "utf8");
+    const config = ["config", "keys/graphical"].map(name => fs.readFileSync(path.join(__dirname, "..", "config", "sway", name), "utf8")).join("\n");
     for (const line of config.split("\n")) {
         if (!/^\s*(exec|exec_always|bindsym|bindgesture)\b/.test(line))
             continue;
